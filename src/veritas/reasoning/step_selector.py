@@ -18,6 +18,23 @@ def probe_catalog(registry: dict) -> list[dict]:
     return out
 
 
+def _updates_check(valid_ids: set[str]):
+    """Name every posterior update that lacks refs or cites evidence that does not exist."""
+    def check(d: StepDecision) -> list[str]:
+        probs = []
+        for u in d.updates:
+            if not u.refs:
+                probs.append(f"the update for {u.hypothesis_id} has no refs: every posterior update needs at least one "
+                             f'{{"evidence_id", "quote"}} ref to existing evidence (or drop that update)')
+                continue
+            bad = sorted({r.evidence_id for r in u.refs if r.evidence_id not in valid_ids})
+            if bad:
+                probs.append(f"the update for {u.hypothesis_id} cites {', '.join(bad)}, which does not exist; "
+                             f"existing evidence ids: {', '.join(sorted(valid_ids)) or 'none'}")
+        return probs
+    return check
+
+
 def select_step(client: LLMClient, hyps: list[Hypothesis], ledger: list[Evidence], new: list[Evidence],
                 history: list[dict], catalog: list[dict], inventory: list[str], budget: Budget) -> StepDecision:
     user = render(template("step_selector"),
@@ -27,4 +44,6 @@ def select_step(client: LLMClient, hyps: list[Hypothesis], ledger: list[Evidence
                   ledger_digest="\n".join(digest(e) for e in ledger) or "(none)",
                   new_evidence_blocks=evidence_blocks(new), probe_history=history,
                   probe_catalog=catalog, inventory=sorted(inventory), budget=budget.remaining())
-    return call_json(client, "step_selector", user, StepDecision, budget=budget)
+    valid = {e.id for e in ledger} | {e.id for e in new}
+    return call_json(client, "step_selector", user, StepDecision, budget=budget, check=_updates_check(valid),
+                     soft_check=True)

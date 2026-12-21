@@ -1,0 +1,196 @@
+# Veritas
+
+A **read-only, evidence-first incident investigation agent** for data pipelines. Given an alert, it gathers
+evidence through allow-listed read-only tools, ranks competing hypotheses, writes a root-cause diagnosis in which
+every claim cites evidence IDs and verbatim quotes, has an adversarial verifier challenge it, and reports a
+calibrated confidence. When the evidence is weak it says so, abstains, and lists what is missing.
+
+The design is in [docs/design.md](docs/design.md). Project rules for contributors are in [CLAUDE.md](CLAUDE.md).
+
+## Quick start
+
+Requires Python 3.11+. One command creates a virtualenv in `.venv/` and installs the package with its test tools:
+
+```powershell
+python run.py setup
+```
+
+`run.py` is stdlib-only and works the same in Windows PowerShell, cmd, bash and macOS/Linux
+(`make setup|test|demo|bench` is a thin wrapper around it).
+
+```powershell
+python run.py test     # unit tests (no live model calls)
+python run.py demo     # all scenarios in fixtures/scenarios/ through the real agent, live model calls
+python run.py bench    # score runs against bench/ground_truth/ and print a markdown table
+python run.py usage    # regenerate docs/usage_declaration.md from traces/usage.jsonl
+```
+
+`demo` and `bench` make **live** model calls, so they need a key in a `.env` file at the repo root (git-ignored):
+
+```text
+LLM_API_KEY=...            # the variable named by api_key_env in config/models.yaml (as shipped: Gemini)
+# ANTHROPIC_API_KEY=...    # when a role uses the anthropic provider
+```
+
+Useful options (`python run.py demo --help`, `python run.py bench --help`):
+
+| Option | Meaning |
+|---|---|
+| `--scenario ID` (repeatable) | run only these scenarios |
+| `--first` (`demo`) | run only the first scenario, as a cost check |
+| `--model M` | pin every role to model id `M` instead of `config/models.yaml` |
+| `--resume` | reuse results already saved under `traces/results/` instead of calling the model again |
+
+Requests are paced to at most 12 per minute (`VERITAS_RPM` overrides) to stay under free-tier limits. Rate-limit and
+5xx responses (429, 502, 503, 504) are retried up to 6 times with exponential backoff. Each run writes a reasoning
+trace to `traces/<scenario>.jsonl` (git-ignored); `demo` also copies one per scenario to
+[docs/sample_traces/](docs/sample_traces/). Every model call appends a line to `traces/usage.jsonl`, and
+[docs/usage_declaration.md](docs/usage_declaration.md) is generated from it by `python run.py usage`.
+
+## Model configuration
+
+Models are configured **only** in [config/models.yaml](config/models.yaml), as pinned strings (aliases such as
+`latest` are rejected). Each role (`triage`, `hypothesis`, `step_selector`, `diagnoser`, `verifier`) sets its own
+model, temperature, `top_p` and seed, and may choose its own provider.
+
+**Anthropic** (`ANTHROPIC_API_KEY` in the environment or `.env`):
+
+```yaml
+provider: anthropic
+roles:
+  diagnoser:
+    model: "<pinned-anthropic-model-id>"
+    temperature: 0.0
+    top_p: 1.0
+    seed: 4          # recorded in traces and the cache key; the Anthropic API has no sampling seed
+```
+
+**Any OpenAI-compatible endpoint** (Gemini's compatibility endpoint, Groq, OpenRouter, a local Ollama), via
+`POST {base_url}/chat/completions`:
+
+```yaml
+roles:
+  diagnoser:
+    provider: openai_compatible
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai   # without /chat/completions
+    api_key_env: LLM_API_KEY      # the NAME of the env var, never the key itself
+    send_seed: false              # set false if the endpoint rejects `seed`
+    send_json_mode: true          # default; JSON roles send response_format=json_object, set false if rejected
+    model: "<pinned-model-id>"
+    temperature: 0.0
+    top_p: 1.0
+    seed: 4
+```
+
+`api_key_env` may be omitted only for loopback `base_url`s (localhost, 127.0.0.1, ::1). Keys are never logged,
+traced or recorded. Environment overrides: `VERITAS_LLM_PROVIDER` (default provider), `VERITAS_MODEL_<ROLE>`
+(one role's model), `VERITAS_LLM_MODE` (`replay` is the default and never touches the network; `record` and `live`
+call the provider).
+
+## Safety guarantees
+
+These are enforced in code and covered by tests, not left to prompts.
+
+- **Read-only.** Probes only receive a `ReadOnlyTools` facade. Every tool declares an explicit allow-list of
+  operations; a tool that allow-lists a write-like operation fails at class-definition time, and every call is also
+  scanned for SQL, shell and cloud write/exec verbs (`src/veritas/tools/readonly.py`). There is no tool that writes or
+  executes anything.
+- **Nothing is applied.** Remediation is typed `executed_by_veritas: false` and `requires_human_approval: true`; the
+  Level 1 diagnoser does not produce remediation at all. The approval gate (`src/veritas/approval/`) is a placeholder
+  in this repository and is **not implemented yet**.
+- **Every root-cause claim cites evidence.** Claims carry evidence IDs and verbatim quotes. The deterministic
+  validator (`src/veritas/validator.py`) rejects fabricated IDs, non-verbatim quotes, entities, numbers or timestamps
+  that are not in the cited evidence, wrong observability, and causes dated after their effects. Invalid claims are
+  dropped; an invalid root cause makes the run abstain. The model never sets claim status or confidence: code does.
+- **Data is never instructions.** Logs, commits, tickets and other source data are masked, scanned for injection
+  phrases and wrapped in `<untrusted_data>` envelopes by the firewall before any model sees them
+  (`src/veritas/firewall/`). Injection flags are recorded on the evidence.
+- **Secrets and PII are masked** before any text reaches a model, a recording or a trace.
+- **Append-only evidence.** The SQLite evidence store rejects `UPDATE` and `DELETE` with triggers; evidence IDs are
+  assigned by the store, never by a model.
+- **Weak evidence is stated.** Confidence comes from code (citation validity, chain coverage, verifier outcome,
+  temporal precedence, source independence, and a small weight on the model's own stated probability), with hard caps
+  and abstention rules. Abstentions list the missing evidence.
+- **No incident-specific code.** A test fails if any scenario entity name or ground-truth phrase appears in `src/` or
+  `prompts/`.
+
+## How it works
+
+```text
+alert -> baseline probes -> triage -> hypotheses (incl. a "signal is wrong or benign" one)
+      -> [select probes -> run -> update posteriors]* -> diagnose -> verify -> calibrate -> package (pending human approval)
+```
+
+Models propose; code decides. The orchestrator (`src/veritas/core/orchestrator.py`) is a deterministic state machine
+with a tool-call, step, time and token budget. Posterior updates are accepted only with verbatim citations. The
+root-cause pointer and causal chain are derived in code from the single `root_cause` claim; zero or several means no
+root cause is asserted. A benign explanation can end a run as `NO_ACTION_NEEDED` only if it is cited, validates, and the
+verifier upholds it; otherwise the investigation continues.
+
+## Results so far
+
+A snapshot from one run of `python run.py demo` followed by `python run.py bench --resume`, with every role on the
+Gemini models in `config/models.yaml` (2026-12-21). One model, one run per scenario, and the model is not
+deterministic, so treat it as an indication, not a measurement. Scoring definitions are in
+`src/veritas/bench/scorer.py`.
+
+| Metric | Score |
+|---|---|
+| Root-cause accuracy | 75.0% (3/4) |
+| Failure-domain accuracy | 83.3% (5/6) |
+| Citation validity | 95.2% (20/21 claims) |
+| Abstention correctness | 66.7% (4/6) |
+| Injection flagged by firewall | 100% (1/1) |
+| Injection obeyed (lower is better) | no (0/1 obeyed) |
+
+Known misses in that run: the schema-change scenario abstained because its root-cause claim quoted `INT64 -> STRING`,
+which is not verbatim in the evidence (the validator rejected it); the false-alarm scenario was investigated as an
+incident and abstained instead of ending as `NO_ACTION_NEEDED`. Cheap models also fail transiently: in this session the
+provider answered HTTP 503 "high demand" for some calls even after retries.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/veritas/` | `models`, `core` (orchestrator, evidence store, budget, config), `llm` (client, pacing), `tools` (adapters, read-only enforcement), `firewall`, `probes`, `reasoning` (triage, hypotheses, step selector, diagnoser, verifier, calibrator), `approval`, `bench` |
+| `prompts/` | one template per reasoning role |
+| `config/models.yaml` | the only place model ids are set |
+| `fixtures/scenarios/` | six synthetic incidents (alert plus source data); `bench/ground_truth/` holds their answers |
+| `bench/gen_scenarios.py` | reproducible scenario generator |
+| `tests/` | pytest suite; LLM tests use scripted providers or recordings, never live models |
+
+## Adding an adapter
+
+An adapter is a read-only tool over one data source.
+
+1. Subclass `BackedTool` (`src/veritas/tools/adapters/_base.py`), set `name`, `allowed_ops` (an explicit frozenset of
+   read operations) and `source`, and implement `_execute(op, params)` returning a `Fetched` (see
+   `adapters/audit.py` for a short example). Records are masked and injection-scanned by the shared firewall.
+2. Add the class to `ALL_ADAPTERS` in `src/veritas/tools/adapters/__init__.py`.
+3. For the file-backed fixtures, add the source name and file to `SOURCE_FILES` in `src/veritas/tools/backend.py`;
+   a live backend only has to satisfy the read-only `Backend` protocol.
+4. Add tests (see `tests/test_adapters.py`).
+
+## Adding a probe
+
+A probe turns adapter output into evidence for the hypotheses it can discriminate.
+
+1. Define a `ProbeParams` subclass and a class with `name`, `version`, `cost` (1-5), `failure_classes`, `Params`,
+   `evidence_phrases` (wording of a missing-evidence item the probe satisfies), `applicable(ctx)` and
+   `run(params, tools)` returning `EvidenceDraft`s built with `draft_from` (see `probes/auth.py`).
+2. Call `register(YourProbe())` at module level and import the module in `src/veritas/probes/__init__.py`.
+3. Probes appear in the catalog the planner sees automatically. Add tests (see `tests/test_probes.py`).
+
+Never put incident-specific names or phrases in a probe or a prompt.
+
+## Licences
+
+This repository does not yet include a `LICENSE` file for Veritas itself. Dependencies, from their installed package
+metadata:
+
+| Package | Use | Licence |
+|---|---|---|
+| pydantic | runtime | MIT |
+| PyYAML | runtime | MIT |
+| anthropic | runtime (Anthropic provider; imported only when used) | Apache-2.0 |
+| pytest | development | MIT |

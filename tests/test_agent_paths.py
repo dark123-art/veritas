@@ -338,3 +338,52 @@ def test_benign_hypothesis_not_upheld_by_the_verifier_means_investigate_anyway(t
     script["diagnoser"] = no_root_diag  # no probes ran, so the diagnoser honestly has no root cause
     res, prov, *_ = run_agent("permissions_failure", script, tmp_path)
     assert res.status == "PENDING_APPROVAL" and prov.counts["diagnoser"] >= 1  # the investigation went on
+
+
+# ---- step selector: every posterior update must cite existing evidence -------------------------------------
+def _selector_with(first, second=None):
+    """step_selector script: reply `first` (a function of prompt), on the repair call reply `second` (or `first`)."""
+    calls = {"n": 0}
+
+    def steps(prompt, n):
+        calls["n"] += 1
+        return (first if calls["n"] == 1 or second is None else second)(prompt)
+    return steps
+
+
+def test_uncited_update_triggers_a_repair_that_names_the_hypothesis(tmp_path):
+    sc = by_category("permissions_failure")
+    script = perm_script(sc)
+    stop = lambda p, ups: {"updates": ups, "action": "stop", "stop_reason": "enough"}  # noqa: E731
+    script["step_selector"] = _selector_with(
+        lambda p: stop(p, [{"hypothesis_id": "H-2", "posterior": 0.1, "refs": []},
+                           {"hypothesis_id": "H-3", "posterior": 0.1, "refs": [{"evidence_id": "E-0999", "quote": "xyz"}]}]),
+        lambda p: stop(p, [{"hypothesis_id": "H-2", "posterior": 0.1, "refs": [ref(p, '"status"', stance="contradicts")]}]))
+    script["diagnoser"] = no_root_diag
+    res, prov, orch, _ = run_agent("permissions_failure", script, tmp_path)
+    msg = prov.prompts("step_selector")[1]
+    assert "update for H-2 has no refs" in msg and "update for H-3 cites E-0999, which does not exist" in msg
+    assert "existing evidence ids: E-0000, E-0001" in msg
+    ev = [json.loads(l) for l in (tmp_path / "traces" / "inc-test.jsonl").read_text().splitlines()]
+    step = next(e for e in ev if e["event"] == "step")
+    assert step["updates_rejected"] == [] and [a["hypothesis_id"] for a in step["updates_applied"]] == ["H-2"]
+
+
+def test_still_uncited_after_repair_is_discarded_but_the_run_goes_on(tmp_path):
+    sc = by_category("permissions_failure")
+    script = perm_script(sc)
+    script["step_selector"] = lambda p, n: {"updates": [{"hypothesis_id": "H-2", "posterior": 0.1, "refs": []}],
+                                            "action": "stop", "stop_reason": "enough"}
+    script["diagnoser"] = no_root_diag
+    res, prov, *_ = run_agent("permissions_failure", script, tmp_path)
+    assert prov.counts["step_selector"] == 2  # one call plus exactly one repair
+    ev = [json.loads(l) for l in (tmp_path / "traces" / "inc-test.jsonl").read_text().splitlines()]
+    step = next(e for e in ev if e["event"] == "step")
+    assert step["updates_rejected"][0]["reason"] == "update cites no evidence"  # discarded by code, as before
+    assert res.status == "PENDING_APPROVAL"  # no abort
+
+
+def test_step_selector_prompt_states_the_refs_rule_with_an_example():
+    from veritas.reasoning.common import template
+    t = template("step_selector")
+    assert "EVERY posterior update must include at least one ref" in t and "Valid update example" in t

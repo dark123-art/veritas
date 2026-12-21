@@ -324,7 +324,7 @@ def test_oa_429_retries_with_backoff_then_succeeds():
     sleeps = []
     http = FakeHttp((429, {}, b"{}"), (429, {}, b"{}"), (200, {}, oa_body("done")))
     assert call(prov(http, sleeps=sleeps))["text"] == "done"
-    assert len(http.reqs) == 3 and sleeps == [1.0, 2.0]
+    assert len(http.reqs) == 3 and sleeps == [2.0, 4.0]
 
 
 def test_oa_retry_after_header_wins_and_is_capped():
@@ -337,10 +337,10 @@ def test_oa_retry_after_header_wins_and_is_capped():
 def test_oa_retries_exhausted_raises_without_leaking_key():
     sleeps = []
     body = json.dumps({"error": {"message": f"rate limited for {OKEY}"}}).encode()
-    http = FakeHttp(*[(429, {}, body)] * 4)
+    http = FakeHttp(*[(429, {}, body)] * 6)
     with pytest.raises(LLMError) as ei:
         call(prov(http, sleeps=sleeps))
-    assert len(http.reqs) == 4 and len(sleeps) == 3
+    assert len(http.reqs) == 6 and len(sleeps) == 5
     assert "429" in str(ei.value) and OKEY not in str(ei.value) and "<redacted>" in str(ei.value)
 
 
@@ -438,3 +438,12 @@ def test_json_mode_reaches_the_provider_and_the_cache_key_only_when_set(tmp_path
         del os.environ["GROQ_API_KEY"]
     assert "response_format" not in http.reqs[0][2] and http.reqs[1][2]["response_format"] == {"type": "json_object"}
     assert a.cache_key != b.cache_key
+
+
+def test_oa_503_high_demand_gets_six_attempts_with_growing_capped_backoff():
+    sleeps = []
+    busy = (503, {}, b'{"error": {"message": "This model is currently experiencing high demand."}}')
+    http = FakeHttp(busy, busy, busy, busy, busy, (200, {}, oa_body("finally")))
+    assert call(prov(http, sleeps=sleeps))["text"] == "finally"
+    assert len(http.reqs) == 6 and sleeps == [2.0, 4.0, 8.0, 16.0, 32.0]
+    assert max(sleeps) <= 60.0

@@ -87,11 +87,13 @@ def parse_json(text: str) -> object:
 def call_json(client: LLMClient, role: str, user: str, schema: type[T], *, budget: Budget | None = None,
               check: Callable[[T], list[str]] | None = None, prepare: Callable[[dict], dict] | None = None,
               describe: Callable[[ValidationError, object], list[str]] | None = None,
-              max_tokens: int = 4096) -> T:
+              soft_check: bool = False, max_tokens: int = 4096) -> T:
     """One call plus ONE repair retry on malformed JSON, schema errors or failed semantic checks.
 
     ``describe`` turns a schema ValidationError into messages that name the offending item and the rule
-    (the repair retry quotes them back to the model). JSON mode is requested where the provider supports it."""
+    (the repair retry quotes them back to the model). JSON mode is requested where the provider supports it.
+    ``soft_check``: problems found by ``check`` trigger the repair retry, but if the retried reply still has them the
+    reply is returned anyway (the caller discards what is unusable) instead of failing the whole call."""
     messages = [{"role": "user", "content": user}]
     last = ""
     for attempt in range(2):
@@ -107,7 +109,7 @@ def call_json(client: LLMClient, role: str, user: str, schema: type[T], *, budge
                 raise ValueError("top-level JSON must be an object")
             obj = schema.model_validate(prepare(raw) if prepare else raw)
             problems = check(obj) if check else []
-            if not problems:
+            if not problems or (soft_check and attempt == 1):
                 return obj
         except ValidationError as e:
             problems = (describe(e, raw) if describe else []) or [str(e)[:1500]]

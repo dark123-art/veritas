@@ -165,6 +165,11 @@ class AnthropicProvider:
 # ------------------------------------------------- OpenAI-compatible chat completions
 HttpPost = Callable[[str, dict, bytes, float], "tuple[int, dict, bytes]"]
 RETRY_STATUS = (429, 502, 503, 504)
+# Transient provider errors (rate limit, "high demand" 503) get 6 attempts with exponential backoff
+# (2, 4, 8, 16, 32 s plus jitter, each capped at 60 s); a Retry-After header, if sent, is honoured up to 60 s.
+MAX_ATTEMPTS = 6
+BACKOFF_BASE = 2.0
+BACKOFF_CAP = 60.0
 _STOP_MAP = {"stop": "end_turn", "tool_calls": "tool_use", "length": "max_tokens"}
 
 
@@ -225,7 +230,7 @@ class OpenAICompatProvider:
     accepts_json_mode = True  # ... and json_mode likewise
 
     def __init__(self, base_url: str, api_key: str | None = None, *, timeout: float = 120.0,
-                 send_seed: bool = True, send_json_mode: bool = True, max_attempts: int = 4,
+                 send_seed: bool = True, send_json_mode: bool = True, max_attempts: int = MAX_ATTEMPTS,
                  http_post: HttpPost | None = None,
                  sleep: Callable[[float], None] = time.sleep,
                  rng: Callable[[], float] = random.random):
@@ -252,7 +257,7 @@ class OpenAICompatProvider:
                 return min(max(float(ra), 0.0), 60.0)
         except ValueError:
             pass
-        base = min(1.0 * 2 ** attempt, 30.0)
+        base = min(BACKOFF_BASE * 2 ** attempt, BACKOFF_CAP)
         return base * (1 + 0.25 * self._rng())
 
     def create(self, *, model, system, messages, tools, max_tokens, temperature, top_p, seed=None,

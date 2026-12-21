@@ -8,10 +8,17 @@ PROBE CATALOG: {{probe_catalog}}
 ENTITY INVENTORY: {{inventory}}
 BUDGET REMAINING: {{budget}}
 
-TASK A - UPDATE. For each hypothesis, say which new evidence matches or contradicts
-its predictions (with quotes) and give a new posterior. not_observable evidence
-does not move posteriors; record it as a gap instead. An update with no refs is
-discarded.
+TASK A - UPDATE. Say which new evidence matches or contradicts a hypothesis's
+predictions and give its new posterior. not_observable evidence does not move
+posteriors; record it as a gap instead.
+EVERY posterior update must include at least one ref to EXISTING evidence: an evidence_id
+that appears in the ledger or in the new evidence above, with a quote copied verbatim from
+that evidence (under 200 characters). An update without refs, or citing an id that does not
+exist, is discarded. Only list a hypothesis in "updates" if you are changing its posterior AND
+can cite evidence for the change; leave the others out.
+Valid update example (invented ids and text):
+  {"hypothesis_id": "H-2", "posterior": 0.15,
+   "refs": [{"evidence_id": "E-0003", "quote": "\"status\": \"success\"", "stance": "contradicts"}]}
 
 TASK B - NEXT ACTION. Choose 1-3 probes, or STOP.
 - Pick probes whose outcomes DIFFER across the top hypotheses. A probe every

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-platform task runner: python run.py {setup|test|demo|bench}.
+"""Cross-platform task runner: python run.py {setup|test|demo|bench|usage}.
 
 Stdlib only, so it works in Windows PowerShell, cmd, bash and macOS/Linux alike.
 The Makefile is a thin wrapper around this file.
@@ -54,7 +54,12 @@ def cmd_bench(rest: list[str]) -> int:
     return _bench_cli("bench", rest)
 
 
-COMMANDS = {"setup": cmd_setup, "test": cmd_test, "demo": cmd_demo, "bench": cmd_bench}
+def cmd_usage(rest: list[str]) -> int:
+    """Regenerate docs/usage_declaration.md from traces/usage.jsonl and config/models.yaml."""
+    return run(python_exe(), "scripts/usage_declaration.py", *rest)
+
+
+COMMANDS = {"setup": cmd_setup, "test": cmd_test, "demo": cmd_demo, "bench": cmd_bench, "usage": cmd_usage}
 
 
 def main(argv: list[str]) -> int:
