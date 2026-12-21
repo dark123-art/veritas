@@ -6,6 +6,7 @@ from veritas.tools.readonly import (
     ReadOnlyViolation,
     assert_read_only,
     find_write_verbs,
+    is_write_op_name,
 )
 
 
@@ -123,6 +124,21 @@ def test_cannot_allowlist_write_like_ops(op):
         class Bad(Tool):
             name = "bad"
             allowed_ops = frozenset({"query", op})
+
+
+@pytest.mark.parametrize("op", ["show", "inspect", "describe", "list_tables"])
+def test_harmless_op_names_pass_deny_check(op):
+    assert not is_write_op_name(op)
+    assert_read_only(op, {})
+
+
+@pytest.mark.parametrize(
+    "op", ["deleteRow", "delete_row", "DROP", "dropTable", "git push", "update-item", "rm"]
+)
+def test_write_op_names_rejected_by_token(op):
+    assert is_write_op_name(op)
+    with pytest.raises(ReadOnlyViolation, match="write verb"):
+        assert_read_only(op, {})
 
 
 def test_tool_requires_name_and_ops():

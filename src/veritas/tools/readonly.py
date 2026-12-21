@@ -98,13 +98,20 @@ _WS = re.compile(r"\s+")
 
 # Operation names that are write-ish by construction. Checked when a Tool subclass is defined
 # and when an op is invoked, so a write op can neither be allow-listed nor called.
-_WRITE_OP_PREFIX = re.compile(
-    r"^(?:insert|update|upsert|delete|drop|alter|create|write|put|post|patch|set|apply|exec|execute|run|"
-    r"remove|rm|push|truncate|grant|revoke|kill|restart|start|stop|deploy|import|load|upload|copy|move|"
-    r"merge|commit|reset|rollback|cancel|trigger|enable|disable|replace|edit|scale|attach|detach|call|"
-    r"request|raw|send|publish|submit|add|clear|purge|git|kubectl|gcloud|gsutil|bq|shell|sh|bash)(?:$|[._\-]|[A-Z0-9])",
-    re.IGNORECASE,
+_WRITE_OP_TOKENS = frozenset(
+    "insert update upsert delete drop alter create write put post patch set apply exec execute run "
+    "remove rm push truncate grant revoke kill restart start stop deploy import load upload copy move "
+    "merge commit reset rollback cancel trigger enable disable replace edit scale attach detach call "
+    "request raw send publish submit add clear purge git kubectl gcloud gsutil bq shell sh bash".split()
 )
+
+# Words inside a name: acronym runs (DROP), Capitalised/lowercase words, digit runs.
+_OP_WORD = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|[0-9]+")
+
+
+def tokenize_op(op: str) -> list[str]:
+    """Split an op name into lowercase words on non-alphanumerics, ``_``, ``-`` and camelCase."""
+    return [w.lower() for w in _OP_WORD.findall(op)]
 
 
 def normalize(text: str) -> str:
@@ -128,7 +135,7 @@ def find_write_verbs(text: str) -> list[str]:
 
 
 def is_write_op_name(op: str) -> bool:
-    return bool(_WRITE_OP_PREFIX.match(op))
+    return any(tok in _WRITE_OP_TOKENS for tok in tokenize_op(op))
 
 
 def _walk_strings(value: Any) -> Iterable[str]:
