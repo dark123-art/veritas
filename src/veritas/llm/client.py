@@ -1,13 +1,15 @@
-"""Single gateway for LLM calls (Anthropic only).
+"""Single gateway for LLM calls (Anthropic, or any OpenAI-compatible chat-completions endpoint).
 
-* provider / model / sampling come from config/models.yaml; env vars may override
-  (``VERITAS_LLM_PROVIDER``, ``VERITAS_MODEL_<ROLE>``). The effective model is always traced.
+* provider / model / sampling come from config/models.yaml, per role (``provider: anthropic`` or
+  ``openai_compatible`` with ``base_url`` + ``api_key_env``); env vars may override
+  (``VERITAS_LLM_PROVIDER`` = the default provider, ``VERITAS_MODEL_<ROLE>``). The effective model is always traced.
 * Every prompt is masked (secrets/PII) before it can reach a provider or a recording.
 * Every call, including cache hits and failures, appends one line to ``traces/usage.jsonl``.
 * Modes (``VERITAS_LLM_MODE`` or ``mode=``): ``replay`` (default, cache only, a miss is an error,
   the network is never touched), ``record`` (cache hit else live call, then store), ``live``
   (always live, nothing stored).
-* The API key comes from ``ANTHROPIC_API_KEY`` or a ``.env`` file and is never logged or repr'd.
+* API keys come from the process env or a ``.env`` file (``ANTHROPIC_API_KEY``, or the role's
+  ``api_key_env``) and are never logged or repr'd. Loopback endpoints (local Ollama) need no key.
   The Anthropic API has no sampling-seed parameter: the seed is recorded in the trace and the
   cache key but cannot change provider-side sampling; replay is what makes runs deterministic.
 """
@@ -16,13 +18,17 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import random
 import time
+import urllib.error
+import urllib.request
+from urllib.parse import urlsplit
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 
-from veritas.core.config import ModelsConfig, load_config
+from veritas.core.config import PROVIDERS, ModelsConfig, is_local_url, load_config
 from veritas.firewall.redact import Masker
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -80,7 +86,8 @@ class LLMResponse:
 
 class Provider(Protocol):
     def create(self, *, model: str, system: str, messages: list[dict], tools: list[dict] | None,
-               max_tokens: int, temperature: float, top_p: float) -> dict[str, Any]:
+               max_tokens: int, temperature: float, top_p: float,
+               seed: int | None = None) -> dict[str, Any]:
         """Return {text, tool_calls:[{id,name,input}], input_tokens, output_tokens, stop_reason}."""
 
 
@@ -131,7 +138,7 @@ class AnthropicProvider:
             self._client = anthropic.Anthropic(api_key=self._api_key, timeout=self._timeout)
         return self._client
 
-    def create(self, *, model, system, messages, tools, max_tokens, temperature, top_p):
+    def create(self, *, model, system, messages, tools, max_tokens, temperature, top_p, seed=None):
         kw: dict[str, Any] = dict(model=model, messages=messages, max_tokens=max_tokens,
                                   temperature=temperature)
         if system:
@@ -153,6 +160,153 @@ class AnthropicProvider:
         return {"text": "".join(text), "tool_calls": calls,
                 "input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
                 "stop_reason": resp.stop_reason}
+
+
+# ------------------------------------------------- OpenAI-compatible chat completions
+HttpPost = Callable[[str, dict, bytes, float], "tuple[int, dict, bytes]"]
+RETRY_STATUS = (429, 502, 503, 504)
+_STOP_MAP = {"stop": "end_turn", "tool_calls": "tool_use", "length": "max_tokens"}
+
+
+def urllib_post(url: str, headers: dict, body: bytes, timeout: float) -> tuple[int, dict, bytes]:
+    """Default HTTP layer: returns (status, lower-cased headers, body) for any HTTP status."""
+    req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 (scheme validated in config)
+            return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, {k.lower(): v for k, v in e.headers.items()}, e.read()
+
+
+def _text_of(content: Any) -> str:
+    if isinstance(content, str):
+        return content
+    return "".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+
+
+def to_openai_messages(system: str, messages: list[dict]) -> list[dict]:
+    """Convert Anthropic-style messages (text / tool_use / tool_result blocks) to chat-completions."""
+    out: list[dict] = [{"role": "system", "content": system}] if system else []
+    for m in messages:
+        c = m["content"]
+        if isinstance(c, str):
+            out.append({"role": m["role"], "content": c})
+            continue
+        if m["role"] == "assistant":
+            calls = [{"id": b["id"], "type": "function",
+                      "function": {"name": b["name"], "arguments": json.dumps(b.get("input", {}))}}
+                     for b in c if isinstance(b, dict) and b.get("type") == "tool_use"]
+            msg: dict[str, Any] = {"role": "assistant", "content": _text_of(c) or None}
+            if calls:
+                msg["tool_calls"] = calls
+            out.append(msg)
+            continue
+        for b in c:  # user turn: tool results become role=tool messages, in order
+            if isinstance(b, dict) and b.get("type") == "tool_result":
+                out.append({"role": "tool", "tool_call_id": b["tool_use_id"],
+                            "content": _text_of(b.get("content", ""))})
+        text = _text_of(c)
+        if text:
+            out.append({"role": "user", "content": text})
+    return out
+
+
+def to_openai_tools(tools: list[dict]) -> list[dict]:
+    return [t if t.get("type") == "function" else
+            {"type": "function", "function": {"name": t["name"], "description": t.get("description", ""),
+                                              "parameters": t.get("input_schema", {"type": "object"})}}
+            for t in tools]
+
+
+class OpenAICompatProvider:
+    """POST {base_url}/chat/completions. Works with Groq, OpenRouter, Gemini's compat endpoint, Ollama."""
+
+    accepts_seed = True  # the client passes the role seed only to providers that opt in
+
+    def __init__(self, base_url: str, api_key: str | None = None, *, timeout: float = 120.0,
+                 send_seed: bool = True, max_attempts: int = 4, http_post: HttpPost | None = None,
+                 sleep: Callable[[float], None] = time.sleep,
+                 rng: Callable[[], float] = random.random):
+        self._url = base_url.rstrip("/") + "/chat/completions"
+        self._api_key = api_key or None
+        self._timeout = timeout
+        self._send_seed = send_seed
+        self._max_attempts = max(1, max_attempts)
+        self._post = http_post or urllib_post
+        self._sleep = sleep
+        self._rng = rng
+
+    def __repr__(self) -> str:
+        return f"OpenAICompatProvider(url={self._url!r}, api_key={'<hidden>' if self._api_key else None})"
+
+    def _scrub(self, text: str) -> str:
+        return text.replace(self._api_key, "<redacted>") if self._api_key else text
+
+    def _delay(self, attempt: int, headers: dict) -> float:
+        ra = headers.get("retry-after")
+        try:
+            if ra is not None:
+                return min(max(float(ra), 0.0), 60.0)
+        except ValueError:
+            pass
+        base = min(1.0 * 2 ** attempt, 30.0)
+        return base * (1 + 0.25 * self._rng())
+
+    def create(self, *, model, system, messages, tools, max_tokens, temperature, top_p, seed=None):
+        payload: dict[str, Any] = {"model": model, "messages": to_openai_messages(system, messages),
+                                   "max_tokens": max_tokens, "temperature": temperature}
+        if tools:
+            payload["tools"] = to_openai_tools(tools)
+        if top_p < 1.0:
+            payload["top_p"] = top_p
+        if self._send_seed and seed is not None:
+            payload["seed"] = seed
+        body = json.dumps(payload).encode("utf-8")
+        headers = {"Content-Type": "application/json", "Accept": "application/json"}
+        if self._api_key:
+            headers["Authorization"] = f"Bearer {self._api_key}"
+        status, rh, data = 0, {}, b""
+        for attempt in range(self._max_attempts):
+            try:
+                status, rh, data = self._post(self._url, headers, body, self._timeout)
+            except OSError as e:  # connection reset / timeout / DNS: treat as transient
+                status, rh, data = 0, {}, self._scrub(type(e).__name__).encode()
+            if status == 200:
+                break
+            if (status in RETRY_STATUS or status == 0) and attempt + 1 < self._max_attempts:
+                self._sleep(self._delay(attempt, rh))
+                continue
+            break
+        if status != 200:
+            raise LLMError(f"HTTP {status or 'connection error'} from {urlsplit(self._url).netloc}: "
+                           f"{self._scrub(self._error_message(data))}")
+        return self._parse(data)
+
+    @staticmethod
+    def _error_message(data: bytes) -> str:
+        try:
+            e = json.loads(data).get("error")
+            msg = e.get("message") if isinstance(e, dict) else e
+        except (ValueError, AttributeError):
+            msg = None
+        return str(msg if msg else data.decode("utf-8", "replace"))[:200]
+
+    def _parse(self, data: bytes) -> dict[str, Any]:
+        try:
+            d = json.loads(data)
+            choice = d["choices"][0]
+            msg = choice["message"]
+            calls = [{"id": c["id"], "name": c["function"]["name"],
+                      "input": json.loads(c["function"].get("arguments") or "{}")}
+                     for c in msg.get("tool_calls") or []]
+            u = d.get("usage") or {}
+            fr = choice.get("finish_reason")
+            return {"text": msg.get("content") or "", "tool_calls": calls,
+                    "input_tokens": int(u.get("prompt_tokens") or 0),
+                    "output_tokens": int(u.get("completion_tokens") or 0),
+                    "stop_reason": _STOP_MAP.get(fr, fr)}
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
+            raise LLMError(f"malformed chat-completions response ({type(e).__name__})") from None
 
 
 _CACHE_MASKER = Masker(b"veritas-replay-cache-v1")
@@ -177,15 +331,18 @@ class LLMClient:
         cache_dir: Path | str | None = None,
         masker: Masker | None = None,
         dotenv_path: Path | None = None,
+        http_post: HttpPost | None = None,
     ):
         self.config = config or load_config()
         self.mode = (mode or os.environ.get("VERITAS_LLM_MODE") or "replay").lower()
         if self.mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}, got {self.mode!r}")
         self.provider_name = (os.environ.get("VERITAS_LLM_PROVIDER") or self.config.provider).lower()
-        if self.provider_name != "anthropic":
-            raise ValueError(f"unsupported provider {self.provider_name!r}; only 'anthropic'")
-        self._provider = provider
+        if self.provider_name not in PROVIDERS:
+            raise ValueError(f"unsupported provider {self.provider_name!r}; one of {PROVIDERS}")
+        self._provider = provider  # injected (tests): used for every role
+        self._providers: dict[tuple, Provider] = {}
+        self._http_post = http_post
         self._dotenv = dotenv_path
         self.trace_path = Path(trace_path) if trace_path else DEFAULT_TRACE_PATH
         self.cache_dir = Path(cache_dir) if cache_dir else DEFAULT_CACHE_DIR
@@ -199,17 +356,38 @@ class LLMClient:
         model = os.environ.get(f"VERITAS_MODEL_{role.upper()}") or r.model
         if any(c.isspace() for c in model) or "latest" in model.lower():
             raise ValueError("model id must be a pinned string")
-        return {"model": model, "temperature": r.temperature, "top_p": r.top_p, "seed": r.seed}
+        provider = r.provider or self.provider_name
+        if provider not in PROVIDERS:
+            raise ValueError(f"unsupported provider {provider!r}; one of {PROVIDERS}")
+        if provider == "openai_compatible" and not r.base_url:
+            raise ValueError(f"role {role!r}: openai_compatible requires base_url in models.yaml")
+        return {"model": model, "temperature": r.temperature, "top_p": r.top_p, "seed": r.seed,
+                "provider": provider, "base_url": r.base_url if provider == "openai_compatible" else None,
+                "api_key_env": r.api_key_env, "send_seed": r.send_seed}
 
-    def _live_provider(self, model: str) -> Provider:
+    def _live_provider(self, s: dict[str, Any]) -> Provider:
+        model = s["model"]
         if "PLACEHOLDER" in model.upper():
             raise LLMError(f"model {model!r} is a placeholder; pin a real model id in config/models.yaml")
-        if self._provider is None:
+        if self._provider is not None:
+            return self._provider
+        ident = (s["provider"], s["base_url"], s["api_key_env"], s["send_seed"])
+        if ident in self._providers:
+            return self._providers[ident]
+        if s["provider"] == "openai_compatible":
+            env = s["api_key_env"]
+            key = get_env(env, self._dotenv) if env else None
+            if not key and not is_local_url(s["base_url"]):
+                raise MissingApiKey(f"{env or 'api_key_env'} not set in environment or .env")
+            p: Provider = OpenAICompatProvider(s["base_url"], key, send_seed=s["send_seed"],
+                                               http_post=self._http_post)
+        else:
             key = get_env("ANTHROPIC_API_KEY", self._dotenv)
             if not key:
                 raise MissingApiKey("ANTHROPIC_API_KEY not set in environment or .env")
-            self._provider = AnthropicProvider(key)
-        return self._provider
+            p = AnthropicProvider(key)
+        self._providers[ident] = p
+        return p
 
     # -- main entry
     def complete(self, role: str, *, system: str = "", messages: list[dict],
@@ -221,8 +399,12 @@ class LLMClient:
         # send-time masker uses a fresh per-run key. Only the hash is kept, never this copy.
         prompt_hash = _sha({"system": _CACHE_MASKER.mask_text(system),
                             "messages": _CACHE_MASKER.mask_obj(messages), "tools": tools or []})
-        cache_key = _sha({"prompt": prompt_hash, "model": s["model"], "max_tokens": max_tokens,
-                          "temperature": s["temperature"], "top_p": s["top_p"], "seed": s["seed"]})
+        ck = {"prompt": prompt_hash, "model": s["model"], "max_tokens": max_tokens,
+              "temperature": s["temperature"], "top_p": s["top_p"], "seed": s["seed"]}
+        if s["provider"] != "anthropic":  # anthropic keys stay unchanged so old recordings remain valid
+            ck["provider"] = s["provider"]
+            ck["host"] = urlsplit(s["base_url"] or "").netloc
+        cache_key = _sha(ck)
         t0 = time.perf_counter()
         resp: LLMResponse | None = None
         err: BaseException | None = None
@@ -242,9 +424,11 @@ class LLMClient:
         if self.mode == "replay":
             raise ReplayMiss(f"no recording for request {cache_key[:12]} (prompt {prompt_hash[:12]}); "
                              f"record it with VERITAS_LLM_MODE=record")
-        provider = self._live_provider(s["model"])
+        provider = self._live_provider(s)
+        extra = {"seed": s["seed"]} if getattr(provider, "accepts_seed", False) else {}
         raw = provider.create(model=s["model"], system=system, messages=messages, tools=tools,
-                              max_tokens=max_tokens, temperature=s["temperature"], top_p=s["top_p"])
+                              max_tokens=max_tokens, temperature=s["temperature"], top_p=s["top_p"],
+                              **extra)
         resp = LLMResponse(
             text=raw["text"], tool_calls=[ToolCall(**t) for t in raw["tool_calls"]],
             input_tokens=int(raw["input_tokens"]), output_tokens=int(raw["output_tokens"]),
@@ -261,7 +445,7 @@ class LLMClient:
     def _trace(self, role, s, prompt_hash, cache_key, resp, err, latency_ms) -> None:
         rec = {
             "ts": datetime.now(timezone.utc).isoformat(),
-            "role": role, "provider": self.provider_name, "model": s["model"], "mode": self.mode,
+            "role": role, "provider": s["provider"], "model": s["model"], "mode": self.mode,
             "prompt_hash": prompt_hash, "cache_key": cache_key, "seed": s["seed"],
             "temperature": s["temperature"], "top_p": s["top_p"],
             "input_tokens": resp.input_tokens if resp else 0,

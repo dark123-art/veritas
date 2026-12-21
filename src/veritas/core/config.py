@@ -2,18 +2,28 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 REQUIRED_ROLES = ("triage", "hypothesis", "step_selector", "diagnoser", "verifier")
+PROVIDERS = ("anthropic", "openai_compatible")
+_ENV_NAME = re.compile(r"^[A-Z_][A-Z0-9_]{0,63}$")
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[3] / "config" / "models.yaml"
 
 
 class ConfigError(ValueError):
     """Raised when models.yaml is missing, malformed or invalid."""
+
+
+def is_local_url(url: str) -> bool:
+    """True for loopback hosts only (no API key required there, e.g. a local Ollama server)."""
+    host = (urlsplit(url).hostname or "").lower()
+    return host in ("localhost", "127.0.0.1", "::1") or host.endswith(".localhost")
 
 
 class RoleConfig(BaseModel):
@@ -23,6 +33,30 @@ class RoleConfig(BaseModel):
     temperature: float = Field(ge=0, le=2)
     top_p: float = Field(gt=0, le=1)
     seed: int
+    # Per-role provider selection. None -> the top-level `provider` default.
+    provider: Literal["anthropic", "openai_compatible"] | None = None
+    base_url: str | None = None      # openai_compatible only, e.g. https://api.groq.com/openai/v1
+    api_key_env: str | None = None   # NAME of the env var holding the key (never the key itself)
+    send_seed: bool = True           # openai_compatible only: set false if the endpoint rejects `seed`
+
+    @field_validator("api_key_env")
+    @classmethod
+    def _env_name(cls, v: str | None) -> str | None:
+        if v is not None and not _ENV_NAME.match(v):
+            raise ValueError("api_key_env must be an UPPER_CASE environment variable NAME, not a key")
+        return v
+
+    @field_validator("base_url")
+    @classmethod
+    def _url(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
+        u = urlsplit(v)
+        if u.scheme not in ("http", "https") or not u.hostname:
+            raise ValueError("base_url must be an http(s) URL")
+        if u.username or u.password or u.query or u.fragment:
+            raise ValueError("base_url must not contain credentials, a query string or a fragment")
+        return v.rstrip("/")
 
     @field_validator("model")
     @classmethod
@@ -38,13 +72,22 @@ class ModelsConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     version: int
-    provider: Literal["anthropic"] = "anthropic"  # only Anthropic is supported
+    provider: Literal["anthropic", "openai_compatible"] = "anthropic"  # default for roles
     calibration_version: str
     roles: dict[str, RoleConfig]
     config_sha256: str = ""  # filled by load_config; not part of the YAML
 
     @model_validator(mode="after")
     def _all_roles(self):
+        for name, r in self.roles.items():
+            eff = r.provider or self.provider
+            if eff == "openai_compatible":
+                if not r.base_url:
+                    raise ValueError(f"role {name!r}: openai_compatible requires base_url")
+                if not r.api_key_env and not is_local_url(r.base_url):
+                    raise ValueError(f"role {name!r}: api_key_env is required for non-local base_url")
+            elif r.base_url or r.api_key_env:
+                raise ValueError(f"role {name!r}: base_url/api_key_env only apply to openai_compatible")
         missing = [r for r in REQUIRED_ROLES if r not in self.roles]
         if missing:
             raise ValueError(f"missing roles in models.yaml: {missing}")

@@ -1,7 +1,33 @@
 # The ONLY place model IDs are configured. Pin exact strings; never "latest".
 # Placeholders below must be replaced with real pinned model IDs before live use.
 version: 1
-provider: anthropic   # only "anthropic" is supported; env VERITAS_LLM_PROVIDER may restate it
+# Default provider for roles that do not set their own. env VERITAS_LLM_PROVIDER overrides this default.
+#   anthropic          Anthropic Messages API. Key: ANTHROPIC_API_KEY (env or .env).
+#   openai_compatible  Any OpenAI-style POST {base_url}/chat/completions endpoint (stdlib HTTP, no SDK).
+provider: anthropic
+#
+# Any role may override per role. For openai_compatible a role needs:
+#   provider: openai_compatible
+#   base_url: <endpoint root, WITHOUT /chat/completions; no credentials/query in the URL>
+#   api_key_env: <NAME of the env var (or .env entry) holding the key; NEVER the key itself>
+#   send_seed: false   # optional (default true); set false if the endpoint rejects `seed`
+# api_key_env may be omitted ONLY for loopback base_urls (localhost, 127.0.0.1, ::1).
+# Keys are never logged, traced or recorded. Model ids stay pinned strings (no "latest").
+# Examples (replace model ids with real pinned ones):
+#   Groq:        base_url: https://api.groq.com/openai/v1                           api_key_env: GROQ_API_KEY
+#   OpenRouter:  base_url: https://openrouter.ai/api/v1                             api_key_env: OPENROUTER_API_KEY
+#   Gemini:      base_url: https://generativelanguage.googleapis.com/v1beta/openai  api_key_env: GEMINI_API_KEY
+#                (if it rejects `seed`, add send_seed: false)
+#   Ollama:      base_url: http://localhost:11434/v1   (no api_key_env needed)
+# Example role:
+#   diagnoser:
+#     provider: openai_compatible
+#     base_url: https://api.groq.com/openai/v1
+#     api_key_env: GROQ_API_KEY
+#     model: "<pinned-model-id>"
+#     temperature: 0.0
+#     top_p: 1.0
+#     seed: 4
 calibration_version: "uncalibrated-0"
 roles:
   triage:
