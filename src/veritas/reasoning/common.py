@@ -1,0 +1,112 @@
+"""Shared plumbing for the reasoning roles: prompt rendering, evidence blocks, JSON calls with repair."""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Callable, TypeVar
+
+from pydantic import BaseModel, ValidationError
+
+from ..core.budget import Budget
+from ..firewall.envelope import wrap
+from ..llm.client import LLMClient
+from ..models import Evidence, FailureClass
+
+PROMPTS_DIR = Path(__file__).resolve().parents[3] / "prompts"
+_VAR = re.compile(r"\{\{(\w+)\}\}")
+T = TypeVar("T", bound=BaseModel)
+
+TAXONOMY = {
+    FailureClass.PIPELINE: "orchestration / job execution failure",
+    FailureClass.SCHEMA_CONTRACT: "schema or data-contract change between producer and consumer",
+    FailureClass.SQL_TRANSFORM: "defect or change in SQL / transform logic",
+    FailureClass.GCP_PLATFORM: "cloud platform degradation or misconfiguration",
+    FailureClass.AUTH_CONNECTIVITY: "authentication, permission or network connectivity failure",
+    FailureClass.INFRA_CONFIG: "infrastructure or configuration change",
+    FailureClass.API_DEPENDENCY: "external API, rate limit or dependency failure",
+    FailureClass.DATA_QUALITY: "upstream data quality or volume anomaly",
+    FailureClass.APP_CODE: "framework or application code defect",
+    FailureClass.UNKNOWN: "cause not determined from the evidence",
+}
+
+
+class LLMOutputError(RuntimeError):
+    """The model failed to produce a valid response even after the repair retry."""
+
+
+def template(name: str) -> str:
+    return (PROMPTS_DIR / f"{name}.md").read_text(encoding="utf-8")
+
+
+def render(text: str, **vars: object) -> str:
+    def sub(m: re.Match[str]) -> str:
+        k = m.group(1)
+        if k not in vars:
+            raise KeyError(f"prompt variable {k!r} not supplied")
+        v = vars[k]
+        return v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, default=str, sort_keys=True)
+    return _VAR.sub(sub, text)
+
+
+def system_prompt(role: str) -> str:
+    tax = "\n".join(f"- {c.value}: {d}" for c, d in TAXONOMY.items())
+    return render(template("shared_preamble"), role=role, taxonomy=tax)
+
+
+def evidence_block(ev: Evidence) -> str:
+    """Evidence as an <untrusted_data> envelope (content is already masked in the store)."""
+    window = f"{ev.window_start.isoformat()}/{ev.window_end.isoformat()}" if ev.window_start and ev.window_end else ""
+    return wrap(ev.content, ev.probe, author_asserted=ev.author_asserted, evidence_id=ev.id,
+                injection_flags=ev.injection_flags,
+                extra_attrs={"kind": ev.kind.value, "observability": ev.observability.value,
+                             "window": window, "truncated": str(ev.truncated).lower()})
+
+
+def evidence_blocks(evs: list[Evidence]) -> str:
+    return "\n".join(evidence_block(e) for e in evs) or "(none)"
+
+
+def digest(ev: Evidence, width: int = 100) -> str:
+    first = next((l for l in ev.content.splitlines() if l.strip()), "")
+    return f"{ev.id} {ev.probe} [{ev.observability.value}] {first[:width]}"
+
+
+def parse_json(text: str) -> object:
+    t = text.strip()
+    t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t)
+    try:
+        return json.loads(t)
+    except json.JSONDecodeError:
+        i, j = t.find("{"), t.rfind("}")
+        if i >= 0 and j > i:
+            return json.loads(t[i:j + 1])
+        raise
+
+
+def call_json(client: LLMClient, role: str, user: str, schema: type[T], *, budget: Budget | None = None,
+              check: Callable[[T], list[str]] | None = None, prepare: Callable[[dict], dict] | None = None,
+              max_tokens: int = 4096) -> T:
+    """One call plus ONE repair retry on malformed JSON, schema errors or failed semantic checks."""
+    messages = [{"role": "user", "content": user}]
+    last = ""
+    for attempt in range(2):
+        resp = client.complete(role, system=system_prompt(role), messages=messages, max_tokens=max_tokens)
+        if budget is not None:
+            budget.charge_tokens(resp.input_tokens + resp.output_tokens)
+        problems: list[str]
+        try:
+            raw = parse_json(resp.text)
+            if not isinstance(raw, dict):
+                raise ValueError("top-level JSON must be an object")
+            obj = schema.model_validate(prepare(raw) if prepare else raw)
+            problems = check(obj) if check else []
+            if not problems:
+                return obj
+        except (ValueError, ValidationError) as e:
+            problems = [str(e)[:1500]]
+        last = "; ".join(problems)
+        messages = messages + [{"role": "assistant", "content": resp.text or "{}"},
+                               {"role": "user", "content": "Your reply was rejected:\n- " + "\n- ".join(problems)
+                                + "\nReturn the corrected JSON object only."}]
+    raise LLMOutputError(f"{role}: invalid response after repair retry: {last[:500]}")

@@ -1,1 +1,382 @@
-"""Deterministic state machine: triage -> hypotheses -> investigation loop -> diagnosis -> package."""
+"""Investigation orchestrator: a deterministic state machine with LLMs at the decision points.
+
+triage -> hypotheses -> [select probes -> run -> update posteriors]* -> diagnose -> verify -> calibrate
+
+Nothing here knows about any particular incident or failure class: probes, hypotheses and stop rules
+come from the registry, the LLM roles and the budget.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+from pydantic import ValidationError
+
+from ..firewall import Firewall
+from ..llm.client import LLMClient
+from ..models import (Claim, ClaimStatus, ClaimType, Diagnosis, EvidenceRef, FailureClass, Hypothesis, Observability,
+                      ProbeCall, Remediation, StepDecision, TriageResult, VerifierReport, WhyNot)
+from ..probes import REGISTRY, InvestigationContext, ProbeError, run_probe
+from ..reasoning import calibrator, diagnoser, hypotheses as hyp_mod, step_selector, triage as triage_mod, verifier
+from ..reasoning.common import LLMOutputError
+from ..reasoning.ingress import Signal, normalize_signal
+from ..tools.readonly import ReadOnlyTools
+from ..validator import validate_claims
+from .budget import Budget
+from .evidence_store import EvidenceStore
+
+TRACES_DIR = Path(__file__).resolve().parents[3] / "traces"
+BASELINE_PROBES = ("run_history", "lineage")  # generic context collected before triage
+DEFAULT_LOOKBACK = timedelta(hours=24)
+DEFAULT_LOOKAHEAD = timedelta(hours=1)
+MAX_STALLS = 2
+
+
+@dataclass
+class InvestigationResult:
+    run_id: str
+    diagnosis: Diagnosis
+    claims: list[Claim]
+    hypotheses: list[Hypothesis]
+    remediation: Remediation | None
+    triage: TriageResult | None
+    verifier: VerifierReport | None
+    evidence_ids: list[str]
+    trace_path: Path
+    stop_reason: str
+    status: str  # PENDING_APPROVAL | NO_ACTION_NEEDED (the human gate decides everything after)
+    budget_used: dict = field(default_factory=dict)
+
+
+class Tracer:
+    """Append-only JSONL reasoning trace, masked before it is written."""
+
+    def __init__(self, path: Path, fw: Firewall):
+        self.path, self.fw, self.n = path, fw, 0
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("", encoding="utf-8")
+
+    def emit(self, event: str, **data: Any) -> None:
+        self.n += 1
+        rec = self.fw.masker.mask_obj({"n": self.n, "ts": datetime.now(timezone.utc).isoformat(),
+                                       "event": event, **json.loads(json.dumps(data, default=str))})
+        with self.path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+
+class Orchestrator:
+    def __init__(self, client: LLMClient, tools: ReadOnlyTools, *, store: EvidenceStore | None = None,
+                 firewall: Firewall | None = None, budget: Budget | None = None, run_id: str = "run-1",
+                 traces_dir: Path | str | None = None, registry: dict | None = None):
+        self.client, self.tools = client, tools
+        self.store = store or EvidenceStore()
+        self.fw = firewall or Firewall()
+        self.budget = budget or Budget()
+        self.run_id = run_id
+        self.traces_dir = Path(traces_dir) if traces_dir else TRACES_DIR
+        self.registry = registry if registry is not None else REGISTRY
+        self.catalog = step_selector.probe_catalog(self.registry)
+        self.inventory: set[str] = set()
+        self.history: list[dict] = []  # executed probes: name, params, evidence ids
+        self._seen: set[str] = set()
+        self._probe_obs: dict[str, list[Observability]] = {}
+        self.onset: datetime
+        self.entity: str
+        self.tr: Tracer
+
+    # ------------------------------------------------------------------ probes
+    def _key(self, name: str, params: dict) -> str:
+        p = {k: v for k, v in params.items() if k != "run_id"}
+        return hashlib.sha256(json.dumps([name, p], sort_keys=True, default=str).encode()).hexdigest()
+
+    def run_probe_request(self, name: str, params: dict) -> dict:
+        """Guarded probe execution. Returns {'ok', 'evidence_ids' | 'reason'}; never raises."""
+        probe = self.registry.get(name)
+        if probe is None:
+            return {"ok": False, "reason": f"unknown probe {name!r}"}
+        p = dict(params or {})
+        p["run_id"] = self.run_id  # an LLM can never choose the run
+        p.setdefault("entity", self.entity)
+        p.setdefault("window_start", self.onset - DEFAULT_LOOKBACK)
+        p.setdefault("window_end", self.onset + DEFAULT_LOOKAHEAD)
+        try:
+            model = probe.Params(**p)
+        except (ValidationError, ValueError, TypeError) as e:
+            return {"ok": False, "reason": f"invalid params: {str(e)[:300]}"}
+        key = self._key(name, json.loads(model.model_dump_json()))
+        if key in self._seen:
+            return {"ok": False, "reason": "duplicate probe call (identical probe and params)"}
+        if self.budget.tools_left() <= 0:
+            return {"ok": False, "reason": "tool-call budget exhausted"}
+        ctx = InvestigationContext(self.run_id, self.entity, self.onset, frozenset(self.inventory))
+        try:
+            evs = run_probe(probe, model, self.tools, self.store, ctx)
+        except ProbeError as e:  # guard rejection (inventory, applicability): nothing ran
+            return {"ok": False, "reason": str(e)}
+        except Exception as e:  # adapter failure: it ran, so it counts, and it is never retried
+            self._seen.add(key)
+            self.budget.charge_tool()
+            return {"ok": False, "reason": f"probe failed: {type(e).__name__}: {str(e)[:200]}"}
+        self._seen.add(key)
+        self.budget.charge_tool()
+        for ev in evs:
+            self.inventory.update(ev.entities)
+            self._probe_obs.setdefault(name, []).append(ev.observability)
+        ids = [e.id for e in evs]
+        self.history.append({"probe": name, "params": json.loads(model.model_dump_json(exclude={"run_id"})),
+                             "evidence_ids": ids})
+        return {"ok": True, "evidence_ids": ids}
+
+    def _verifier_probes(self, reqs: list[ProbeCall]) -> list[str]:
+        out: list[str] = []
+        for r in reqs:
+            res = self.run_probe_request(r.probe, r.params)
+            self.tr.emit("verifier_probe", probe=r.probe, params=r.params, **res)
+            out += res.get("evidence_ids", [])
+        return out
+
+    # ------------------------------------------------------------------ main
+    def investigate(self, alert: dict, incident_id: str | None = None) -> InvestigationResult:
+        sig, draft = normalize_signal(alert, self.run_id, self.fw)
+        self.entity, self.onset = sig.entity, sig.onset
+        self.tr = Tracer(self.traces_dir / f"{incident_id or self.run_id}.jsonl", self.fw)
+        e0 = self.store.append(draft)
+        self.inventory.add(sig.entity)
+        self.tr.emit("run_start", run_id=self.run_id, signal_evidence=e0.id, flags=e0.injection_flags,
+                     budget=self.budget.remaining())
+        base_ids = [e0.id]
+        for name in BASELINE_PROBES:
+            if name in self.registry:
+                res = self.run_probe_request(name, {})
+                base_ids += res.get("evidence_ids", [])
+                self.tr.emit("baseline_probe", probe=name, **res)
+        baseline = [self.store.get(i) for i in base_ids]
+
+        try:
+            tri, notes = triage_mod.triage(self.client, sig.raw, baseline, self.store, self.run_id, self.budget)
+        except LLMOutputError as e:
+            return self._abstain_early(sig, f"triage failed: {e}", None)
+        self.tr.emit("triage", verdict=tri.verdict, severity=tri.severity, notes=notes,
+                     rationale=tri.rationale, injection_notes=tri.injection_notes)
+
+        if tri.verdict == "not_incident":
+            res = self._benign_path(sig, tri)
+            if res is not None:
+                return res
+        if tri.verdict == "uncertain":
+            self.budget = self.budget.scaled(0.5)
+
+        # ---- hypotheses
+        try:
+            hyps = hyp_mod.generate(self.client, tri, baseline, sorted(self.inventory), self.catalog, self.budget)
+        except LLMOutputError as e:
+            return self._abstain_early(sig, f"hypothesis generation failed: {e}", tri)
+        self.tr.emit("hypotheses", hypotheses=[(h.id, h.failure_class.value, round(h.posterior, 3)) for h in hyps])
+
+        # ---- investigation loop
+        hyps, missing, stop_reason = self._loop(hyps, base_ids)
+        evidence = self.store.list(self.run_id)
+
+        # ---- diagnose, verify (one re-diagnosis round on a refutation), calibrate
+        return self._conclude(sig, tri, hyps, evidence, missing, stop_reason)
+
+    # ------------------------------------------------------------------ loop
+    def _loop(self, hyps: list[Hypothesis], new_ids: list[str]) -> tuple[list[Hypothesis], list[str], str]:
+        missing: list[str] = []
+        seen_ids: set[str] = set()
+        stalls = 0
+        stop = "step budget exhausted"
+        while True:
+            why = self.budget.exhausted_reason()
+            if why:
+                stop = why
+                break
+            self.budget.steps += 1
+            new = [self.store.get(i) for i in new_ids]
+            ledger = [e for e in self.store.list(self.run_id) if e.id in seen_ids]
+            try:
+                dec = step_selector.select_step(self.client, hyps, ledger, new, self.history, self.catalog,
+                                                sorted(self.inventory), self.budget)
+            except LLMOutputError as e:
+                stop = f"step selector failed: {e}"
+                break
+            seen_ids.update(new_ids)
+            hyps, applied, rejected = hyp_mod.apply_updates(hyps, dec, self.store, self.run_id)
+            missing += [m for m in dec.missing_evidence if m not in missing]
+            ran, refused = [], []
+            new_ids = []
+            if dec.action == "probe":
+                for pc in dec.probes[:3]:
+                    res = self.run_probe_request(pc.probe, pc.params)
+                    (ran if res["ok"] else refused).append({"probe": pc.probe, "params": pc.params, **res})
+                    new_ids += res.get("evidence_ids", [])
+            self.tr.emit("step", step=self.budget.steps, action=dec.action, stop_reason=dec.stop_reason,
+                         updates_applied=applied, updates_rejected=rejected, probes_run=ran,
+                         probes_refused=refused, posteriors={h.id: round(h.posterior, 4) for h in hyps},
+                         injection_notes=dec.injection_notes, budget=self.budget.remaining())
+            if dec.action == "stop":
+                stop = dec.stop_reason or "planner stopped"
+                break
+            if not ran:
+                stalls += 1
+                if stalls >= MAX_STALLS:
+                    stop = "no new probe could be run (duplicates, refusals or budget)"
+                    break
+            else:
+                stalls = 0
+            if self.budget.tools_left() <= 0 and not new_ids:
+                stop = "tool-call budget exhausted"
+                break
+        return hyps, missing, stop
+
+    # ------------------------------------------------------------------ conclusion
+    def _conclude(self, sig: Signal, tri: TriageResult, hyps: list[Hypothesis], evidence, missing: list[str],
+                  stop_reason: str) -> InvestigationResult:
+        inv = frozenset(self.inventory)
+        sig_json, tri_json = sig.raw, tri.model_dump(mode="json")
+        feedback = ""
+        out = vrep = None
+        cleared: set[str] = set()
+        disputed = False
+        try:
+            for round_no in (1, 2):
+                out = diagnoser.diagnose(self.client, signal_json=sig_json, triage_json=tri_json, hyps=hyps,
+                                         evidence=self.store.list(self.run_id), store=self.store, run_id=self.run_id,
+                                         inventory=inv, budget=self.budget, feedback=feedback)
+                self.tr.emit("diagnosis", round=round_no, repaired=out.repaired, dropped=out.dropped,
+                             drop_reasons=out.drop_reasons, root=out.draft.root_cause_claim_id,
+                             root_invalid=out.root_invalid, claims=[(c.id, c.type.value, c.status.value)
+                                                                    for c in out.report.claims])
+                if out.draft.root_cause_claim_id is None:
+                    vrep = None
+                    break
+                vrep, cleared, vnotes = self._verify(out, hyps)
+                self.tr.emit("verifier", round=round_no, verdict=vrep.verdict if vrep else None,
+                             challenges=[(c.kind, c.severity, c.issue[:200]) for c in (vrep.challenges if vrep else [])],
+                             alternative=vrep.alternative_root_cause if vrep else None, injection_notes=vnotes)
+                if vrep is None or vrep.verdict != "refuted":
+                    break
+                if round_no == 1:
+                    feedback = json.dumps({"verdict": vrep.verdict, "alternative_root_cause": vrep.alternative_root_cause,
+                                           "challenges": [(c.kind, c.severity, c.issue) for c in vrep.challenges]})
+                else:
+                    disputed = True
+        except LLMOutputError as e:
+            return self._abstain_early(sig, f"diagnosis failed: {e}", tri, hyps, missing)
+        assert out is not None
+        return self._finish(sig, tri, hyps, out, vrep, cleared, disputed, missing, stop_reason)
+
+    def _verify(self, out: diagnoser.DiagnosisOutcome, hyps: list[Hypothesis]):
+        d = out.draft
+        sel = next((c.hypothesis_id for c in d.claims if c.id == d.root_cause_claim_id and c.hypothesis_id), None)
+        if sel is None and hyps:
+            same = [h for h in sorted(hyps, key=lambda h: -h.posterior) if h.failure_class is d.failure_class]
+            sel = (same or sorted(hyps, key=lambda h: -h.posterior))[0].id
+        try:
+            return verifier.verify(self.client, claims=out.report.claims, root=d.root_cause_claim_id,
+                                   chain=d.causal_chain, report=out.report, hyps=hyps, selected_hypothesis=sel,
+                                   evidence=self.store.list(self.run_id), store=self.store, run_id=self.run_id,
+                                   catalog=self.catalog, inventory=sorted(self.inventory), budget=self.budget,
+                                   run_probes=self._verifier_probes)
+        except LLMOutputError as e:
+            self.tr.emit("verifier_failed", error=str(e)[:300])
+            return None, set(), []
+
+    def _finish(self, sig, tri, hyps, out, vrep, cleared, disputed, missing, stop_reason) -> InvestigationResult:
+        d = out.draft
+        evid = {e.id: e for e in self.store.list(self.run_id)}
+        crit = self._critical_not_observable(hyps)
+        cal = calibrator.calibrate(draft=d, report=out.report, hyps=hyps, verifier=vrep, injection_cleared=cleared,
+                                   evidence=evid, onset=self.onset, root_invalid=out.root_invalid,
+                                   disputed=disputed, not_observable_probes=crit)
+        self.tr.emit("calibration", confidence=round(cal.confidence, 4), band=cal.band, raw=round(cal.raw, 4),
+                     features=cal.features, caps=cal.caps_applied, abstain=cal.abstain, reason=cal.abstain_reason)
+        ranked = sorted(hyps, key=lambda h: -h.posterior)
+        miss = list(dict.fromkeys([*d.missing_evidence, *missing, *cal.extra_missing,
+                                   *[w.evidence_needed for w in (vrep.why_not if vrep else []) if w.evidence_needed and not w.ruled_out]]))
+        if cal.band in ("low", "abstain") and not miss:
+            miss = ["no specific missing evidence was identified; confidence is limited by: " + ", ".join(cal.caps_applied or ["low score"])]
+        root = None if cal.abstain else d.root_cause_claim_id
+        alts = list(vrep.why_not) if vrep else list(d.alternatives)
+        diag = Diagnosis(
+            is_incident="yes" if tri.verdict != "not_incident" else "uncertain", severity=tri.severity,
+            failure_class=FailureClass.UNKNOWN if cal.abstain else d.failure_class,
+            root_cause_claim_id=root, causal_chain=[] if cal.abstain else d.causal_chain,
+            contributing_claim_ids=[c.id for c in out.report.claims if c.id != root and c.id not in d.causal_chain],
+            confidence=round(cal.confidence, 4), confidence_band=cal.band, confidence_features=cal.features,
+            caps_applied=cal.caps_applied, abstained=cal.abstain, abstention_reason=cal.abstain_reason,
+            missing_evidence=miss, ranked_hypotheses=[(h.id, round(h.posterior, 4)) for h in ranked],
+            alternatives=alts, verifier=vrep)
+        rem = self._restrict_remediation(d.remediation, cal.band)
+        self.tr.emit("run_end", status="PENDING_APPROVAL", stop_reason=stop_reason, band=cal.band,
+                     abstained=cal.abstain, competing=cal.competing, budget=self.budget.remaining())
+        return InvestigationResult(self.run_id, diag, out.report.claims, hyps, rem, tri, vrep,
+                                   [e.id for e in self.store.list(self.run_id)], self.tr.path, stop_reason,
+                                   "PENDING_APPROVAL", self.budget.remaining())
+
+    def _restrict_remediation(self, rem: Remediation | None, band: str):
+        if rem is None:
+            return None
+        allowed = calibrator.allowed_strategies(band)
+        if allowed is not None and rem.strategy not in allowed:
+            rem = rem.model_copy(update={"strategy": "investigate_further",
+                                         "alternatives_considered": [*rem.alternatives_considered,
+                                                                     f"strategy {rem.strategy!r} not allowed at confidence band {band}"]})
+        return rem
+
+    def _critical_not_observable(self, hyps: list[Hypothesis]) -> list[str]:
+        if not hyps:
+            return []
+        top = max(hyps, key=lambda h: h.posterior)
+        names = {p.probe for p in top.discriminating_probes}
+        return sorted(n for n in names if Observability.NOT_OBSERVABLE in self._probe_obs.get(n, []))
+
+    # ------------------------------------------------------------------ side paths
+    def _benign_path(self, sig: Signal, tri: TriageResult) -> InvestigationResult | None:
+        """not_incident only stands if the benign explanation validates AND the verifier upholds it."""
+        b = next(b for b in tri.benign_explanations if b.status == "plausible" and b.refs)
+        claim = Claim(id="C-001", type=ClaimType.OBSERVATION, text=b.explanation[:500], refs=b.refs)
+        rep = validate_claims([claim], self.store, self.run_id, inventory=frozenset(self.inventory))
+        if rep.status("C-001") is ClaimStatus.INVALID:
+            self.tr.emit("benign_rejected", errors=rep.errors())
+            return None
+        try:
+            vrep, _, _ = verifier.verify(self.client, claims=rep.claims, root=None, chain=["C-001"], report=rep,
+                                         hyps=[], selected_hypothesis=None, evidence=self.store.list(self.run_id),
+                                         store=self.store, run_id=self.run_id, catalog=self.catalog,
+                                         inventory=sorted(self.inventory), budget=self.budget, run_probes=None)
+        except LLMOutputError:
+            return None
+        self.tr.emit("benign_verified", verdict=vrep.verdict)
+        if vrep.verdict != "upheld":
+            return None  # missing a real incident costs more than an extra investigation
+        cv = 1.0 if rep.status("C-001") is ClaimStatus.VALID else 0.5
+        conf = (cv + 1.0) / 2
+        diag = Diagnosis(is_incident="no", severity="none", failure_class=FailureClass.UNKNOWN,
+                         root_cause_claim_id=None, confidence=conf, confidence_band=calibrator.band_of(conf),
+                         confidence_features={"citation_validity": cv, "verifier": 1.0}, abstained=False,
+                         missing_evidence=tri.missing_evidence, verifier=vrep)
+        self.tr.emit("run_end", status="NO_ACTION_NEEDED")
+        return InvestigationResult(self.run_id, diag, rep.claims, [], None, tri, vrep,
+                                   [e.id for e in self.store.list(self.run_id)], self.tr.path,
+                                   "benign explanation upheld", "NO_ACTION_NEEDED", self.budget.remaining())
+
+    def _abstain_early(self, sig: Signal, reason: str, tri: TriageResult | None, hyps: list[Hypothesis] | None = None,
+                       missing: list[str] | None = None) -> InvestigationResult:
+        """Package current state when a role cannot produce a valid answer: abstain, never guess."""
+        self.tr.emit("abstain_early", reason=reason)
+        ranked = sorted(hyps or [], key=lambda h: -h.posterior)
+        diag = Diagnosis(is_incident="yes", severity=tri.severity if tri else "none",
+                         failure_class=FailureClass.UNKNOWN, root_cause_claim_id=None, confidence=0.0,
+                         confidence_band="abstain", confidence_features={}, caps_applied=["abstain:role_failure"],
+                         abstained=True, abstention_reason=reason,
+                         missing_evidence=[*(missing or []), reason],
+                         ranked_hypotheses=[(h.id, round(h.posterior, 4)) for h in ranked])
+        self.tr.emit("run_end", status="PENDING_APPROVAL", abstained=True)
+        return InvestigationResult(self.run_id, diag, [], hyps or [], None, tri, None,
+                                   [e.id for e in self.store.list(self.run_id)], self.tr.path, reason,
+                                   "PENDING_APPROVAL", self.budget.remaining())

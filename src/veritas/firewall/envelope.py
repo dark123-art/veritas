@@ -26,6 +26,7 @@ def wrap(
     author_asserted: bool = False,
     evidence_id: str | None = None,
     injection_flags: Iterable[str] = (),
+    extra_attrs: dict[str, str] | None = None,
 ) -> str:
     """Wrap ``content`` in an envelope. ``author_asserted`` marks commits/tickets/comments, whose
     claims are the author's word and not an observation."""
@@ -33,6 +34,8 @@ def wrap(
     attrs = [f'source="{_attr(source)}"']
     if evidence_id:
         attrs.append(f'evidence_id="{_attr(evidence_id)}"')
+    for k, v in (extra_attrs or {}).items():
+        attrs.append(f'{k}="{_attr(v)}"')
     attrs.append(f'author_asserted="{str(bool(author_asserted)).lower()}"')
     if flags:
         attrs.append(f'injection_flags="{_attr(",".join(flags))}"')

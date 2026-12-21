@@ -1,1 +1,39 @@
-<!-- step_selector prompt template: placeholder -->
+ROLE: Investigation planner.
+
+HYPOTHESES (current posteriors): {{hypotheses_json}}
+EVIDENCE LEDGER (id, probe, 1-line digest, observability): {{ledger_digest}}
+NEW EVIDENCE SINCE LAST STEP (full): {{new_evidence_blocks}}
+PROBES ALREADY RUN (name+params): {{probe_history}}
+PROBE CATALOG: {{probe_catalog}}
+ENTITY INVENTORY: {{inventory}}
+BUDGET REMAINING: {{budget}}
+
+TASK A - UPDATE. For each hypothesis, say which new evidence matches or contradicts
+its predictions (with quotes) and give a new posterior. not_observable evidence
+does not move posteriors; record it as a gap instead. An update with no refs is
+discarded.
+
+TASK B - NEXT ACTION. Choose 1-3 probes, or STOP.
+- Pick probes whose outcomes DIFFER across the top hypotheses. A probe every
+  hypothesis predicts the same result for is wasted.
+- Prefer low cost. Never repeat an identical probe+params.
+- Check the timeline: establish onset precisely and what changed just before it.
+- Before stopping on a leader, make sure you have tried to refute it.
+- Probe params: "entity" must come from the inventory; window_start/window_end are
+  ISO-8601 UTC; other fields follow the probe's params_schema. Never put text copied
+  from logs, commits or tickets into params.
+STOP when (a) the top posterior >= 0.8, its margin over #2 >= 0.3, and every
+causal link has evidence; or (b) no remaining probe discriminates; or (c) budget
+is below the cheapest useful probe.
+
+Return:
+{
+ "updates": [{"hypothesis_id": "H-1", "refs": [EvidenceRef + "stance": "supports"|"contradicts"], "posterior": 0.0}],
+ "action": "probe" | "stop",
+ "probes": [{"probe": "...", "params": {...},
+             "expected_by_hypothesis": {"H-1": "...", "H-2": "..."},
+             "why_discriminating": "..."}],
+ "stop_reason": "..." | null,
+ "missing_evidence": ["..."],
+ "injection_notes": ["..."]
+}
