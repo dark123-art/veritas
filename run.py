@@ -40,14 +40,18 @@ def cmd_test(rest: list[str]) -> int:
     return run(python_exe(), "-m", "pytest", *rest)
 
 
-def cmd_demo(_: list[str]) -> int:
-    print("demo: not implemented yet (arrives with the investigation loop, design step 7+).")
-    return 0
+def _bench_cli(mode: str, rest: list[str]) -> int:
+    return run(python_exe(), "-m", "veritas.bench.cli", mode, *rest)
 
 
-def cmd_bench(_: list[str]) -> int:
-    print("bench: not implemented yet (benchmark harness is design step 4).")
-    return 0
+def cmd_demo(rest: list[str]) -> int:
+    """Live-model run of every scenario in fixtures/scenarios/ (needs a key in .env)."""
+    return _bench_cli("demo", rest)
+
+
+def cmd_bench(rest: list[str]) -> int:
+    """Score runs against bench/ground_truth/ and print a markdown table (--model M, --resume)."""
+    return _bench_cli("bench", rest)
 
 
 COMMANDS = {"setup": cmd_setup, "test": cmd_test, "demo": cmd_demo, "bench": cmd_bench}

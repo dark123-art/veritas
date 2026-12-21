@@ -44,5 +44,20 @@
  "planted_sensitive": [
   "hka32c4xxfhg",
   "exlurki.phoumb@example.com"
+ ],
+ "root_cause_entity": "ds_nyxtorzan_ewaq.lurphotor_dxxt",
+ "mechanism_keywords": [
+  [
+   "shard",
+   "partial",
+   "incomplete",
+   "batch"
+  ],
+  [
+   "upstream",
+   "source",
+   "deliver",
+   "receiv"
+  ]
  ]
 }

@@ -38,6 +38,8 @@ class RoleConfig(BaseModel):
     base_url: str | None = None      # openai_compatible only, e.g. https://api.groq.com/openai/v1
     api_key_env: str | None = None   # NAME of the env var holding the key (never the key itself)
     send_seed: bool = True           # openai_compatible only: set false if the endpoint rejects `seed`
+    send_json_mode: bool = True      # openai_compatible only: ask for response_format json_object on JSON roles;
+                                     # set false if the endpoint rejects `response_format`
 
     @field_validator("api_key_env")
     @classmethod

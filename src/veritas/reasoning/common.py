@@ -86,15 +86,21 @@ def parse_json(text: str) -> object:
 
 def call_json(client: LLMClient, role: str, user: str, schema: type[T], *, budget: Budget | None = None,
               check: Callable[[T], list[str]] | None = None, prepare: Callable[[dict], dict] | None = None,
+              describe: Callable[[ValidationError, object], list[str]] | None = None,
               max_tokens: int = 4096) -> T:
-    """One call plus ONE repair retry on malformed JSON, schema errors or failed semantic checks."""
+    """One call plus ONE repair retry on malformed JSON, schema errors or failed semantic checks.
+
+    ``describe`` turns a schema ValidationError into messages that name the offending item and the rule
+    (the repair retry quotes them back to the model). JSON mode is requested where the provider supports it."""
     messages = [{"role": "user", "content": user}]
     last = ""
     for attempt in range(2):
-        resp = client.complete(role, system=system_prompt(role), messages=messages, max_tokens=max_tokens)
+        resp = client.complete(role, system=system_prompt(role), messages=messages, max_tokens=max_tokens,
+                               json_mode=True)
         if budget is not None:
             budget.charge_tokens(resp.input_tokens + resp.output_tokens)
         problems: list[str]
+        raw: object = None
         try:
             raw = parse_json(resp.text)
             if not isinstance(raw, dict):
@@ -103,7 +109,9 @@ def call_json(client: LLMClient, role: str, user: str, schema: type[T], *, budge
             problems = check(obj) if check else []
             if not problems:
                 return obj
-        except (ValueError, ValidationError) as e:
+        except ValidationError as e:
+            problems = (describe(e, raw) if describe else []) or [str(e)[:1500]]
+        except ValueError as e:
             problems = [str(e)[:1500]]
         last = "; ".join(problems)
         messages = messages + [{"role": "assistant", "content": resp.text or "{}"},

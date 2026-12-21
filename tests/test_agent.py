@@ -30,7 +30,7 @@ def perm_steps(sc):
                 {"probe": "iam_change_events", "params": w}, {"probe": "error_cluster", "params": {**w, **base}}]}
         return {"updates": [
             {"hypothesis_id": "H-1", "posterior": 0.8, "refs": [ref(prompt, REMOVE)]},
-            *[{"hypothesis_id": f"H-{i}", "posterior": 0.05, "refs": [ref(prompt, DENIED, stance="contradicts")]}
+            *[{"hypothesis_id": f"H-{i}", "posterior": 0.05, "refs": [ref(prompt, DENIED, DENIED + " for sa-nyxex_qfht", stance="contradicts")]}
               for i in (2, 3, 4, 5)]],
             "action": "stop", "stop_reason": "leader explains every symptom"}
     return steps
@@ -40,7 +40,7 @@ def perm_diag(prompt, n, *, root_quote=None):
     c1 = {"id": "C-001", "type": "observation", "refs": [ref(prompt, REMOVE)],
           "text": "the dataEditor role was removed from sa-nyxex_qfht on datasets/ds_umbdre_sa7v at 2026-04-19T04:20:00Z"}
     c2 = {"id": "C-002", "type": "observation", "text": "25 errors: Permission bigquery.tables.updateData denied for sa-nyxex_qfht",
-          "refs": [ref(prompt, DENIED, '"count": 25, "first_seen": "2026-04-19T06:09:00Z"…Permission bigquery.tables.updateData denied for sa-nyxex_qfht')]}
+          "refs": [ref(prompt, DENIED, '"count": 25…"first_seen": "2026-04-19T06:09:00Z"…Permission bigquery.tables.updateData denied for sa-nyxex_qfht')]}
     c3 = {"id": "C-003", "type": "causal_link", "depends_on": ["C-001", "C-002"],
           "text": "the role removal preceded and explains the permission-denied errors",
           "refs": [ref(prompt, REMOVE), c2["refs"][0]]}
@@ -73,10 +73,10 @@ def test_happy_path_permissions(tmp_path):
     assert not d.abstained and d.root_cause_claim_id == "C-004"
     assert d.failure_class.value == sc.truth.failure_class
     assert d.confidence_band == "high" and d.caps_applied == []
-    assert d.verifier.verdict == "upheld" and len(d.verifier.why_not) == 4
+    assert d.verifier.verdict == "upheld" and len(d.verifier.why_not) == 5
     root = next(c for c in res.claims if c.id == "C-004")
     assert root.status.value == "valid"
-    assert res.remediation.executed_by_veritas is False
+    assert res.remediation is None  # remediation is Level 2; the Level 1 diagnoser does not produce it
     top = max(res.hypotheses, key=lambda h: h.posterior)
     assert top.id == "H-1" and top.posterior > 0.7
     # trace: one JSON line per step, written under traces/<incident>.jsonl

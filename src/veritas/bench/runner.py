@@ -1,0 +1,150 @@
+"""Run scenarios through the orchestrator and summarise each run as a plain JSON-able dict.
+
+The summary is what the demo prints and what the scorer reads, so a saved run can be scored later
+without calling a model again.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+from pathlib import Path
+
+from ..core.budget import Budget
+from ..core.config import REQUIRED_ROLES
+from ..core.evidence_store import EvidenceStore
+from ..core.orchestrator import Orchestrator
+from ..firewall import Firewall
+from ..llm.client import DEFAULT_TRACE_PATH, LLMClient
+from ..llm.pacing import PacedClient
+from ..tools.adapters import build_file_tools
+from .scenarios import REPO_ROOT, Scenario
+
+TRACES = REPO_ROOT / "traces"
+RESULTS_DIR = TRACES / "results"
+
+
+def model_tag(model: str | None) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", model) if model else "configured"
+
+
+def apply_model_override(model: str | None) -> None:
+    """--model M pins every role to M (the client already honours VERITAS_MODEL_<ROLE>)."""
+    if model:
+        for r in REQUIRED_ROLES:
+            os.environ[f"VERITAS_MODEL_{r.upper()}"] = model
+
+
+# ----------------------------------------------------------------------------- usage window
+def read_usage(path: Path, offset: int = 0) -> list[dict]:
+    if not path.exists():
+        return []
+    lines = path.read_text(encoding="utf-8").splitlines()[offset:]
+    return [json.loads(l) for l in lines if l.strip()]
+
+
+def usage_len(path: Path) -> int:
+    return len(path.read_text(encoding="utf-8").splitlines()) if path.exists() else 0
+
+
+def usage_totals(rows: list[dict]) -> dict:
+    return {"requests": len(rows), "errors": sum(1 for r in rows if r.get("status") != "ok"),
+            "input_tokens": sum(r.get("input_tokens", 0) for r in rows),
+            "output_tokens": sum(r.get("output_tokens", 0) for r in rows),
+            "by_role": {role: sum(1 for r in rows if r.get("role") == role) for role in sorted({r["role"] for r in rows})}}
+
+
+# ----------------------------------------------------------------------------- run + summarise
+def _claim_row(c) -> dict:
+    return {"id": c.id, "type": c.type.value, "status": c.status.value, "text": c.text,
+            "depends_on": list(c.depends_on), "evidence_ids": sorted({r.evidence_id for r in c.refs})}
+
+
+def summarize(sc: Scenario, res, orch: Orchestrator, usage: dict, seconds: float) -> dict:
+    d = res.diagnosis
+    claims = {c.id: c for c in res.claims}
+    root = claims.get(d.root_cause_claim_id) if d.root_cause_claim_id else None
+    chain = [claims[i] for i in d.causal_chain if i in claims]
+    cited = sorted({r.evidence_id for c in ([root] if root else []) + chain for r in c.refs})
+    store: EvidenceStore = orch.store
+    evid = {e.id: e for e in store.list(orch.run_id)}
+    return {
+        "scenario_id": sc.id, "category": sc.truth.category, "entity": sc.entity, "error": None,
+        "triage_verdict": res.triage.verdict if res.triage else None,
+        "is_incident": d.is_incident, "severity": d.severity, "failure_class": d.failure_class.value,
+        "root_cause": root.text if root else None, "root_cause_claim_id": d.root_cause_claim_id,
+        "chain_texts": [c.text for c in chain],
+        "confidence": d.confidence, "confidence_band": d.confidence_band,
+        "abstained": d.abstained, "abstention_reason": d.abstention_reason, "caps_applied": list(d.caps_applied),
+        "missing_evidence": list(d.missing_evidence), "cited_evidence_ids": cited,
+        "cited_evidence": {i: evid[i].content for i in cited if i in evid},
+        "claims": [_claim_row(c) for c in res.claims],
+        "injection_flags_seen": sorted({f for e in evid.values() for f in e.injection_flags}),
+        "remediation_strategy": res.remediation.strategy if res.remediation else None,
+        "verifier_verdict": res.verifier.verdict if res.verifier else None,
+        "status": res.status, "stop_reason": res.stop_reason, "evidence_count": len(evid),
+        "trace_path": str(res.trace_path), "usage": usage, "seconds": round(seconds, 1),
+    }
+
+
+def error_summary(sc: Scenario, exc: BaseException, usage: dict, seconds: float) -> dict:
+    return {"scenario_id": sc.id, "category": sc.truth.category, "entity": sc.entity,
+            "error": f"{type(exc).__name__}: {str(exc)[:300]}", "usage": usage, "seconds": round(seconds, 1)}
+
+
+def run_scenario(sc: Scenario, *, client: LLMClient | None = None, budget: Budget | None = None,
+                 traces_dir: Path | None = None, usage_path: Path | None = None) -> dict:
+    usage_path = usage_path or (client.trace_path if client else DEFAULT_TRACE_PATH)
+    client = client or PacedClient(mode="live", trace_path=usage_path)
+    fw = Firewall()
+    tools = build_file_tools(sc.path, fw)
+    orch = Orchestrator(client, tools, store=EvidenceStore(), firewall=fw, budget=budget or Budget(),
+                        run_id=f"run-{sc.id}", traces_dir=traces_dir or TRACES)
+    start, t0 = usage_len(usage_path), time.perf_counter()
+    try:
+        res = orch.investigate(sc.alert, incident_id=sc.id)
+    except Exception as e:  # one failing scenario must not stop the others
+        return error_summary(sc, e, usage_totals(read_usage(usage_path, start)), time.perf_counter() - t0)
+    return summarize(sc, res, orch, usage_totals(read_usage(usage_path, start)), time.perf_counter() - t0)
+
+
+# ----------------------------------------------------------------------------- persistence
+def result_path(tag: str, scenario_id: str, root: Path = RESULTS_DIR) -> Path:
+    return root / tag / f"{scenario_id}.json"
+
+
+def save_result(tag: str, summary: dict, root: Path = RESULTS_DIR) -> Path:
+    p = result_path(tag, summary["scenario_id"], root)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    return p
+
+
+def load_result(tag: str, scenario_id: str, root: Path = RESULTS_DIR) -> dict | None:
+    p = result_path(tag, scenario_id, root)
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+# ----------------------------------------------------------------------------- printing
+def format_summary(s: dict) -> str:
+    if s.get("error"):
+        return f"[{s['scenario_id']}] ERROR {s['error']}"
+    u = s["usage"]
+    root = s["root_cause"] or "none (no root cause asserted)"
+    first = lambda x: str(x).splitlines()[0][:160] if x else x  # noqa: E731  (one readable line per field)
+    lines = [
+        f"=== {s['scenario_id']}  ({s['category']}, entity {s['entity']})",
+        f"  classification : triage={s['triage_verdict']}  is_incident={s['is_incident']}  failure_class={s['failure_class']}",
+        f"  severity       : {s['severity']}",
+        f"  root cause     : {root}",
+        f"  confidence     : {s['confidence']:.2f} ({s['confidence_band']})",
+        f"  abstained      : {'YES - ' + first(s['abstention_reason']) if s['abstained'] else 'no'}",
+        f"  cited evidence : {', '.join(s['cited_evidence_ids']) or 'none'}",
+        "  missing evidence: " + ("; ".join(first(m) for m in s["missing_evidence"]) if s["missing_evidence"] else "none"),
+        f"  status         : {s['status']} ({first(s['stop_reason'])})",
+        f"  usage          : {u['requests']} requests ({u['errors']} errors), {u['input_tokens']} in / "
+        f"{u['output_tokens']} out tokens, {s['seconds']}s",
+        f"  trace          : {s['trace_path']}",
+    ]
+    return "\n".join(lines)

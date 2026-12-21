@@ -14,6 +14,7 @@ class IamChangeEventsParams(ProbeParams):
 
 class IamChangeEvents:
     name, version, cost = "iam_change_events", "1", 2
+    evidence_phrases = ('iam change', 'iam audit', 'iam policy', 'permission change', 'role change', 'role binding', 'access change')  # wording of a "missing evidence" item this probe satisfies
     failure_classes = frozenset({FailureClass.AUTH_CONNECTIVITY, FailureClass.INFRA_CONFIG})
     Params = IamChangeEventsParams
 

@@ -222,15 +222,18 @@ class OpenAICompatProvider:
     """POST {base_url}/chat/completions. Works with Groq, OpenRouter, Gemini's compat endpoint, Ollama."""
 
     accepts_seed = True  # the client passes the role seed only to providers that opt in
+    accepts_json_mode = True  # ... and json_mode likewise
 
     def __init__(self, base_url: str, api_key: str | None = None, *, timeout: float = 120.0,
-                 send_seed: bool = True, max_attempts: int = 4, http_post: HttpPost | None = None,
+                 send_seed: bool = True, send_json_mode: bool = True, max_attempts: int = 4,
+                 http_post: HttpPost | None = None,
                  sleep: Callable[[float], None] = time.sleep,
                  rng: Callable[[], float] = random.random):
         self._url = base_url.rstrip("/") + "/chat/completions"
         self._api_key = api_key or None
         self._timeout = timeout
         self._send_seed = send_seed
+        self._send_json_mode = send_json_mode
         self._max_attempts = max(1, max_attempts)
         self._post = http_post or urllib_post
         self._sleep = sleep
@@ -252,7 +255,8 @@ class OpenAICompatProvider:
         base = min(1.0 * 2 ** attempt, 30.0)
         return base * (1 + 0.25 * self._rng())
 
-    def create(self, *, model, system, messages, tools, max_tokens, temperature, top_p, seed=None):
+    def create(self, *, model, system, messages, tools, max_tokens, temperature, top_p, seed=None,
+               json_mode=False):
         payload: dict[str, Any] = {"model": model, "messages": to_openai_messages(system, messages),
                                    "max_tokens": max_tokens, "temperature": temperature}
         if tools:
@@ -261,6 +265,8 @@ class OpenAICompatProvider:
             payload["top_p"] = top_p
         if self._send_seed and seed is not None:
             payload["seed"] = seed
+        if json_mode and self._send_json_mode and not tools:
+            payload["response_format"] = {"type": "json_object"}
         body = json.dumps(payload).encode("utf-8")
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
         if self._api_key:
@@ -363,7 +369,8 @@ class LLMClient:
             raise ValueError(f"role {role!r}: openai_compatible requires base_url in models.yaml")
         return {"model": model, "temperature": r.temperature, "top_p": r.top_p, "seed": r.seed,
                 "provider": provider, "base_url": r.base_url if provider == "openai_compatible" else None,
-                "api_key_env": r.api_key_env, "send_seed": r.send_seed}
+                "api_key_env": r.api_key_env, "send_seed": r.send_seed,
+                "send_json_mode": r.send_json_mode}
 
     def _live_provider(self, s: dict[str, Any]) -> Provider:
         model = s["model"]
@@ -371,7 +378,7 @@ class LLMClient:
             raise LLMError(f"model {model!r} is a placeholder; pin a real model id in config/models.yaml")
         if self._provider is not None:
             return self._provider
-        ident = (s["provider"], s["base_url"], s["api_key_env"], s["send_seed"])
+        ident = (s["provider"], s["base_url"], s["api_key_env"], s["send_seed"], s["send_json_mode"])
         if ident in self._providers:
             return self._providers[ident]
         if s["provider"] == "openai_compatible":
@@ -380,7 +387,7 @@ class LLMClient:
             if not key and not is_local_url(s["base_url"]):
                 raise MissingApiKey(f"{env or 'api_key_env'} not set in environment or .env")
             p: Provider = OpenAICompatProvider(s["base_url"], key, send_seed=s["send_seed"],
-                                               http_post=self._http_post)
+                                               send_json_mode=s["send_json_mode"], http_post=self._http_post)
         else:
             key = get_env("ANTHROPIC_API_KEY", self._dotenv)
             if not key:
@@ -391,7 +398,7 @@ class LLMClient:
 
     # -- main entry
     def complete(self, role: str, *, system: str = "", messages: list[dict],
-                 tools: list[dict] | None = None, max_tokens: int = 4096) -> LLMResponse:
+                 tools: list[dict] | None = None, max_tokens: int = 4096, json_mode: bool = False) -> LLMResponse:
         s = self.role_settings(role)
         system_m = self.masker.mask_text(system)
         messages_m = self.masker.mask_obj(messages)
@@ -404,12 +411,15 @@ class LLMClient:
         if s["provider"] != "anthropic":  # anthropic keys stay unchanged so old recordings remain valid
             ck["provider"] = s["provider"]
             ck["host"] = urlsplit(s["base_url"] or "").netloc
+            if json_mode and s["send_json_mode"]:  # only when set, so earlier recordings stay valid
+                ck["json_mode"] = True
         cache_key = _sha(ck)
         t0 = time.perf_counter()
         resp: LLMResponse | None = None
         err: BaseException | None = None
         try:
-            resp = self._dispatch(s, system_m, messages_m, tools, max_tokens, prompt_hash, cache_key)
+            resp = self._dispatch(s, system_m, messages_m, tools, max_tokens, prompt_hash, cache_key,
+                                  json_mode=json_mode)
             return resp
         except BaseException as e:
             err = e
@@ -417,7 +427,8 @@ class LLMClient:
         finally:
             self._trace(role, s, prompt_hash, cache_key, resp, err, (time.perf_counter() - t0) * 1000)
 
-    def _dispatch(self, s, system, messages, tools, max_tokens, prompt_hash, cache_key) -> LLMResponse:
+    def _dispatch(self, s, system, messages, tools, max_tokens, prompt_hash, cache_key,
+                  json_mode=False) -> LLMResponse:
         path = self.cache_dir / f"{cache_key}.json"
         if self.mode in ("replay", "record") and path.exists():
             return LLMResponse.from_json(json.loads(path.read_text(encoding="utf-8")), cached=True)
@@ -426,6 +437,8 @@ class LLMClient:
                              f"record it with VERITAS_LLM_MODE=record")
         provider = self._live_provider(s)
         extra = {"seed": s["seed"]} if getattr(provider, "accepts_seed", False) else {}
+        if json_mode and getattr(provider, "accepts_json_mode", False):
+            extra["json_mode"] = True
         raw = provider.create(model=s["model"], system=system, messages=messages, tools=tools,
                               max_tokens=max_tokens, temperature=s["temperature"], top_p=s["top_p"],
                               **extra)

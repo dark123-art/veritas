@@ -23,6 +23,7 @@ class VolumeVsBaselineParams(ProbeParams):
 
 class VolumeVsBaseline:
     name, version, cost = "volume_vs_baseline", "1", 2
+    evidence_phrases = ('row count', 'volume', 'baseline comparison')  # wording of a "missing evidence" item this probe satisfies
     failure_classes = frozenset({FailureClass.DATA_QUALITY, FailureClass.SQL_TRANSFORM, FailureClass.PIPELINE})
     Params = VolumeVsBaselineParams
 

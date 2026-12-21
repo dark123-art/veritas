@@ -17,6 +17,8 @@ class RemediationStep(_Strict):
     reversible: bool
     rollback: str | None = None
     verification: str  # read-only check that confirms success
+    needs_human_review: bool = False  # True for steps reshaped from free text: a human must define/confirm them
+    note: str | None = None  # provenance, e.g. "coerced from free text"
 
     @model_validator(mode="after")
     def _rollback_required(self):
@@ -34,7 +36,7 @@ class Remediation(_Strict):
     preconditions: list[str] = []
     blast_radius: str
     risk: Literal["low", "medium", "high"]
-    data_loss_possible: bool
+    data_loss_possible: Literal["unknown"] | bool  # "unknown" when a step was coerced from free text
     owner_hint: str | None = None  # team/role, from evidence only
     alternatives_considered: list[str] = []
     requires_human_approval: Literal[True] = True

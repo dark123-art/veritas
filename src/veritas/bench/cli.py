@@ -1,0 +1,101 @@
+"""`python run.py demo|bench` entry points (live model calls, paced)."""
+from __future__ import annotations
+
+import argparse
+import shutil
+import sys
+from pathlib import Path
+
+from ..llm.pacing import PacedClient
+from . import runner, scorer
+from .scenarios import REPO_ROOT, GroundTruth, Scenario, load_all
+
+SAMPLES_DIR = REPO_ROOT / "docs" / "sample_traces"
+
+
+def _client() -> PacedClient:
+    return PacedClient(mode="live")
+
+
+def _select(args) -> list[Scenario]:
+    scs = load_all()
+    if args.scenario:
+        scs = [s for s in scs if s.id in args.scenario]
+        if not scs:
+            sys.exit(f"unknown scenario(s) {args.scenario}")
+    elif getattr(args, "first", False):
+        scs = scs[:1]
+    return scs
+
+
+def _run_all(scs: list[Scenario], tag: str, *, resume: bool, samples: bool) -> dict[str, dict]:
+    client, out = _client(), {}
+    for sc in scs:
+        prior = runner.load_result(tag, sc.id) if resume else None
+        if prior and not prior.get("error"):
+            print(f"(resume) {sc.id}: using saved result\n")
+            out[sc.id] = prior
+            continue
+        print(f"... running {sc.id} (live calls, paced at {client.limiter.per_minute}/min)", flush=True)
+        s = runner.run_scenario(sc, client=client)
+        runner.save_result(tag, s)
+        out[sc.id] = s
+        print(runner.format_summary(s) + "\n", flush=True)
+        trace = s.get("trace_path")
+        if samples and trace and Path(trace).exists():
+            SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(trace, SAMPLES_DIR / f"{sc.id}.jsonl")
+    return out
+
+
+def _totals(results: dict[str, dict]) -> str:
+    rows = [s["usage"] for s in results.values()]
+    return (f"TOTAL: {sum(u['requests'] for u in rows)} requests ({sum(u['errors'] for u in rows)} errors), "
+            f"{sum(u['input_tokens'] for u in rows)} input / {sum(u['output_tokens'] for u in rows)} output tokens")
+
+
+def _common(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--model", help="pin every role to this model id (overrides config/models.yaml)")
+    p.add_argument("--scenario", action="append", help="scenario id (repeatable); default: all")
+    p.add_argument("--resume", action="store_true", help="reuse saved results instead of calling the model again")
+
+
+def demo(argv: list[str]) -> int:
+    p = argparse.ArgumentParser(prog="run.py demo")
+    _common(p)
+    p.add_argument("--first", action="store_true", help="run only the first scenario (cost check)")
+    p.add_argument("--no-samples", action="store_true", help="do not copy traces to docs/sample_traces/")
+    a = p.parse_args(argv)
+    runner.apply_model_override(a.model)
+    tag = runner.model_tag(a.model)
+    res = _run_all(_select(a), tag, resume=a.resume, samples=not a.no_samples)
+    print(_totals(res))
+    return 1 if any(s.get("error") for s in res.values()) else 0
+
+
+def bench(argv: list[str]) -> int:
+    p = argparse.ArgumentParser(prog="run.py bench")
+    _common(p)
+    a = p.parse_args(argv)
+    runner.apply_model_override(a.model)
+    tag = runner.model_tag(a.model)
+    scs = _select(a)
+    # --resume reuses results saved by `demo` (or an earlier bench) for the same model; otherwise all run live
+    res = _run_all(scs, tag, resume=a.resume, samples=False)
+    truths: dict[str, GroundTruth] = {s.id: s.truth for s in scs}
+    out = scorer.score(truths, res)
+    label = a.model or "config/models.yaml roles"
+    print(scorer.to_markdown(out, model_label=label))
+    print("\n" + _totals(res))
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    if not argv or argv[0] not in ("demo", "bench"):
+        print("usage: python -m veritas.bench.cli {demo|bench} [options]", file=sys.stderr)
+        return 2
+    return {"demo": demo, "bench": bench}[argv[0]](argv[1:])
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

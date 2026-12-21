@@ -17,10 +17,13 @@ def _check_factory(catalog_names: set[str]):
             errs.append(f"need 4-7 hypotheses, got {len(hy)}")
         if len({h.id for h in hy}) != len(hy):
             errs.append("hypothesis ids must be unique")
-        if sum(h.failure_class is FailureClass.UNKNOWN for h in hy) != 1:
-            errs.append('exactly one hypothesis must have failure_class "unknown"')
-        if len({h.failure_class for h in hy}) < 3:
-            errs.append("hypotheses must cover at least 3 distinct failure classes")
+        faults = [h for h in hy if h.kind == "fault"]
+        if sum(h.kind == "benign" for h in hy) > 1:
+            errs.append('at most one hypothesis may have kind "benign"')
+        if sum(h.failure_class is FailureClass.UNKNOWN for h in faults) != 1:
+            errs.append('exactly one "fault" hypothesis must have failure_class "unknown" (the catch-all)')
+        if len({h.failure_class for h in faults}) < 3:
+            errs.append('"fault" hypotheses must cover at least 3 distinct failure classes')
         for h in hy:
             for p in h.discriminating_probes:
                 if p.get("probe") not in catalog_names:
@@ -42,11 +45,41 @@ def generate(client: LLMClient, triage_res: TriageResult, evidence: list[Evidenc
         probes = [ProbeRequest(probe=p["probe"], params=p.get("params", {}),
                                expected_by_hypothesis=p.get("expected_by_hypothesis", {}))
                   for p in h.discriminating_probes]
-        out.append(Hypothesis(id=h.id, failure_class=h.failure_class, statement=h.statement,
+        out.append(Hypothesis(id=h.id, kind=h.kind,
+                              failure_class=FailureClass.UNKNOWN if h.kind == "benign" else h.failure_class,
+                              statement=h.statement,
                               mechanism=h.mechanism, predicted_if_true=h.predicted_if_true,
                               refuted_if=h.refuted_if, discriminating_probes=probes,
                               prior=prior, posterior=prior))
-    return out
+    return ensure_benign(out, {c["name"] for c in catalog})
+
+
+BENIGN_PRIOR = 0.05
+BENIGN_PROBES = ("run_history", "volume_vs_baseline", "error_cluster", "change_timeline")
+
+
+def ensure_benign(hyps: list[Hypothesis], catalog_names: set[str]) -> list[Hypothesis]:
+    """A "the signal is wrong or benign" hypothesis always exists. If the model left it out, add a generic one
+    (no incident specifics) and renormalise. It is tested like any other, and only a verified, cited benign
+    explanation can end the run as NO_ACTION_NEEDED (the orchestrator's benign path)."""
+    if any(h.kind == "benign" for h in hyps):
+        return hyps
+    used = {int(h.id.split("-")[1]) for h in hyps}
+    n = next(i for i in range(1, len(used) + 2) if i not in used)
+    probes = [ProbeRequest(probe=p, params={}) for p in BENIGN_PROBES if p in catalog_names]
+    benign = Hypothesis(
+        id=f"H-{n}", kind="benign", failure_class=FailureClass.UNKNOWN,
+        statement="The signal is wrong or benign: a monitor or measurement fault, normal variation, or a planned event "
+                  "explains it, so no incident action is needed.",
+        mechanism="the alerting measurement departs from normal because of how it is measured or an expected event, "
+                  "not because anything failed",
+        predicted_if_true=["the observed values sit inside the entity's own history for comparable runs",
+                           "no new error template and no unplanned change coincides with the signal"],
+        refuted_if=["a failed run, a new error template or an unplanned change coincides with the signal"],
+        discriminating_probes=probes, prior=BENIGN_PRIOR, posterior=BENIGN_PRIOR)
+    scaled = [h.model_copy(update={"prior": h.prior * (1 - BENIGN_PRIOR), "posterior": h.posterior * (1 - BENIGN_PRIOR)})
+              for h in hyps]
+    return [*scaled, benign]
 
 
 def apply_updates(hyps: list[Hypothesis], decision: StepDecision, store: EvidenceStore,

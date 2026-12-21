@@ -130,7 +130,7 @@ def five_hypotheses(prompt, n):
 
 def why_not_all(prompt, selected, quote_needle):
     out = []
-    for i in range(1, 6):
+    for i in range(1, 7):  # H-6 is the benign hypothesis the code adds
         if f"H-{i}" == selected:
             continue
         out.append({"hypothesis_id": f"H-{i}", "text": f"Why not H-{i}: the cited evidence points elsewhere",

@@ -50,5 +50,20 @@
  "planted_sensitive": [
   "9jpgcr24u43t",
   "lurtay.graumbves@example.com"
+ ],
+ "root_cause_entity": "ds_quiro_zz8g.robexdre_vqsq",
+ "mechanism_keywords": [
+  [
+   "schema",
+   "column",
+   "data type",
+   "type change",
+   "changed type"
+  ],
+  [
+   "string",
+   "int64",
+   "amount_cents"
+  ]
  ]
 }

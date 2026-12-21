@@ -43,5 +43,21 @@
  "planted_sensitive": [
   "nsvmg4gxmqrs",
   "phomil.phogragra@example.com"
+ ],
+ "root_cause_entity": "sa-nyxex_qfht",
+ "mechanism_keywords": [
+  [
+   "role",
+   "permission",
+   "iam",
+   "dataeditor"
+  ],
+  [
+   "remov",
+   "revok",
+   "delet",
+   "drop",
+   "lost"
+  ]
  ]
 }

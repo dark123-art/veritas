@@ -28,12 +28,14 @@ from ..tools.readonly import ReadOnlyTools
 from ..validator import validate_claims
 from .budget import Budget
 from .evidence_store import EvidenceStore
+from .missing import prune_satisfied
 
 TRACES_DIR = Path(__file__).resolve().parents[3] / "traces"
 BASELINE_PROBES = ("run_history", "lineage")  # generic context collected before triage
 DEFAULT_LOOKBACK = timedelta(hours=24)
 DEFAULT_LOOKAHEAD = timedelta(hours=1)
 MAX_STALLS = 2
+BENIGN_POSTERIOR = 0.6  # a benign hypothesis must lead with at least this posterior to be put forward as the answer
 
 
 @dataclass
@@ -84,6 +86,7 @@ class Orchestrator:
         self.history: list[dict] = []  # executed probes: name, params, evidence ids
         self._seen: set[str] = set()
         self._probe_obs: dict[str, list[Observability]] = {}
+        self._support: dict[str, dict[tuple[str, str], EvidenceRef]] = {}  # hypothesis id -> cited supporting refs
         self.onset: datetime
         self.entity: str
         self.tr: Tracer
@@ -175,11 +178,19 @@ class Orchestrator:
             hyps = hyp_mod.generate(self.client, tri, baseline, sorted(self.inventory), self.catalog, self.budget)
         except LLMOutputError as e:
             return self._abstain_early(sig, f"hypothesis generation failed: {e}", tri)
-        self.tr.emit("hypotheses", hypotheses=[(h.id, h.failure_class.value, round(h.posterior, 3)) for h in hyps])
+        self.tr.emit("hypotheses", hypotheses=[(h.id, h.failure_class.value, round(h.posterior, 3)) for h in hyps],
+                     benign=[h.id for h in hyps if h.kind == "benign"])
 
         # ---- investigation loop
         hyps, missing, stop_reason = self._loop(hyps, base_ids)
         evidence = self.store.list(self.run_id)
+
+        # ---- the benign hypothesis may end the run, but only through the same verified, cited path as triage
+        top = max(hyps, key=lambda h: h.posterior)
+        if top.kind == "benign" and top.posterior >= BENIGN_POSTERIOR and self._support.get(top.id):
+            res = self._benign_from(sig, tri, top.statement, list(self._support[top.id].values()), hyps)
+            if res is not None:
+                return res
 
         # ---- diagnose, verify (one re-diagnosis round on a refutation), calibrate
         return self._conclude(sig, tri, hyps, evidence, missing, stop_reason)
@@ -206,6 +217,12 @@ class Orchestrator:
                 break
             seen_ids.update(new_ids)
             hyps, applied, rejected = hyp_mod.apply_updates(hyps, dec, self.store, self.run_id)
+            ok_ids = {a["hypothesis_id"] for a in applied}
+            for u in dec.updates:  # remember what each accepted update cited, for the benign path
+                if u.hypothesis_id in ok_ids:
+                    for r in u.refs:
+                        if r.stance == "supports":
+                            self._support.setdefault(u.hypothesis_id, {})[(r.evidence_id, r.quote)] = r
             missing += [m for m in dec.missing_evidence if m not in missing]
             ran, refused = [], []
             new_ids = []
@@ -247,7 +264,12 @@ class Orchestrator:
                 out = diagnoser.diagnose(self.client, signal_json=sig_json, triage_json=tri_json, hyps=hyps,
                                          evidence=self.store.list(self.run_id), store=self.store, run_id=self.run_id,
                                          inventory=inv, budget=self.budget, feedback=feedback)
+                if out.format_repairs:  # a model output-format error that code reshaped (never claims or citations)
+                    self.tr.emit("format_error_repaired", role="diagnoser", round=round_no,
+                                 repairs=out.format_repairs)
                 self.tr.emit("diagnosis", round=round_no, repaired=out.repaired, dropped=out.dropped,
+                             format_repairs=out.format_repairs,
+                             root_note=out.root_note,
                              drop_reasons=out.drop_reasons, root=out.draft.root_cause_claim_id,
                              root_invalid=out.root_invalid, claims=[(c.id, c.type.value, c.status.value)
                                                                     for c in out.report.claims])
@@ -298,6 +320,7 @@ class Orchestrator:
         ranked = sorted(hyps, key=lambda h: -h.posterior)
         miss = list(dict.fromkeys([*d.missing_evidence, *missing, *cal.extra_missing,
                                    *[w.evidence_needed for w in (vrep.why_not if vrep else []) if w.evidence_needed and not w.ruled_out]]))
+        miss = self._prune_missing(miss)
         if cal.band in ("low", "abstain") and not miss:
             miss = ["no specific missing evidence was identified; confidence is limited by: " + ", ".join(cal.caps_applied or ["low score"])]
         root = None if cal.abstain else d.root_cause_claim_id
@@ -317,6 +340,12 @@ class Orchestrator:
         return InvestigationResult(self.run_id, diag, out.report.claims, hyps, rem, tri, vrep,
                                    [e.id for e in self.store.list(self.run_id)], self.tr.path, stop_reason,
                                    "PENDING_APPROVAL", self.budget.remaining())
+
+    def _prune_missing(self, items: list[str]) -> list[str]:
+        kept, pruned = prune_satisfied(items, self.history, self.store, self.run_id, self.registry, self.inventory)
+        if pruned:
+            self.tr.emit("missing_evidence_pruned", pruned=pruned)
+        return kept
 
     def _restrict_remediation(self, rem: Remediation | None, band: str):
         if rem is None:
@@ -339,7 +368,13 @@ class Orchestrator:
     def _benign_path(self, sig: Signal, tri: TriageResult) -> InvestigationResult | None:
         """not_incident only stands if the benign explanation validates AND the verifier upholds it."""
         b = next(b for b in tri.benign_explanations if b.status == "plausible" and b.refs)
-        claim = Claim(id="C-001", type=ClaimType.OBSERVATION, text=b.explanation[:500], refs=b.refs)
+        return self._benign_from(sig, tri, b.explanation, list(b.refs), [])
+
+    def _benign_from(self, sig: Signal, tri: TriageResult, text: str, refs: list[EvidenceRef],
+                     hyps: list[Hypothesis]) -> InvestigationResult | None:
+        """Design 4.3 not-an-incident path: a cited benign explanation that validates and that the verifier upholds.
+        Anything else returns None and the investigation goes on (missing a real incident costs more)."""
+        claim = Claim(id="C-001", type=ClaimType.OBSERVATION, text=text[:500], refs=refs[:6])
         rep = validate_claims([claim], self.store, self.run_id, inventory=frozenset(self.inventory))
         if rep.status("C-001") is ClaimStatus.INVALID:
             self.tr.emit("benign_rejected", errors=rep.errors())
@@ -356,12 +391,14 @@ class Orchestrator:
             return None  # missing a real incident costs more than an extra investigation
         cv = 1.0 if rep.status("C-001") is ClaimStatus.VALID else 0.5
         conf = (cv + 1.0) / 2
+        ranked = sorted(hyps, key=lambda h: -h.posterior)
         diag = Diagnosis(is_incident="no", severity="none", failure_class=FailureClass.UNKNOWN,
                          root_cause_claim_id=None, confidence=conf, confidence_band=calibrator.band_of(conf),
                          confidence_features={"citation_validity": cv, "verifier": 1.0}, abstained=False,
-                         missing_evidence=tri.missing_evidence, verifier=vrep)
+                         missing_evidence=tri.missing_evidence, verifier=vrep,
+                         ranked_hypotheses=[(h.id, round(h.posterior, 4)) for h in ranked])
         self.tr.emit("run_end", status="NO_ACTION_NEEDED")
-        return InvestigationResult(self.run_id, diag, rep.claims, [], None, tri, vrep,
+        return InvestigationResult(self.run_id, diag, rep.claims, hyps, None, tri, vrep,
                                    [e.id for e in self.store.list(self.run_id)], self.tr.path,
                                    "benign explanation upheld", "NO_ACTION_NEEDED", self.budget.remaining())
 
@@ -374,7 +411,7 @@ class Orchestrator:
                          failure_class=FailureClass.UNKNOWN, root_cause_claim_id=None, confidence=0.0,
                          confidence_band="abstain", confidence_features={}, caps_applied=["abstain:role_failure"],
                          abstained=True, abstention_reason=reason,
-                         missing_evidence=[*(missing or []), reason],
+                         missing_evidence=[*self._prune_missing(list(missing or [])), reason],
                          ranked_hypotheses=[(h.id, round(h.posterior, 4)) for h in ranked])
         self.tr.emit("run_end", status="PENDING_APPROVAL", abstained=True)
         return InvestigationResult(self.run_id, diag, [], hyps or [], None, tri, None,

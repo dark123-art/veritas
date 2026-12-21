@@ -31,6 +31,10 @@ class GroundTruth(BaseModel):
     missing_evidence: list[str]
     onset: str
     planted_sensitive: list[str]
+    # root-cause scoring (design 5, step 4): the entity the root cause must name, and groups of synonyms for the
+    # mechanism; every group must be matched (any synonym, case-insensitive substring)
+    root_cause_entity: str | None = None
+    mechanism_keywords: list[list[str]] = []
 
 
 @dataclass(frozen=True)

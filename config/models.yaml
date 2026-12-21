@@ -11,6 +11,7 @@ provider: anthropic
 #   base_url: <endpoint root, WITHOUT /chat/completions; no credentials/query in the URL>
 #   api_key_env: <NAME of the env var (or .env entry) holding the key; NEVER the key itself>
 #   send_seed: false   # optional (default true); set false if the endpoint rejects `seed`
+#   send_json_mode: false   # optional (default true); JSON roles send response_format=json_object; set false if rejected
 # api_key_env may be omitted ONLY for loopback base_urls (localhost, 127.0.0.1, ::1).
 # Keys are never logged, traced or recorded. Model ids stay pinned strings (no "latest").
 # Examples (replace model ids with real pinned ones):

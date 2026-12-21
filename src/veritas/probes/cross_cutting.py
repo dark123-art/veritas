@@ -21,6 +21,7 @@ class ChangeTimelineParams(ProbeParams):
 
 class ChangeTimeline:
     name, version, cost = "change_timeline", "1", 2
+    evidence_phrases = ('change timeline', 'change history', 'deployment history', 'deploy history', 'recent changes', 'audit change')  # wording of a "missing evidence" item this probe satisfies
     failure_classes = ALL - {FailureClass.UNKNOWN}
     Params = ChangeTimelineParams
 
@@ -60,8 +61,8 @@ def template_of(message: str) -> str:
 def cluster(records: list[dict]) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for r in records:
-        c = out.setdefault(template_of(str(r.get("message", ""))),
-                           {"count": 0, "first": r["ts"], "last": r["ts"]})
+        msg = str(r.get("message", ""))
+        c = out.setdefault(template_of(msg), {"count": 0, "first": r["ts"], "last": r["ts"], "example": msg[:300]})
         c["count"] += 1
         c["first"] = min(c["first"], r["ts"], key=parse_ts)
         c["last"] = max(c["last"], r["ts"], key=parse_ts)
@@ -77,6 +78,7 @@ class ErrorClusterParams(ProbeParams):
 
 class ErrorCluster:
     name, version, cost = "error_cluster", "1", 2
+    evidence_phrases = ('error log', 'error cluster', 'log cluster', 'recent errors')  # wording of a "missing evidence" item this probe satisfies
     failure_classes = ALL - {FailureClass.UNKNOWN}
     Params = ErrorClusterParams
 
@@ -98,7 +100,7 @@ class ErrorCluster:
         out = [f"log clusters {iso(params.window_start)}..{iso(params.window_end)} severity>={sev}"]
         for tpl, c in rows:
             new = (tpl not in base_clusters) if base_known else "unknown"
-            out.append(canonical({"template": tpl, "count": c["count"], "first_seen": c["first"],
+            out.append(canonical({"template": tpl, "example": c["example"], "count": c["count"], "first_seen": c["first"],
                                   "last_seen": c["last"], "baseline_count": base_clusters.get(tpl, {}).get("count", 0),
                                   "new_vs_baseline": new}))
         if not base_known:
@@ -113,6 +115,7 @@ class RunHistoryParams(ProbeParams):
 
 class RunHistory:
     name, version, cost = "run_history", "1", 1
+    evidence_phrases = ('run history', 'run status', 'previous runs', 'run durations')  # wording of a "missing evidence" item this probe satisfies
     failure_classes = frozenset({FailureClass.PIPELINE, FailureClass.SCHEMA_CONTRACT, FailureClass.SQL_TRANSFORM,
                                  FailureClass.AUTH_CONNECTIVITY, FailureClass.DATA_QUALITY})
     Params = RunHistoryParams
@@ -143,6 +146,7 @@ class LineageParams(ProbeParams):
 
 class Lineage:
     name, version, cost = "lineage", "1", 1
+    evidence_phrases = ('lineage', 'dependency graph', 'downstream consumers', 'upstream dependencies')  # wording of a "missing evidence" item this probe satisfies
     failure_classes = ALL - {FailureClass.UNKNOWN}
     Params = LineageParams
 

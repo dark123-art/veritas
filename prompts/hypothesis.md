@@ -14,8 +14,10 @@ Requirements:
   observed symptom. A class label alone is not a hypothesis.
 - Include >= 1 hypothesis whose cause is upstream of or external to the alerting
   component.
-- Include 1 "the signal is wrong" hypothesis (monitor or measurement fault) unless
-  triage ruled it out with cited evidence.
+- Include EXACTLY ONE hypothesis with "kind": "benign": the signal is wrong or benign (a monitor or
+  measurement fault, normal variation, or a planned event). Give it failure_class "unknown" and say what the
+  entity's own history would show if it were true. Every other hypothesis has "kind": "fault", and exactly one of
+  those is the catch-all with failure_class "unknown".
 - For each: observations that MUST appear if true (predicted_if_true), observations
   that would refute it (refuted_if), and the probes from the catalog that test
   them, with params drawn only from the inventory or cited evidence.
@@ -23,7 +25,7 @@ Requirements:
 - Priors sum to 1 and start from the triage class priors.
 
 Return:
-{"hypotheses": [{"id": "H-1", "failure_class": "...", "statement": "...",
+{"hypotheses": [{"id": "H-1", "kind": "fault" | "benign", "failure_class": "...", "statement": "...",
   "mechanism": "...", "predicted_if_true": [...], "refuted_if": [...],
   "discriminating_probes": [{"probe": "<catalog name>", "params": {...},
   "expected_by_hypothesis": {"H-1": "..."}}], "prior": 0.0}],

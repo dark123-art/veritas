@@ -44,6 +44,7 @@ class HypothesisDraft(_Resp):
     refuted_if: list[str] = Field(min_length=1)
     discriminating_probes: list[dict] = []
     prior: float = Field(ge=0, le=1)
+    kind: Literal["fault", "benign"] = "fault"  # "benign" = the signal is wrong or benign (design 3.2)
 
 
 class HypothesisSet(_Resp):

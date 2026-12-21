@@ -27,3 +27,4 @@ class Hypothesis(_Strict):
     supporting_claims: list[str] = []
     refuting_claims: list[str] = []
     status: Literal["open", "supported", "refuted", "inconclusive"] = "open"
+    kind: Literal["fault", "benign"] = "fault"  # "benign" = the signal is wrong or benign, so no incident action

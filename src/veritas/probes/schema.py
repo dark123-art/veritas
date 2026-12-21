@@ -18,6 +18,7 @@ class SchemaDiffParams(ProbeParams):
 
 class SchemaDiff:
     name, version, cost = "schema_diff", "1", 2
+    evidence_phrases = ('schema diff', 'schema change', 'schema snapshot', 'schema history')  # wording of a "missing evidence" item this probe satisfies
     failure_classes = frozenset({FailureClass.SCHEMA_CONTRACT, FailureClass.SQL_TRANSFORM})
     Params = SchemaDiffParams
 

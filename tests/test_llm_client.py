@@ -1,3 +1,4 @@
+import os
 import json
 import sys
 import types
@@ -412,3 +413,28 @@ def test_oa_config_validation(tmp_path):
             oa_cfg(tmp_path, **bad)
     with pytest.raises(ConfigError):  # base_url on an anthropic role
         oa_cfg(tmp_path, provider="anthropic")
+
+
+def test_oa_json_mode_sets_response_format_only_when_asked_and_allowed():
+    http = FakeHttp(*[(200, {}, oa_body()) for _ in range(4)])
+    call(prov(http))
+    call(prov(http), json_mode=True)
+    call(prov(http, send_json_mode=False), json_mode=True)
+    tools = [{"name": "t", "description": "d", "input_schema": {"type": "object", "properties": {}}}]
+    call(prov(http), json_mode=True, tools=tools)  # JSON mode is for plain-text JSON replies, not tool calls
+    got = [r[2].get("response_format") for r in http.reqs]
+    assert got == [None, {"type": "json_object"}, None, None]
+
+
+def test_json_mode_reaches_the_provider_and_the_cache_key_only_when_set(tmp_path):
+    http = FakeHttp(*[(200, {}, oa_body("{}")) for _ in range(2)])
+    c = LLMClient(oa_cfg(tmp_path), mode="live", trace_path=tmp_path / "u.jsonl", cache_dir=tmp_path / "c",
+                  http_post=http, dotenv_path=tmp_path / "none.env")
+    os.environ["GROQ_API_KEY"] = OKEY
+    try:
+        a = c.complete("triage", messages=MSGS)
+        b = c.complete("triage", messages=MSGS, json_mode=True)
+    finally:
+        del os.environ["GROQ_API_KEY"]
+    assert "response_format" not in http.reqs[0][2] and http.reqs[1][2]["response_format"] == {"type": "json_object"}
+    assert a.cache_key != b.cache_key
