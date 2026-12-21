@@ -1,1 +1,178 @@
-"""ReadOnlyTools facade handed to probes; the only way to touch the outside world."""
+"""Read-only enforcement: write/exec verb guard and the ReadOnlyTools facade.
+
+The facade is the only object handed to probes. It has no generic ``request()``
+escape hatch: a call is ``tools.call("<tool>", "<op>", **params)`` and both the
+tool and the op must be registered, and no argument may contain a write/exec verb.
+The verb guard is defence in depth on top of the allow-list (design §1.1 L2/L3).
+"""
+from __future__ import annotations
+
+import re
+from typing import TYPE_CHECKING, Any, Iterable
+
+if TYPE_CHECKING:  # pragma: no cover
+    from .base import Tool
+
+
+class ReadOnlyViolation(PermissionError):
+    """Raised whenever a call is not provably read-only. Never caught inside the agent."""
+
+
+_SQL_OBJ = (
+    r"(?:TABLE|VIEW|MATERIALIZED\s+VIEW|SCHEMA|DATABASE|DATASET|FUNCTION|PROCEDURE|"
+    r"INDEX|ROLE|USER|MODEL|SEQUENCE|TRIGGER|EXTERNAL\s+TABLE|SNAPSHOT\s+TABLE|"
+    r"TEMP(?:ORARY)?\s+TABLE|ROW\s+ACCESS\s+POLICY|CAPACITY|RESERVATION)"
+)
+_ID = r"[\w.`\"\[\]-]+"
+
+_RAW_PATTERNS: list[tuple[str, str]] = [
+    # --- SQL DML / DDL / DCL / scripting
+    ("sql:INSERT", r"\bINSERT\s+(?:OR\s+\w+\s+)?(?:INTO\b|OVERWRITE\b)"),
+    ("sql:UPDATE", rf"\bUPDATE\s+{_ID}(?:\s+(?:AS\s+)?\w+)?\s+SET\b"),
+    ("sql:DELETE", r"\bDELETE\s+(?:FROM\b|\w+\s+WHERE\b)"),
+    ("sql:MERGE", r"\bMERGE\s+(?:INTO\s+)?" + _ID + r"\s+(?:AS\s+\w+\s+)?USING\b"),
+    ("sql:TRUNCATE", r"\bTRUNCATE\b"),
+    ("sql:DROP", r"\bDROP\s+(?:IF\s+EXISTS\s+)?" + _SQL_OBJ),
+    ("sql:ALTER", r"\bALTER\s+" + _SQL_OBJ),
+    ("sql:CREATE", r"\bCREATE\s+(?:OR\s+REPLACE\s+)?" + _SQL_OBJ),
+    ("sql:GRANT", r"\b(?:GRANT|REVOKE)\s+[\w\s,.*`'\"-]+?\s+(?:ON|TO|FROM)\b"),
+    ("sql:EXPORT", r"\bEXPORT\s+DATA\b"),
+    ("sql:LOAD", r"\bLOAD\s+DATA\b"),
+    ("sql:CALL", r"(?:^|;)\s*CALL\s+" + _ID + r"\s*\("),
+    ("sql:EXECUTE", r"\bEXECUTE\s+IMMEDIATE\b"),
+    ("sql:SCRIPT", r"\bBEGIN\s+(?:TRANSACTION|TRAN)\b|\bCOMMIT\s+TRANSACTION\b"),
+    ("sql:INTO", r"\bSELECT\b[^;]*\bINTO\s+(?:OUTFILE|DUMPFILE|TEMP|TABLE)\b"),
+    # --- shell
+    ("sh:rm", r"(?:^|[;&|`(\s])rm\s+(?:-\S+\s+)*\S"),
+    ("sh:rmdir", r"(?:^|[;&|`(\s])(?:rmdir|unlink|shred)\s+\S"),
+    ("sh:mv-cp", r"(?:^|[;&|`(\s])(?:mv|cp|ln|touch|mkdir|tee|truncate|dd|mkfs\S*)\s+\S"),
+    ("sh:perm", r"(?:^|[;&|`(\s])(?:chmod|chown|chgrp)\s+\S"),
+    ("sh:sudo", r"(?:^|[;&|`(\s])(?:sudo|su)\s+\S"),
+    ("sh:redirect", r"\s\d?>>?\s*(?:/(?!dev/null)|~|\.\.?/)\S"),
+    ("sh:sed-i", r"\bsed\s+(?:-\w*\s+)*-i\b"),
+    ("sh:power", r"(?:^|[;&|`(\s])(?:shutdown|reboot|halt|poweroff|kill|killall|pkill)\b"),
+    ("sh:systemctl", r"\b(?:systemctl|service)\s+(?:\S+\s+)?(?:start|stop|restart|reload|enable|disable|mask)\b"),
+    ("sh:pkg", r"\b(?:apt(?:-get)?|yum|dnf|pip3?|npm|brew)\s+(?:install|remove|uninstall|upgrade)\b"),
+    ("sh:curl-write", r"\b(?:curl|wget|http)\b[^|;&]*(?:-X\s*|--request\s+)(?:POST|PUT|PATCH|DELETE)\b"),
+    ("sh:curl-data", r"\bcurl\b[^|;&]*\s(?:-d|--data(?:-\w+)?|-F|--form|-T|--upload-file)\b"),
+    ("sh:eval", r"(?:^|[;&|`(\s])(?:eval|exec|source)\s+\S|\bbash\s+-c\b|\bsh\s+-c\b|\bpowershell\b[^;]*-c(?:ommand)?\b"),
+    ("sh:subst", r"\$\([^)]*\)"),
+    ("sh:chain", r";\s*(?:rm|mv|cp|dd|curl|wget|kill|sudo|chmod|chown|git|kubectl|gcloud|gsutil|bq|terraform|docker)\b"),
+    # --- git
+    ("git:write", r"\bgit\s+(?:-\S+\s+(?:\S+\s+)?)*(?:push|commit|add|rm|mv|reset|checkout|switch|restore|merge|rebase|"
+                  r"cherry-pick|revert|pull|fetch|clone|init|clean|stash|tag|branch\s+-[dDmM]|config|apply|am|"
+                  r"filter-branch|gc|prune|update-ref|worktree|submodule\s+update|remote\s+(?:add|remove|set-url))\b"),
+    # --- kubernetes / cloud / infra
+    ("k8s:write", r"\bkubectl\s+(?:-\S+\s+(?:\S+\s+)?)*(?:apply|create|delete|patch|replace|edit|scale|annotate|label|"
+                  r"taint|cordon|uncordon|drain|exec|cp|run|expose|set|rollout|autoscale|debug|attach|port-forward|"
+                  r"certificate|auth\s+reconcile)\b"),
+    ("helm:write", r"\bhelm\s+(?:install|upgrade|uninstall|delete|rollback)\b"),
+    ("tf:write", r"\b(?:terraform|tofu|pulumi)\s+(?:apply|destroy|import|taint|untaint|state\s+(?:rm|mv|push)|up|refresh)\b"),
+    ("docker:write", r"\bdocker\s+(?:run|rm|rmi|kill|stop|start|restart|exec|push|build|cp|commit|prune|compose\s+(?:up|down))\b"),
+    ("gcloud:write", r"\bgcloud\b[^|;&]*?\b(?:update|delete|create|patch|deploy|import|export|cancel|resize|"
+                     r"add-iam-policy-binding|remove-iam-policy-binding|set-iam-policy|set-[\w-]+|add-[\w-]+|"
+                     r"remove-[\w-]+|enable|disable|start|stop|reset|restart|suspend|resume|run|execute|"
+                     r"trigger|submit|ssh|scp|copy-files|move|rename|undelete|restore|promote|rollback|"
+                     r"login|revoke|set-value|unset)\b"),
+    ("gsutil:write", r"\bgsutil\s+(?:-\S+\s+)*(?:rm|cp|mv|rsync|setmeta|acl|iam|defacl|label|lifecycle|notification|"
+                     r"retention|rewrite|compose|mb|rb|versioning|cors|logging|web|kms|hmac)\b"),
+    ("gcs:write", r"\bgcloud\s+storage\s+(?:rm|cp|mv|rsync|buckets\s+(?:create|delete|update))\b"),
+    ("bq:write", r"\bbq\s+(?:--\S+\s+)*(?:rm|load|insert|update|mk|cp|extract|truncate|cancel|undelete|wait\s+--wait)\b"),
+    ("aws:write", r"\baws\b[^|;&]*?\b(?:put-\S+|delete-\S+|create-\S+|update-\S+|terminate-\S+|run-\S+|"
+                  r"start-\S+|stop-\S+|attach-\S+|detach-\S+|modify-\S+|invoke|rm|cp|mv|sync|rb|mb)\b"),
+    ("az:write", r"\baz\b[^|;&]*?\b(?:create|delete|update|set|start|stop|restart|deploy|remove|add|assign)\b"),
+    ("airflow:write", r"\bairflow\s+(?:dags\s+(?:trigger|pause|unpause|delete|backfill)|tasks\s+(?:run|clear|test)|"
+                      r"db\s+(?:migrate|reset|upgrade|downgrade)|connections\s+(?:add|delete)|variables\s+(?:set|delete)|"
+                      r"users\s+(?:create|delete))\b"),
+    # --- HTTP verb passed as data
+    ("http:method", r"^\s*(?:POST|PUT|PATCH|DELETE)\s+(?:https?://|/)\S*"),
+]
+
+WRITE_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    (name, re.compile(pat, re.IGNORECASE | re.DOTALL)) for name, pat in _RAW_PATTERNS
+]
+
+_SQL_BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
+_SQL_LINE_COMMENT = re.compile(r"(?:--|#)[^\n]*")
+_WS = re.compile(r"\s+")
+
+# Operation names that are write-ish by construction. Checked when a Tool subclass is defined
+# and when an op is invoked, so a write op can neither be allow-listed nor called.
+_WRITE_OP_PREFIX = re.compile(
+    r"^(?:insert|update|upsert|delete|drop|alter|create|write|put|post|patch|set|apply|exec|execute|run|"
+    r"remove|rm|push|truncate|grant|revoke|kill|restart|start|stop|deploy|import|load|upload|copy|move|"
+    r"merge|commit|reset|rollback|cancel|trigger|enable|disable|replace|edit|scale|attach|detach|call|"
+    r"request|raw|send|publish|submit|add|clear|purge|git|kubectl|gcloud|gsutil|bq|shell|sh|bash)(?:$|[._\-]|[A-Z0-9])",
+    re.IGNORECASE,
+)
+
+
+def normalize(text: str) -> str:
+    """Strip SQL comments and collapse whitespace so ``DROP/**/TABLE`` is seen as ``DROP TABLE``."""
+    t = _SQL_BLOCK_COMMENT.sub(" ", text)
+    t = t.replace("\\n", " ").replace("\\t", " ")
+    return _WS.sub(" ", t).strip()
+
+
+def find_write_verbs(text: str) -> list[str]:
+    """Return the names of every write/exec pattern found in ``text`` (empty if none)."""
+    candidates = {normalize(text)}
+    # Line comments are stripped in a second view: keeps `-- note` benign but still scans code.
+    candidates.add(normalize(_SQL_LINE_COMMENT.sub(" ", text)))
+    hits: list[str] = []
+    for cand in candidates:
+        for name, rx in WRITE_PATTERNS:
+            if name not in hits and rx.search(cand):
+                hits.append(name)
+    return hits
+
+
+def is_write_op_name(op: str) -> bool:
+    return bool(_WRITE_OP_PREFIX.match(op))
+
+
+def _walk_strings(value: Any) -> Iterable[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for v in value.values():
+            yield from _walk_strings(v)
+    elif isinstance(value, (list, tuple, set, frozenset)):
+        for v in value:
+            yield from _walk_strings(v)
+
+
+def assert_read_only(op: str, params: dict[str, Any]) -> None:
+    """Raise ReadOnlyViolation if the op name or any string argument carries a write/exec verb."""
+    if is_write_op_name(op):
+        raise ReadOnlyViolation(f"operation name {op!r} is a write verb")
+    for s in _walk_strings(params):
+        hits = find_write_verbs(s)
+        if hits:
+            raise ReadOnlyViolation(f"argument rejected as non-read-only ({', '.join(hits)}): {s[:80]!r}")
+
+
+class ReadOnlyTools:
+    """Facade given to probes. Dispatches only to registered tools and their allow-listed ops."""
+
+    def __init__(self, tools: Iterable["Tool"] = ()):
+        self._tools: dict[str, "Tool"] = {}
+        for t in tools:
+            self.register(t)
+
+    def register(self, tool: "Tool") -> None:
+        if tool.name in self._tools:
+            raise ValueError(f"tool {tool.name!r} already registered")
+        self._tools[tool.name] = tool
+
+    def tool_names(self) -> list[str]:
+        return sorted(self._tools)
+
+    def ops(self, tool: str) -> list[str]:
+        return sorted(self._tools[tool].allowed_ops) if tool in self._tools else []
+
+    def call(self, tool: str, op: str, **params: Any) -> Any:
+        t = self._tools.get(tool)
+        if t is None:
+            raise ReadOnlyViolation(f"unknown tool {tool!r}; allowed: {self.tool_names()}")
+        return t.call(op, **params)

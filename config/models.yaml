@@ -1,6 +1,7 @@
 # The ONLY place model IDs are configured. Pin exact strings; never "latest".
 # Placeholders below must be replaced with real pinned model IDs before live use.
 version: 1
+provider: anthropic   # only "anthropic" is supported; env VERITAS_LLM_PROVIDER may restate it
 calibration_version: "uncalibrated-0"
 roles:
   triage:

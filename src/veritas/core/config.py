@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -37,6 +38,7 @@ class ModelsConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     version: int
+    provider: Literal["anthropic"] = "anthropic"  # only Anthropic is supported
     calibration_version: str
     roles: dict[str, RoleConfig]
     config_sha256: str = ""  # filled by load_config; not part of the YAML
