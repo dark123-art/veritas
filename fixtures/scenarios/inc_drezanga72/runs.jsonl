@@ -1,0 +1,15 @@
+{"bytes": 35543488, "duration_s": 637, "pipeline": "pl_umbex_jbj3", "rows": 302662, "run_id": "r014", "start_ts": "2026-03-10T05:30:00Z", "status": "success"}
+{"bytes": 35543488, "duration_s": 629, "pipeline": "pl_umbex_jbj3", "rows": 299892, "run_id": "r013", "start_ts": "2026-03-11T05:30:00Z", "status": "success"}
+{"bytes": 35543488, "duration_s": 633, "pipeline": "pl_umbex_jbj3", "rows": 301470, "run_id": "r012", "start_ts": "2026-03-12T05:30:00Z", "status": "success"}
+{"bytes": 35543488, "duration_s": 606, "pipeline": "pl_umbex_jbj3", "rows": 301864, "run_id": "r011", "start_ts": "2026-03-13T05:30:00Z", "status": "success"}
+{"bytes": 35543488, "duration_s": 619, "pipeline": "pl_umbex_jbj3", "rows": 299356, "run_id": "r010", "start_ts": "2026-03-14T05:30:00Z", "status": "success"}
+{"bytes": 35543488, "duration_s": 602, "pipeline": "pl_umbex_jbj3", "rows": 298787, "run_id": "r009", "start_ts": "2026-03-15T05:30:00Z", "status": "success"}
+{"bytes": 35543488, "duration_s": 584, "pipeline": "pl_umbex_jbj3", "rows": 303720, "run_id": "r008", "start_ts": "2026-03-16T05:30:00Z", "status": "success"}
+{"bytes": 35543488, "duration_s": 640, "pipeline": "pl_umbex_jbj3", "rows": 303383, "run_id": "r007", "start_ts": "2026-03-17T05:30:00Z", "status": "success"}
+{"bytes": 35543488, "duration_s": 600, "pipeline": "pl_umbex_jbj3", "rows": 301863, "run_id": "r006", "start_ts": "2026-03-18T05:30:00Z", "status": "success"}
+{"bytes": 35543488, "duration_s": 599, "pipeline": "pl_umbex_jbj3", "rows": 299258, "run_id": "r005", "start_ts": "2026-03-19T05:30:00Z", "status": "success"}
+{"bytes": 35543488, "duration_s": 635, "pipeline": "pl_umbex_jbj3", "rows": 299913, "run_id": "r004", "start_ts": "2026-03-20T05:30:00Z", "status": "success"}
+{"bytes": 35543488, "duration_s": 636, "pipeline": "pl_umbex_jbj3", "rows": 299921, "run_id": "r003", "start_ts": "2026-03-21T05:30:00Z", "status": "success"}
+{"bytes": 35543488, "duration_s": 624, "pipeline": "pl_umbex_jbj3", "rows": 303108, "run_id": "r002", "start_ts": "2026-03-22T05:30:00Z", "status": "success"}
+{"bytes": 35543488, "duration_s": 637, "pipeline": "pl_umbex_jbj3", "rows": 302450, "run_id": "r001", "start_ts": "2026-03-23T05:30:00Z", "status": "success"}
+{"bytes": 0, "duration_s": 41, "error": "task failed", "pipeline": "pl_umbex_jbj3", "rows": 0, "run_id": "r000", "start_ts": "2026-03-24T06:18:00Z", "status": "FAILED"}

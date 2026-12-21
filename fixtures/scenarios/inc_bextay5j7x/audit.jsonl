@@ -1,0 +1,3 @@
+{"delta": [], "method": "jobservice.insert", "principal": "user:lurtay.graumbves@example.com", "resource": "ds_quiro_zz8g.scratch", "ts": "2026-03-01T10:10:00Z"}
+{"delta": [], "method": "google.iam.admin.v1.CreateServiceAccount", "principal": "user:platform-bot", "resource": "projects/p-5j7x", "ts": "2026-03-01T21:10:00Z"}
+{"delta": [], "method": "tableservice.PatchTable", "principal": "user:lurtay.graumbves@example.com", "resource": "ds_quiro_zz8g.robexdre_vqsq", "ts": "2026-03-02T03:10:00Z"}

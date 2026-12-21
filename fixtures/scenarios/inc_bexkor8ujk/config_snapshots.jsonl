@@ -1,0 +1,2 @@
+{"data": {"columns": {"amount_cents": {"type": "INT64"}, "id": {"type": "INT64"}}}, "kind": "schema", "name": "ds_umbdre_sa7v.vanbexmil_qddc", "ts": "2026-03-30T06:20:00Z"}
+{"data": {"columns": {"amount_cents": {"type": "INT64"}, "id": {"type": "INT64"}}}, "kind": "schema", "name": "ds_umbdre_sa7v.vanbexmil_qddc", "ts": "2026-04-18T00:20:00Z"}

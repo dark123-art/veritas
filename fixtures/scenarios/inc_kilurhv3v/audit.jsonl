@@ -1,0 +1,3 @@
+{"delta": [], "method": "jobservice.insert", "principal": "user:umbbexvan.exvan@example.com", "resource": "ds_salveskor_bn7j.scratch", "ts": "2026-04-23T10:30:00Z"}
+{"delta": [], "method": "google.iam.admin.v1.CreateServiceAccount", "principal": "user:platform-bot", "resource": "projects/p-hv3v", "ts": "2026-04-23T21:30:00Z"}
+{"delta": [{"action": "ADD", "member": "group:analysts", "role": "roles/bigquery.dataViewer"}], "method": "SetIamPolicy", "principal": "user:platform-bot", "resource": "datasets/ds_unrelated", "ts": "2026-04-23T00:30:00Z"}

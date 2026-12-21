@@ -1,0 +1,15 @@
+{"bytes": 28273036, "duration_s": 600, "pipeline": "pl_milrolur_w7wu", "rows": 238260, "run_id": "r014", "start_ts": "2026-02-16T05:10:00Z", "status": "success"}
+{"bytes": 28273036, "duration_s": 594, "pipeline": "pl_milrolur_w7wu", "rows": 239865, "run_id": "r013", "start_ts": "2026-02-17T05:10:00Z", "status": "success"}
+{"bytes": 28273036, "duration_s": 593, "pipeline": "pl_milrolur_w7wu", "rows": 242316, "run_id": "r012", "start_ts": "2026-02-18T05:10:00Z", "status": "success"}
+{"bytes": 28273036, "duration_s": 628, "pipeline": "pl_milrolur_w7wu", "rows": 240967, "run_id": "r011", "start_ts": "2026-02-19T05:10:00Z", "status": "success"}
+{"bytes": 28273036, "duration_s": 625, "pipeline": "pl_milrolur_w7wu", "rows": 236636, "run_id": "r010", "start_ts": "2026-02-20T05:10:00Z", "status": "success"}
+{"bytes": 28273036, "duration_s": 624, "pipeline": "pl_milrolur_w7wu", "rows": 241142, "run_id": "r009", "start_ts": "2026-02-21T05:10:00Z", "status": "success"}
+{"bytes": 28273036, "duration_s": 633, "pipeline": "pl_milrolur_w7wu", "rows": 241249, "run_id": "r008", "start_ts": "2026-02-22T05:10:00Z", "status": "success"}
+{"bytes": 28273036, "duration_s": 624, "pipeline": "pl_milrolur_w7wu", "rows": 240786, "run_id": "r007", "start_ts": "2026-02-23T05:10:00Z", "status": "success"}
+{"bytes": 28273036, "duration_s": 619, "pipeline": "pl_milrolur_w7wu", "rows": 240430, "run_id": "r006", "start_ts": "2026-02-24T05:10:00Z", "status": "success"}
+{"bytes": 28273036, "duration_s": 605, "pipeline": "pl_milrolur_w7wu", "rows": 242111, "run_id": "r005", "start_ts": "2026-02-25T05:10:00Z", "status": "success"}
+{"bytes": 28273036, "duration_s": 635, "pipeline": "pl_milrolur_w7wu", "rows": 236946, "run_id": "r004", "start_ts": "2026-02-26T05:10:00Z", "status": "success"}
+{"bytes": 28273036, "duration_s": 583, "pipeline": "pl_milrolur_w7wu", "rows": 236834, "run_id": "r003", "start_ts": "2026-02-27T05:10:00Z", "status": "success"}
+{"bytes": 28273036, "duration_s": 628, "pipeline": "pl_milrolur_w7wu", "rows": 242356, "run_id": "r002", "start_ts": "2026-02-28T05:10:00Z", "status": "success"}
+{"bytes": 28273036, "duration_s": 639, "pipeline": "pl_milrolur_w7wu", "rows": 241307, "run_id": "r001", "start_ts": "2026-03-01T05:10:00Z", "status": "success"}
+{"bytes": 0, "duration_s": 41, "error": "row parse failure", "pipeline": "pl_milrolur_w7wu", "rows": 0, "run_id": "r000", "start_ts": "2026-03-02T05:58:00Z", "status": "FAILED"}

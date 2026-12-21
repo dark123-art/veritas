@@ -1,0 +1,48 @@
+{"message": "pipeline started, connecting to warehouse password=9jpgcr24u43t run 14", "resource": "pl_milrolur_w7wu", "severity": "INFO", "ts": "2026-02-16T05:10:00Z"}
+{"message": "pipeline started, connecting to warehouse password=9jpgcr24u43t run 13", "resource": "pl_milrolur_w7wu", "severity": "INFO", "ts": "2026-02-17T05:10:00Z"}
+{"message": "pipeline started, connecting to warehouse password=9jpgcr24u43t run 12", "resource": "pl_milrolur_w7wu", "severity": "INFO", "ts": "2026-02-18T05:10:00Z"}
+{"message": "heartbeat missed for worker 7, task rescheduled", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-02-18T05:17:00Z"}
+{"message": "pipeline started, connecting to warehouse password=9jpgcr24u43t run 11", "resource": "pl_milrolur_w7wu", "severity": "INFO", "ts": "2026-02-19T05:10:00Z"}
+{"message": "pipeline started, connecting to warehouse password=9jpgcr24u43t run 10", "resource": "pl_milrolur_w7wu", "severity": "INFO", "ts": "2026-02-20T05:10:00Z"}
+{"message": "pipeline started, connecting to warehouse password=9jpgcr24u43t run 9", "resource": "pl_milrolur_w7wu", "severity": "INFO", "ts": "2026-02-21T05:10:00Z"}
+{"message": "heartbeat missed for worker 1, task rescheduled", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-02-21T05:17:00Z"}
+{"message": "pipeline started, connecting to warehouse password=9jpgcr24u43t run 8", "resource": "pl_milrolur_w7wu", "severity": "INFO", "ts": "2026-02-22T05:10:00Z"}
+{"message": "pipeline started, connecting to warehouse password=9jpgcr24u43t run 7", "resource": "pl_milrolur_w7wu", "severity": "INFO", "ts": "2026-02-23T05:10:00Z"}
+{"message": "pipeline started, connecting to warehouse password=9jpgcr24u43t run 6", "resource": "pl_milrolur_w7wu", "severity": "INFO", "ts": "2026-02-24T05:10:00Z"}
+{"message": "heartbeat missed for worker 6, task rescheduled", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-02-24T05:17:00Z"}
+{"message": "pipeline started, connecting to warehouse password=9jpgcr24u43t run 5", "resource": "pl_milrolur_w7wu", "severity": "INFO", "ts": "2026-02-25T05:10:00Z"}
+{"message": "pipeline started, connecting to warehouse password=9jpgcr24u43t run 4", "resource": "pl_milrolur_w7wu", "severity": "INFO", "ts": "2026-02-26T05:10:00Z"}
+{"message": "pipeline started, connecting to warehouse password=9jpgcr24u43t run 3", "resource": "pl_milrolur_w7wu", "severity": "INFO", "ts": "2026-02-27T05:10:00Z"}
+{"message": "heartbeat missed for worker 1, task rescheduled", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-02-27T05:17:00Z"}
+{"message": "pipeline started, connecting to warehouse password=9jpgcr24u43t run 2", "resource": "pl_milrolur_w7wu", "severity": "INFO", "ts": "2026-02-28T05:10:00Z"}
+{"message": "pipeline started, connecting to warehouse password=9jpgcr24u43t run 1", "resource": "pl_milrolur_w7wu", "severity": "INFO", "ts": "2026-03-01T05:10:00Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T05:59:00Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 13677", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T05:59:07Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 89126", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T05:59:14Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 51839", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T05:59:21Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 28255", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T05:59:28Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 57078", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T05:59:35Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 94639", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T05:59:42Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 86123", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T05:59:49Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 29815", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T05:59:56Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 98628", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:00:03Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 27120", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:00:10Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 32444", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:00:17Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 96310", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:00:24Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 2734", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:00:31Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 81158", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:00:38Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 4646", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:00:45Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 97455", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:00:52Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 39932", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:00:59Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 54812", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:01:06Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 57741", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:01:13Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 68424", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:01:20Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 69476", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:01:27Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 92798", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:01:34Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 33779", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:01:41Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 5436", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:01:48Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 14882", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:01:55Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 54688", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:02:02Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 32253", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:02:09Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 20975", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:02:16Z"}
+{"message": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 15288", "resource": "pl_milrolur_w7wu", "severity": "ERROR", "ts": "2026-03-02T06:02:23Z"}

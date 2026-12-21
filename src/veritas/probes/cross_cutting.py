@@ -1,1 +1,165 @@
-"""Cross-cutting probes: change_timeline, error_cluster, run_history, lineage, ..."""
+"""Cross-cutting probes: change_timeline, error_cluster, run_history, lineage."""
+from __future__ import annotations
+
+import re
+import statistics
+from datetime import datetime
+
+from pydantic import Field
+
+from ..models import EvidenceDraft, EvidenceKind, FailureClass, Observability
+from ..tools.adapters._base import Fetched, canonical, iso, parse_ts
+from ..tools.readonly import ReadOnlyTools
+from .base import ProbeParams, draft_from, merge_fetched, register
+
+ALL = frozenset(FailureClass)
+
+
+class ChangeTimelineParams(ProbeParams):
+    """Window should be [onset-24h, onset]."""
+
+
+class ChangeTimeline:
+    name, version, cost = "change_timeline", "1", 2
+    failure_classes = ALL - {FailureClass.UNKNOWN}
+    Params = ChangeTimelineParams
+
+    def applicable(self, ctx) -> bool:
+        return True
+
+    def run(self, params: ChangeTimelineParams, tools: ReadOnlyTools) -> list[EvidenceDraft]:
+        w = dict(start=params.window_start, end=params.window_end)
+        audit = tools.call("audit", "query", **w)
+        git = tools.call("git", "log", **w)
+        cfg = tools.call("config", "changes", **w)
+        return [
+            draft_from(self, params, audit, EvidenceKind.AUDIT_EVENT),
+            draft_from(self, params, git, EvidenceKind.CHANGE),
+            draft_from(self, params, cfg, EvidenceKind.CONFIG,
+                       event_times=[parse_ts(r["ts"]) for r in cfg.records]),
+        ]
+
+
+# --- error_cluster -----------------------------------------------------------------------
+_NORMALIZERS = [
+    (re.compile(r"«[^»]*»"), "<M>"),
+    (re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.I), "<ID>"),
+    (re.compile(r"\b0x[0-9a-f]+\b", re.I), "<HEX>"),
+    (re.compile(r"(['\"`])(?:(?!\1).)*\1"), "<S>"),
+    (re.compile(r"\b\d+(?:\.\d+)?\b"), "<N>"),
+]
+
+
+def template_of(message: str) -> str:
+    t = message
+    for rx, repl in _NORMALIZERS:
+        t = rx.sub(repl, t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def cluster(records: list[dict]) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for r in records:
+        c = out.setdefault(template_of(str(r.get("message", ""))),
+                           {"count": 0, "first": r["ts"], "last": r["ts"]})
+        c["count"] += 1
+        c["first"] = min(c["first"], r["ts"], key=parse_ts)
+        c["last"] = max(c["last"], r["ts"], key=parse_ts)
+    return out
+
+
+class ErrorClusterParams(ProbeParams):
+    baseline_start: datetime
+    baseline_end: datetime
+    min_severity: str = "ERROR"
+    top: int = Field(default=10, ge=1, le=50)
+
+
+class ErrorCluster:
+    name, version, cost = "error_cluster", "1", 2
+    failure_classes = ALL - {FailureClass.UNKNOWN}
+    Params = ErrorClusterParams
+
+    def applicable(self, ctx) -> bool:
+        return True
+
+    def run(self, params: ErrorClusterParams, tools: ReadOnlyTools) -> list[EvidenceDraft]:
+        sev = params.min_severity
+        inc = tools.call("logs", "query", start=params.window_start, end=params.window_end, min_severity=sev)
+        base = tools.call("logs", "query", start=params.baseline_start, end=params.baseline_end, min_severity=sev)
+        req = {"incident": inc.request, "baseline": base.request}
+        merged = merge_fetched([inc, base], req, records=inc.records)
+        if inc.observability is not Observability.FOUND:
+            return [draft_from(self, params, merged, EvidenceKind.LOG, observability=inc.observability,
+                               content=inc.content)]
+        base_clusters = cluster(base.records) if base.observability is Observability.FOUND else {}
+        base_known = base.observability is not Observability.NOT_OBSERVABLE
+        rows = sorted(cluster(inc.records).items(), key=lambda kv: (-kv[1]["count"], kv[0]))[: params.top]
+        out = [f"log clusters {iso(params.window_start)}..{iso(params.window_end)} severity>={sev}"]
+        for tpl, c in rows:
+            new = (tpl not in base_clusters) if base_known else "unknown"
+            out.append(canonical({"template": tpl, "count": c["count"], "first_seen": c["first"],
+                                  "last_seen": c["last"], "baseline_count": base_clusters.get(tpl, {}).get("count", 0),
+                                  "new_vs_baseline": new}))
+        if not base_known:
+            out.append(f"baseline NOT OBSERVABLE: {base.reason}")
+        return [draft_from(self, params, merged, EvidenceKind.LOG, content="\n".join(out))]
+
+
+# --- run_history -------------------------------------------------------------------------
+class RunHistoryParams(ProbeParams):
+    limit: int = Field(default=10, ge=1, le=100)
+
+
+class RunHistory:
+    name, version, cost = "run_history", "1", 1
+    failure_classes = frozenset({FailureClass.PIPELINE, FailureClass.SCHEMA_CONTRACT, FailureClass.SQL_TRANSFORM,
+                                 FailureClass.AUTH_CONNECTIVITY, FailureClass.DATA_QUALITY})
+    Params = RunHistoryParams
+
+    def applicable(self, ctx) -> bool:
+        return True
+
+    def run(self, params: RunHistoryParams, tools: ReadOnlyTools) -> list[EvidenceDraft]:
+        f = tools.call("runs", "history", pipeline=params.entity, end=params.window_end, limit=params.limit)
+        content = f.content
+        if f.observability is Observability.FOUND:
+            runs = f.records
+            failed = [r for r in runs if str(r.get("status", "")).lower() != "success"]
+            ok = [r for r in runs if str(r.get("status", "")).lower() == "success"]
+            durs = [float(r["duration_s"]) for r in runs if r.get("duration_s") is not None]
+            summary = {"runs": len(runs), "failed": len(failed),
+                       "first_failed_start_ts": failed[0]["start_ts"] if failed else None,
+                       "last_success_start_ts": ok[-1]["start_ts"] if ok else None,
+                       "median_duration_s": statistics.median(durs) if durs else None}
+            content = f"{f.content}\nsummary: {canonical(summary)}"
+        return [draft_from(self, params, f, EvidenceKind.JOB_STATE, content=content)]
+
+
+# --- lineage -----------------------------------------------------------------------------
+class LineageParams(ProbeParams):
+    depth: int = Field(default=3, ge=1, le=6)
+
+
+class Lineage:
+    name, version, cost = "lineage", "1", 1
+    failure_classes = ALL - {FailureClass.UNKNOWN}
+    Params = LineageParams
+
+    def applicable(self, ctx) -> bool:
+        return True
+
+    def run(self, params: LineageParams, tools: ReadOnlyTools) -> list[EvidenceDraft]:
+        outs = []
+        for op in ("upstream", "downstream"):
+            f = tools.call("lineage", op, entity=params.entity, depth=params.depth)
+            nodes = [r["entity"] for r in f.records]
+            body = f.content if f.records or f.observability is Observability.NOT_OBSERVABLE else \
+                f"NOT FOUND: {params.entity} has no {op} lineage"
+            outs.append(draft_from(self, params, f, EvidenceKind.SIGNAL, content=f"{op} of {params.entity}:\n{body}"
+                                   if f.records else body, entities=[params.entity, *nodes], event_times=[]))
+        return outs
+
+
+for _p in (ChangeTimeline(), ErrorCluster(), RunHistory(), Lineage()):
+    register(_p)

@@ -1,0 +1,19 @@
+{
+ "edges": [
+  {
+   "src": "ds_salveskor_bn7j.taymil_gb5j",
+   "dst": "pl_vansal_upn9",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_vansal_upn9",
+   "dst": "ds_salveskor_bn7j.salves_zcca",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_salveskor_bn7j.salves_zcca",
+   "dst": "dash_phoumbvan_e7th",
+   "kind": "feeds"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "entity": "pl_vansal_upn9",
+ "onset": "2026-04-24T06:30:00Z",
+ "severity": "HIGH",
+ "source": "data_quality",
+ "alert_text": "Row count for ds_salveskor_bn7j.salves_zcca is 3.8x normal"
+}

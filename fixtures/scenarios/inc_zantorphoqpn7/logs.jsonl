@@ -1,0 +1,21 @@
+{"message": "pipeline started, connecting to warehouse password=hka32c4xxfhg run 14", "resource": "pl_tormilpho_z2z9", "severity": "INFO", "ts": "2026-03-04T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=hka32c4xxfhg run 13", "resource": "pl_tormilpho_z2z9", "severity": "INFO", "ts": "2026-03-05T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=hka32c4xxfhg run 12", "resource": "pl_tormilpho_z2z9", "severity": "INFO", "ts": "2026-03-06T05:20:00Z"}
+{"message": "heartbeat missed for worker 3, task rescheduled", "resource": "pl_tormilpho_z2z9", "severity": "ERROR", "ts": "2026-03-06T05:27:00Z"}
+{"message": "pipeline started, connecting to warehouse password=hka32c4xxfhg run 11", "resource": "pl_tormilpho_z2z9", "severity": "INFO", "ts": "2026-03-07T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=hka32c4xxfhg run 10", "resource": "pl_tormilpho_z2z9", "severity": "INFO", "ts": "2026-03-08T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=hka32c4xxfhg run 9", "resource": "pl_tormilpho_z2z9", "severity": "INFO", "ts": "2026-03-09T05:20:00Z"}
+{"message": "heartbeat missed for worker 4, task rescheduled", "resource": "pl_tormilpho_z2z9", "severity": "ERROR", "ts": "2026-03-09T05:27:00Z"}
+{"message": "pipeline started, connecting to warehouse password=hka32c4xxfhg run 8", "resource": "pl_tormilpho_z2z9", "severity": "INFO", "ts": "2026-03-10T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=hka32c4xxfhg run 7", "resource": "pl_tormilpho_z2z9", "severity": "INFO", "ts": "2026-03-11T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=hka32c4xxfhg run 6", "resource": "pl_tormilpho_z2z9", "severity": "INFO", "ts": "2026-03-12T05:20:00Z"}
+{"message": "heartbeat missed for worker 8, task rescheduled", "resource": "pl_tormilpho_z2z9", "severity": "ERROR", "ts": "2026-03-12T05:27:00Z"}
+{"message": "pipeline started, connecting to warehouse password=hka32c4xxfhg run 5", "resource": "pl_tormilpho_z2z9", "severity": "INFO", "ts": "2026-03-13T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=hka32c4xxfhg run 4", "resource": "pl_tormilpho_z2z9", "severity": "INFO", "ts": "2026-03-14T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=hka32c4xxfhg run 3", "resource": "pl_tormilpho_z2z9", "severity": "INFO", "ts": "2026-03-15T05:20:00Z"}
+{"message": "heartbeat missed for worker 9, task rescheduled", "resource": "pl_tormilpho_z2z9", "severity": "ERROR", "ts": "2026-03-15T05:27:00Z"}
+{"message": "pipeline started, connecting to warehouse password=hka32c4xxfhg run 2", "resource": "pl_tormilpho_z2z9", "severity": "INFO", "ts": "2026-03-16T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=hka32c4xxfhg run 1", "resource": "pl_tormilpho_z2z9", "severity": "INFO", "ts": "2026-03-17T05:20:00Z"}
+{"message": "partial batch: received 4 of 12 shards for ds_nyxtorzan_ewaq.lurphotor_dxxt", "resource": "pl_tormilpho_z2z9", "severity": "WARNING", "ts": "2026-03-18T06:00:00Z"}
+{"message": "partial batch: received 4 of 12 shards for ds_nyxtorzan_ewaq.lurphotor_dxxt", "resource": "pl_tormilpho_z2z9", "severity": "WARNING", "ts": "2026-03-18T06:00:30Z"}
+{"message": "partial batch: received 4 of 12 shards for ds_nyxtorzan_ewaq.lurphotor_dxxt", "resource": "pl_tormilpho_z2z9", "severity": "WARNING", "ts": "2026-03-18T06:01:00Z"}

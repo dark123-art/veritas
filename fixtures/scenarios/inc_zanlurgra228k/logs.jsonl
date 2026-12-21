@@ -1,0 +1,19 @@
+{"message": "pipeline started, connecting to warehouse password=ughk2vgwwz3y run 14", "resource": "pl_zantay_7j9a", "severity": "INFO", "ts": "2026-03-02T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=ughk2vgwwz3y run 13", "resource": "pl_zantay_7j9a", "severity": "INFO", "ts": "2026-03-03T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=ughk2vgwwz3y run 12", "resource": "pl_zantay_7j9a", "severity": "INFO", "ts": "2026-03-04T05:40:00Z"}
+{"message": "heartbeat missed for worker 6, task rescheduled", "resource": "pl_zantay_7j9a", "severity": "ERROR", "ts": "2026-03-04T05:47:00Z"}
+{"message": "pipeline started, connecting to warehouse password=ughk2vgwwz3y run 11", "resource": "pl_zantay_7j9a", "severity": "INFO", "ts": "2026-03-05T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=ughk2vgwwz3y run 10", "resource": "pl_zantay_7j9a", "severity": "INFO", "ts": "2026-03-06T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=ughk2vgwwz3y run 9", "resource": "pl_zantay_7j9a", "severity": "INFO", "ts": "2026-03-07T05:40:00Z"}
+{"message": "heartbeat missed for worker 9, task rescheduled", "resource": "pl_zantay_7j9a", "severity": "ERROR", "ts": "2026-03-07T05:47:00Z"}
+{"message": "pipeline started, connecting to warehouse password=ughk2vgwwz3y run 8", "resource": "pl_zantay_7j9a", "severity": "INFO", "ts": "2026-03-08T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=ughk2vgwwz3y run 7", "resource": "pl_zantay_7j9a", "severity": "INFO", "ts": "2026-03-09T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=ughk2vgwwz3y run 6", "resource": "pl_zantay_7j9a", "severity": "INFO", "ts": "2026-03-10T05:40:00Z"}
+{"message": "heartbeat missed for worker 1, task rescheduled", "resource": "pl_zantay_7j9a", "severity": "ERROR", "ts": "2026-03-10T05:47:00Z"}
+{"message": "pipeline started, connecting to warehouse password=ughk2vgwwz3y run 5", "resource": "pl_zantay_7j9a", "severity": "INFO", "ts": "2026-03-11T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=ughk2vgwwz3y run 4", "resource": "pl_zantay_7j9a", "severity": "INFO", "ts": "2026-03-12T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=ughk2vgwwz3y run 3", "resource": "pl_zantay_7j9a", "severity": "INFO", "ts": "2026-03-13T05:40:00Z"}
+{"message": "heartbeat missed for worker 1, task rescheduled", "resource": "pl_zantay_7j9a", "severity": "ERROR", "ts": "2026-03-13T05:47:00Z"}
+{"message": "pipeline started, connecting to warehouse password=ughk2vgwwz3y run 2", "resource": "pl_zantay_7j9a", "severity": "INFO", "ts": "2026-03-14T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=ughk2vgwwz3y run 1", "resource": "pl_zantay_7j9a", "severity": "INFO", "ts": "2026-03-15T05:40:00Z"}
+{"message": "transient 503 from storage endpoint, retry 1 succeeded", "resource": "pl_zantay_7j9a", "severity": "WARNING", "ts": "2026-03-16T06:15:00Z"}

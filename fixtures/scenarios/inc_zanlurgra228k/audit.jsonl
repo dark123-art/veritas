@@ -1,0 +1,2 @@
+{"delta": [], "method": "jobservice.insert", "principal": "user:kiki.grafentay@example.com", "resource": "ds_taylur_x6rm.scratch", "ts": "2026-03-15T10:40:00Z"}
+{"delta": [], "method": "google.iam.admin.v1.CreateServiceAccount", "principal": "user:platform-bot", "resource": "projects/p-228k", "ts": "2026-03-15T21:40:00Z"}

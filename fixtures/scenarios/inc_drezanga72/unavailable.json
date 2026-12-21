@@ -1,0 +1,4 @@
+{
+ "audit": "permission denied: caller lacks audit log read access",
+ "logs": "log retention expired; entries for this window were purged"
+}

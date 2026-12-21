@@ -1,0 +1,1 @@
+{"entities": ["ds_other.tbl_other"], "summary": "Producer changed a column type without notice; loader failed parsing.", "title": "Type drift in upstream column broke loader", "ts": "2025-09-02T08:00:00Z"}

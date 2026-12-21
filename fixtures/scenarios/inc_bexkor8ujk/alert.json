@@ -1,0 +1,7 @@
+{
+ "entity": "pl_salfen_263p",
+ "onset": "2026-04-19T06:20:00Z",
+ "severity": "HIGH",
+ "source": "pipeline_failure",
+ "alert_text": "pl_salfen_263p failed: write to ds_umbdre_sa7v.kisal_uqu9 denied"
+}

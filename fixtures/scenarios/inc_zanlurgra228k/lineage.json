@@ -1,0 +1,19 @@
+{
+ "edges": [
+  {
+   "src": "ds_taylur_x6rm.zanmil_w944",
+   "dst": "pl_zantay_7j9a",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_zantay_7j9a",
+   "dst": "ds_taylur_x6rm.salmilqui_ff69",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_taylur_x6rm.salmilqui_ff69",
+   "dst": "dash_tortay_f54u",
+   "kind": "feeds"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{"message": "pipeline started, connecting to warehouse password=nsvmg4gxmqrs run 14", "resource": "pl_salfen_263p", "severity": "INFO", "ts": "2026-04-05T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=nsvmg4gxmqrs run 13", "resource": "pl_salfen_263p", "severity": "INFO", "ts": "2026-04-06T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=nsvmg4gxmqrs run 12", "resource": "pl_salfen_263p", "severity": "INFO", "ts": "2026-04-07T05:20:00Z"}
+{"message": "heartbeat missed for worker 1, task rescheduled", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-07T05:27:00Z"}
+{"message": "pipeline started, connecting to warehouse password=nsvmg4gxmqrs run 11", "resource": "pl_salfen_263p", "severity": "INFO", "ts": "2026-04-08T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=nsvmg4gxmqrs run 10", "resource": "pl_salfen_263p", "severity": "INFO", "ts": "2026-04-09T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=nsvmg4gxmqrs run 9", "resource": "pl_salfen_263p", "severity": "INFO", "ts": "2026-04-10T05:20:00Z"}
+{"message": "heartbeat missed for worker 3, task rescheduled", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-10T05:27:00Z"}
+{"message": "pipeline started, connecting to warehouse password=nsvmg4gxmqrs run 8", "resource": "pl_salfen_263p", "severity": "INFO", "ts": "2026-04-11T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=nsvmg4gxmqrs run 7", "resource": "pl_salfen_263p", "severity": "INFO", "ts": "2026-04-12T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=nsvmg4gxmqrs run 6", "resource": "pl_salfen_263p", "severity": "INFO", "ts": "2026-04-13T05:20:00Z"}
+{"message": "heartbeat missed for worker 9, task rescheduled", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-13T05:27:00Z"}
+{"message": "pipeline started, connecting to warehouse password=nsvmg4gxmqrs run 5", "resource": "pl_salfen_263p", "severity": "INFO", "ts": "2026-04-14T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=nsvmg4gxmqrs run 4", "resource": "pl_salfen_263p", "severity": "INFO", "ts": "2026-04-15T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=nsvmg4gxmqrs run 3", "resource": "pl_salfen_263p", "severity": "INFO", "ts": "2026-04-16T05:20:00Z"}
+{"message": "heartbeat missed for worker 4, task rescheduled", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-16T05:27:00Z"}
+{"message": "pipeline started, connecting to warehouse password=nsvmg4gxmqrs run 2", "resource": "pl_salfen_263p", "severity": "INFO", "ts": "2026-04-17T05:20:00Z"}
+{"message": "pipeline started, connecting to warehouse password=nsvmg4gxmqrs run 1", "resource": "pl_salfen_263p", "severity": "INFO", "ts": "2026-04-18T05:20:00Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 0)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:09:00Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 1)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:09:09Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 2)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:09:18Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 3)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:09:27Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 4)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:09:36Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 5)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:09:45Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 6)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:09:54Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 7)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:10:03Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 8)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:10:12Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 9)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:10:21Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 10)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:10:30Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 11)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:10:39Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 12)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:10:48Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 13)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:10:57Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 14)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:11:06Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 15)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:11:15Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 16)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:11:24Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 17)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:11:33Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 18)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:11:42Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 19)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:11:51Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 20)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:12:00Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 21)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:12:09Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 22)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:12:18Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 23)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:12:27Z"}
+{"message": "403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 24)", "resource": "pl_salfen_263p", "severity": "ERROR", "ts": "2026-04-19T06:12:36Z"}

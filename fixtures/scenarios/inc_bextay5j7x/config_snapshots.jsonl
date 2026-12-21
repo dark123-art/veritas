@@ -1,0 +1,2 @@
+{"data": {"columns": {"amount_cents": {"type": "INT64"}, "id": {"type": "INT64"}, "region": {"type": "STRING"}}}, "kind": "schema", "name": "ds_quiro_zz8g.robexdre_vqsq", "ts": "2026-02-10T06:10:00Z"}
+{"data": {"columns": {"amount_cents": {"type": "STRING"}, "id": {"type": "INT64"}, "region": {"type": "STRING"}}}, "kind": "schema", "name": "ds_quiro_zz8g.robexdre_vqsq", "ts": "2026-03-02T03:10:00Z"}

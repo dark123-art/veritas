@@ -1,0 +1,19 @@
+{
+ "edges": [
+  {
+   "src": "ds_milrotay_gxm8.nyxlurkor_kvbm",
+   "dst": "pl_umbex_jbj3",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_umbex_jbj3",
+   "dst": "ds_milrotay_gxm8.milquives_tncj",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_milrotay_gxm8.milquives_tncj",
+   "dst": "dash_grasal_2xxf",
+   "kind": "feeds"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "edges": [
+  {
+   "src": "ds_umbdre_sa7v.vanbexmil_qddc",
+   "dst": "pl_salfen_263p",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_salfen_263p",
+   "dst": "ds_umbdre_sa7v.kisal_uqu9",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_umbdre_sa7v.kisal_uqu9",
+   "dst": "dash_torex_6ubs",
+   "kind": "feeds"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "entity": "pl_zantay_7j9a",
+ "onset": "2026-03-16T06:40:00Z",
+ "severity": "HIGH",
+ "source": "latency_sla",
+ "alert_text": "pl_zantay_7j9a latency SLA breached (run took 1790s)"
+}

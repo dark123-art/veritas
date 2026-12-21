@@ -1,0 +1,7 @@
+{
+ "entity": "pl_umbex_jbj3",
+ "onset": "2026-03-24T06:30:00Z",
+ "severity": "HIGH",
+ "source": "pipeline_failure",
+ "alert_text": "pl_umbex_jbj3 failed with no visible error"
+}

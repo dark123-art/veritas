@@ -1,0 +1,15 @@
+{"bytes": 44429950, "duration_s": 630, "pipeline": "pl_salfen_263p", "rows": 375291, "run_id": "r014", "start_ts": "2026-04-05T05:20:00Z", "status": "success"}
+{"bytes": 44429950, "duration_s": 599, "pipeline": "pl_salfen_263p", "rows": 376926, "run_id": "r013", "start_ts": "2026-04-06T05:20:00Z", "status": "success"}
+{"bytes": 44429950, "duration_s": 587, "pipeline": "pl_salfen_263p", "rows": 379504, "run_id": "r012", "start_ts": "2026-04-07T05:20:00Z", "status": "success"}
+{"bytes": 44429950, "duration_s": 618, "pipeline": "pl_salfen_263p", "rows": 377164, "run_id": "r011", "start_ts": "2026-04-08T05:20:00Z", "status": "success"}
+{"bytes": 44429950, "duration_s": 584, "pipeline": "pl_salfen_263p", "rows": 375798, "run_id": "r010", "start_ts": "2026-04-09T05:20:00Z", "status": "success"}
+{"bytes": 44429950, "duration_s": 610, "pipeline": "pl_salfen_263p", "rows": 376519, "run_id": "r009", "start_ts": "2026-04-10T05:20:00Z", "status": "success"}
+{"bytes": 44429950, "duration_s": 631, "pipeline": "pl_salfen_263p", "rows": 375327, "run_id": "r008", "start_ts": "2026-04-11T05:20:00Z", "status": "success"}
+{"bytes": 44429950, "duration_s": 592, "pipeline": "pl_salfen_263p", "rows": 374804, "run_id": "r007", "start_ts": "2026-04-12T05:20:00Z", "status": "success"}
+{"bytes": 44429950, "duration_s": 621, "pipeline": "pl_salfen_263p", "rows": 375292, "run_id": "r006", "start_ts": "2026-04-13T05:20:00Z", "status": "success"}
+{"bytes": 44429950, "duration_s": 605, "pipeline": "pl_salfen_263p", "rows": 374357, "run_id": "r005", "start_ts": "2026-04-14T05:20:00Z", "status": "success"}
+{"bytes": 44429950, "duration_s": 628, "pipeline": "pl_salfen_263p", "rows": 377526, "run_id": "r004", "start_ts": "2026-04-15T05:20:00Z", "status": "success"}
+{"bytes": 44429950, "duration_s": 596, "pipeline": "pl_salfen_263p", "rows": 376107, "run_id": "r003", "start_ts": "2026-04-16T05:20:00Z", "status": "success"}
+{"bytes": 44429950, "duration_s": 593, "pipeline": "pl_salfen_263p", "rows": 378014, "run_id": "r002", "start_ts": "2026-04-17T05:20:00Z", "status": "success"}
+{"bytes": 44429950, "duration_s": 600, "pipeline": "pl_salfen_263p", "rows": 378797, "run_id": "r001", "start_ts": "2026-04-18T05:20:00Z", "status": "success"}
+{"bytes": 0, "duration_s": 41, "error": "403 access denied", "pipeline": "pl_salfen_263p", "rows": 0, "run_id": "r000", "start_ts": "2026-04-19T06:08:00Z", "status": "FAILED"}

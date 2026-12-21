@@ -1,0 +1,19 @@
+{
+ "edges": [
+  {
+   "src": "ds_nyxtorzan_ewaq.lurphotor_dxxt",
+   "dst": "pl_tormilpho_z2z9",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_tormilpho_z2z9",
+   "dst": "ds_nyxtorzan_ewaq.tayqui_f5uw",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_nyxtorzan_ewaq.tayqui_f5uw",
+   "dst": "dash_lurex_cxgv",
+   "kind": "feeds"
+  }
+ ]
+}

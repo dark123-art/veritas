@@ -1,0 +1,19 @@
+{
+ "edges": [
+  {
+   "src": "ds_quiro_zz8g.robexdre_vqsq",
+   "dst": "pl_milrolur_w7wu",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_milrolur_w7wu",
+   "dst": "ds_quiro_zz8g.bexlur_r772",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_quiro_zz8g.bexlur_r772",
+   "dst": "dash_milbexvan_4wyq",
+   "kind": "feeds"
+  }
+ ]
+}

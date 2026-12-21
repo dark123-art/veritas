@@ -1,0 +1,1 @@
+{"author": "Dev lurtay.graumbves@example.com", "files": [{"path": "producers/ds_quiro_zz8g.robexdre_vqsq/schema.json", "status": "modified"}], "message": "Store amount as string to support currency suffix", "sha": "f50603595f82", "ts": "2026-03-02T02:58:00Z"}

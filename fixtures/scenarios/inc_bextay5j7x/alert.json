@@ -1,0 +1,7 @@
+{
+ "entity": "pl_milrolur_w7wu",
+ "onset": "2026-03-02T06:10:00Z",
+ "severity": "HIGH",
+ "source": "pipeline_failure",
+ "alert_text": "pl_milrolur_w7wu failed: load error into ds_quiro_zz8g.bexlur_r772"
+}

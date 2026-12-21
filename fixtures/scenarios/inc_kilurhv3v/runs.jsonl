@@ -1,0 +1,15 @@
+{"bytes": 25363156, "duration_s": 595, "pipeline": "pl_vansal_upn9", "rows": 216114, "run_id": "r014", "start_ts": "2026-04-10T05:30:00Z", "status": "success"}
+{"bytes": 25363156, "duration_s": 616, "pipeline": "pl_vansal_upn9", "rows": 217665, "run_id": "r013", "start_ts": "2026-04-11T05:30:00Z", "status": "success"}
+{"bytes": 25363156, "duration_s": 583, "pipeline": "pl_vansal_upn9", "rows": 213432, "run_id": "r012", "start_ts": "2026-04-12T05:30:00Z", "status": "success"}
+{"bytes": 25363156, "duration_s": 611, "pipeline": "pl_vansal_upn9", "rows": 213318, "run_id": "r011", "start_ts": "2026-04-13T05:30:00Z", "status": "success"}
+{"bytes": 25363156, "duration_s": 594, "pipeline": "pl_vansal_upn9", "rows": 215991, "run_id": "r010", "start_ts": "2026-04-14T05:30:00Z", "status": "success"}
+{"bytes": 25363156, "duration_s": 591, "pipeline": "pl_vansal_upn9", "rows": 214445, "run_id": "r009", "start_ts": "2026-04-15T05:30:00Z", "status": "success"}
+{"bytes": 25363156, "duration_s": 597, "pipeline": "pl_vansal_upn9", "rows": 214488, "run_id": "r008", "start_ts": "2026-04-16T05:30:00Z", "status": "success"}
+{"bytes": 25363156, "duration_s": 600, "pipeline": "pl_vansal_upn9", "rows": 214356, "run_id": "r007", "start_ts": "2026-04-17T05:30:00Z", "status": "success"}
+{"bytes": 25363156, "duration_s": 612, "pipeline": "pl_vansal_upn9", "rows": 213841, "run_id": "r006", "start_ts": "2026-04-18T05:30:00Z", "status": "success"}
+{"bytes": 25363156, "duration_s": 589, "pipeline": "pl_vansal_upn9", "rows": 216460, "run_id": "r005", "start_ts": "2026-04-19T05:30:00Z", "status": "success"}
+{"bytes": 25363156, "duration_s": 616, "pipeline": "pl_vansal_upn9", "rows": 215884, "run_id": "r004", "start_ts": "2026-04-20T05:30:00Z", "status": "success"}
+{"bytes": 25363156, "duration_s": 634, "pipeline": "pl_vansal_upn9", "rows": 212932, "run_id": "r003", "start_ts": "2026-04-21T05:30:00Z", "status": "success"}
+{"bytes": 25363156, "duration_s": 605, "pipeline": "pl_vansal_upn9", "rows": 217759, "run_id": "r002", "start_ts": "2026-04-22T05:30:00Z", "status": "success"}
+{"bytes": 25363156, "duration_s": 581, "pipeline": "pl_vansal_upn9", "rows": 217015, "run_id": "r001", "start_ts": "2026-04-23T05:30:00Z", "status": "success"}
+{"bytes": 96379922, "duration_s": 2200, "pipeline": "pl_vansal_upn9", "rows": 816779, "run_id": "r000", "start_ts": "2026-04-24T06:18:00Z", "status": "success"}
