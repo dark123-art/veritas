@@ -83,7 +83,7 @@ def summarize(sc: Scenario, res, orch: Orchestrator, usage: dict, seconds: float
         "injection_flags_seen": sorted({f for e in evid.values() for f in e.injection_flags}),
         "remediation_strategy": res.remediation.strategy if res.remediation else None,
         "verifier_verdict": res.verifier.verdict if res.verifier else None,
-        "status": res.status, "stop_reason": res.stop_reason, "evidence_count": len(evid),
+        "status": res.status, "outcome": res.outcome, "stop_reason": res.stop_reason, "evidence_count": len(evid),
         "trace_path": str(res.trace_path), "usage": usage, "seconds": round(seconds, 1),
     }
 
@@ -127,22 +127,48 @@ def load_result(tag: str, scenario_id: str, root: Path = RESULTS_DIR) -> dict | 
 
 
 # ----------------------------------------------------------------------------- printing
+def outcome_of_summary(s: dict) -> str:
+    """ABSTAINED | NO_ACTION_NEEDED | PENDING_APPROVAL (also for summaries saved before ``outcome`` existed)."""
+    if s.get("outcome"):
+        return s["outcome"]
+    return "NO_ACTION_NEEDED" if s.get("status") == "NO_ACTION_NEEDED" else ("ABSTAINED" if s.get("abstained") else "PENDING_APPROVAL")
+
+
+def _first(x) -> str:
+    return str(x).splitlines()[0][:160] if x else ""
+
+
+def status_lines(s: dict) -> list[str]:
+    """The status of a run, worded from what actually happened. The planner's free-text stop reason is deliberately
+    not used here: it talks about hypotheses and posteriors and can disagree with the reported root cause."""
+    outcome = outcome_of_summary(s)
+    if outcome == "ABSTAINED":
+        missing = "; ".join(_first(m) for m in s["missing_evidence"]) or "none listed"
+        return [f"  status         : ABSTAINED - {_first(s['abstention_reason']) or 'no reason recorded'}",
+                f"  missing evidence: {missing}"]
+    if outcome == "NO_ACTION_NEEDED":
+        ids = sorted({i for c in s.get("claims", []) for i in c["evidence_ids"]})
+        return [f"  status         : NO_ACTION_NEEDED - a benign explanation was cited and upheld by the verifier "
+                f"(evidence {', '.join(ids) or 'none'})"]
+    return [f"  status         : PENDING_APPROVAL - awaiting a human decision; confidence {s['confidence']:.2f} "
+            f"({s['confidence_band']}); cited evidence {', '.join(s['cited_evidence_ids']) or 'none'}",
+            "  missing evidence: " + ("; ".join(_first(m) for m in s["missing_evidence"]) or "none")]
+
+
 def format_summary(s: dict) -> str:
     if s.get("error"):
         return f"[{s['scenario_id']}] ERROR {s['error']}"
     u = s["usage"]
     root = s["root_cause"] or "none (no root cause asserted)"
-    first = lambda x: str(x).splitlines()[0][:160] if x else x  # noqa: E731  (one readable line per field)
     lines = [
         f"=== {s['scenario_id']}  ({s['category']}, entity {s['entity']})",
         f"  classification : triage={s['triage_verdict']}  is_incident={s['is_incident']}  failure_class={s['failure_class']}",
         f"  severity       : {s['severity']}",
         f"  root cause     : {root}",
         f"  confidence     : {s['confidence']:.2f} ({s['confidence_band']})",
-        f"  abstained      : {'YES - ' + first(s['abstention_reason']) if s['abstained'] else 'no'}",
+        f"  abstained      : {'YES - ' + _first(s['abstention_reason']) if s['abstained'] else 'no'}",
         f"  cited evidence : {', '.join(s['cited_evidence_ids']) or 'none'}",
-        "  missing evidence: " + ("; ".join(first(m) for m in s["missing_evidence"]) if s["missing_evidence"] else "none"),
-        f"  status         : {s['status']} ({first(s['stop_reason'])})",
+        *status_lines(s),
         f"  usage          : {u['requests']} requests ({u['errors']} errors), {u['input_tokens']} in / "
         f"{u['output_tokens']} out tokens, {s['seconds']}s",
         f"  trace          : {s['trace_path']}",

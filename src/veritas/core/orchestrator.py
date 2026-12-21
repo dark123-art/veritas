@@ -38,6 +38,14 @@ MAX_STALLS = 2
 BENIGN_POSTERIOR = 0.6  # a benign hypothesis must lead with at least this posterior to be put forward as the answer
 
 
+def outcome_of(status: str, abstained: bool) -> str:
+    """What happened, for display: ABSTAINED | NO_ACTION_NEEDED | PENDING_APPROVAL. ``status`` itself keeps its
+    gate meaning (every package waits for a human); this only reports the outcome of the investigation."""
+    if status == "NO_ACTION_NEEDED":
+        return "NO_ACTION_NEEDED"
+    return "ABSTAINED" if abstained else "PENDING_APPROVAL"
+
+
 @dataclass
 class InvestigationResult:
     run_id: str
@@ -52,6 +60,10 @@ class InvestigationResult:
     stop_reason: str
     status: str  # PENDING_APPROVAL | NO_ACTION_NEEDED (the human gate decides everything after)
     budget_used: dict = field(default_factory=dict)
+
+    @property
+    def outcome(self) -> str:
+        return outcome_of(self.status, self.diagnosis.abstained)
 
 
 class Tracer:
@@ -335,7 +347,8 @@ class Orchestrator:
             missing_evidence=miss, ranked_hypotheses=[(h.id, round(h.posterior, 4)) for h in ranked],
             alternatives=alts, verifier=vrep)
         rem = self._restrict_remediation(d.remediation, cal.band)
-        self.tr.emit("run_end", status="PENDING_APPROVAL", stop_reason=stop_reason, band=cal.band,
+        self.tr.emit("run_end", status="PENDING_APPROVAL", outcome=outcome_of("PENDING_APPROVAL", cal.abstain),
+                     stop_reason=stop_reason, band=cal.band,
                      abstained=cal.abstain, competing=cal.competing, budget=self.budget.remaining())
         return InvestigationResult(self.run_id, diag, out.report.claims, hyps, rem, tri, vrep,
                                    [e.id for e in self.store.list(self.run_id)], self.tr.path, stop_reason,
@@ -397,7 +410,7 @@ class Orchestrator:
                          confidence_features={"citation_validity": cv, "verifier": 1.0}, abstained=False,
                          missing_evidence=tri.missing_evidence, verifier=vrep,
                          ranked_hypotheses=[(h.id, round(h.posterior, 4)) for h in ranked])
-        self.tr.emit("run_end", status="NO_ACTION_NEEDED")
+        self.tr.emit("run_end", status="NO_ACTION_NEEDED", outcome="NO_ACTION_NEEDED")
         return InvestigationResult(self.run_id, diag, rep.claims, hyps, None, tri, vrep,
                                    [e.id for e in self.store.list(self.run_id)], self.tr.path,
                                    "benign explanation upheld", "NO_ACTION_NEEDED", self.budget.remaining())
@@ -413,7 +426,7 @@ class Orchestrator:
                          abstained=True, abstention_reason=reason,
                          missing_evidence=[*self._prune_missing(list(missing or [])), reason],
                          ranked_hypotheses=[(h.id, round(h.posterior, 4)) for h in ranked])
-        self.tr.emit("run_end", status="PENDING_APPROVAL", abstained=True)
+        self.tr.emit("run_end", status="PENDING_APPROVAL", outcome="ABSTAINED", abstained=True)
         return InvestigationResult(self.run_id, diag, [], hyps or [], None, tri, None,
                                    [e.id for e in self.store.list(self.run_id)], self.tr.path, reason,
                                    "PENDING_APPROVAL", self.budget.remaining())
