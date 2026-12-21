@@ -31,27 +31,42 @@ provider: anthropic
 calibration_version: "uncalibrated-0"
 roles:
   triage:
-    model: "PLACEHOLDER-triage-model-pinned"
+    provider: openai_compatible
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: LLM_API_KEY
+    model: "gemini-3.5-flash-lite"
     temperature: 0.0
     top_p: 1.0
     seed: 1
   hypothesis:
-    model: "PLACEHOLDER-hypothesis-model-pinned"
+    provider: openai_compatible
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: LLM_API_KEY
+    model: "gemini-3.5-flash-lite"
     temperature: 0.2
     top_p: 1.0
     seed: 2
   step_selector:
-    model: "PLACEHOLDER-step-selector-model-pinned"
+    provider: openai_compatible
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: LLM_API_KEY
+    model: "gemini-3.5-flash-lite"
     temperature: 0.0
     top_p: 1.0
     seed: 3
   diagnoser:
-    model: "PLACEHOLDER-diagnoser-model-pinned"
+    provider: openai_compatible
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: LLM_API_KEY
+    model: "gemini-3.5-flash-lite"
     temperature: 0.0
     top_p: 1.0
     seed: 4
   verifier:
-    model: "PLACEHOLDER-verifier-model-pinned"
+    provider: openai_compatible
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: LLM_API_KEY
+    model: "gemini-3.1-flash-lite"
     temperature: 0.3
     top_p: 1.0
     seed: 5

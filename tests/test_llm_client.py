@@ -133,7 +133,11 @@ def test_same_secret_masks_identically_across_calls(cfg, tmp_path):
 
 
 def test_placeholder_model_refused_in_live(cfg, tmp_path):
-    cfg2 = load_config()  # repo config still has PLACEHOLDER model ids
+    d = {"version": 1, "calibration_version": "c0", "roles": {
+        r: {"model": f"PLACEHOLDER-{r}", "temperature": 0.0, "top_p": 1.0, "seed": 1}
+        for r in REQUIRED_ROLES}}
+    (tmp_path / "ph.yaml").write_text(yaml.safe_dump(d), encoding="utf-8")
+    cfg2 = load_config(tmp_path / "ph.yaml")
     c = LLMClient(cfg2, mode="live", trace_path=tmp_path / "t.jsonl", cache_dir=tmp_path / "c",
                   dotenv_path=tmp_path / ".env")
     with pytest.raises(LLMError, match="placeholder"):
