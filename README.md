@@ -185,8 +185,8 @@ Never put incident-specific names or phrases in a probe or a prompt.
 
 ## Licences
 
-This repository does not yet include a `LICENSE` file for Veritas itself. Dependencies, from their installed package
-metadata:
+Veritas is released under the MIT licence; see [LICENSE](LICENSE) (copyright 2026 dark123-art). Its dependencies, from
+their installed package metadata:
 
 | Package | Use | Licence |
 |---|---|---|
