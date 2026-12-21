@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Cross-platform task runner: python run.py {setup|test|demo|bench}.
+
+Stdlib only, so it works in Windows PowerShell, cmd, bash and macOS/Linux alike.
+The Makefile is a thin wrapper around this file.
+"""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import venv
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+VENV = ROOT / ".venv"
+VENV_PY = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
+def python_exe() -> str:
+    """Prefer the project venv; fall back to the interpreter running this script."""
+    return str(VENV_PY) if VENV_PY.exists() else sys.executable
+
+
+def run(*args: str) -> int:
+    return subprocess.call(list(args), cwd=ROOT)
+
+
+def cmd_setup(_: list[str]) -> int:
+    if sys.version_info < (3, 11):
+        print(f"Python 3.11+ required, found {sys.version.split()[0]}", file=sys.stderr)
+        return 1
+    if not VENV_PY.exists():
+        print(f"Creating virtualenv in {VENV}")
+        venv.EnvBuilder(with_pip=True).create(VENV)
+    return run(str(VENV_PY), "-m", "pip", "install", "-e", ".[dev]")
+
+
+def cmd_test(rest: list[str]) -> int:
+    return run(python_exe(), "-m", "pytest", *rest)
+
+
+def cmd_demo(_: list[str]) -> int:
+    print("demo: not implemented yet (arrives with the investigation loop, design step 7+).")
+    return 0
+
+
+def cmd_bench(_: list[str]) -> int:
+    print("bench: not implemented yet (benchmark harness is design step 4).")
+    return 0
+
+
+COMMANDS = {"setup": cmd_setup, "test": cmd_test, "demo": cmd_demo, "bench": cmd_bench}
+
+
+def main(argv: list[str]) -> int:
+    if not argv or argv[0] not in COMMANDS:
+        print(f"usage: python run.py {{{'|'.join(COMMANDS)}}} [args]", file=sys.stderr)
+        return 2
+    return COMMANDS[argv[0]](argv[1:])
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
