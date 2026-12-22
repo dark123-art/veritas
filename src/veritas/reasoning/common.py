@@ -79,7 +79,14 @@ def digest(ev: Evidence, width: int = 100) -> str:
     return f"{ev.id} {ev.probe} [{ev.observability.value}] {first[:width]}"
 
 
+# A string, or a comma that directly follows a value and precedes a closing bracket. Strings match first, so
+# commas inside them are never touched. ``[,]`` and ``1,,`` do not match: nothing there is safe to drop.
+_STRING_OR_TRAILING_COMMA = re.compile(r'("(?:\\.|[^"\\])*")|(?<=[^\s\[{,:]),(?=\s*[}\]])')
+
+
 def parse_json(text: str) -> object:
+    """Parse a model reply, tolerating only wrapping (code fences, surrounding prose) and trailing commas.
+    Nothing is ever added: a truncated or otherwise broken reply raises ``json.JSONDecodeError``."""
     t = text.strip()
     t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t)
     try:
@@ -87,15 +94,16 @@ def parse_json(text: str) -> object:
     except json.JSONDecodeError:
         i, j = t.find("{"), t.rfind("}")
         if i >= 0 and j > i:
-            return json.loads(t[i:j + 1])
-        raise
+            t = t[i:j + 1]
+        return json.loads(_STRING_OR_TRAILING_COMMA.sub(lambda m: m.group(1) or "", t))
 
 
 def call_json(client: LLMClient, role: str, user: str, schema: type[T], *, budget: Budget | None = None,
               check: Callable[[T], list[str]] | None = None, prepare: Callable[[dict], dict] | None = None,
               describe: Callable[[ValidationError, object], list[str]] | None = None,
               soft_check: bool = False, max_tokens: int = 4096) -> T:
-    """One call plus ONE repair retry on malformed JSON, schema errors or failed semantic checks.
+    """One call plus ONE repair retry on malformed JSON, schema errors or failed semantic checks. A reply that is not
+    parseable JSON at all earns one further retry (three calls at most).
 
     ``describe`` turns a schema ValidationError into messages that name the offending item and the rule
     (the repair retry quotes them back to the model). JSON mode is requested where the provider supports it.
@@ -103,28 +111,37 @@ def call_json(client: LLMClient, role: str, user: str, schema: type[T], *, budge
     reply is returned anyway (the caller discards what is unusable) instead of failing the whole call."""
     messages = [{"role": "user", "content": user}]
     last = ""
-    for attempt in range(2):
+    attempt, attempts = 0, 2
+    while attempt < attempts:
         resp = client.complete(role, system=system_prompt(role), messages=messages, max_tokens=max_tokens,
                                json_mode=True)
         if budget is not None:
             budget.charge_tokens(resp.input_tokens + resp.output_tokens)
         problems: list[str]
         raw: object = None
+        near = ""  # where parsing failed, for the trace; not sent back to the model
         try:
             raw = parse_json(resp.text)
             if not isinstance(raw, dict):
                 raise ValueError("top-level JSON must be an object")
             obj = schema.model_validate(prepare(raw) if prepare else raw)
             problems = check(obj) if check else []
-            if not problems or (soft_check and attempt == 1):
+            if not problems or (soft_check and attempt >= 1):
                 return obj
         except ValidationError as e:
             problems = (describe(e, raw) if describe else []) or [str(e)[:1500]]
+        except json.JSONDecodeError as e:
+            attempts = 3
+            problems = [f"not valid JSON: {e}"]
+            if resp.stop_reason == "max_tokens":
+                problems.append("the reply was cut off at the output token limit; reply more briefly")
+            near = f" (near {e.doc[max(0, e.pos - 60):e.pos + 20]!r})"
         except ValueError as e:
             problems = [str(e)[:1500]]
-        last = "; ".join(problems)
+        last = "; ".join(problems)[:500] + near
+        attempt += 1
         messages = messages + [{"role": "assistant", "content": resp.text or "{}"},
                                {"role": "user", "content": "Your reply was rejected:\n"
                                 + untrusted("- " + "\n- ".join(problems), "rejection")
                                 + "\nReturn the corrected JSON object only."}]
-    raise LLMOutputError(f"{role}: invalid response after repair retry: {last[:500]}")
+    raise LLMOutputError(f"{role}: invalid response after repair retry: {last}")

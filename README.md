@@ -192,7 +192,9 @@ alert -> baseline probes -> triage -> hypotheses (incl. a "signal is wrong or be
 Models propose; code decides. The orchestrator (`src/veritas/core/orchestrator.py`) is a deterministic state machine
 with a tool-call, step, time and token budget. Posterior updates are accepted only with verbatim citations. The
 root-cause pointer and causal chain are derived in code from the single `root_cause` claim; zero or several means no
-root cause is asserted. A benign explanation can end a run as `NO_ACTION_NEEDED` only if it is cited, validates, and the
+root cause is asserted. Model replies are requested in JSON mode where the endpoint supports it; code fences and
+trailing commas are cleaned up, nothing is ever filled in, and the schema is still checked. A rejected reply gets one
+retry, or two if it was not parseable JSON. A benign explanation can end a run as `NO_ACTION_NEEDED` only if it is cited, validates, and the
 verifier upholds it; otherwise the investigation continues.
 
 ## Results so far
