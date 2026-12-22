@@ -5,11 +5,12 @@ import statistics
 from datetime import datetime
 
 from ..models import EvidenceDraft, EvidenceKind, FailureClass, Observability
-from ..tools.adapters._base import canonical, iso, parse_ts
+from ..tools.adapters._base import Fetched, canonical, iso, parse_ts
 from ..tools.readonly import ReadOnlyTools
 from .base import ProbeParams, draft_from, merge_fetched, register
 
 Z_THRESHOLD = 3.0
+MAX_NAMES = 20  # metric names listed when the requested metric has no points
 MIN_REL_STD = 0.05  # std floor as a fraction of the mean, so flat baselines don't give infinite z
 
 
@@ -19,6 +20,16 @@ class VolumeVsBaselineParams(ProbeParams):
     baseline_start: datetime
     baseline_end: datetime
     metric: str = "rows_loaded"
+
+
+def _recorded(f: Fetched) -> str:
+    """The metric names that do exist for the entity (masked records in, so masked names out)."""
+    names = sorted({str(r.get("metric")) for r in f.records})
+    if not names:
+        return "no metrics are recorded for this entity in either window"
+    more = f" and {len(names) - MAX_NAMES} more" if len(names) > MAX_NAMES else ""
+    part = " (partial list)" if f.truncated else ""
+    return f"metrics recorded for this entity: {', '.join(n[:80] for n in names[:MAX_NAMES])}{more}{part}"
 
 
 class VolumeVsBaseline:
@@ -40,9 +51,14 @@ class VolumeVsBaseline:
             return [draft_from(self, params, merged, EvidenceKind.METRIC,
                                content=f"NOT OBSERVABLE: {head}: {merged.reason}")]
         if not base.records or not cur.records:
+            seen = tools.call("metrics", "series", metric=None, entity=params.entity,
+                              start=min(params.baseline_start, params.window_start),
+                              end=max(params.baseline_end, params.window_end))
+            merged = merge_fetched([base, cur, seen], {**merged.request, "recorded_metrics": seen.request},
+                                   records=merged.records)
             return [draft_from(self, params, merged, EvidenceKind.METRIC, observability=Observability.NOT_FOUND,
                                content=f"NOT FOUND: {head}: baseline_points={len(base.records)} "
-                                       f"incident_points={len(cur.records)}")]
+                                       f"incident_points={len(cur.records)}\n{_recorded(seen)}")]
         bv = [float(r["value"]) for r in base.records]
         cv = [float(r["value"]) for r in cur.records]
         mean, cmean = statistics.fmean(bv), statistics.fmean(cv)

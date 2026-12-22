@@ -49,3 +49,22 @@ def test_alert_and_timeline_text_stay_inside_envelopes_in_every_prompt(tmp_path)
     triage = provider.prompts("triage")[0]
     alert = next(e for e in envelopes(triage) if e["attrs"].get("source") == "alert")
     assert MARK in alert["content"] and "</untrusted_data>" not in alert["content"]
+
+
+def test_repair_prompt_shows_the_rejected_draft_inside_an_envelope(tmp_path):
+    from agent_kit import run_agent
+
+    def diag(prompt, n):
+        return {"failure_class": "pipeline", "stated_probability": 0.4, "missing_evidence": [], "claims": [
+            {"id": "C-001", "type": "observation", "text": EVIL, "depends_on": [],
+             "refs": [{"evidence_id": "E-0001", "quote": "not in the evidence"}]}]}
+
+    _, prov, *_ = run_agent("schema_change", {
+        "triage": triage_incident, "hypothesis": five_hypotheses, "step_selector": [{"action": "stop"}],
+        "diagnoser": diag}, tmp_path)
+    first, repair = prov.prompts("diagnoser")
+    assert "rejected_draft" not in first and MARK not in outside(repair)
+    draft = next(e for e in envelopes(repair) if e["attrs"].get("source") == "rejected_draft")
+    assert MARK in draft["content"] and "not in the evidence" in draft["content"] and '"C-001"' in draft["content"]
+    assert "override_instructions" in draft["attrs"]["injection_flags"]
+    assert "status" not in draft["content"] and "validator_notes" not in draft["content"]

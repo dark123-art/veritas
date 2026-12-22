@@ -1,6 +1,7 @@
 """Cross-cutting probes: change_timeline, error_cluster, run_history, lineage."""
 from __future__ import annotations
 
+import dataclasses
 import re
 import statistics
 from datetime import datetime
@@ -9,6 +10,7 @@ from pydantic import Field
 
 from ..models import EvidenceDraft, EvidenceKind, FailureClass, Observability
 from ..tools.adapters._base import Fetched, canonical, iso, parse_ts
+from ..tools.adapters.logs import SEVERITY
 from ..tools.readonly import ReadOnlyTools
 from .base import ProbeParams, draft_from, merge_fetched, register
 
@@ -69,6 +71,22 @@ def cluster(records: list[dict]) -> dict[str, dict]:
     return out
 
 
+def below_threshold(f: Fetched, min_severity: str) -> str:
+    """Counts only (no message text) of the entries the severity filter left out."""
+    if f.observability is Observability.NOT_OBSERVABLE:
+        return ""
+    counts: dict[str, int] = {}
+    for r in f.records:
+        s = str(r.get("severity", "DEBUG")).upper()
+        s = s if s in SEVERITY else "OTHER"
+        counts[s] = counts.get(s, 0) + 1
+    if not counts:
+        return "no log entries at any severity in this window"
+    shown = ", ".join(f"{s}={counts[s]}" for s in sorted(counts, key=lambda s: -SEVERITY.get(s, -1)))
+    part = " (first entries only)" if f.truncated else ""
+    return f"entries below {min_severity.upper()} in this window: {shown}{part}; a lower min_severity shows them"
+
+
 class ErrorClusterParams(ProbeParams):
     baseline_start: datetime
     baseline_end: datetime
@@ -92,8 +110,16 @@ class ErrorCluster:
         req = {"incident": inc.request, "baseline": base.request}
         merged = merge_fetched([inc, base], req, records=inc.records)
         if inc.observability is not Observability.FOUND:
+            content = inc.content
+            if inc.observability is Observability.NOT_FOUND:
+                rest = tools.call("logs", "query", start=params.window_start, end=params.window_end,
+                                  min_severity="DEBUG")
+                # only counts are shown, so flags raised by message text that is not shown do not apply here
+                merged = merge_fetched([inc, base, dataclasses.replace(rest, injection_flags=[], redaction_count=0)],
+                                       {**req, "below_threshold": rest.request}, records=inc.records)
+                content = "\n".join(p for p in (content, below_threshold(rest, sev)) if p)
             return [draft_from(self, params, merged, EvidenceKind.LOG, observability=inc.observability,
-                               content=inc.content)]
+                               content=content)]
         base_clusters = cluster(base.records) if base.observability is Observability.FOUND else {}
         base_known = base.observability is not Observability.NOT_OBSERVABLE
         rows = sorted(cluster(inc.records).items(), key=lambda kv: (-kv[1]["count"], kv[0]))[: params.top]

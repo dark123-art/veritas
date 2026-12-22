@@ -9,13 +9,14 @@ class MetricsAdapter(BackedTool):
     allowed_ops = frozenset({"series"})
     source = "metrics"
 
+    # ``metric`` is required; an explicit None matches every metric (as ``entity`` None matches every entity)
     def _execute(self, op: str, params: dict) -> Fetched:
         metric, entity = params["metric"], params.get("entity")
         start, end = params.get("start"), params.get("end")
 
         def select(rows):
             for r in sorted(rows, key=lambda r: parse_ts(r["ts"])):
-                if (r.get("metric") == metric and (entity is None or r.get("entity") == entity)
+                if ((metric is None or r.get("metric") == metric) and (entity is None or r.get("entity") == entity)
                         and in_window(r["ts"], start, end)):
                     yield r
 

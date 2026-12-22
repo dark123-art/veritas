@@ -159,3 +159,23 @@ def test_validator_runs_against_masked_stored_text_only(store):
     leak = Claim(id="C-002", type="observation", text="owner changed the role", refs=[{"evidence_id": "E-0000", "quote": "bob@example.com changed the role"}])
     r = validate_claims([ok, leak], s, RUN)
     assert r.status("C-001") is ClaimStatus.VALID and r.status("C-002") is ClaimStatus.INVALID
+
+
+def test_absent_entity_error_names_evidence_that_contains_it_but_still_rejects(store):
+    inv = frozenset({"sa-ingest", "ds_main.orders", "sa-unseen"})
+    r = grade(store, [
+        C("C-001", "observation", "ds_main.orders was affected", [("E-0001", "SetIamPolicy")]),  # it is in E-0000
+        C("C-002", "observation", "sa-unseen was denied", [("E-0000", "Permission denied")]),  # it is nowhere
+        C("C-003", "negative", "no changes to ds_main.orders", [("E-0003", "NOT FOUND: no schema changes")]),
+    ], inv)
+    assert all(c.status is ClaimStatus.INVALID for c in r.claims)
+    (one,), (two,), (three,) = (r.results[f"C-00{i}"].errors for i in (1, 2, 3))
+    assert "appears in E-0000:" in one and "E-0005" not in one  # E-0005 belongs to another run
+    assert "no evidence this claim could cite" in two
+    assert "E-0000" not in three  # a negative claim cannot cite found evidence, so it is not suggested
+
+
+def test_citing_the_suggested_evidence_makes_the_claim_valid(store):
+    r = grade(store, [C("C-001", "observation", "ds_main.orders was affected",
+                        [("E-0001", "SetIamPolicy"), ("E-0000", "Permission denied")])], frozenset({"ds_main.orders"}))
+    assert r.status("C-001") is ClaimStatus.VALID

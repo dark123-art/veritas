@@ -220,7 +220,8 @@ def _grade(c: Claim, by_id: dict[str, Claim], results: dict[str, ClaimResult], s
         for name in inventory:
             if _entity_pattern(name).search(c.text):
                 if not any(name.lower() in ev.content.lower() or name in ev.entities for ev in evs.values()):
-                    err.append(f"entity {name!r} in claim text is absent from the cited evidence")
+                    err.append(f"entity {name!r} in claim text is absent from the cited evidence"
+                               + _where(name, c, could_not, store, run_id))
 
     # 5: numbers and timestamps must appear in a cited quote
     stamps, nums = _numbers(c.text, inventory)
@@ -297,6 +298,17 @@ def _grade(c: Claim, by_id: dict[str, Claim], results: dict[str, ClaimResult], s
         if len(r.tools) <= 1:
             r.weak_reasons.append("single_source")
     r.status = ClaimStatus.WEAK if [w for w in r.weak_reasons if w != "temporal_unverifiable"] else ClaimStatus.VALID
+
+
+def _where(name: str, c: Claim, could_not: bool, store: EvidenceStore, run_id: str, limit: int = 5) -> str:
+    """Repair hint only, never a pass: which evidence this kind of claim may cite contains ``name``."""
+    need = (Observability.NOT_OBSERVABLE if could_not else
+            Observability.NOT_FOUND if c.type is ClaimType.NEGATIVE else Observability.FOUND)
+    ids = [ev.id for ev in store.list(run_id) if ev.observability is need and name.lower() in ev.content.lower()]
+    if not ids:
+        return "; no evidence this claim could cite contains it, so leave the name out"
+    more = f" and {len(ids) - limit} more" if len(ids) > limit else ""
+    return f"; it appears in {', '.join(ids[:limit])}{more}: also cite one that supports the claim, or leave the name out"
 
 
 def _closure(c: Claim, by_id: dict[str, Claim]) -> set[str]:
