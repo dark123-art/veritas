@@ -5,7 +5,17 @@ evidence through allow-listed read-only tools, ranks competing hypotheses, write
 every claim cites evidence IDs and verbatim quotes, has an adversarial verifier challenge it, and reports a
 confidence score that code computes; the score is not yet calibrated against outcomes. When the evidence is weak it says so, abstains, and lists what is missing.
 
-The design is in [docs/design.md](docs/design.md). Project rules for contributors are in [CLAUDE.md](CLAUDE.md).
+## Submission documents
+
+| Document | What it is |
+|---|---|
+| [Design document (PDF)](docs/Veritas-design-document.pdf) | the design, dated 21 Dec 2026. Its results and usage figures are from an earlier run; the current ones are under [Results so far](#results-so-far) and in the usage declaration |
+| [Approval packages](docs/approval_packages/) | one per scenario, JSON and Markdown (see [Approval packages](#approval-packages) for what the committed ones lack) |
+| [Sample traces](docs/sample_traces/) | reasoning traces from the latest run |
+| [Usage declaration](docs/usage_declaration.md) | model calls and tokens, generated from the call log |
+
+[docs/design.md](docs/design.md) holds earlier planning notes, not the current design document. Project rules for
+contributors are in [CLAUDE.md](CLAUDE.md).
 
 ## Quick start
 
@@ -23,6 +33,7 @@ python run.py test     # unit tests (no live model calls)
 python run.py demo     # all scenarios in fixtures/scenarios/ through the real agent, live model calls
 python run.py investigate <folder>   # one incident folder of your own, live model calls
 python run.py bench    # score runs against bench/ground_truth/ and print a markdown table
+python run.py package  # rebuild docs/approval_packages/ from saved results, no model calls
 python run.py usage    # regenerate docs/usage_declaration.md from traces/usage.jsonl
 ```
 
@@ -47,6 +58,19 @@ Requests are paced to at most 12 per minute (`VERITAS_RPM` overrides) to stay un
 trace to `traces/<scenario>.jsonl` (git-ignored); `demo` also copies one per scenario to
 [docs/sample_traces/](docs/sample_traces/). Every model call appends a line to `traces/usage.jsonl`, and
 [docs/usage_declaration.md](docs/usage_declaration.md) is generated from it by `python run.py usage`.
+
+## Approval packages
+
+Every finished investigation (`demo`, `bench`, `investigate`) gets a JSON and a Markdown package, built by code from the
+run result and the stored evidence: the diagnosis or abstention, confidence, each claim with its evidence IDs and
+quotes, the missing evidence, a content hash (sha256 of the canonical JSON without the hash field) and a status:
+pending approval, abstained or no action needed. They are written to `traces/approval_packages/`; `demo` also copies
+them to [docs/approval_packages/](docs/approval_packages/). No remediation is proposed or applied in Level 1, and there
+is **no approve command yet**. A run that ends in an error gets no package.
+
+**The committed packages are incomplete.** They were built from results saved before quotes were recorded, so their
+claims have evidence IDs but no quotes, and evidence text is present only where the saved result kept it (the
+root-cause claim and causal chain). Each package says what it lacks. New runs record both.
 
 ## Run your own incident
 
@@ -151,8 +175,8 @@ These are enforced in code and covered by tests, not left to prompts. Their limi
   scanned for SQL, shell and cloud write/exec verbs (`src/veritas/tools/readonly.py`). There is no tool that writes or
   executes anything.
 - **Nothing is applied.** The Level 1 diagnoser does not produce remediation. The **human approval gate is not
-  implemented** (planned for Level 2): `src/veritas/approval/` holds placeholders only, `PENDING_APPROVAL` is a status
-  label, and there is no command to approve or reject a result.
+  implemented** (planned for Level 2): `PENDING_APPROVAL` is a status label and there is no command to approve or reject
+  a result. `src/veritas/approval/` builds the packages; its gate and CLI files are placeholders.
 - **Claims cite evidence.** Claims carry evidence IDs and verbatim quotes. The deterministic validator
   (`src/veritas/validator.py`) rejects fabricated IDs, non-verbatim quotes, entities, numbers or timestamps that are not
   in the cited evidence, wrong observability, and causes dated after their effects. It checks that the quotes and values
@@ -178,7 +202,7 @@ These are enforced in code and covered by tests, not left to prompts. Their limi
 
 ### Planned, not built
 
-These appear in [docs/design.md](docs/design.md) but do not exist yet: the human approval gate and approval package
+These appear in [docs/design.md](docs/design.md) but do not exist yet: the human approval gate and `veritas-approve`
 (Level 2), the SQL guard, a standalone anti-hard-coding check (only the test above), any CI pipeline, recording of the
 run manifest (the builder exists but no run uses it), and offline replay of demo runs.
 

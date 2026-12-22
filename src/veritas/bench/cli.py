@@ -1,18 +1,22 @@
-"""`python run.py demo|bench|investigate` entry points (live model calls, paced)."""
+"""`python run.py demo|bench|investigate` entry points (live model calls, paced), and `package`, which rebuilds
+approval packages from saved results without any model call."""
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import sys
 from pathlib import Path
 
+from ..approval.package import write_package
 from ..llm.pacing import PacedClient
 from . import runner, scorer
 from .scenarios import (REPO_ROOT, GroundTruth, IncidentError, Scenario, load_all, load_incident,
                         unobservable_sources)
 
 SAMPLES_DIR = REPO_ROOT / "docs" / "sample_traces"
+PACKAGES_DIR = REPO_ROOT / "docs" / "approval_packages"
 
 
 def _client() -> PacedClient:
@@ -30,6 +34,14 @@ def _select(args) -> list[Scenario]:
     return scs
 
 
+def _package(summary: dict, tag: str) -> None:
+    """Every finished investigation gets an approval package next to its trace; errored runs have none."""
+    if summary.get("error"):
+        return
+    json_path, md_path = write_package(summary, runner.TRACES / "approval_packages" / tag)
+    print(f"  package        : {md_path}\n                   {json_path}\n", flush=True)
+
+
 def _run_all(scs: list[Scenario], tag: str, *, resume: bool, samples: bool) -> dict[str, dict]:
     client, out = _client(), {}
     for sc in scs:
@@ -37,12 +49,16 @@ def _run_all(scs: list[Scenario], tag: str, *, resume: bool, samples: bool) -> d
         if prior and not prior.get("error"):
             print(f"(resume) {sc.id}: using saved result\n")
             out[sc.id] = prior
+            _package(prior, tag)
             continue
         print(f"... running {sc.id} (live calls, paced at {client.limiter.per_minute}/min)", flush=True)
         s = runner.run_scenario(sc, client=client)
         runner.save_result(tag, s)
         out[sc.id] = s
         print(runner.format_summary(s) + "\n", flush=True)
+        _package(s, tag)
+        if samples and not s.get("error"):
+            write_package(s, PACKAGES_DIR)
         trace = s.get("trace_path")
         if samples and trace and Path(trace).exists():
             SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
@@ -66,7 +82,7 @@ def demo(argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="run.py demo")
     _common(p)
     p.add_argument("--first", action="store_true", help="run only the first scenario (cost check)")
-    p.add_argument("--no-samples", action="store_true", help="do not copy traces to docs/sample_traces/")
+    p.add_argument("--no-samples", action="store_true", help="do not copy traces and approval packages into docs/")
     a = p.parse_args(argv)
     runner.apply_model_override(a.model)
     tag = runner.model_tag(a.model)
@@ -111,10 +127,30 @@ def investigate(argv: list[str]) -> int:
     print(f"... investigating {sc.id} (live calls, paced at {client.limiter.per_minute}/min)", flush=True)
     s = runner.run_scenario(sc, client=client)
     print(runner.format_summary(s))
+    _package(s, "investigate")
     return 1 if s.get("error") else 0
 
 
-COMMANDS = {"demo": demo, "bench": bench, "investigate": investigate}
+def package(argv: list[str]) -> int:
+    p = argparse.ArgumentParser(prog="run.py package")
+    p.add_argument("--model", help="package the results saved for this model id (default: the configured roles)")
+    p.add_argument("--out", type=Path, default=PACKAGES_DIR, help="output folder (default: docs/approval_packages/)")
+    a = p.parse_args(argv)
+    saved = sorted((runner.RESULTS_DIR / runner.model_tag(a.model)).glob("*.json"))
+    if not saved:
+        print("error: no saved results to package", file=sys.stderr)
+        return 1
+    for path in saved:
+        s = json.loads(path.read_text(encoding="utf-8"))
+        if s.get("error"):
+            print(f"skipped {path.stem}: the run did not finish")
+            continue
+        _, md_path = write_package(s, a.out)
+        print(f"wrote {md_path}")
+    return 0
+
+
+COMMANDS = {"demo": demo, "bench": bench, "investigate": investigate, "package": package}
 
 
 def main(argv: list[str]) -> int:

@@ -1,6 +1,7 @@
-# Veritas — Design
+# Veritas — Earlier planning notes
 
-> **This is the planned design, and not all of it is built.** The approval gate and package, SQL guard, most adapters
+> **These are earlier planning notes, not the submitted design document**, which is
+> [Veritas-design-document.pdf](Veritas-design-document.pdf). **Not all of this is built.** The approval gate, the full approval package described here, SQL guard, most adapters
 > and probes, CI, run manifest recording and offline replay are not implemented. The [README](../README.md) describes
 > what the code does today.
 

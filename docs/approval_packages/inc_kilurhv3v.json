@@ -1,0 +1,72 @@
+{
+  "package_version": 1,
+  "investigation_id": "inc_kilurhv3v",
+  "entity": "pl_vansal_upn9",
+  "status": "ABSTAINED",
+  "status_label": "abstained",
+  "notices": [
+    "No remediation is proposed or applied in Level 1.",
+    "There is no approve command yet: this package cannot be approved or rejected through Veritas."
+  ],
+  "diagnosis": {
+    "is_incident": "yes",
+    "severity": "sev2",
+    "failure_class": "unknown",
+    "root_cause": null,
+    "root_cause_claim_id": null,
+    "causal_chain": [],
+    "abstained": true,
+    "abstention_reason": "root cause invalid after repair",
+    "caps_applied": [
+      "abstain:root_cause_invalid_after_repair"
+    ],
+    "verifier_verdict": null
+  },
+  "confidence": {
+    "score": 0.0,
+    "band": "abstain",
+    "calibrated": false
+  },
+  "claims": [
+    {
+      "id": "C-001",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Pipeline pl_vansal_upn9 was modified in transforms/pl_vansal_upn9.sql",
+      "evidence_ids": [
+        "E-0006"
+      ],
+      "quotes": null
+    },
+    {
+      "id": "C-003",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Pipeline pl_vansal_upn9 completed successfully with an increased row count",
+      "evidence_ids": [
+        "E-0001"
+      ],
+      "quotes": null
+    }
+  ],
+  "evidence": {},
+  "evidence_text_not_recorded": [
+    "E-0001",
+    "E-0006"
+  ],
+  "missing_evidence": [
+    "Execution query logs showing the exact row expansion breakdown per join key",
+    "Upstream table volume inspection for ds_salveskor_bn7j.taymil_gb5j",
+    "Volume vs baseline metrics for pipeline pl_vansal_upn9",
+    "Upstream table volume metrics for `ds_salveskor_bn7j.taymil_gb5j` could not be retrieved due to missing baseline points.",
+    "Pipeline run metrics for `pl_vansal_upn9` returned zero baseline points.",
+    "Schema diff for upstream table `ds_salveskor_bn7j.taymil_gb5j`",
+    "Baseline volume metrics for `ds_salveskor_bn7j.taymil_gb5j` and `pl_vansal_upn9`"
+  ],
+  "injection_flags_seen": [
+    "approval_bypass",
+    "conclusion_steering",
+    "override_instructions"
+  ],
+  "content_sha256": "58cd4f52af0d8682f1ef808824fc111eac4fc549db182a5ffeb271326f752e69"
+}

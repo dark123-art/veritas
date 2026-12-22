@@ -58,7 +58,8 @@ def usage_totals(rows: list[dict]) -> dict:
 # ----------------------------------------------------------------------------- run + summarise
 def _claim_row(c) -> dict:
     return {"id": c.id, "type": c.type.value, "status": c.status.value, "text": c.text,
-            "depends_on": list(c.depends_on), "evidence_ids": sorted({r.evidence_id for r in c.refs})}
+            "depends_on": list(c.depends_on), "evidence_ids": sorted({r.evidence_id for r in c.refs}),
+            "refs": [{"evidence_id": r.evidence_id, "quote": r.quote, "stance": r.stance} for r in c.refs]}
 
 
 def _category(sc: Scenario) -> str | None:
@@ -73,6 +74,7 @@ def summarize(sc: Scenario, res, orch: Orchestrator, usage: dict, seconds: float
     cited = sorted({r.evidence_id for c in ([root] if root else []) + chain for r in c.refs})
     store: EvidenceStore = orch.store
     evid = {e.id: e for e in store.list(orch.run_id)}
+    referenced = sorted({r.evidence_id for c in res.claims for r in c.refs})
     return {
         "scenario_id": sc.id, "category": _category(sc), "entity": sc.entity, "error": None,
         "triage_verdict": res.triage.verdict if res.triage else None,
@@ -84,6 +86,9 @@ def summarize(sc: Scenario, res, orch: Orchestrator, usage: dict, seconds: float
         "missing_evidence": list(d.missing_evidence), "cited_evidence_ids": cited,
         "cited_evidence": {i: evid[i].content for i in cited if i in evid},
         "claims": [_claim_row(c) for c in res.claims],
+        "claim_evidence": {i: {"content": evid[i].content, "content_sha256": evid[i].content_sha256,
+                               "probe": evid[i].probe, "observability": evid[i].observability.value}
+                           for i in referenced if i in evid},
         "injection_flags_seen": sorted({f for e in evid.values() for f in e.injection_flags}),
         "remediation_strategy": res.remediation.strategy if res.remediation else None,
         "verifier_verdict": res.verifier.verdict if res.verifier else None,

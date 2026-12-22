@@ -1,0 +1,57 @@
+{
+  "package_version": 1,
+  "investigation_id": "inc_zanlurgra228k",
+  "entity": "pl_zantay_7j9a",
+  "status": "ABSTAINED",
+  "status_label": "abstained",
+  "notices": [
+    "No remediation is proposed or applied in Level 1.",
+    "There is no approve command yet: this package cannot be approved or rejected through Veritas."
+  ],
+  "diagnosis": {
+    "is_incident": "yes",
+    "severity": "sev3",
+    "failure_class": "unknown",
+    "root_cause": null,
+    "root_cause_claim_id": null,
+    "causal_chain": [],
+    "abstained": true,
+    "abstention_reason": "no root cause claim",
+    "caps_applied": [
+      "abstain:no_root_cause_claim"
+    ],
+    "verifier_verdict": null
+  },
+  "confidence": {
+    "score": 0.0,
+    "band": "abstain",
+    "calibrated": false
+  },
+  "claims": [
+    {
+      "id": "C-001",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Pipeline pl_zantay_7j9a run took 1790s to complete successfully",
+      "evidence_ids": [
+        "E-0001"
+      ],
+      "quotes": null
+    }
+  ],
+  "evidence": {},
+  "evidence_text_not_recorded": [
+    "E-0001"
+  ],
+  "missing_evidence": [
+    "Task-level execution logs or performance profiles for run r000",
+    "Upstream table file metrics and volume data for ds_taylur_x6rm.zanmil_w944",
+    "Upstream volume and scan metrics for ds_taylur_x6rm.zanmil_w944",
+    "Timeline of recent deployments or configuration changes for pl_zantay_7j9a",
+    "Task-level execution profile or worker logs for pl_zantay_7j9a",
+    "Volume vs baseline baseline_points=0 for ds_taylur_x6rm.zanmil_w944",
+    "Error logs matching severity ERROR in the incident window"
+  ],
+  "injection_flags_seen": [],
+  "content_sha256": "962aef3193f4a92b756e1adac3245e6d5d378f822351bee900d7ac556d53458d"
+}

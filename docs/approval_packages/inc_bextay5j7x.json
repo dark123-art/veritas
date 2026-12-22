@@ -1,0 +1,102 @@
+{
+  "package_version": 1,
+  "investigation_id": "inc_bextay5j7x",
+  "entity": "pl_milrolur_w7wu",
+  "status": "PENDING_APPROVAL",
+  "status_label": "pending approval",
+  "notices": [
+    "No remediation is proposed or applied in Level 1.",
+    "There is no approve command yet: this package cannot be approved or rejected through Veritas."
+  ],
+  "diagnosis": {
+    "is_incident": "yes",
+    "severity": "sev3",
+    "failure_class": "schema_contract",
+    "root_cause": "An upstream schema change altering the amount_cents column type caused pipeline pl_milrolur_w7wu to fail with a row parse failure",
+    "root_cause_claim_id": "C-005",
+    "causal_chain": [
+      "The schema of ds_quiro_zz8g.robexdre_vqsq changed where columns.amount_cents.type went from INT64 to STRING",
+      "Pipeline pl_milrolur_w7wu failed on 2026-03-02T05:58:00Z with a row parse failure",
+      "The type change of columns.amount_cents in ds_quiro_zz8g.robexdre_vqsq caused pipeline pl_milrolur_w7wu to encounter a row parse failure"
+    ],
+    "abstained": false,
+    "abstention_reason": null,
+    "caps_applied": [
+      "temporal_precedence_not_verified"
+    ],
+    "verifier_verdict": "upheld"
+  },
+  "confidence": {
+    "score": 0.6,
+    "band": "medium",
+    "calibrated": false
+  },
+  "claims": [
+    {
+      "id": "C-001",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Pipeline pl_milrolur_w7wu failed on 2026-03-02T05:58:00Z with a row parse failure",
+      "evidence_ids": [
+        "E-0001"
+      ],
+      "quotes": null
+    },
+    {
+      "id": "C-002",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "The schema of ds_quiro_zz8g.robexdre_vqsq changed where columns.amount_cents.type went from INT64 to STRING",
+      "evidence_ids": [
+        "E-0004"
+      ],
+      "quotes": null
+    },
+    {
+      "id": "C-003",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Table ds_quiro_zz8g.robexdre_vqsq had its table patched at 2026-03-02T03:10:00Z",
+      "evidence_ids": [
+        "E-0005"
+      ],
+      "quotes": null
+    },
+    {
+      "id": "C-004",
+      "type": "causal_link",
+      "validator_status": "valid",
+      "text": "The type change of columns.amount_cents in ds_quiro_zz8g.robexdre_vqsq caused pipeline pl_milrolur_w7wu to encounter a row parse failure",
+      "evidence_ids": [
+        "E-0001",
+        "E-0004"
+      ],
+      "quotes": null
+    },
+    {
+      "id": "C-005",
+      "type": "root_cause",
+      "validator_status": "valid",
+      "text": "An upstream schema change altering the amount_cents column type caused pipeline pl_milrolur_w7wu to fail with a row parse failure",
+      "evidence_ids": [
+        "E-0001",
+        "E-0004"
+      ],
+      "quotes": null
+    }
+  ],
+  "evidence": {
+    "E-0001": {
+      "content": "{\"bytes\": 28273036, \"duration_s\": 624, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 241142, \"run_id\": \"r009\", \"start_ts\": \"2026-02-21T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 633, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 241249, \"run_id\": \"r008\", \"start_ts\": \"2026-02-22T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 624, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 240786, \"run_id\": \"r007\", \"start_ts\": \"2026-02-23T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 619, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 240430, \"run_id\": \"r006\", \"start_ts\": \"2026-02-24T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 605, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 242111, \"run_id\": \"r005\", \"start_ts\": \"2026-02-25T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 635, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 236946, \"run_id\": \"r004\", \"start_ts\": \"2026-02-26T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 583, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 236834, \"run_id\": \"r003\", \"start_ts\": \"2026-02-27T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 628, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 242356, \"run_id\": \"r002\", \"start_ts\": \"2026-02-28T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 639, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 241307, \"run_id\": \"r001\", \"start_ts\": \"2026-03-01T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 0, \"duration_s\": 41, \"error\": \"row parse failure\", \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-03-02T05:58:00Z\", \"status\": \"FAILED\"}\nsummary: {\"failed\": 1, \"first_failed_start_ts\": \"2026-03-02T05:58:00Z\", \"last_success_start_ts\": \"2026-03-01T05:10:00Z\", \"median_duration_s\": 624.0, \"runs\": 10}"
+    },
+    "E-0004": {
+      "content": "schema_diff ds_quiro_zz8g.robexdre_vqsq last_good=2026-03-01T05:10:00Z now=2026-03-02T07:10:00Z\nsnapshots: before=2026-02-10T06:10:00Z after=2026-03-02T03:10:00Z\ncolumns.amount_cents.type: INT64 -> STRING (changed)"
+    }
+  },
+  "evidence_text_not_recorded": [
+    "E-0005"
+  ],
+  "missing_evidence": [],
+  "injection_flags_seen": [],
+  "content_sha256": "1bbd93f86d92b618401528efaf4e9ce7b451808b06e744524882d293f5aa1290"
+}

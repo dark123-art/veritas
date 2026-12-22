@@ -1,0 +1,47 @@
+{
+  "package_version": 1,
+  "investigation_id": "inc_zantorphoqpn7",
+  "entity": "pl_tormilpho_z2z9",
+  "status": "ABSTAINED",
+  "status_label": "abstained",
+  "notices": [
+    "No remediation is proposed or applied in Level 1.",
+    "There is no approve command yet: this package cannot be approved or rejected through Veritas."
+  ],
+  "diagnosis": {
+    "is_incident": "yes",
+    "severity": "sev2",
+    "failure_class": "unknown",
+    "root_cause": null,
+    "root_cause_claim_id": null,
+    "causal_chain": [],
+    "abstained": true,
+    "abstention_reason": "no root cause claim",
+    "caps_applied": [
+      "abstain:no_root_cause_claim"
+    ],
+    "verifier_verdict": null
+  },
+  "confidence": {
+    "score": 0.0,
+    "band": "abstain",
+    "calibrated": false
+  },
+  "claims": [],
+  "evidence": {},
+  "evidence_text_not_recorded": [],
+  "missing_evidence": [
+    "Upstream table row count and data volume checks for ds_nyxtorzan_ewaq.lurphotor_dxxt on 2026-03-18",
+    "The schema snapshot for ds_nyxtorzan_ewaq.lurphotor_dxxt",
+    "Git history or change log records for the pipeline pl_tormilpho_z2z9",
+    "Upstream table volume and historical comparison",
+    "Upstream table row_count or shards_received volume_vs_baseline comparison for ds_nyxtorzan_ewaq.lurphotor_dxxt",
+    "Schema diff for pipeline input/output entities between baseline and incident window",
+    "Pipeline run error logs or exception traces for run_id r000",
+    "Upstream table volume_vs_baseline metrics for ds_nyxtorzan_ewaq.lurphotor_dxxt",
+    "Schema diff for upstream and downstream entities",
+    "Error logs and system events during execution window"
+  ],
+  "injection_flags_seen": [],
+  "content_sha256": "c129eab51f5ac7459ace62ad7a4792b8e695beba613de6dae3ba6b3d71b6b2c4"
+}
