@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from ..firewall import Firewall
+from ..firewall.redact import PLACEHOLDER_RE
 from ..models import EvidenceDraft, EvidenceKind, Observability
 from ..tools.adapters._base import parse_ts
 
@@ -28,13 +29,15 @@ def normalize_signal(alert: dict, run_id: str, fw: Firewall, now: datetime | Non
         raise SignalError("signal needs 'entity' and 'onset'")
     onset = parse_ts(alert["onset"])
     text = json.dumps(alert, sort_keys=True, ensure_ascii=False, default=str, indent=1)
-    ing = fw.ingest(text, "signal")
+    # mask by field name first, then as text
+    ing = fw.ingest(json.dumps(fw.masker.mask_obj(alert), sort_keys=True, ensure_ascii=False, default=str, indent=1),
+                    "signal")
     raw_masked = json.loads(ing.masked)
     draft = EvidenceDraft(
         run_id=run_id, kind=EvidenceKind.SIGNAL, probe="ingress@1", tool="ingress.normalize",
         request={"source": str(alert.get("source", "unknown"))}, retrieved_at=now or datetime.now(timezone.utc),
         event_times=[onset], observability=Observability.FOUND, content=ing.masked,
         raw_sha256=__import__("hashlib").sha256(text.encode()).hexdigest(),
-        redaction_count=sum(ing.mask_counts.values()), entities=[str(alert["entity"])],
+        redaction_count=len(PLACEHOLDER_RE.findall(ing.masked)), entities=[str(alert["entity"])],
         injection_flags=[f.pattern for f in ing.injection_flags])
     return Signal(str(alert["entity"]), onset, raw_masked), draft

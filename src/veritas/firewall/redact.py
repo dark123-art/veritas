@@ -76,8 +76,12 @@ _RULES: list[tuple[str, re.Pattern[str], Any]] = [
         r"SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|sq0[a-z]{3}-[A-Za-z0-9_-]{20,}|"
         r"(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{16,})"), None),
     ("TOKEN", re.compile(r"\b[Bb]earer\s+(?P<v>[A-Za-z0-9._~+/=-]{12,})"), None),
+    ("BASIC_AUTH", re.compile(
+        r"(?i)authorization[\"']?\s*[:=]\s*[\"']?basic\s+(?P<v>[A-Za-z0-9+/=_-]{4,})"), None),
+    # The keyword may follow a prefix (DB_PASSWORD, SLACK_TOKEN, dbPassword) but not sit inside a word.
     ("PASSWORD", re.compile(
-        r"(?i)\b(?:pass(?:word|wd)?|pwd|secret|api[_-]?key|access[_-]?key|auth[_-]?token|"
+        r"(?i)(?:(?<![A-Za-z])|(?-i:(?<=[a-z])(?=[A-Z])))"
+        r"(?:pass(?:word|wd)?|pwd|secret(?:[_-]?key)?|api[_-]?key|access[_-]?key|auth[_-]?token|"
         r"token|client[_-]?secret|private[_-]?key)[\"']?\s*[:=]\s*[\"']?(?P<v>[^\s\"',;&]{4,})"), None),
     ("EMAIL", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"), None),
     ("SSN", re.compile(r"(?<![\d-])\d{3}-\d{2}-\d{4}(?![\d-])"), None),
@@ -86,6 +90,17 @@ _RULES: list[tuple[str, re.Pattern[str], Any]] = [
         r"(?<![\w.:-])(?P<v>(?:\+\d{1,3}[ .-]?)?(?:\(\d{2,4}\)[ .-]?|\d{2,4}[ .-])\d{3,4}[ .-]\d{3,4}(?:[ .-]\d{1,4})?)(?![\w-])"),
      _phone_ok),
 ]
+
+
+# A field whose NAME ends in one of these holds a secret, whatever its value looks like.
+_SECRET_FIELD = re.compile(
+    r"(?:^|[_.-])(?:password|passwd|pwd|secret|secret_?key|api_?key|access_?key|auth_?token|token|"
+    r"client_?secret|private_?key|authorization)$")
+_CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
+
+
+def _secret_field(name: object) -> bool:
+    return isinstance(name, str) and bool(_SECRET_FIELD.search(_CAMEL.sub("_", name).lower()))
 
 
 class Masker:
@@ -133,13 +148,22 @@ class Masker:
         return self.mask(text).text
 
     def mask_obj(self, obj: Any) -> Any:
-        """Mask every string (values only) in nested dict/list/tuple structures."""
+        """Mask every string (values only) in nested dict/list/tuple structures. The whole value of a
+        secret-named field is masked."""
         if isinstance(obj, str):
             return self.mask_text(obj)
         if isinstance(obj, dict):
-            return {k: self.mask_obj(v) for k, v in obj.items()}
+            return {k: self._mask_secret(v) if _secret_field(k) else self.mask_obj(v) for k, v in obj.items()}
         if isinstance(obj, list):
             return [self.mask_obj(v) for v in obj]
         if isinstance(obj, tuple):
             return tuple(self.mask_obj(v) for v in obj)
         return obj
+
+    def _mask_secret(self, value: Any) -> Any:
+        if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+            return self.mask_obj(value)
+        text = str(value)
+        if not text or PLACEHOLDER_RE.fullmatch(text):
+            return value
+        return self.placeholder("SECRET", text)

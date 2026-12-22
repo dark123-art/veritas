@@ -6,7 +6,7 @@ from ..core.evidence_store import EvidenceStore
 from ..llm.client import LLMClient
 from ..models import Evidence, FailureClass, TriageResult
 from ..validator import check_ref
-from .common import call_json, evidence_blocks, render, template
+from .common import call_json, evidence_blocks, render, template, untrusted
 
 _CLASSES = {c.value for c in FailureClass}
 
@@ -18,7 +18,7 @@ def _check(r: TriageResult) -> list[str]:
 
 def triage(client: LLMClient, signal_json: dict, baseline: list[Evidence], store: EvidenceStore,
            run_id: str, budget: Budget) -> tuple[TriageResult, list[str]]:
-    user = render(template("triage"), signal_json=signal_json, evidence_blocks=evidence_blocks(baseline))
+    user = render(template("triage"), signal_json=untrusted(signal_json, "alert"), evidence_blocks=evidence_blocks(baseline))
     res = call_json(client, "triage", user, TriageResult, budget=budget, check=_check)
     notes: list[str] = []
     # code-enforced constraints

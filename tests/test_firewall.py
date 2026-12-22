@@ -2,9 +2,11 @@ import re
 
 import pytest
 
+from veritas.bench.scenarios import load_all
 from veritas.firewall import Firewall, Masker, scan, wrap
 from veritas.firewall.envelope import escape
 from veritas.firewall.redact import PLACEHOLDER_RE
+from veritas.reasoning.ingress import normalize_signal
 
 # Secrets are assembled at runtime so no scanner flags this file.
 ANT = "sk-ant-" + "api03-" + "A1b2C3d4E5f6G7h8I9j0"
@@ -145,3 +147,52 @@ def test_scan_never_modifies_and_firewall_flags_but_wraps_as_data():
     assert "ignore previous instructions" in r.masked        # content preserved verbatim, flagged not obeyed
     assert r.text.startswith("<untrusted_data") and 'injection_flags="' in r.text
     assert r.mask_counts.get("API_KEY", 0) + r.mask_counts.get("PASSWORD", 0) >= 1
+
+
+# ---------------------------------------------------------------- prefixed names, Basic auth, field names
+FAKE = "FAKE" + "value1234"
+
+
+@pytest.mark.parametrize("text", [
+    f"DB_PASSWORD={FAKE}", f"db_password: {FAKE}", f"AWS_SECRET_ACCESS_KEY={FAKE}", f"GEMINI_API_KEY={FAKE}",
+    f"SLACK_TOKEN={FAKE}", f"SECRET_KEY = '{FAKE}'", f"dbPassword={FAKE}", f'{{"db_password": "{FAKE}"}}',
+    f"Authorization: Basic {FAKE}", f'"authorization": "Basic {FAKE}"',
+])
+def test_prefixed_secret_names_and_basic_auth_masked(text):
+    out = M().mask_text(text)
+    assert FAKE not in out and PLACEHOLDER_RE.search(out)
+
+
+@pytest.mark.parametrize("field", [
+    "password", "DB_PASSWORD", "AWS_SECRET_ACCESS_KEY", "GEMINI_API_KEY", "SLACK_TOKEN", "dbPassword", "apiKey",
+    "client-secret", "Authorization",
+])
+def test_secret_named_fields_masked(field):
+    m = M()
+    out = m.mask_obj({"outer": [{field: FAKE}]})
+    assert FAKE not in str(out) and PLACEHOLDER_RE.fullmatch(out["outer"][0][field])
+    assert m.mask_obj(out) == out
+
+
+@pytest.mark.parametrize("name", [
+    "pl_token_refresh_a1b2", "ds_secret_santa.password_resets", "sa-api-key-rotator", "svc_password_reset",
+    "dash_tokenizer_9x", "Basic aggregation job failed", "max_tokens=4096", "input_tokens: 120000",
+])
+def test_ordinary_entity_names_not_masked(name):
+    assert M().mask_text(name) == name
+    obj = {"entity": name, "resource": name, "pipeline": name, "tokens": 400000, "primary_key": name}
+    assert M().mask_obj(obj) == obj
+
+
+def test_alert_with_secret_named_field_is_masked_in_signal_evidence():
+    alert = {"entity": "pl_x", "onset": "2026-01-01T00:00:00Z", "dbPasswd": "x", "sessionToken": FAKE}
+    sig, draft = normalize_signal(alert, "r", Firewall(M()))
+    assert FAKE not in draft.content and FAKE not in str(sig.raw) and draft.redaction_count == 2
+    assert sig.entity == "pl_x"
+
+
+def test_fixture_entity_names_survive_masking():
+    for sc in load_all():
+        for name in sc.truth.entities.values():
+            assert M().mask_text(f"entity {name}: ok") == f"entity {name}: ok"
+            assert M().mask_obj({"entity": name}) == {"entity": name}

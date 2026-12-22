@@ -10,6 +10,7 @@ from pydantic import BaseModel, ValidationError
 
 from ..core.budget import Budget
 from ..firewall.envelope import wrap
+from ..firewall.injection import flag_names
 from ..llm.client import LLMClient
 from ..models import Evidence, FailureClass
 
@@ -67,6 +68,12 @@ def evidence_blocks(evs: list[Evidence]) -> str:
     return "\n".join(evidence_block(e) for e in evs) or "(none)"
 
 
+def untrusted(value: object, source: str, flags: tuple[str, ...] | list[str] = ()) -> str:
+    """Anything derived from source data goes into a prompt escaped, injection-scanned and enveloped."""
+    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, default=str, sort_keys=True)
+    return wrap(text, source, injection_flags=[*flags, *flag_names(text)])
+
+
 def digest(ev: Evidence, width: int = 100) -> str:
     first = next((l for l in ev.content.splitlines() if l.strip()), "")
     return f"{ev.id} {ev.probe} [{ev.observability.value}] {first[:width]}"
@@ -117,6 +124,7 @@ def call_json(client: LLMClient, role: str, user: str, schema: type[T], *, budge
             problems = [str(e)[:1500]]
         last = "; ".join(problems)
         messages = messages + [{"role": "assistant", "content": resp.text or "{}"},
-                               {"role": "user", "content": "Your reply was rejected:\n- " + "\n- ".join(problems)
+                               {"role": "user", "content": "Your reply was rejected:\n"
+                                + untrusted("- " + "\n- ".join(problems), "rejection")
                                 + "\nReturn the corrected JSON object only."}]
     raise LLMOutputError(f"{role}: invalid response after repair retry: {last[:500]}")

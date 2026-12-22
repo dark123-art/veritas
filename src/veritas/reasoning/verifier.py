@@ -8,7 +8,7 @@ from ..core.evidence_store import EvidenceStore
 from ..llm.client import LLMClient
 from ..models import (Challenge, Claim, Evidence, Hypothesis, ProbeCall, VerifierDraft, VerifierReport, WhyNot)
 from ..validator import ValidationReport, check_ref
-from .common import call_json, evidence_blocks, render, template
+from .common import call_json, evidence_blocks, render, template, untrusted
 
 MAX_PROBES = 3
 _RANK = {"upheld": 0, "weakened": 1, "refuted": 2}
@@ -44,12 +44,12 @@ def verify(client: LLMClient, *, claims: list[Claim], root: str | None, chain: l
            ) -> tuple[VerifierReport, set[str], list[str]]:
     """Returns (report, evidence ids whose injection flags the verifier cleared, injection notes)."""
     def ask(evs: list[Evidence], k: int) -> VerifierDraft:
-        user = render(template("verifier"), ledger_json=_ledger(claims, root, chain),
-                      validator_report=report.to_prompt_dict(),
+        user = render(template("verifier"), ledger_json=untrusted(_ledger(claims, root, chain), "claim_ledger"),
+                      validator_report=untrusted(report.to_prompt_dict(), "validator"),
                       hypotheses_json=[{"id": h.id, "class": h.failure_class.value, "statement": h.statement,
                                         "posterior": round(h.posterior, 4)} for h in hyps],
                       evidence_blocks=evidence_blocks(evs), probe_catalog=catalog,
-                      inventory=sorted(inventory), k=str(k))
+                      inventory=untrusted(sorted(inventory), "inventory"), k=str(k))
         return call_json(client, "verifier", user, VerifierDraft, budget=budget)
 
     d = ask(evidence, MAX_PROBES if run_probes else 0)

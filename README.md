@@ -138,41 +138,55 @@ roles:
 
 `api_key_env` may be omitted only for loopback `base_url`s (localhost, 127.0.0.1, ::1). Keys are never logged,
 traced or recorded. Environment overrides: `VERITAS_LLM_PROVIDER` (default provider), `VERITAS_MODEL_<ROLE>`
-(one role's model), `VERITAS_LLM_MODE` (`replay` is the default and never touches the network; `record` and `live`
-call the provider).
+(one role's model), `VERITAS_LLM_MODE` (the `LLMClient` default is `replay`, which never touches the network;
+`record` and `live` call the provider). `demo`, `bench` and `investigate` always run `live` and ignore this setting, and
+no recordings are committed, so **offline replay of a demo run is planned, not available**.
 
 ## Safety guarantees
 
-These are enforced in code and covered by tests, not left to prompts.
+These are enforced in code and covered by tests, not left to prompts. Their limits are stated with them.
 
 - **Read-only.** Probes only receive a `ReadOnlyTools` facade. Every tool declares an explicit allow-list of
   operations; a tool that allow-lists a write-like operation fails at class-definition time, and every call is also
   scanned for SQL, shell and cloud write/exec verbs (`src/veritas/tools/readonly.py`). There is no tool that writes or
   executes anything.
-- **Nothing is applied.** Remediation is typed `executed_by_veritas: false` and `requires_human_approval: true`; the
-  Level 1 diagnoser does not produce remediation at all. The approval gate (`src/veritas/approval/`) is a placeholder
-  in this repository and is **not implemented yet**.
-- **Every root-cause claim cites evidence.** Claims carry evidence IDs and verbatim quotes. The deterministic
-  validator (`src/veritas/validator.py`) rejects fabricated IDs, non-verbatim quotes, entities, numbers or timestamps
-  that are not in the cited evidence, wrong observability, and causes dated after their effects. Invalid claims are
-  dropped; an invalid root cause makes the run abstain. The model never sets claim status or confidence: code does.
-- **Data is never instructions.** Logs, commits, tickets and other source data are masked, scanned for injection
-  phrases and wrapped in `<untrusted_data>` envelopes by the firewall before any model sees them
-  (`src/veritas/firewall/`). Injection flags are recorded on the evidence.
-- **Secrets and PII are masked** before any text reaches a model, a recording or a trace.
+- **Nothing is applied.** The Level 1 diagnoser does not produce remediation. The **human approval gate is not
+  implemented** (planned for Level 2): `src/veritas/approval/` holds placeholders only, `PENDING_APPROVAL` is a status
+  label, and there is no command to approve or reject a result.
+- **Claims cite evidence.** Claims carry evidence IDs and verbatim quotes. The deterministic validator
+  (`src/veritas/validator.py`) rejects fabricated IDs, non-verbatim quotes, entities, numbers or timestamps that are not
+  in the cited evidence, wrong observability, and causes dated after their effects. It checks that the quotes and values
+  **exist, not that they support the claim**: an unrelated but real quote passes. Judging support is left to the model
+  verifier. When the order of cause and effect cannot be determined, the claim is **not downgraded** (it is only noted,
+  and the confidence score is capped). Invalid claims are dropped; an invalid root cause makes the run abstain. The
+  model never sets claim status or confidence: code does.
+- **Data is wrapped as data.** Source records are masked and injection-scanned. Alert text, evidence, timeline lines,
+  the evidence digest, quoted claims, the entity list, triage output and repair messages reach prompts inside escaped
+  `<untrusted_data>` envelopes (`src/veritas/firewall/`). The model-written hypotheses are not wrapped. An envelope tells
+  the model to treat text as data; it cannot force it to.
+- **Secrets and PII are masked** before text reaches a model, a recording or a trace. Masking is pattern-based
+  (known key formats, secret-named fields, `Authorization: Basic`/`Bearer`, emails, phone and card numbers), so a
+  secret in an unrecognised form can get through.
 - **Append-only evidence.** The SQLite evidence store rejects `UPDATE` and `DELETE` with triggers; evidence IDs are
   assigned by the store, never by a model.
 - **Weak evidence is stated.** Confidence comes from code (citation validity, chain coverage, verifier outcome,
   temporal precedence, source independence, and a small weight on the model's own stated probability), with hard caps
   and abstention rules. Abstentions list the missing evidence.
-- **No incident-specific code.** A test fails if any scenario entity name or ground-truth phrase appears in `src/` or
-  `prompts/`.
+- **No incident-specific code.** `tests/test_scenarios.py` fails if a scenario ID, alert entity or ground-truth entity
+  name (whole, its dot-separated parts, or its `word_xxxx` parts; case-insensitive) appears in a text file under `src/`
+  or `prompts/`. It does **not** check ground-truth root-cause sentences or mechanism keywords.
+
+### Planned, not built
+
+These appear in [docs/design.md](docs/design.md) but do not exist yet: the human approval gate and approval package
+(Level 2), the SQL guard, a standalone anti-hard-coding check (only the test above), any CI pipeline, recording of the
+run manifest (the builder exists but no run uses it), and offline replay of demo runs.
 
 ## How it works
 
 ```text
 alert -> baseline probes -> triage -> hypotheses (incl. a "signal is wrong or benign" one)
-      -> [select probes -> run -> update posteriors]* -> diagnose -> verify -> calibrate -> package (pending human approval)
+      -> [select probes -> run -> update posteriors]* -> diagnose -> verify -> calibrate -> result (marked pending; no approval gate yet)
 ```
 
 Models propose; code decides. The orchestrator (`src/veritas/core/orchestrator.py`) is a deterministic state machine
@@ -186,7 +200,8 @@ verifier upholds it; otherwise the investigation continues.
 A snapshot from one run of `python run.py demo` followed by `python run.py bench --resume`, with every role on the
 Gemini models in `config/models.yaml` (2026-12-21). One model, one run per scenario, and the model is not
 deterministic, so treat it as an indication, not a measurement. Scoring definitions are in
-`src/veritas/bench/scorer.py`.
+`src/veritas/bench/scorer.py`. The run predates the masking and prompt-envelope changes and has not been repeated.
+"Citation validity" counts claims whose quotes and values exist, not claims the quotes support.
 
 | Metric | Score |
 |---|---|
@@ -211,7 +226,7 @@ provider answered HTTP 503 "high demand" for some calls even after retries.
 | `config/models.yaml` | the only place model ids are set |
 | `fixtures/scenarios/` | six synthetic incidents (alert plus source data); `bench/ground_truth/` holds their answers |
 | `bench/gen_scenarios.py` | reproducible scenario generator |
-| `tests/` | pytest suite; LLM tests use scripted providers or recordings, never live models |
+| `tests/` | pytest suite; LLM tests use scripted providers, never live models |
 
 ## Adding an adapter
 

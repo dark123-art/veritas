@@ -1,5 +1,9 @@
 # Veritas — Design
 
+> **This is the planned design, and not all of it is built.** The approval gate and package, SQL guard, most adapters
+> and probes, CI, run manifest recording and offline replay are not implemented. The [README](../README.md) describes
+> what the code does today.
+
 Read-only, evidence-first incident investigation for a data platform.
 Input: one abnormal signal. Output: an **Approval Package** (diagnosis + cited evidence + recommended remediation) that a human engineer approves or rejects. Veritas never changes anything.
 
