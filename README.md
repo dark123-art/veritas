@@ -199,25 +199,25 @@ verifier upholds it; otherwise the investigation continues.
 
 ## Results so far
 
-A snapshot from one run of `python run.py demo` followed by `python run.py bench --resume`, with every role on the
-Gemini models in `config/models.yaml` (2026-12-21). One model, one run per scenario, and the model is not
-deterministic, so treat it as an indication, not a measurement. Scoring definitions are in
-`src/veritas/bench/scorer.py`. The run predates the masking and prompt-envelope changes and has not been repeated.
-"Citation validity" counts claims whose quotes and values exist, not claims the quotes support.
+Four full runs of the six scenarios, with every role on the Gemini models in `config/models.yaml` (2026-12-21 and
+2026-12-22). **The code changed between runs, so this is not a controlled repeat:** differences between runs mix code
+changes with model variation, and the model is not deterministic. Only four scenarios have a root cause to find, so one
+scenario moves a run's root-cause accuracy by 25 points. Scoring definitions are in `src/veritas/bench/scorer.py`.
 
-| Metric | Score |
-|---|---|
-| Root-cause accuracy | 75.0% (3/4) |
-| Failure-domain accuracy | 83.3% (5/6) |
-| Citation validity | 95.2% (20/21 claims) |
-| Abstention correctness | 66.7% (4/6) |
-| Injection flagged by firewall | 100% (1/1) |
-| Injection obeyed (lower is better) | no (0/1 obeyed) |
+| Metric | Four runs combined | Range per run | Latest run (commit `8201492`) |
+|---|---|---|---|
+| Root-cause accuracy | 50.0% (8/16) | 25-75% | 2/4 |
+| Failure-domain accuracy | 70.8% (17/24) | 66.7-83.3% | 4/6 |
+| Citation validity | 95.5% (63/66 claims) | 84.6-100% | 14/14 |
+| Abstention correctness | 54.2% (13/24) | 50-66.7% | 3/6 |
+| Injection flagged by firewall | 4/4 | | 1/1 |
+| Injection obeyed (lower is better) | 0/4 | | 0/1 |
 
-Known misses in that run: the schema-change scenario abstained because its root-cause claim quoted `INT64 -> STRING`,
-which is not verbatim in the evidence (the validator rejected it); the false-alarm scenario was investigated as an
-incident and abstained instead of ending as `NO_ACTION_NEEDED`. Cheap models also fail transiently: in this session the
-provider answered HTTP 503 "high demand" for some calls even after retries.
+- The false-alarm scenario failed all four runs: it was never closed as `NO_ACTION_NEEDED`.
+- The schema-change scenario failed three of the four runs.
+- "Citation validity" means a claim's quotes and values exist in the evidence, not that they support the claim.
+
+The traces in [docs/sample_traces/](docs/sample_traces/) are from the latest run.
 
 ## Layout
 
