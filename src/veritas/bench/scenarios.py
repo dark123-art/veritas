@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -9,6 +10,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict
 
 from ..tools.adapters._base import parse_ts
+from ..tools.backend import SOURCE_FILES, UNAVAILABLE_FILE, FileBackend, SourceUnavailable
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 FIXTURES_DIR = REPO_ROOT / "fixtures" / "scenarios"
@@ -42,7 +44,7 @@ class Scenario:
     id: str
     path: Path
     alert: dict
-    truth: GroundTruth
+    truth: GroundTruth | None  # None for a user's own incident folder
 
     @property
     def onset(self) -> datetime:
@@ -61,7 +63,65 @@ def load_scenario(scenario_id: str, fixtures: Path = FIXTURES_DIR, truth_dir: Pa
 
 
 def load_all(fixtures: Path = FIXTURES_DIR, truth_dir: Path = GROUND_TRUTH_DIR) -> list[Scenario]:
-    return [load_scenario(p.name, fixtures, truth_dir) for p in sorted(fixtures.iterdir()) if p.is_dir()]
+    """Every folder in ``fixtures`` that has ground truth; the others are skipped with a message."""
+    out = []
+    for p in sorted(fixtures.iterdir()):
+        if not p.is_dir():
+            continue
+        if not (truth_dir / f"{p.name}.json").is_file():
+            print(f"skipping {p.name}: no ground truth ({p.name}.json); use `run.py investigate` for it",
+                  file=sys.stderr)
+            continue
+        out.append(load_scenario(p.name, fixtures, truth_dir))
+    return out
+
+
+class IncidentError(ValueError):
+    """An incident folder that cannot be investigated; the message is meant for the user."""
+
+
+def _read_object(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))  # -sig: Windows editors may add a BOM
+    except json.JSONDecodeError as e:
+        raise IncidentError(f"{path.name} is not valid JSON (line {e.lineno}, column {e.colno}: {e.msg})") from e
+    except (OSError, UnicodeDecodeError) as e:
+        raise IncidentError(f"{path.name} cannot be read as UTF-8 text: {e}") from e
+    if not isinstance(data, dict):
+        raise IncidentError(f"{path.name} must contain a JSON object")
+    return data
+
+
+def load_incident(folder: Path) -> Scenario:
+    """A folder with alert.json plus source files, and no ground truth."""
+    path = Path(folder).resolve()
+    if not path.is_dir():
+        raise IncidentError(f"incident folder not found: {path}")
+    if not (path / "alert.json").is_file():
+        raise IncidentError(f"alert.json not found in {path}")
+    alert = _read_object(path / "alert.json")
+    if not isinstance(alert.get("entity"), str) or not alert["entity"].strip():
+        raise IncidentError('alert.json needs "entity": a non-empty string')
+    if not alert.get("onset"):
+        raise IncidentError('alert.json needs "onset": an ISO-8601 time such as "2026-01-31T06:20:00Z"')
+    try:
+        parse_ts(alert["onset"])
+    except ValueError as e:
+        raise IncidentError(f'alert.json "onset" is not an ISO-8601 time: {alert["onset"]!r}') from e
+    if (path / UNAVAILABLE_FILE).is_file():
+        _read_object(path / UNAVAILABLE_FILE)
+    return Scenario(path.name or "incident", path, alert, None)
+
+
+def unobservable_sources(folder: Path) -> dict[str, str]:
+    """source name -> why it cannot be read."""
+    backend, out = FileBackend(folder), {}
+    for source in SOURCE_FILES:
+        try:
+            backend.read(source)
+        except SourceUnavailable as e:
+            out[source] = str(e)
+    return out
 
 
 def by_category(category: str, **kw) -> Scenario:

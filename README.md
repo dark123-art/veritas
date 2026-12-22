@@ -3,7 +3,7 @@
 A **read-only, evidence-first incident investigation agent** for data pipelines. Given an alert, it gathers
 evidence through allow-listed read-only tools, ranks competing hypotheses, writes a root-cause diagnosis in which
 every claim cites evidence IDs and verbatim quotes, has an adversarial verifier challenge it, and reports a
-calibrated confidence. When the evidence is weak it says so, abstains, and lists what is missing.
+confidence score that code computes; the score is not yet calibrated against outcomes. When the evidence is weak it says so, abstains, and lists what is missing.
 
 The design is in [docs/design.md](docs/design.md). Project rules for contributors are in [CLAUDE.md](CLAUDE.md).
 
@@ -21,11 +21,12 @@ python run.py setup
 ```powershell
 python run.py test     # unit tests (no live model calls)
 python run.py demo     # all scenarios in fixtures/scenarios/ through the real agent, live model calls
+python run.py investigate <folder>   # one incident folder of your own, live model calls
 python run.py bench    # score runs against bench/ground_truth/ and print a markdown table
 python run.py usage    # regenerate docs/usage_declaration.md from traces/usage.jsonl
 ```
 
-`demo` and `bench` make **live** model calls, so they need a key in a `.env` file at the repo root (git-ignored):
+`demo`, `bench` and `investigate` make **live** model calls, so they need a key in a `.env` file at the repo root (git-ignored):
 
 ```text
 LLM_API_KEY=...            # the variable named by api_key_env in config/models.yaml (as shipped: Gemini)
@@ -46,6 +47,59 @@ Requests are paced to at most 12 per minute (`VERITAS_RPM` overrides) to stay un
 trace to `traces/<scenario>.jsonl` (git-ignored); `demo` also copies one per scenario to
 [docs/sample_traces/](docs/sample_traces/). Every model call appends a line to `traces/usage.jsonl`, and
 [docs/usage_declaration.md](docs/usage_declaration.md) is generated from it by `python run.py usage`.
+
+## Run your own incident
+
+```powershell
+python run.py investigate C:\path\to\my_incident
+```
+
+The folder needs `alert.json` plus whatever source files you have; no ground truth is needed. `--model M` pins every role
+to one model id. The command prints which sources are not observable, then the same summary as `demo` (without a
+ground-truth category). The reasoning trace goes to `traces/<folder name>.jsonl`, replacing any earlier trace of that
+name; nothing is written to `docs/sample_traces/`. Secrets and PII are masked before text reaches a model, but the
+masked text **is sent to the model provider**.
+
+All files are UTF-8. A `.jsonl` file holds one JSON object per line. Times are ISO-8601 (`2026-01-31T06:20:00Z`); a
+time without an offset is read as UTC. A **missing or unparseable file** means the source is *not observable*; an
+**empty `.jsonl` file** means it was queried and nothing was there.
+
+### alert.json
+
+One JSON object.
+
+| Field | Required | Use |
+|---|---|---|
+| `entity` | yes | the alerting pipeline, job or table; use the same spelling in the source files |
+| `onset` | yes | when the problem started; probe time windows are placed around it |
+| `source` | no | what raised the alert; recorded on the signal evidence |
+
+Any other field (for example `severity` or `alert_text`) is kept, masked, in the signal evidence the model reads.
+
+### Source files
+
+"Required" means the code fails that probe, or ignores the record, without the field. Extra fields are kept and shown
+to the model.
+
+| File | Required per record | Optional fields the code reads |
+|---|---|---|
+| `logs.jsonl` | `ts` | `severity` (`DEBUG`, `INFO`, `NOTICE`, `WARNING`, `ERROR`, `CRITICAL`, `ALERT`, `EMERGENCY`; default `DEBUG`; error clustering reads `ERROR` and above unless the model asks for another level), `message` (the text that is clustered) |
+| `metrics.jsonl` | `ts`, `metric`, `entity`, `value` (number) | none. The volume check reads metric `rows_loaded` unless the model names another |
+| `runs.jsonl` | `pipeline` (matched exactly against the entity), `start_ts`, `status` (`success`; anything else counts as failed) | `duration_s` |
+| `audit.jsonl` | `ts` | `method` (IAM changes are records whose method contains `iam`), `delta` (list of `{"action": "ADD" or "REMOVE", ...}`, counted for IAM changes) |
+| `git_history.jsonl` | `ts`, `sha` | `files` (list of `{"path": ...}`), and for the model to read: `author`, `message`, `patch` |
+| `config_snapshots.jsonl` | `ts`, `name`, `data` (object) | `kind` (`schema` or `config`). Changes are diffs between consecutive snapshots of one `name`, so include one from before the problem |
+| `lineage.json` | one object: `{"edges": [{"src": ..., "dst": ...}]}` | `kind` on an edge |
+| `past_incidents.jsonl` | none | searched as free text, ordered by `ts`. **No probe reads it yet** |
+
+`unavailable.json` (optional) declares sources you could not get, with the reason, keyed by source name:
+
+```json
+{"logs": "log retention expired", "audit": "permission denied"}
+```
+
+The source names are the file names without the extension. A source listed there is not observable even if its file
+exists.
 
 ## Model configuration
 

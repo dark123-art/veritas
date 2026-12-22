@@ -1,14 +1,16 @@
-"""`python run.py demo|bench` entry points (live model calls, paced)."""
+"""`python run.py demo|bench|investigate` entry points (live model calls, paced)."""
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import sys
 from pathlib import Path
 
 from ..llm.pacing import PacedClient
 from . import runner, scorer
-from .scenarios import REPO_ROOT, GroundTruth, Scenario, load_all
+from .scenarios import (REPO_ROOT, GroundTruth, IncidentError, Scenario, load_all, load_incident,
+                        unobservable_sources)
 
 SAMPLES_DIR = REPO_ROOT / "docs" / "sample_traces"
 
@@ -90,11 +92,36 @@ def bench(argv: list[str]) -> int:
     return 0
 
 
-def main(argv: list[str]) -> int:
-    if not argv or argv[0] not in ("demo", "bench"):
-        print("usage: python -m veritas.bench.cli {demo|bench} [options]", file=sys.stderr)
+def investigate(argv: list[str]) -> int:
+    p = argparse.ArgumentParser(prog="run.py investigate")
+    p.add_argument("folder", help="incident folder: alert.json plus source files")
+    p.add_argument("--model", help="pin every role to this model id (overrides config/models.yaml)")
+    a = p.parse_args(argv)
+    # run.py starts this process in the repo root; a relative folder is relative to where the user ran it
+    folder = Path(os.environ.get("VERITAS_CALLER_CWD", ".")) / a.folder
+    try:
+        sc = load_incident(folder)
+    except IncidentError as e:
+        print(f"error: {e}", file=sys.stderr)
         return 2
-    return {"demo": demo, "bench": bench}[argv[0]](argv[1:])
+    for source, why in unobservable_sources(sc.path).items():
+        print(f"not observable: {source} - {why}")
+    runner.apply_model_override(a.model)
+    client = _client()
+    print(f"... investigating {sc.id} (live calls, paced at {client.limiter.per_minute}/min)", flush=True)
+    s = runner.run_scenario(sc, client=client)
+    print(runner.format_summary(s))
+    return 1 if s.get("error") else 0
+
+
+COMMANDS = {"demo": demo, "bench": bench, "investigate": investigate}
+
+
+def main(argv: list[str]) -> int:
+    if not argv or argv[0] not in COMMANDS:
+        print(f"usage: python -m veritas.bench.cli {{{'|'.join(COMMANDS)}}} [options]", file=sys.stderr)
+        return 2
+    return COMMANDS[argv[0]](argv[1:])
 
 
 if __name__ == "__main__":

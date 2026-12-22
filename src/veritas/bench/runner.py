@@ -61,6 +61,10 @@ def _claim_row(c) -> dict:
             "depends_on": list(c.depends_on), "evidence_ids": sorted({r.evidence_id for r in c.refs})}
 
 
+def _category(sc: Scenario) -> str | None:
+    return sc.truth.category if sc.truth else None
+
+
 def summarize(sc: Scenario, res, orch: Orchestrator, usage: dict, seconds: float) -> dict:
     d = res.diagnosis
     claims = {c.id: c for c in res.claims}
@@ -70,7 +74,7 @@ def summarize(sc: Scenario, res, orch: Orchestrator, usage: dict, seconds: float
     store: EvidenceStore = orch.store
     evid = {e.id: e for e in store.list(orch.run_id)}
     return {
-        "scenario_id": sc.id, "category": sc.truth.category, "entity": sc.entity, "error": None,
+        "scenario_id": sc.id, "category": _category(sc), "entity": sc.entity, "error": None,
         "triage_verdict": res.triage.verdict if res.triage else None,
         "is_incident": d.is_incident, "severity": d.severity, "failure_class": d.failure_class.value,
         "root_cause": root.text if root else None, "root_cause_claim_id": d.root_cause_claim_id,
@@ -89,7 +93,7 @@ def summarize(sc: Scenario, res, orch: Orchestrator, usage: dict, seconds: float
 
 
 def error_summary(sc: Scenario, exc: BaseException, usage: dict, seconds: float) -> dict:
-    return {"scenario_id": sc.id, "category": sc.truth.category, "entity": sc.entity,
+    return {"scenario_id": sc.id, "category": _category(sc), "entity": sc.entity,
             "error": f"{type(exc).__name__}: {str(exc)[:300]}", "usage": usage, "seconds": round(seconds, 1)}
 
 
@@ -157,11 +161,12 @@ def status_lines(s: dict) -> list[str]:
 
 def format_summary(s: dict) -> str:
     if s.get("error"):
-        return f"[{s['scenario_id']}] ERROR {s['error']}"
+        u = s.get("usage") or {}
+        return f"[{s['scenario_id']}] ERROR {s['error']}" + (f" ({u['requests']} requests)" if u else "")
     u = s["usage"]
     root = s["root_cause"] or "none (no root cause asserted)"
     lines = [
-        f"=== {s['scenario_id']}  ({s['category']}, entity {s['entity']})",
+        f"=== {s['scenario_id']}  ({s['category'] + ', ' if s.get('category') else ''}entity {s['entity']})",
         f"  classification : triage={s['triage_verdict']}  is_incident={s['is_incident']}  failure_class={s['failure_class']}",
         f"  severity       : {s['severity']}",
         f"  root cause     : {root}",

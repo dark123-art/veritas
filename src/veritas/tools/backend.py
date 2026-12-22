@@ -47,7 +47,7 @@ class FileBackend:
             raise FileNotFoundError(f"scenario directory not found: {self.root}")
         marker = self.root / UNAVAILABLE_FILE
         self._unavailable: dict[str, str] = (
-            json.loads(marker.read_text(encoding="utf-8")) if marker.is_file() else {}
+            json.loads(marker.read_text(encoding="utf-8-sig")) if marker.is_file() else {}
         )
 
     def uri(self, source: str) -> str:
@@ -63,7 +63,10 @@ class FileBackend:
             raise SourceUnavailable("path escapes scenario root")
         if not path.is_file():
             raise SourceUnavailable(f"source {source!r} is not configured")
-        text = path.read_text(encoding="utf-8")
-        if path.suffix == ".jsonl":
-            return [json.loads(line) for line in text.splitlines() if line.strip()]
-        return json.loads(text)
+        try:
+            text = path.read_text(encoding="utf-8-sig")  # -sig: Windows editors may add a BOM
+            if path.suffix == ".jsonl":
+                return [json.loads(line) for line in text.splitlines() if line.strip()]
+            return json.loads(text)
+        except ValueError as e:  # bad JSON or bad encoding: the source cannot be observed
+            raise SourceUnavailable(f"source {source!r} is not valid UTF-8 JSON: {type(e).__name__}") from e
