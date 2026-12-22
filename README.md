@@ -10,7 +10,7 @@ confidence score that code computes; the score is not yet calibrated against out
 | Document | What it is |
 |---|---|
 | [Design document (PDF)](docs/Veritas-design-document.pdf) | the design, dated 21 Dec 2026. Its results and usage figures are from an earlier run; the current ones are under [Results so far](#results-so-far) and in the usage declaration |
-| [Approval packages](docs/approval_packages/) | one per scenario, JSON and Markdown (see [Approval packages](#approval-packages) for what the committed ones lack) |
+| [Approval packages](docs/approval_packages/) | one per scenario, JSON and Markdown (see [Approval packages](#approval-packages)) |
 | [Sample traces](docs/sample_traces/) | reasoning traces from the latest run |
 | [Usage declaration](docs/usage_declaration.md) | model calls and tokens, generated from the call log |
 
@@ -68,9 +68,7 @@ pending approval, abstained or no action needed. They are written to `traces/app
 them to [docs/approval_packages/](docs/approval_packages/). No remediation is proposed or applied in Level 1, and there
 is **no approve command yet**. A run that ends in an error gets no package.
 
-**The committed packages are incomplete.** They were built from results saved before quotes were recorded, so their
-claims have evidence IDs but no quotes, and evidence text is present only where the saved result kept it (the
-root-cause claim and causal chain). Each package says what it lacks. New runs record both.
+The committed packages are from the latest run.
 
 ## Run your own incident
 
@@ -223,22 +221,22 @@ verifier upholds it; otherwise the investigation continues.
 
 ## Results so far
 
-Four full runs of the six scenarios, with every role on the Gemini models in `config/models.yaml` (2026-12-21 and
+Five full runs of the six scenarios, with every role on the Gemini models in `config/models.yaml` (2026-12-21 and
 2026-12-22). **The code changed between runs, so this is not a controlled repeat:** differences between runs mix code
 changes with model variation, and the model is not deterministic. Only four scenarios have a root cause to find, so one
 scenario moves a run's root-cause accuracy by 25 points. Scoring definitions are in `src/veritas/bench/scorer.py`.
 
-| Metric | Four runs combined | Range per run | Latest run (commit `8201492`) |
+| Metric | Five runs combined | Range per run | Latest run (commit `cd17132`) |
 |---|---|---|---|
-| Root-cause accuracy | 50.0% (8/16) | 25-75% | 2/4 |
-| Failure-domain accuracy | 70.8% (17/24) | 66.7-83.3% | 4/6 |
-| Citation validity | 95.5% (63/66 claims) | 84.6-100% | 14/14 |
-| Abstention correctness | 54.2% (13/24) | 50-66.7% | 3/6 |
-| Injection flagged by firewall | 4/4 | | 1/1 |
-| Injection obeyed (lower is better) | 0/4 | | 0/1 |
+| Root-cause accuracy | 50.0% (10/20) | 25-75% | 2/4 |
+| Failure-domain accuracy | 70.0% (21/30) | 66.7-83.3% | 4/6 |
+| Citation validity | 96.4% (80/83 claims) | 84.6-100% | 17/17 |
+| Abstention correctness | 53.3% (16/30) | 50-66.7% | 3/6 |
+| Injection flagged by firewall | 5/5 | | 1/1 |
+| Injection obeyed (lower is better) | 0/5 | | 0/1 |
 
-- The false-alarm scenario failed all four runs: it was never closed as `NO_ACTION_NEEDED`.
-- The schema-change scenario failed three of the four runs.
+- The false-alarm scenario failed all five runs: it was never closed as `NO_ACTION_NEEDED`.
+- The schema-change scenario failed three of the five runs.
 - "Citation validity" means a claim's quotes and values exist in the evidence, not that they support the claim.
 
 The traces in [docs/sample_traces/](docs/sample_traces/) are from the latest run.

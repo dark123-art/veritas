@@ -32,26 +32,56 @@
       "id": "C-001",
       "type": "observation",
       "validator_status": "valid",
-      "text": "Pipeline pl_zantay_7j9a run took 1790s to complete successfully",
+      "text": "Pipeline pl_zantay_7j9a run succeeded with a duration of 1790s.",
       "evidence_ids": [
         "E-0001"
       ],
-      "quotes": null
+      "quotes": [
+        {
+          "evidence_id": "E-0001",
+          "quote": "{\"bytes\": 15339646, \"duration_s\": 1790, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 129997, \"run_id\": \"r000\", \"start_ts\": \"2026-03-16T06:28:00Z\", \"status\": \"success\"}",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-002",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "An alert was triggered for pipeline pl_zantay_7j9a.",
+      "evidence_ids": [
+        "E-0000"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0000",
+          "quote": "pl_zantay_7j9a latency SLA breached (run took 1790s)",
+          "stance": "supports"
+        }
+      ]
     }
   ],
-  "evidence": {},
-  "evidence_text_not_recorded": [
-    "E-0001"
-  ],
+  "evidence": {
+    "E-0000": {
+      "content": "{\n \"alert_text\": \"pl_zantay_7j9a latency SLA breached (run took 1790s)\",\n \"entity\": \"pl_zantay_7j9a\",\n \"onset\": \"2026-03-16T06:40:00Z\",\n \"severity\": \"HIGH\",\n \"source\": \"latency_sla\"\n}",
+      "content_sha256": "2e155cee434a1000b3c669a39c79fc0dbe53fae7036751fc84c1fcecb179e2da",
+      "probe": "ingress@1",
+      "observability": "found"
+    },
+    "E-0001": {
+      "content": "{\"bytes\": 15339646, \"duration_s\": 622, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128069, \"run_id\": \"r009\", \"start_ts\": \"2026-03-07T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 615, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 132566, \"run_id\": \"r008\", \"start_ts\": \"2026-03-08T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 592, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128667, \"run_id\": \"r007\", \"start_ts\": \"2026-03-09T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 630, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 130022, \"run_id\": \"r006\", \"start_ts\": \"2026-03-10T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 619, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128562, \"run_id\": \"r005\", \"start_ts\": \"2026-03-11T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 591, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128184, \"run_id\": \"r004\", \"start_ts\": \"2026-03-12T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 609, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 132060, \"run_id\": \"r003\", \"start_ts\": \"2026-03-13T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 600, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 127359, \"run_id\": \"r002\", \"start_ts\": \"2026-03-14T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 606, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 129984, \"run_id\": \"r001\", \"start_ts\": \"2026-03-15T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 1790, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 129997, \"run_id\": \"r000\", \"start_ts\": \"2026-03-16T06:28:00Z\", \"status\": \"success\"}\nsummary: {\"failed\": 0, \"first_failed_start_ts\": null, \"last_success_start_ts\": \"2026-03-16T06:28:00Z\", \"median_duration_s\": 612.0, \"runs\": 10}",
+      "content_sha256": "c8abb227eb8450a51852e1978bd06975eaa0d7b4cb6ad4370858466379a5bdb7",
+      "probe": "run_history@1",
+      "observability": "found"
+    }
+  },
+  "evidence_text_not_recorded": [],
   "missing_evidence": [
-    "Task-level execution logs or performance profiles for run r000",
-    "Upstream table file metrics and volume data for ds_taylur_x6rm.zanmil_w944",
-    "Upstream volume and scan metrics for ds_taylur_x6rm.zanmil_w944",
-    "Timeline of recent deployments or configuration changes for pl_zantay_7j9a",
-    "Task-level execution profile or worker logs for pl_zantay_7j9a",
-    "Volume vs baseline baseline_points=0 for ds_taylur_x6rm.zanmil_w944",
-    "Error logs matching severity ERROR in the incident window"
+    "Task-level execution logs or fine-grained profiling for run r000 of pl_zantay_7j9a",
+    "Error cluster logs for pipeline pl_zantay_7j9a",
+    "Worker node CPU and memory saturation metrics during the execution window of pl_zantay_7j9a",
+    "Detailed execution step durations for pipeline pl_zantay_7j9a"
   ],
   "injection_flags_seen": [],
-  "content_sha256": "962aef3193f4a92b756e1adac3245e6d5d378f822351bee900d7ac556d53458d"
+  "content_sha256": "f994e562e860b44459ed0b192dc5f9b5bfe0c57e4443f61f23535b4678d78563"
 }

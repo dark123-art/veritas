@@ -32,40 +32,84 @@
       "id": "C-001",
       "type": "observation",
       "validator_status": "valid",
-      "text": "Pipeline pl_umbex_jbj3 failed with run_id r000 and status FAILED.",
+      "text": "Pipeline pl_umbex_jbj3 had a failed run_id r000 starting at start_ts 2026-03-24T06:18:00Z",
       "evidence_ids": [
         "E-0001"
       ],
-      "quotes": null
+      "quotes": [
+        {
+          "evidence_id": "E-0001",
+          "quote": "{\"bytes\": 0, \"duration_s\": 41, \"error\": \"task failed\", \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-03-24T06:18:00Z\", \"status\": \"FAILED\"}",
+          "stance": "supports"
+        }
+      ]
     },
     {
-      "id": "C-002",
+      "id": "C-003",
       "type": "negative",
       "validator_status": "valid",
-      "text": "could not observe logs because log retention expired; entries for this window were purged",
+      "text": "Could not observe change timeline audit events because caller lacks audit log read access",
       "evidence_ids": [
         "E-0005"
       ],
-      "quotes": null
+      "quotes": [
+        {
+          "evidence_id": "E-0005",
+          "quote": "NOT OBSERVABLE: audit: permission denied: caller lacks audit log read access",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-004",
+      "type": "negative",
+      "validator_status": "valid",
+      "text": "Could not observe error cluster logs because entries for this window were purged",
+      "evidence_ids": [
+        "E-0008"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0008",
+          "quote": "NOT OBSERVABLE: logs: log retention expired; entries for this window were purged",
+          "stance": "supports"
+        }
+      ]
     }
   ],
-  "evidence": {},
-  "evidence_text_not_recorded": [
-    "E-0001",
-    "E-0005"
-  ],
+  "evidence": {
+    "E-0001": {
+      "content": "{\"bytes\": 35543488, \"duration_s\": 602, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 298787, \"run_id\": \"r009\", \"start_ts\": \"2026-03-15T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 584, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 303720, \"run_id\": \"r008\", \"start_ts\": \"2026-03-16T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 640, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 303383, \"run_id\": \"r007\", \"start_ts\": \"2026-03-17T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 600, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 301863, \"run_id\": \"r006\", \"start_ts\": \"2026-03-18T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 599, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 299258, \"run_id\": \"r005\", \"start_ts\": \"2026-03-19T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 635, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 299913, \"run_id\": \"r004\", \"start_ts\": \"2026-03-20T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 636, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 299921, \"run_id\": \"r003\", \"start_ts\": \"2026-03-21T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 624, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 303108, \"run_id\": \"r002\", \"start_ts\": \"2026-03-22T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 637, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 302450, \"run_id\": \"r001\", \"start_ts\": \"2026-03-23T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 0, \"duration_s\": 41, \"error\": \"task failed\", \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-03-24T06:18:00Z\", \"status\": \"FAILED\"}\nsummary: {\"failed\": 1, \"first_failed_start_ts\": \"2026-03-24T06:18:00Z\", \"last_success_start_ts\": \"2026-03-23T05:30:00Z\", \"median_duration_s\": 613.0, \"runs\": 10}",
+      "content_sha256": "eb2f4dfa10ffbd108ca233296bb13f27bf174e914ac9b7a06ccb0e5e58758db7",
+      "probe": "run_history@1",
+      "observability": "found"
+    },
+    "E-0005": {
+      "content": "NOT OBSERVABLE: audit: permission denied: caller lacks audit log read access",
+      "content_sha256": "a5e96a0abf3ad1ff90df9b880f805bdd46123c452a0209ef012283751a412ad3",
+      "probe": "change_timeline@1",
+      "observability": "not_observable"
+    },
+    "E-0008": {
+      "content": "NOT OBSERVABLE: logs: log retention expired; entries for this window were purged",
+      "content_sha256": "2fb32fcea33d25cb082a049ce788d02b4b3ce122967f2501684bdb23cc22a4d3",
+      "probe": "error_cluster@1",
+      "observability": "not_observable"
+    }
+  },
+  "evidence_text_not_recorded": [],
   "missing_evidence": [
-    "Detailed task logs for run r000 of pl_umbex_jbj3",
-    "Upstream dataset status or error details for ds_milrotay_gxm8.nyxlurkor_kvbm",
-    "Detailed task error logs or stack traces for pl_umbex_jbj3 run r000",
-    "Upstream dataset row count and freshness check for ds_milrotay_gxm8.nyxlurkor_kvbm",
-    "Detailed execution error logs for pl_umbex_jbj3 during the incident window.",
-    "Error logs for pl_umbex_jbj3 are not observable due to retention expiration.",
-    "Audit events and git history are not observable due to lack of access or unconfigured source.",
-    "Detailed execution logs for pl_umbex_jbj3 (E-0005 not_observable)",
-    "Change timeline and config snapshots (E-0006, E-0007, E-0008 not_observable)",
-    "Schema diff for ds_milrotay_gxm8.nyxlurkor_kvbm (E-0009 not_observable)"
+    "Detailed execution logs for run_id r000 of pl_umbex_jbj3",
+    "Audit events and git history for code changes",
+    "Upstream dataset health and schema diff metrics",
+    "Upstream dataset row count / partition status for 2026-03-24",
+    "Deployment/change history for pl_umbex_jbj3",
+    "Detailed error logs / stack traces for pl_umbex_jbj3 failure runs",
+    "Upstream table row count or partition status for ds_milrotay_gxm8.nyxlurkor_kvbm",
+    "Audit logs for change timeline",
+    "Git history for SQL/code transforms",
+    "Error cluster logs for error messages"
   ],
   "injection_flags_seen": [],
-  "content_sha256": "516a512a063d37b526d29c76f1a17037ef824b2867a6a6c6154fbe42b7447d5f"
+  "content_sha256": "22d84a3ab4d66015539d53cf03b54b1181d72a71325d8d667353c34eba7fd491"
 }

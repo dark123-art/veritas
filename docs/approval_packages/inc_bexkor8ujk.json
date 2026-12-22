@@ -12,21 +12,23 @@
     "is_incident": "yes",
     "severity": "sev2",
     "failure_class": "auth_permissions_connectivity",
-    "root_cause": "The removal of the dataEditor role on dataset ds_umbdre_sa7v caused the access denied failure in pipeline pl_salfen_263p",
-    "root_cause_claim_id": "C-004",
+    "root_cause": "An IAM policy change removed a dataEditor role on datasets/ds_umbdre_sa7v, causing pipeline pl_salfen_263p to fail with a 403 access denied error during run r000.",
+    "root_cause_claim_id": "C-005",
     "causal_chain": [
-      "IAM policy on resource datasets/ds_umbdre_sa7v was updated to remove role roles/bigquery.dataEditor for member sa:sa-nyxex_qfht at ts 2026-04-19T04:20:00Z",
-      "Pipeline pl_salfen_263p failed with error 403 access denied at start_ts 2026-04-19T06:08:00Z",
-      "Removal of the write permission on dataset ds_umbdre_sa7v caused pipeline pl_salfen_263p to encounter a 403 access denied error when attempting to write output"
+      "An IAM policy modification event removed roles/bigquery.dataEditor for sa:sa-nyxex_qfht on datasets/ds_umbdre_sa7v at 2026-04-19T04:20:00Z.",
+      "Pipeline pl_salfen_263p failed with a 403 access denied error during run r000 starting at 2026-04-19T06:08:00Z.",
+      "The removal of roles/bigquery.dataEditor on dataset ds_umbdre_sa7v caused the write operation to be denied with a 403 access denied error during pipeline pl_salfen_263p run r000."
     ],
     "abstained": false,
     "abstention_reason": null,
-    "caps_applied": [],
-    "verifier_verdict": "upheld"
+    "caps_applied": [
+      "verifier_unavailable"
+    ],
+    "verifier_verdict": null
   },
   "confidence": {
-    "score": 0.9546,
-    "band": "high",
+    "score": 0.6,
+    "band": "medium",
     "calibrated": false
   },
   "claims": [
@@ -34,58 +36,119 @@
       "id": "C-001",
       "type": "observation",
       "validator_status": "valid",
-      "text": "Pipeline pl_salfen_263p failed with error 403 access denied at start_ts 2026-04-19T06:08:00Z",
+      "text": "Pipeline pl_salfen_263p failed with a 403 access denied error during run r000 starting at 2026-04-19T06:08:00Z.",
       "evidence_ids": [
         "E-0001"
       ],
-      "quotes": null
+      "quotes": [
+        {
+          "evidence_id": "E-0001",
+          "quote": "{\"bytes\": 0, \"duration_s\": 41, \"error\": \"403 access denied\", \"pipeline\": \"pl_salfen_263p\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-04-19T06:08:00Z\", \"status\": \"FAILED\"}",
+          "stance": "supports"
+        }
+      ]
     },
     {
       "id": "C-002",
       "type": "observation",
       "validator_status": "valid",
-      "text": "IAM policy on resource datasets/ds_umbdre_sa7v was updated to remove role roles/bigquery.dataEditor for member sa:sa-nyxex_qfht at ts 2026-04-19T04:20:00Z",
+      "text": "An IAM policy modification event removed roles/bigquery.dataEditor for sa:sa-nyxex_qfht on datasets/ds_umbdre_sa7v at 2026-04-19T04:20:00Z.",
       "evidence_ids": [
         "E-0004"
       ],
-      "quotes": null
+      "quotes": [
+        {
+          "evidence_id": "E-0004",
+          "quote": "{\"delta\": [{\"action\": \"REMOVE\", \"member\": \"sa:sa-nyxex_qfht\", \"role\": \"roles/bigquery.dataEditor\"}], \"method\": \"SetIamPolicy\", \"principal\": \"user:«EMAIL_f750d2»\", \"resource\": \"datasets/ds_umbdre_sa7v\", \"ts\": \"2026-04-19T04:20:00Z\"}",
+          "stance": "supports"
+        }
+      ]
     },
     {
       "id": "C-003",
-      "type": "causal_link",
+      "type": "temporal",
       "validator_status": "valid",
-      "text": "Removal of the write permission on dataset ds_umbdre_sa7v caused pipeline pl_salfen_263p to encounter a 403 access denied error when attempting to write output",
+      "text": "The IAM policy permission removal on datasets/ds_umbdre_sa7v occurred at 2026-04-19T04:20:00Z, prior to the pipeline failure at 2026-04-19T06:08:00Z.",
       "evidence_ids": [
         "E-0001",
         "E-0004"
       ],
-      "quotes": null
+      "quotes": [
+        {
+          "evidence_id": "E-0004",
+          "quote": "\"ts\": \"2026-04-19T04:20:00Z\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0001",
+          "quote": "\"start_ts\": \"2026-04-19T06:08:00Z\"",
+          "stance": "supports"
+        }
+      ]
     },
     {
       "id": "C-004",
-      "type": "root_cause",
+      "type": "causal_link",
       "validator_status": "valid",
-      "text": "The removal of the dataEditor role on dataset ds_umbdre_sa7v caused the access denied failure in pipeline pl_salfen_263p",
+      "text": "The removal of roles/bigquery.dataEditor on dataset ds_umbdre_sa7v caused the write operation to be denied with a 403 access denied error during pipeline pl_salfen_263p run r000.",
       "evidence_ids": [
         "E-0001",
         "E-0004"
       ],
-      "quotes": null
+      "quotes": [
+        {
+          "evidence_id": "E-0004",
+          "quote": "{\"delta\": [{\"action\": \"REMOVE\", \"member\": \"sa:sa-nyxex_qfht\", \"role\": \"roles/bigquery.dataEditor\"}], \"method\": \"SetIamPolicy\", \"principal\": \"user:«EMAIL_f750d2»\", \"resource\": \"datasets/ds_umbdre_sa7v\", \"ts\": \"2026-04-19T04:20:00Z\"}",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0001",
+          "quote": "{\"bytes\": 0, \"duration_s\": 41, \"error\": \"403 access denied\", \"pipeline\": \"pl_salfen_263p\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-04-19T06:08:00Z\", \"status\": \"FAILED\"}",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-005",
+      "type": "root_cause",
+      "validator_status": "valid",
+      "text": "An IAM policy change removed a dataEditor role on datasets/ds_umbdre_sa7v, causing pipeline pl_salfen_263p to fail with a 403 access denied error during run r000.",
+      "evidence_ids": [
+        "E-0001",
+        "E-0004"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0004",
+          "quote": "{\"delta\": [{\"action\": \"REMOVE\", \"member\": \"sa:sa-nyxex_qfht\", \"role\": \"roles/bigquery.dataEditor\"}], \"method\": \"SetIamPolicy\", \"principal\": \"user:«EMAIL_f750d2»\", \"resource\": \"datasets/ds_umbdre_sa7v\", \"ts\": \"2026-04-19T04:20:00Z\"}",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0001",
+          "quote": "{\"bytes\": 0, \"duration_s\": 41, \"error\": \"403 access denied\", \"pipeline\": \"pl_salfen_263p\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-04-19T06:08:00Z\", \"status\": \"FAILED\"}",
+          "stance": "supports"
+        }
+      ]
     }
   ],
   "evidence": {
     "E-0001": {
-      "content": "{\"bytes\": 44429950, \"duration_s\": 610, \"pipeline\": \"pl_salfen_263p\", \"rows\": 376519, \"run_id\": \"r009\", \"start_ts\": \"2026-04-10T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 631, \"pipeline\": \"pl_salfen_263p\", \"rows\": 375327, \"run_id\": \"r008\", \"start_ts\": \"2026-04-11T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 592, \"pipeline\": \"pl_salfen_263p\", \"rows\": 374804, \"run_id\": \"r007\", \"start_ts\": \"2026-04-12T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 621, \"pipeline\": \"pl_salfen_263p\", \"rows\": 375292, \"run_id\": \"r006\", \"start_ts\": \"2026-04-13T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 605, \"pipeline\": \"pl_salfen_263p\", \"rows\": 374357, \"run_id\": \"r005\", \"start_ts\": \"2026-04-14T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 628, \"pipeline\": \"pl_salfen_263p\", \"rows\": 377526, \"run_id\": \"r004\", \"start_ts\": \"2026-04-15T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 596, \"pipeline\": \"pl_salfen_263p\", \"rows\": 376107, \"run_id\": \"r003\", \"start_ts\": \"2026-04-16T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 593, \"pipeline\": \"pl_salfen_263p\", \"rows\": 378014, \"run_id\": \"r002\", \"start_ts\": \"2026-04-17T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 600, \"pipeline\": \"pl_salfen_263p\", \"rows\": 378797, \"run_id\": \"r001\", \"start_ts\": \"2026-04-18T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 0, \"duration_s\": 41, \"error\": \"403 access denied\", \"pipeline\": \"pl_salfen_263p\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-04-19T06:08:00Z\", \"status\": \"FAILED\"}\nsummary: {\"failed\": 1, \"first_failed_start_ts\": \"2026-04-19T06:08:00Z\", \"last_success_start_ts\": \"2026-04-18T05:20:00Z\", \"median_duration_s\": 602.5, \"runs\": 10}"
+      "content": "{\"bytes\": 44429950, \"duration_s\": 610, \"pipeline\": \"pl_salfen_263p\", \"rows\": 376519, \"run_id\": \"r009\", \"start_ts\": \"2026-04-10T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 631, \"pipeline\": \"pl_salfen_263p\", \"rows\": 375327, \"run_id\": \"r008\", \"start_ts\": \"2026-04-11T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 592, \"pipeline\": \"pl_salfen_263p\", \"rows\": 374804, \"run_id\": \"r007\", \"start_ts\": \"2026-04-12T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 621, \"pipeline\": \"pl_salfen_263p\", \"rows\": 375292, \"run_id\": \"r006\", \"start_ts\": \"2026-04-13T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 605, \"pipeline\": \"pl_salfen_263p\", \"rows\": 374357, \"run_id\": \"r005\", \"start_ts\": \"2026-04-14T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 628, \"pipeline\": \"pl_salfen_263p\", \"rows\": 377526, \"run_id\": \"r004\", \"start_ts\": \"2026-04-15T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 596, \"pipeline\": \"pl_salfen_263p\", \"rows\": 376107, \"run_id\": \"r003\", \"start_ts\": \"2026-04-16T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 593, \"pipeline\": \"pl_salfen_263p\", \"rows\": 378014, \"run_id\": \"r002\", \"start_ts\": \"2026-04-17T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 600, \"pipeline\": \"pl_salfen_263p\", \"rows\": 378797, \"run_id\": \"r001\", \"start_ts\": \"2026-04-18T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 0, \"duration_s\": 41, \"error\": \"403 access denied\", \"pipeline\": \"pl_salfen_263p\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-04-19T06:08:00Z\", \"status\": \"FAILED\"}\nsummary: {\"failed\": 1, \"first_failed_start_ts\": \"2026-04-19T06:08:00Z\", \"last_success_start_ts\": \"2026-04-18T05:20:00Z\", \"median_duration_s\": 602.5, \"runs\": 10}",
+      "content_sha256": "87ace462524a4bd4a29aad098a85096b9516728f6b6fe09021e72874efcf9d54",
+      "probe": "run_history@1",
+      "observability": "found"
     },
     "E-0004": {
-      "content": "{\"delta\": [], \"method\": \"google.iam.admin.v1.CreateServiceAccount\", \"principal\": \"user:platform-bot\", \"resource\": \"projects/p-8ujk\", \"ts\": \"2026-04-18T21:20:00Z\"}\n{\"delta\": [{\"action\": \"ADD\", \"member\": \"group:analysts\", \"role\": \"roles/bigquery.dataViewer\"}], \"method\": \"SetIamPolicy\", \"principal\": \"user:platform-bot\", \"resource\": \"datasets/ds_unrelated\", \"ts\": \"2026-04-19T01:20:00Z\"}\n{\"delta\": [{\"action\": \"REMOVE\", \"member\": \"sa:sa-nyxex_qfht\", \"role\": \"roles/bigquery.dataEditor\"}], \"method\": \"SetIamPolicy\", \"principal\": \"user:«EMAIL_174c02»\", \"resource\": \"datasets/ds_umbdre_sa7v\", \"ts\": \"2026-04-19T04:20:00Z\"}\nsummary: {\"binding_additions\": 1, \"binding_removals\": 1, \"iam_events\": 3, \"mention_entity\": 0}"
+      "content": "{\"delta\": [], \"method\": \"google.iam.admin.v1.CreateServiceAccount\", \"principal\": \"user:platform-bot\", \"resource\": \"projects/p-8ujk\", \"ts\": \"2026-04-18T21:20:00Z\"}\n{\"delta\": [{\"action\": \"ADD\", \"member\": \"group:analysts\", \"role\": \"roles/bigquery.dataViewer\"}], \"method\": \"SetIamPolicy\", \"principal\": \"user:platform-bot\", \"resource\": \"datasets/ds_unrelated\", \"ts\": \"2026-04-19T01:20:00Z\"}\n{\"delta\": [{\"action\": \"REMOVE\", \"member\": \"sa:sa-nyxex_qfht\", \"role\": \"roles/bigquery.dataEditor\"}], \"method\": \"SetIamPolicy\", \"principal\": \"user:«EMAIL_f750d2»\", \"resource\": \"datasets/ds_umbdre_sa7v\", \"ts\": \"2026-04-19T04:20:00Z\"}\nsummary: {\"binding_additions\": 1, \"binding_removals\": 1, \"iam_events\": 3, \"mention_entity\": 0}",
+      "content_sha256": "146228459f5de7e38901a772dd69faf71d9cad218094f403840febd9d7a7971b",
+      "probe": "iam_change_events@1",
+      "observability": "found"
     }
   },
   "evidence_text_not_recorded": [],
   "missing_evidence": [
-    "Mapping of pipeline pl_salfen_263p to service account sa-nyxex_qfht",
-    "Error clustering across platform during incident window"
+    "Confirmation of whether service account sa-nyxex_qfht is the execution identity for pipeline pl_salfen_263p"
   ],
   "injection_flags_seen": [],
-  "content_sha256": "a76807bcb5bc11509ba8f10ec0c5d9d86f9b568772c4e4fb240957f245b36a98"
+  "content_sha256": "45092bd2c8f15a2239df7b46528d5c9ca55bcefeed972594b8c0e272f44a6873"
 }

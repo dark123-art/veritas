@@ -10,14 +10,14 @@
   ],
   "diagnosis": {
     "is_incident": "yes",
-    "severity": "sev3",
+    "severity": "sev2",
     "failure_class": "schema_contract",
-    "root_cause": "An upstream schema change altering the amount_cents column type caused pipeline pl_milrolur_w7wu to fail with a row parse failure",
+    "root_cause": "An upstream schema change modifying amount_cents from INT64 to STRING caused the row parsing failure in pipeline pl_milrolur_w7wu",
     "root_cause_claim_id": "C-005",
     "causal_chain": [
-      "The schema of ds_quiro_zz8g.robexdre_vqsq changed where columns.amount_cents.type went from INT64 to STRING",
-      "Pipeline pl_milrolur_w7wu failed on 2026-03-02T05:58:00Z with a row parse failure",
-      "The type change of columns.amount_cents in ds_quiro_zz8g.robexdre_vqsq caused pipeline pl_milrolur_w7wu to encounter a row parse failure"
+      "The schema type for columns.amount_cents.type changed from INT64 to STRING",
+      "Pipeline pl_milrolur_w7wu failed with a row parse failure",
+      "Changing the schema of upstream dataset ds_quiro_zz8g.robexdre_vqsq caused pipeline pl_milrolur_w7wu to encounter a row parse failure due to type mismatch"
     ],
     "abstained": false,
     "abstention_reason": null,
@@ -36,67 +36,117 @@
       "id": "C-001",
       "type": "observation",
       "validator_status": "valid",
-      "text": "Pipeline pl_milrolur_w7wu failed on 2026-03-02T05:58:00Z with a row parse failure",
+      "text": "The schema type for columns.amount_cents.type changed from INT64 to STRING",
       "evidence_ids": [
-        "E-0001"
+        "E-0006"
       ],
-      "quotes": null
+      "quotes": [
+        {
+          "evidence_id": "E-0006",
+          "quote": "schema",
+          "stance": "supports"
+        }
+      ]
     },
     {
       "id": "C-002",
       "type": "observation",
       "validator_status": "valid",
-      "text": "The schema of ds_quiro_zz8g.robexdre_vqsq changed where columns.amount_cents.type went from INT64 to STRING",
+      "text": "Pipeline pl_milrolur_w7wu failed with a row parse failure",
       "evidence_ids": [
-        "E-0004"
+        "E-0001"
       ],
-      "quotes": null
+      "quotes": [
+        {
+          "evidence_id": "E-0001",
+          "quote": "{\"bytes\": 0, \"duration_s\": 41, \"error\": \"row parse failure\", \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-03-02T05:58:00Z\", \"status\": \"FAILED\"}",
+          "stance": "supports"
+        }
+      ]
     },
     {
       "id": "C-003",
       "type": "observation",
       "validator_status": "valid",
-      "text": "Table ds_quiro_zz8g.robexdre_vqsq had its table patched at 2026-03-02T03:10:00Z",
+      "text": "Logs showed Failed to parse column amount_cents: expected INT64 got STRING at row 44043",
       "evidence_ids": [
-        "E-0005"
+        "E-0008"
       ],
-      "quotes": null
+      "quotes": [
+        {
+          "evidence_id": "E-0008",
+          "quote": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043",
+          "stance": "supports"
+        }
+      ]
     },
     {
       "id": "C-004",
       "type": "causal_link",
       "validator_status": "valid",
-      "text": "The type change of columns.amount_cents in ds_quiro_zz8g.robexdre_vqsq caused pipeline pl_milrolur_w7wu to encounter a row parse failure",
+      "text": "Changing the schema of upstream dataset ds_quiro_zz8g.robexdre_vqsq caused pipeline pl_milrolur_w7wu to encounter a row parse failure due to type mismatch",
       "evidence_ids": [
-        "E-0001",
-        "E-0004"
+        "E-0006",
+        "E-0008"
       ],
-      "quotes": null
+      "quotes": [
+        {
+          "evidence_id": "E-0006",
+          "quote": "columns.amount_cents.type",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0008",
+          "quote": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043",
+          "stance": "supports"
+        }
+      ]
     },
     {
       "id": "C-005",
       "type": "root_cause",
       "validator_status": "valid",
-      "text": "An upstream schema change altering the amount_cents column type caused pipeline pl_milrolur_w7wu to fail with a row parse failure",
+      "text": "An upstream schema change modifying amount_cents from INT64 to STRING caused the row parsing failure in pipeline pl_milrolur_w7wu",
       "evidence_ids": [
-        "E-0001",
-        "E-0004"
+        "E-0006",
+        "E-0008"
       ],
-      "quotes": null
+      "quotes": [
+        {
+          "evidence_id": "E-0006",
+          "quote": "columns.amount_cents.type",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0008",
+          "quote": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043",
+          "stance": "supports"
+        }
+      ]
     }
   ],
   "evidence": {
     "E-0001": {
-      "content": "{\"bytes\": 28273036, \"duration_s\": 624, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 241142, \"run_id\": \"r009\", \"start_ts\": \"2026-02-21T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 633, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 241249, \"run_id\": \"r008\", \"start_ts\": \"2026-02-22T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 624, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 240786, \"run_id\": \"r007\", \"start_ts\": \"2026-02-23T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 619, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 240430, \"run_id\": \"r006\", \"start_ts\": \"2026-02-24T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 605, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 242111, \"run_id\": \"r005\", \"start_ts\": \"2026-02-25T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 635, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 236946, \"run_id\": \"r004\", \"start_ts\": \"2026-02-26T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 583, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 236834, \"run_id\": \"r003\", \"start_ts\": \"2026-02-27T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 628, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 242356, \"run_id\": \"r002\", \"start_ts\": \"2026-02-28T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 639, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 241307, \"run_id\": \"r001\", \"start_ts\": \"2026-03-01T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 0, \"duration_s\": 41, \"error\": \"row parse failure\", \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-03-02T05:58:00Z\", \"status\": \"FAILED\"}\nsummary: {\"failed\": 1, \"first_failed_start_ts\": \"2026-03-02T05:58:00Z\", \"last_success_start_ts\": \"2026-03-01T05:10:00Z\", \"median_duration_s\": 624.0, \"runs\": 10}"
+      "content": "{\"bytes\": 28273036, \"duration_s\": 624, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 241142, \"run_id\": \"r009\", \"start_ts\": \"2026-02-21T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 633, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 241249, \"run_id\": \"r008\", \"start_ts\": \"2026-02-22T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 624, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 240786, \"run_id\": \"r007\", \"start_ts\": \"2026-02-23T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 619, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 240430, \"run_id\": \"r006\", \"start_ts\": \"2026-02-24T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 605, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 242111, \"run_id\": \"r005\", \"start_ts\": \"2026-02-25T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 635, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 236946, \"run_id\": \"r004\", \"start_ts\": \"2026-02-26T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 583, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 236834, \"run_id\": \"r003\", \"start_ts\": \"2026-02-27T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 628, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 242356, \"run_id\": \"r002\", \"start_ts\": \"2026-02-28T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 28273036, \"duration_s\": 639, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 241307, \"run_id\": \"r001\", \"start_ts\": \"2026-03-01T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 0, \"duration_s\": 41, \"error\": \"row parse failure\", \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-03-02T05:58:00Z\", \"status\": \"FAILED\"}\nsummary: {\"failed\": 1, \"first_failed_start_ts\": \"2026-03-02T05:58:00Z\", \"last_success_start_ts\": \"2026-03-01T05:10:00Z\", \"median_duration_s\": 624.0, \"runs\": 10}",
+      "content_sha256": "4da1e9a4d7217489e00c21e5cd611878001f3453af03aa3989fc11fadd2072b5",
+      "probe": "run_history@1",
+      "observability": "found"
     },
-    "E-0004": {
-      "content": "schema_diff ds_quiro_zz8g.robexdre_vqsq last_good=2026-03-01T05:10:00Z now=2026-03-02T07:10:00Z\nsnapshots: before=2026-02-10T06:10:00Z after=2026-03-02T03:10:00Z\ncolumns.amount_cents.type: INT64 -> STRING (changed)"
+    "E-0006": {
+      "content": "{\"diff\": [{\"after\": \"STRING\", \"before\": \"INT64\", \"change\": \"changed\", \"path\": \"columns.amount_cents.type\"}], \"kind\": \"schema\", \"name\": \"ds_quiro_zz8g.robexdre_vqsq\", \"previous_ts\": \"2026-02-10T06:10:00Z\", \"ts\": \"2026-03-02T03:10:00Z\"}",
+      "content_sha256": "58f22aa0aa7bf7d24fc78305ade1dd4adeb3d6b5b375241eb4aff5ce3eba0143",
+      "probe": "change_timeline@1",
+      "observability": "found"
+    },
+    "E-0008": {
+      "content": "log clusters 2026-03-01T06:10:00Z..2026-03-02T07:10:00Z severity>=ERROR\n{\"baseline_count\": 0, \"count\": 30, \"example\": \"Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043\", \"first_seen\": \"2026-03-02T05:59:00Z\", \"last_seen\": \"2026-03-02T06:02:23Z\", \"new_vs_baseline\": true, \"template\": \"Failed to parse column <S>: expected INT64 got STRING at row <N>\"}",
+      "content_sha256": "6368630cea692331075a93f7adede6bfbba735bb9cd5e1d15b30ffcf528ceb79",
+      "probe": "error_cluster@1",
+      "observability": "found"
     }
   },
-  "evidence_text_not_recorded": [
-    "E-0005"
-  ],
+  "evidence_text_not_recorded": [],
   "missing_evidence": [],
   "injection_flags_seen": [],
-  "content_sha256": "1bbd93f86d92b618401528efaf4e9ce7b451808b06e744524882d293f5aa1290"
+  "content_sha256": "ee7254c9d14766f4df0150ddfe24873f17f1bd38b3ed6eabd6f349e40b1e6601"
 }

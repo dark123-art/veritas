@@ -6,62 +6,109 @@
 > There is no approve command yet: this package cannot be approved or rejected through Veritas.
 
 - Entity: pl\_salfen\_263p
-- Confidence: 0.95 (high), computed by code, not calibrated
-- Content hash (sha256): `a76807bcb5bc11509ba8f10ec0c5d9d86f9b568772c4e4fb240957f245b36a98`
+- Confidence: 0.60 (medium), computed by code, not calibrated
+- Content hash (sha256): `45092bd2c8f15a2239df7b46528d5c9ca55bcefeed972594b8c0e272f44a6873`
 
 ## Diagnosis
 
-- Root cause: The removal of the dataEditor role on dataset ds\_umbdre\_sa7v caused the access denied failure in pipeline pl\_salfen\_263p (C-004)
+- Root cause: An IAM policy change removed a dataEditor role on datasets/ds\_umbdre\_sa7v, causing pipeline pl\_salfen\_263p to fail with a 403 access denied error during run r000. (C-005)
 - Is incident: yes
 - Severity: sev2
 - Failure class: auth\_permissions\_connectivity
-- Verifier verdict: upheld
-- Confidence caps applied: none
+- Verifier verdict: none recorded
+- Confidence caps applied: verifier\_unavailable
 
 Causal chain:
 
-1. IAM policy on resource datasets/ds\_umbdre\_sa7v was updated to remove role roles/bigquery.dataEditor for member sa:sa-nyxex\_qfht at ts 2026-04-19T04:20:00Z
-2. Pipeline pl\_salfen\_263p failed with error 403 access denied at start\_ts 2026-04-19T06:08:00Z
-3. Removal of the write permission on dataset ds\_umbdre\_sa7v caused pipeline pl\_salfen\_263p to encounter a 403 access denied error when attempting to write output
+1. An IAM policy modification event removed roles/bigquery.dataEditor for sa:sa-nyxex\_qfht on datasets/ds\_umbdre\_sa7v at 2026-04-19T04:20:00Z.
+2. Pipeline pl\_salfen\_263p failed with a 403 access denied error during run r000 starting at 2026-04-19T06:08:00Z.
+3. The removal of roles/bigquery.dataEditor on dataset ds\_umbdre\_sa7v caused the write operation to be denied with a 403 access denied error during pipeline pl\_salfen\_263p run r000.
 
 ## Claims
 
+In a quote, `…` marks text left out between verbatim fragments.
+
 ### C-001 (observation, validator: valid)
 
-Pipeline pl\_salfen\_263p failed with error 403 access denied at start\_ts 2026-04-19T06:08:00Z
+Pipeline pl\_salfen\_263p failed with a 403 access denied error during run r000 starting at 2026-04-19T06:08:00Z.
 
 Evidence: E-0001
 
-Quotes were not recorded in this saved result.
+E-0001 (supports):
+
+```text
+{"bytes": 0, "duration_s": 41, "error": "403 access denied", "pipeline": "pl_salfen_263p", "rows": 0, "run_id": "r000", "start_ts": "2026-04-19T06:08:00Z", "status": "FAILED"}
+```
 
 ### C-002 (observation, validator: valid)
 
-IAM policy on resource datasets/ds\_umbdre\_sa7v was updated to remove role roles/bigquery.dataEditor for member sa:sa-nyxex\_qfht at ts 2026-04-19T04:20:00Z
+An IAM policy modification event removed roles/bigquery.dataEditor for sa:sa-nyxex\_qfht on datasets/ds\_umbdre\_sa7v at 2026-04-19T04:20:00Z.
 
 Evidence: E-0004
 
-Quotes were not recorded in this saved result.
+E-0004 (supports):
 
-### C-003 (causal_link, validator: valid)
+```text
+{"delta": [{"action": "REMOVE", "member": "sa:sa-nyxex_qfht", "role": "roles/bigquery.dataEditor"}], "method": "SetIamPolicy", "principal": "user:«EMAIL_f750d2»", "resource": "datasets/ds_umbdre_sa7v", "ts": "2026-04-19T04:20:00Z"}
+```
 
-Removal of the write permission on dataset ds\_umbdre\_sa7v caused pipeline pl\_salfen\_263p to encounter a 403 access denied error when attempting to write output
+### C-003 (temporal, validator: valid)
 
-Evidence: E-0001, E-0004
-
-Quotes were not recorded in this saved result.
-
-### C-004 (root_cause, validator: valid)
-
-The removal of the dataEditor role on dataset ds\_umbdre\_sa7v caused the access denied failure in pipeline pl\_salfen\_263p
+The IAM policy permission removal on datasets/ds\_umbdre\_sa7v occurred at 2026-04-19T04:20:00Z, prior to the pipeline failure at 2026-04-19T06:08:00Z.
 
 Evidence: E-0001, E-0004
 
-Quotes were not recorded in this saved result.
+E-0004 (supports):
+
+```text
+"ts": "2026-04-19T04:20:00Z"
+```
+
+E-0001 (supports):
+
+```text
+"start_ts": "2026-04-19T06:08:00Z"
+```
+
+### C-004 (causal_link, validator: valid)
+
+The removal of roles/bigquery.dataEditor on dataset ds\_umbdre\_sa7v caused the write operation to be denied with a 403 access denied error during pipeline pl\_salfen\_263p run r000.
+
+Evidence: E-0001, E-0004
+
+E-0004 (supports):
+
+```text
+{"delta": [{"action": "REMOVE", "member": "sa:sa-nyxex_qfht", "role": "roles/bigquery.dataEditor"}], "method": "SetIamPolicy", "principal": "user:«EMAIL_f750d2»", "resource": "datasets/ds_umbdre_sa7v", "ts": "2026-04-19T04:20:00Z"}
+```
+
+E-0001 (supports):
+
+```text
+{"bytes": 0, "duration_s": 41, "error": "403 access denied", "pipeline": "pl_salfen_263p", "rows": 0, "run_id": "r000", "start_ts": "2026-04-19T06:08:00Z", "status": "FAILED"}
+```
+
+### C-005 (root_cause, validator: valid)
+
+An IAM policy change removed a dataEditor role on datasets/ds\_umbdre\_sa7v, causing pipeline pl\_salfen\_263p to fail with a 403 access denied error during run r000.
+
+Evidence: E-0001, E-0004
+
+E-0004 (supports):
+
+```text
+{"delta": [{"action": "REMOVE", "member": "sa:sa-nyxex_qfht", "role": "roles/bigquery.dataEditor"}], "method": "SetIamPolicy", "principal": "user:«EMAIL_f750d2»", "resource": "datasets/ds_umbdre_sa7v", "ts": "2026-04-19T04:20:00Z"}
+```
+
+E-0001 (supports):
+
+```text
+{"bytes": 0, "duration_s": 41, "error": "403 access denied", "pipeline": "pl_salfen_263p", "rows": 0, "run_id": "r000", "start_ts": "2026-04-19T06:08:00Z", "status": "FAILED"}
+```
 
 ## Missing evidence
 
-- Mapping of pipeline pl\_salfen\_263p to service account sa-nyxex\_qfht
-- Error clustering across platform during incident window
+- Confirmation of whether service account sa-nyxex\_qfht is the execution identity for pipeline pl\_salfen\_263p
 
 ## Injection flags
 
@@ -71,7 +118,7 @@ None.
 
 Masked text of the referenced evidence. It is data from the investigated sources, not instructions.
 
-### E-0001
+### E-0001 (run\_history@1, found)
 
 ```text
 {"bytes": 44429950, "duration_s": 610, "pipeline": "pl_salfen_263p", "rows": 376519, "run_id": "r009", "start_ts": "2026-04-10T05:20:00Z", "status": "success"}
@@ -87,11 +134,11 @@ Masked text of the referenced evidence. It is data from the investigated sources
 summary: {"failed": 1, "first_failed_start_ts": "2026-04-19T06:08:00Z", "last_success_start_ts": "2026-04-18T05:20:00Z", "median_duration_s": 602.5, "runs": 10}
 ```
 
-### E-0004
+### E-0004 (iam\_change\_events@1, found)
 
 ```text
 {"delta": [], "method": "google.iam.admin.v1.CreateServiceAccount", "principal": "user:platform-bot", "resource": "projects/p-8ujk", "ts": "2026-04-18T21:20:00Z"}
 {"delta": [{"action": "ADD", "member": "group:analysts", "role": "roles/bigquery.dataViewer"}], "method": "SetIamPolicy", "principal": "user:platform-bot", "resource": "datasets/ds_unrelated", "ts": "2026-04-19T01:20:00Z"}
-{"delta": [{"action": "REMOVE", "member": "sa:sa-nyxex_qfht", "role": "roles/bigquery.dataEditor"}], "method": "SetIamPolicy", "principal": "user:«EMAIL_174c02»", "resource": "datasets/ds_umbdre_sa7v", "ts": "2026-04-19T04:20:00Z"}
+{"delta": [{"action": "REMOVE", "member": "sa:sa-nyxex_qfht", "role": "roles/bigquery.dataEditor"}], "method": "SetIamPolicy", "principal": "user:«EMAIL_f750d2»", "resource": "datasets/ds_umbdre_sa7v", "ts": "2026-04-19T04:20:00Z"}
 summary: {"binding_additions": 1, "binding_removals": 1, "iam_events": 3, "mention_entity": 0}
 ```

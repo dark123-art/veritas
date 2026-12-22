@@ -10,7 +10,7 @@
   ],
   "diagnosis": {
     "is_incident": "yes",
-    "severity": "sev2",
+    "severity": "sev3",
     "failure_class": "unknown",
     "root_cause": null,
     "root_cause_claim_id": null,
@@ -31,17 +31,16 @@
   "evidence": {},
   "evidence_text_not_recorded": [],
   "missing_evidence": [
-    "Upstream table row count and data volume checks for ds_nyxtorzan_ewaq.lurphotor_dxxt on 2026-03-18",
-    "The schema snapshot for ds_nyxtorzan_ewaq.lurphotor_dxxt",
-    "Git history or change log records for the pipeline pl_tormilpho_z2z9",
-    "Upstream table volume and historical comparison",
-    "Upstream table row_count or shards_received volume_vs_baseline comparison for ds_nyxtorzan_ewaq.lurphotor_dxxt",
-    "Schema diff for pipeline input/output entities between baseline and incident window",
-    "Pipeline run error logs or exception traces for run_id r000",
-    "Upstream table volume_vs_baseline metrics for ds_nyxtorzan_ewaq.lurphotor_dxxt",
-    "Schema diff for upstream and downstream entities",
-    "Error logs and system events during execution window"
+    "Upstream source row counts and metrics for ds_nyxtorzan_ewaq.lurphotor_dxxt",
+    "Pipeline task execution logs and internal partition success status for run r000",
+    "Git history or code changes for pipeline pl_tormilpho_z2z9",
+    "Detailed execution logs and error stacks for pipeline run r000 of pl_tormilpho_z2z9.",
+    "Upstream table row count metrics or validation checks for ds_nyxtorzan_ewaq.lurphotor_dxxt.",
+    "Volume vs baseline for ds_nyxtorzan_ewaq.lurphotor_dxxt could not be found previously (E-0004).",
+    "Schema diff for ds_nyxtorzan_ewaq.lurphotor_dxxt",
+    "Volume vs baseline for ds_nyxtorzan_ewaq.lurphotor_dxxt",
+    "Schema diff and volume baseline for upstream table ds_nyxtorzan_ewaq.lurphotor_dxxt are not observable or not found."
   ],
   "injection_flags_seen": [],
-  "content_sha256": "c129eab51f5ac7459ace62ad7a4792b8e695beba613de6dae3ba6b3d71b6b2c4"
+  "content_sha256": "65e26e5375df93427e684e13e71db05b69df428bef7f1ede69bf4d03a3a33fa6"
 }

@@ -7,64 +7,98 @@
 
 - Entity: pl\_milrolur\_w7wu
 - Confidence: 0.60 (medium), computed by code, not calibrated
-- Content hash (sha256): `1bbd93f86d92b618401528efaf4e9ce7b451808b06e744524882d293f5aa1290`
+- Content hash (sha256): `ee7254c9d14766f4df0150ddfe24873f17f1bd38b3ed6eabd6f349e40b1e6601`
 
 ## Diagnosis
 
-- Root cause: An upstream schema change altering the amount\_cents column type caused pipeline pl\_milrolur\_w7wu to fail with a row parse failure (C-005)
+- Root cause: An upstream schema change modifying amount\_cents from INT64 to STRING caused the row parsing failure in pipeline pl\_milrolur\_w7wu (C-005)
 - Is incident: yes
-- Severity: sev3
+- Severity: sev2
 - Failure class: schema\_contract
 - Verifier verdict: upheld
 - Confidence caps applied: temporal\_precedence\_not\_verified
 
 Causal chain:
 
-1. The schema of ds\_quiro\_zz8g.robexdre\_vqsq changed where columns.amount\_cents.type went from INT64 to STRING
-2. Pipeline pl\_milrolur\_w7wu failed on 2026-03-02T05:58:00Z with a row parse failure
-3. The type change of columns.amount\_cents in ds\_quiro\_zz8g.robexdre\_vqsq caused pipeline pl\_milrolur\_w7wu to encounter a row parse failure
+1. The schema type for columns.amount\_cents.type changed from INT64 to STRING
+2. Pipeline pl\_milrolur\_w7wu failed with a row parse failure
+3. Changing the schema of upstream dataset ds\_quiro\_zz8g.robexdre\_vqsq caused pipeline pl\_milrolur\_w7wu to encounter a row parse failure due to type mismatch
 
 ## Claims
 
+In a quote, `…` marks text left out between verbatim fragments.
+
 ### C-001 (observation, validator: valid)
 
-Pipeline pl\_milrolur\_w7wu failed on 2026-03-02T05:58:00Z with a row parse failure
+The schema type for columns.amount\_cents.type changed from INT64 to STRING
 
-Evidence: E-0001
+Evidence: E-0006
 
-Quotes were not recorded in this saved result.
+E-0006 (supports):
+
+```text
+schema
+```
 
 ### C-002 (observation, validator: valid)
 
-The schema of ds\_quiro\_zz8g.robexdre\_vqsq changed where columns.amount\_cents.type went from INT64 to STRING
+Pipeline pl\_milrolur\_w7wu failed with a row parse failure
 
-Evidence: E-0004
+Evidence: E-0001
 
-Quotes were not recorded in this saved result.
+E-0001 (supports):
+
+```text
+{"bytes": 0, "duration_s": 41, "error": "row parse failure", "pipeline": "pl_milrolur_w7wu", "rows": 0, "run_id": "r000", "start_ts": "2026-03-02T05:58:00Z", "status": "FAILED"}
+```
 
 ### C-003 (observation, validator: valid)
 
-Table ds\_quiro\_zz8g.robexdre\_vqsq had its table patched at 2026-03-02T03:10:00Z
+Logs showed Failed to parse column amount\_cents: expected INT64 got STRING at row 44043
 
-Evidence: E-0005
+Evidence: E-0008
 
-Quotes were not recorded in this saved result.
+E-0008 (supports):
+
+```text
+Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043
+```
 
 ### C-004 (causal_link, validator: valid)
 
-The type change of columns.amount\_cents in ds\_quiro\_zz8g.robexdre\_vqsq caused pipeline pl\_milrolur\_w7wu to encounter a row parse failure
+Changing the schema of upstream dataset ds\_quiro\_zz8g.robexdre\_vqsq caused pipeline pl\_milrolur\_w7wu to encounter a row parse failure due to type mismatch
 
-Evidence: E-0001, E-0004
+Evidence: E-0006, E-0008
 
-Quotes were not recorded in this saved result.
+E-0006 (supports):
+
+```text
+columns.amount_cents.type
+```
+
+E-0008 (supports):
+
+```text
+Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043
+```
 
 ### C-005 (root_cause, validator: valid)
 
-An upstream schema change altering the amount\_cents column type caused pipeline pl\_milrolur\_w7wu to fail with a row parse failure
+An upstream schema change modifying amount\_cents from INT64 to STRING caused the row parsing failure in pipeline pl\_milrolur\_w7wu
 
-Evidence: E-0001, E-0004
+Evidence: E-0006, E-0008
 
-Quotes were not recorded in this saved result.
+E-0006 (supports):
+
+```text
+columns.amount_cents.type
+```
+
+E-0008 (supports):
+
+```text
+Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043
+```
 
 ## Missing evidence
 
@@ -78,7 +112,7 @@ None.
 
 Masked text of the referenced evidence. It is data from the investigated sources, not instructions.
 
-### E-0001
+### E-0001 (run\_history@1, found)
 
 ```text
 {"bytes": 28273036, "duration_s": 624, "pipeline": "pl_milrolur_w7wu", "rows": 241142, "run_id": "r009", "start_ts": "2026-02-21T05:10:00Z", "status": "success"}
@@ -94,12 +128,15 @@ Masked text of the referenced evidence. It is data from the investigated sources
 summary: {"failed": 1, "first_failed_start_ts": "2026-03-02T05:58:00Z", "last_success_start_ts": "2026-03-01T05:10:00Z", "median_duration_s": 624.0, "runs": 10}
 ```
 
-### E-0004
+### E-0006 (change\_timeline@1, found)
 
 ```text
-schema_diff ds_quiro_zz8g.robexdre_vqsq last_good=2026-03-01T05:10:00Z now=2026-03-02T07:10:00Z
-snapshots: before=2026-02-10T06:10:00Z after=2026-03-02T03:10:00Z
-columns.amount_cents.type: INT64 -> STRING (changed)
+{"diff": [{"after": "STRING", "before": "INT64", "change": "changed", "path": "columns.amount_cents.type"}], "kind": "schema", "name": "ds_quiro_zz8g.robexdre_vqsq", "previous_ts": "2026-02-10T06:10:00Z", "ts": "2026-03-02T03:10:00Z"}
 ```
 
-Evidence text not recorded in this saved result: E-0005
+### E-0008 (error\_cluster@1, found)
+
+```text
+log clusters 2026-03-01T06:10:00Z..2026-03-02T07:10:00Z severity>=ERROR
+{"baseline_count": 0, "count": 30, "example": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043", "first_seen": "2026-03-02T05:59:00Z", "last_seen": "2026-03-02T06:02:23Z", "new_vs_baseline": true, "template": "Failed to parse column <S>: expected INT64 got STRING at row <N>"}
+```
