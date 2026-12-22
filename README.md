@@ -9,7 +9,7 @@ confidence score that code computes; the score is not yet calibrated against out
 
 | Document | What it is |
 |---|---|
-| [Design document (PDF)](docs/Veritas-design-document.pdf) | the design, dated 21 Dec 2026. Its results and usage figures are from an earlier run; the current ones are under [Results so far](#results-so-far) and in the usage declaration |
+| [Design document (PDF)](docs/Veritas-design-document.pdf) | the design, dated 21 Dec 2026 |
 | [Approval packages](docs/approval_packages/) | one per scenario, JSON and Markdown (see [Approval packages](#approval-packages)) |
 | [Sample traces](docs/sample_traces/) | reasoning traces from the latest run |
 | [Usage declaration](docs/usage_declaration.md) | model calls and tokens, generated from the call log |
