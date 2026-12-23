@@ -41,6 +41,10 @@ The latest saved run of each incident only, so these do not add up to the totals
 - Data sources: the incident folders' local files. No cloud data service is called by the adapters.
 - Cost and billing: not available; not recorded.
 
+## Development assistance
+
+During the hackathon, Claude Code was used to write and review the code, and Claude was used to help draft the design document and presentation. These calls are not in the run logs, so no token figures are given.
+
 ## By model (as called)
 
 | Provider | Model | Calls | Failed | Input tokens | Output tokens |

@@ -89,6 +89,13 @@ def _environment_section(rows: list[dict], cfg: dict) -> list[str]:
             f"- Cost and billing: {NA}; not recorded."]
 
 
+# Declared by the project author: it is not in the logs, so it is fixed text rather than a computed figure.
+DEVELOPMENT_ASSISTANCE = [
+    "", "## Development assistance", "",
+    "During the hackathon, Claude Code was used to write and review the code, and Claude was used to help draft the "
+    "design document and presentation. These calls are not in the run logs, so no token figures are given."]
+
+
 def build(rows: list[dict], cfg: dict, incidents: list[dict] | None = None) -> str:
     t = agg(rows)
     by_model, by_role, by_mode, errs = defaultdict(list), defaultdict(list), defaultdict(list), defaultdict(int)
@@ -119,6 +126,7 @@ def build(rows: list[dict], cfg: dict, incidents: list[dict] | None = None) -> s
           "record those inner retries."]
     L += _incident_section(incidents or [])
     L += _environment_section(rows, cfg)
+    L += DEVELOPMENT_ASSISTANCE
     L += ["", "## By model (as called)", ""]
     L += table(["Provider", "Model", "Calls", "Failed", "Input tokens", "Output tokens"],
                [[p, m, a["calls"], a["errors"], f"{a['in']:,}", f"{a['out']:,}"]

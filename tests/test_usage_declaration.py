@@ -46,3 +46,10 @@ def test_per_incident_figures_come_from_the_saved_result_and_its_trace(tmp_path)
 
 def test_no_saved_results_is_stated():
     assert "Per-incident figures: not available" in ud.build([row("triage", 1, 1)], CFG)
+
+
+def test_development_assistance_is_declared_without_token_figures():
+    md = ud.build([row("triage", 1, 1)], CFG)
+    section = md.split("## Development assistance")[1].split("\n## ")[0]
+    assert "Claude Code was used to write and review the code" in section
+    assert "no token figures are given" in section and not any(ch.isdigit() for ch in section)
