@@ -1,5 +1,5 @@
 {
-  "package_version": 1,
+  "package_version": 2,
   "investigation_id": "inc_bexkor8ujk",
   "entity": "pl_salfen_263p",
   "status": "PENDING_APPROVAL",
@@ -8,6 +8,319 @@
     "No remediation is proposed or applied in Level 1.",
     "There is no approve command yet: this package cannot be approved or rejected through Veritas."
   ],
+  "incident_summary": "Alert on pl_salfen_263p (source: pipeline_failure, onset: 2026-04-19T06:20:00Z). Triage verdict: incident; severity: sev2. Asserted root cause: An IAM policy change removed a dataEditor role on datasets/ds_umbdre_sa7v, causing pipeline pl_salfen_263p to fail with a 403 access denied error during run r000. Confidence 0.60 (medium), not calibrated.",
+  "context_source": "rebuilt from the saved result, its trace and the incident's input files",
+  "initial_signal": {
+    "alert_text": "pl_salfen_263p failed: write to ds_umbdre_sa7v.kisal_uqu9 denied",
+    "entity": "pl_salfen_263p",
+    "onset": "2026-04-19T06:20:00Z",
+    "severity": "HIGH",
+    "source": "pipeline_failure"
+  },
+  "affected_components": {
+    "alerting_entity": "pl_salfen_263p",
+    "upstream": {
+      "observability": "found",
+      "evidence_id": null,
+      "components": [
+        {
+          "entity": "ds_umbdre_sa7v.vanbexmil_qddc",
+          "depth": 1,
+          "via": "pl_salfen_263p",
+          "kind": "reads"
+        }
+      ]
+    },
+    "downstream": {
+      "observability": "found",
+      "evidence_id": null,
+      "components": [
+        {
+          "entity": "ds_umbdre_sa7v.kisal_uqu9",
+          "depth": 1,
+          "via": "pl_salfen_263p",
+          "kind": "writes"
+        },
+        {
+          "entity": "dash_torex_6ubs",
+          "depth": 2,
+          "via": "ds_umbdre_sa7v.kisal_uqu9",
+          "kind": "feeds"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "scope": "only the evidence referenced by a claim; the run's other evidence was not saved",
+    "omitted": 0,
+    "events": [
+      {
+        "ts": "2026-04-10T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 610, \"pipeline\": \"pl_salfen_263p\", \"rows\": 376519, \"run_id\": \"r009\", \"start_ts\": \"2026-04-10T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-11T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 631, \"pipeline\": \"pl_salfen_263p\", \"rows\": 375327, \"run_id\": \"r008\", \"start_ts\": \"2026-04-11T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-12T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 592, \"pipeline\": \"pl_salfen_263p\", \"rows\": 374804, \"run_id\": \"r007\", \"start_ts\": \"2026-04-12T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-13T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 621, \"pipeline\": \"pl_salfen_263p\", \"rows\": 375292, \"run_id\": \"r006\", \"start_ts\": \"2026-04-13T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-14T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 605, \"pipeline\": \"pl_salfen_263p\", \"rows\": 374357, \"run_id\": \"r005\", \"start_ts\": \"2026-04-14T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-15T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 628, \"pipeline\": \"pl_salfen_263p\", \"rows\": 377526, \"run_id\": \"r004\", \"start_ts\": \"2026-04-15T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-16T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 596, \"pipeline\": \"pl_salfen_263p\", \"rows\": 376107, \"run_id\": \"r003\", \"start_ts\": \"2026-04-16T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-17T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 593, \"pipeline\": \"pl_salfen_263p\", \"rows\": 378014, \"run_id\": \"r002\", \"start_ts\": \"2026-04-17T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-18T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 600, \"pipeline\": \"pl_salfen_263p\", \"rows\": 378797, \"run_id\": \"r001\", \"start_ts\": \"2026-04-18T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-18T21:20:00Z",
+        "evidence_id": "E-0004",
+        "record": "{\"delta\": [], \"method\": \"google.iam.admin.v1.CreateServiceAccount\", \"principal\": \"user:platform-bot\", \"resource\": \"projects/p-8ujk\", \"ts\": \"2026-04-18T21:20:00Z\"}"
+      },
+      {
+        "ts": "2026-04-19T01:20:00Z",
+        "evidence_id": "E-0004",
+        "record": "{\"delta\": [{\"action\": \"ADD\", \"member\": \"group:analysts\", \"role\": \"roles/bigquery.dataViewer\"}], \"method\": \"SetIamPolicy\", \"principal\": \"user:platform-bot\", \"resource\": \"datasets/ds_unrelated\", \"ts\": \"…"
+      },
+      {
+        "ts": "2026-04-19T04:20:00Z",
+        "evidence_id": "E-0004",
+        "record": "{\"delta\": [{\"action\": \"REMOVE\", \"member\": \"sa:sa-nyxex_qfht\", \"role\": \"roles/bigquery.dataEditor\"}], \"method\": \"SetIamPolicy\", \"principal\": \"user:«EMAIL_f750d2»\", \"resource\": \"datasets/ds_umbdre_sa7v\"…"
+      },
+      {
+        "ts": "2026-04-19T06:08:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 0, \"duration_s\": 41, \"error\": \"403 access denied\", \"pipeline\": \"pl_salfen_263p\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-04-19T06:08:00Z\", \"status\": \"FAILED\"}"
+      },
+      {
+        "ts": "2026-04-19T06:20:00Z",
+        "evidence_id": "E-0000",
+        "record": "alert onset"
+      }
+    ]
+  },
+  "hypotheses_evaluated": [
+    {
+      "id": "H-1",
+      "failure_class": "auth_permissions_connectivity",
+      "benign": false,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.7,
+      "final_posterior": 0.9048,
+      "rank": 1,
+      "accepted_updates": 2,
+      "update_evidence_ids": [
+        "E-0000",
+        "E-0001",
+        "E-0004"
+      ],
+      "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-2",
+      "failure_class": "auth_permissions_connectivity",
+      "benign": false,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.15,
+      "final_posterior": 0.0286,
+      "rank": 2,
+      "accepted_updates": 2,
+      "update_evidence_ids": [
+        "E-0001",
+        "E-0004"
+      ],
+      "outcome": "ranked 2 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-3",
+      "failure_class": "pipeline",
+      "benign": false,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.08,
+      "final_posterior": 0.0286,
+      "rank": 3,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0001"
+      ],
+      "outcome": "ranked 3 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-4",
+      "failure_class": "gcp_degradation_misconfig",
+      "benign": false,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.04,
+      "final_posterior": 0.019,
+      "rank": 4,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0001"
+      ],
+      "outcome": "ranked 4 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-5",
+      "failure_class": "unknown",
+      "benign": true,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.01,
+      "final_posterior": 0.0095,
+      "rank": 5,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0001"
+      ],
+      "outcome": "ranked 5 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-6",
+      "failure_class": "unknown",
+      "benign": false,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.02,
+      "final_posterior": 0.0095,
+      "rank": 6,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0001"
+      ],
+      "outcome": "ranked 6 of 6 by final posterior; not formally confirmed or refuted"
+    }
+  ],
+  "investigation_activities": {
+    "tool_calls": 3,
+    "probes": [
+      {
+        "ts": "2026-12-22T11:55:57.619369+00:00",
+        "stage": "baseline",
+        "probe": "run_history",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-22T11:55:57.622496+00:00",
+        "stage": "baseline",
+        "probe": "lineage",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0002",
+          "E-0003"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-22T11:56:49.507486+00:00",
+        "stage": "step 1",
+        "probe": "iam_change_events",
+        "params": {
+          "entity": "ds_umbdre_sa7v.kisal_uqu9",
+          "window_end": "2026-04-19T07:20:00Z",
+          "window_start": "2026-04-18T06:20:00Z"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "reason": null
+      }
+    ],
+    "stages": [
+      {
+        "ts": "2026-12-22T11:55:57.612697+00:00",
+        "stage": "run_start",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-22T11:56:09.772389+00:00",
+        "stage": "triage",
+        "detail": "verdict incident, severity sev2"
+      },
+      {
+        "ts": "2026-12-22T11:56:41.222209+00:00",
+        "stage": "hypotheses",
+        "detail": "6 hypotheses generated"
+      },
+      {
+        "ts": "2026-12-22T11:56:49.507486+00:00",
+        "stage": "step",
+        "detail": "step 1: probe; 6 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-22T11:57:01.151814+00:00",
+        "stage": "step",
+        "detail": "step 2: stop; 2 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-22T11:57:26.083973+00:00",
+        "stage": "diagnosis",
+        "detail": "round 1: 5 claims"
+      },
+      {
+        "ts": "2026-12-22T11:58:20.289853+00:00",
+        "stage": "verifier_failed",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-22T11:58:20.290877+00:00",
+        "stage": "verifier",
+        "detail": "round 1: verdict none"
+      },
+      {
+        "ts": "2026-12-22T11:58:20.292311+00:00",
+        "stage": "calibration",
+        "detail": "confidence 0.6 (medium)"
+      },
+      {
+        "ts": "2026-12-22T11:58:20.293281+00:00",
+        "stage": "missing_evidence_pruned",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-22T11:58:20.294414+00:00",
+        "stage": "run_end",
+        "detail": "outcome PENDING_APPROVAL"
+      }
+    ]
+  },
   "diagnosis": {
     "is_incident": "yes",
     "severity": "sev2",
@@ -150,5 +463,5 @@
     "Confirmation of whether service account sa-nyxex_qfht is the execution identity for pipeline pl_salfen_263p"
   ],
   "injection_flags_seen": [],
-  "content_sha256": "45092bd2c8f15a2239df7b46528d5c9ca55bcefeed972594b8c0e272f44a6873"
+  "content_sha256": "268b9e61e157574c3d01ca78fbfd763c93b80c1b293cd7649e6a0096a05ec874"
 }

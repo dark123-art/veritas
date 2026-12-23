@@ -1,5 +1,5 @@
 {
-  "package_version": 1,
+  "package_version": 2,
   "investigation_id": "inc_bextay5j7x",
   "entity": "pl_milrolur_w7wu",
   "status": "PENDING_APPROVAL",
@@ -8,6 +8,357 @@
     "No remediation is proposed or applied in Level 1.",
     "There is no approve command yet: this package cannot be approved or rejected through Veritas."
   ],
+  "incident_summary": "Alert on pl_milrolur_w7wu (source: pipeline_failure, onset: 2026-03-02T06:10:00Z). Triage verdict: incident; severity: sev2. Asserted root cause: An upstream schema change modifying amount_cents from INT64 to STRING caused the row parsing failure in pipeline pl_milrolur_w7wu Confidence 0.60 (medium), not calibrated.",
+  "context_source": "rebuilt from the saved result, its trace and the incident's input files",
+  "initial_signal": {
+    "alert_text": "pl_milrolur_w7wu failed: load error into ds_quiro_zz8g.bexlur_r772",
+    "entity": "pl_milrolur_w7wu",
+    "onset": "2026-03-02T06:10:00Z",
+    "severity": "HIGH",
+    "source": "pipeline_failure"
+  },
+  "affected_components": {
+    "alerting_entity": "pl_milrolur_w7wu",
+    "upstream": {
+      "observability": "found",
+      "evidence_id": null,
+      "components": [
+        {
+          "entity": "ds_quiro_zz8g.robexdre_vqsq",
+          "depth": 1,
+          "via": "pl_milrolur_w7wu",
+          "kind": "reads"
+        }
+      ]
+    },
+    "downstream": {
+      "observability": "found",
+      "evidence_id": null,
+      "components": [
+        {
+          "entity": "ds_quiro_zz8g.bexlur_r772",
+          "depth": 1,
+          "via": "pl_milrolur_w7wu",
+          "kind": "writes"
+        },
+        {
+          "entity": "dash_milbexvan_4wyq",
+          "depth": 2,
+          "via": "ds_quiro_zz8g.bexlur_r772",
+          "kind": "feeds"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "scope": "only the evidence referenced by a claim; the run's other evidence was not saved",
+    "omitted": 0,
+    "events": [
+      {
+        "ts": "2026-02-21T05:10:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 28273036, \"duration_s\": 624, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 241142, \"run_id\": \"r009\", \"start_ts\": \"2026-02-21T05:10:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-02-22T05:10:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 28273036, \"duration_s\": 633, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 241249, \"run_id\": \"r008\", \"start_ts\": \"2026-02-22T05:10:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-02-23T05:10:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 28273036, \"duration_s\": 624, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 240786, \"run_id\": \"r007\", \"start_ts\": \"2026-02-23T05:10:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-02-24T05:10:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 28273036, \"duration_s\": 619, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 240430, \"run_id\": \"r006\", \"start_ts\": \"2026-02-24T05:10:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-02-25T05:10:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 28273036, \"duration_s\": 605, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 242111, \"run_id\": \"r005\", \"start_ts\": \"2026-02-25T05:10:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-02-26T05:10:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 28273036, \"duration_s\": 635, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 236946, \"run_id\": \"r004\", \"start_ts\": \"2026-02-26T05:10:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-02-27T05:10:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 28273036, \"duration_s\": 583, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 236834, \"run_id\": \"r003\", \"start_ts\": \"2026-02-27T05:10:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-02-28T05:10:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 28273036, \"duration_s\": 628, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 242356, \"run_id\": \"r002\", \"start_ts\": \"2026-02-28T05:10:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-01T05:10:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 28273036, \"duration_s\": 639, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 241307, \"run_id\": \"r001\", \"start_ts\": \"2026-03-01T05:10:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-02T03:10:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"diff\": [{\"after\": \"STRING\", \"before\": \"INT64\", \"change\": \"changed\", \"path\": \"columns.amount_cents.type\"}], \"kind\": \"schema\", \"name\": \"ds_quiro_zz8g.robexdre_vqsq\", \"previous_ts\": \"2026-02-10T06:10:0…"
+      },
+      {
+        "ts": "2026-03-02T05:58:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 0, \"duration_s\": 41, \"error\": \"row parse failure\", \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-03-02T05:58:00Z\", \"status\": \"FAILED\"}"
+      },
+      {
+        "ts": "2026-03-02T05:59:00Z",
+        "evidence_id": "E-0008",
+        "record": "{\"baseline_count\": 0, \"count\": 30, \"example\": \"Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043\", \"first_seen\": \"2026-03-02T05:59:00Z\", \"last_seen\": \"2026-03-02T06:02:23Z\"…"
+      },
+      {
+        "ts": "2026-03-02T06:10:00Z",
+        "evidence_id": "E-0000",
+        "record": "alert onset"
+      }
+    ]
+  },
+  "hypotheses_evaluated": [
+    {
+      "id": "H-1",
+      "failure_class": "schema_contract",
+      "benign": false,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.4,
+      "final_posterior": 0.92,
+      "rank": 1,
+      "accepted_updates": 3,
+      "update_evidence_ids": [
+        "E-0001",
+        "E-0006",
+        "E-0007",
+        "E-0008"
+      ],
+      "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-2",
+      "failure_class": "data_quality",
+      "benign": false,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.15,
+      "final_posterior": 0.02,
+      "rank": 2,
+      "accepted_updates": 3,
+      "update_evidence_ids": [
+        "E-0001",
+        "E-0006",
+        "E-0008"
+      ],
+      "outcome": "ranked 2 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-3",
+      "failure_class": "sql_transform",
+      "benign": false,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.15,
+      "final_posterior": 0.02,
+      "rank": 3,
+      "accepted_updates": 3,
+      "update_evidence_ids": [
+        "E-0001",
+        "E-0006"
+      ],
+      "outcome": "ranked 3 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-4",
+      "failure_class": "pipeline",
+      "benign": false,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.1,
+      "final_posterior": 0.02,
+      "rank": 4,
+      "accepted_updates": 2,
+      "update_evidence_ids": [
+        "E-0001",
+        "E-0008"
+      ],
+      "outcome": "ranked 4 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-5",
+      "failure_class": "unknown",
+      "benign": false,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.1,
+      "final_posterior": 0.01,
+      "rank": 5,
+      "accepted_updates": 2,
+      "update_evidence_ids": [
+        "E-0001",
+        "E-0008"
+      ],
+      "outcome": "ranked 5 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-6",
+      "failure_class": "unknown",
+      "benign": true,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.1,
+      "final_posterior": 0.01,
+      "rank": 6,
+      "accepted_updates": 3,
+      "update_evidence_ids": [
+        "E-0001",
+        "E-0006"
+      ],
+      "outcome": "ranked 6 of 6 by final posterior; not formally confirmed or refuted"
+    }
+  ],
+  "investigation_activities": {
+    "tool_calls": 5,
+    "probes": [
+      {
+        "ts": "2026-12-22T11:58:20.367244+00:00",
+        "stage": "baseline",
+        "probe": "run_history",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-22T11:58:20.371952+00:00",
+        "stage": "baseline",
+        "probe": "lineage",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0002",
+          "E-0003"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-22T11:58:54.493009+00:00",
+        "stage": "step 1",
+        "probe": "change_timeline",
+        "params": {
+          "entity": "pl_milrolur_w7wu",
+          "window_end": "2026-03-02T07:10:00Z",
+          "window_start": "2026-03-01T05:10:00Z"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0004",
+          "E-0005",
+          "E-0006"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-22T11:58:54.493009+00:00",
+        "stage": "step 1",
+        "probe": "schema_diff",
+        "params": {
+          "entity": "ds_quiro_zz8g.robexdre_vqsq",
+          "last_good": "2026-03-01T05:10:00Z",
+          "window_end": "2026-03-02T07:10:00Z",
+          "window_start": "2026-03-01T05:10:00Z"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0007"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-22T11:58:57.474603+00:00",
+        "stage": "step 2",
+        "probe": "error_cluster",
+        "params": {
+          "baseline_end": "2026-03-01T07:10:00Z",
+          "baseline_start": "2026-02-28T07:10:00Z",
+          "entity": "pl_milrolur_w7wu",
+          "min_severity": "ERROR",
+          "top": 5,
+          "window_end": "2026-03-02T07:10:00Z",
+          "window_start": "2026-03-01T06:10:00Z"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0008"
+        ],
+        "reason": null
+      }
+    ],
+    "stages": [
+      {
+        "ts": "2026-12-22T11:58:20.359668+00:00",
+        "stage": "run_start",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-22T11:58:29.051698+00:00",
+        "stage": "triage",
+        "detail": "verdict incident, severity sev2"
+      },
+      {
+        "ts": "2026-12-22T11:58:41.969731+00:00",
+        "stage": "hypotheses",
+        "detail": "6 hypotheses generated"
+      },
+      {
+        "ts": "2026-12-22T11:58:54.493009+00:00",
+        "stage": "step",
+        "detail": "step 1: probe; 6 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-22T11:58:57.474603+00:00",
+        "stage": "step",
+        "detail": "step 2: probe; 4 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-22T11:59:09.173010+00:00",
+        "stage": "step",
+        "detail": "step 3: stop; 6 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-22T11:59:24.064476+00:00",
+        "stage": "diagnosis",
+        "detail": "round 1: 5 claims"
+      },
+      {
+        "ts": "2026-12-22T11:59:29.914634+00:00",
+        "stage": "verifier",
+        "detail": "round 1: verdict upheld"
+      },
+      {
+        "ts": "2026-12-22T11:59:29.916346+00:00",
+        "stage": "calibration",
+        "detail": "confidence 0.6 (medium)"
+      },
+      {
+        "ts": "2026-12-22T11:59:29.917892+00:00",
+        "stage": "missing_evidence_pruned",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-22T11:59:29.918443+00:00",
+        "stage": "run_end",
+        "detail": "outcome PENDING_APPROVAL"
+      }
+    ]
+  },
   "diagnosis": {
     "is_incident": "yes",
     "severity": "sev2",
@@ -148,5 +499,5 @@
   "evidence_text_not_recorded": [],
   "missing_evidence": [],
   "injection_flags_seen": [],
-  "content_sha256": "ee7254c9d14766f4df0150ddfe24873f17f1bd38b3ed6eabd6f349e40b1e6601"
+  "content_sha256": "acea0ea60af1fcdd1d56b79dff93b33e452fbee3e5d4e68b3afe55e176ba3afb"
 }

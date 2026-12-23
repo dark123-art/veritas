@@ -11,6 +11,7 @@ import re
 import time
 from pathlib import Path
 
+from ..approval.context import live_context, read_trace
 from ..core.budget import Budget
 from ..core.config import REQUIRED_ROLES
 from ..core.evidence_store import EvidenceStore
@@ -94,6 +95,7 @@ def summarize(sc: Scenario, res, orch: Orchestrator, usage: dict, seconds: float
         "verifier_verdict": res.verifier.verdict if res.verifier else None,
         "status": res.status, "outcome": res.outcome, "stop_reason": res.stop_reason, "evidence_count": len(evid),
         "trace_path": str(res.trace_path), "usage": usage, "seconds": round(seconds, 1),
+        "context": live_context(sc.entity, list(evid.values()), read_trace(res.trace_path), res.hypotheses),
     }
 
 

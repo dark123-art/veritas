@@ -9,10 +9,11 @@ import shutil
 import sys
 from pathlib import Path
 
+from ..approval.context import saved_context
 from ..approval.package import write_package
 from ..llm.pacing import PacedClient
 from . import runner, scorer
-from .scenarios import (REPO_ROOT, GroundTruth, IncidentError, Scenario, load_all, load_incident,
+from .scenarios import (REPO_ROOT, FIXTURES_DIR, GroundTruth, IncidentError, Scenario, load_all, load_incident,
                         unobservable_sources)
 
 SAMPLES_DIR = REPO_ROOT / "docs" / "sample_traces"
@@ -42,6 +43,15 @@ def _package(summary: dict, tag: str) -> None:
     print(f"  package        : {md_path}\n                   {json_path}\n", flush=True)
 
 
+def _with_context(s: dict) -> dict:
+    """A result saved without its investigation context gets it from the trace and input files that still match."""
+    if s.get("context"):
+        return s
+    name = s["scenario_id"]
+    traces = [SAMPLES_DIR / f"{name}.jsonl", runner.TRACES / f"{name}.jsonl"]
+    return {**s, "context": saved_context(s, FIXTURES_DIR / name, traces)}
+
+
 def _run_all(scs: list[Scenario], tag: str, *, resume: bool, samples: bool) -> dict[str, dict]:
     client, out = _client(), {}
     for sc in scs:
@@ -49,7 +59,7 @@ def _run_all(scs: list[Scenario], tag: str, *, resume: bool, samples: bool) -> d
         if prior and not prior.get("error"):
             print(f"(resume) {sc.id}: using saved result\n")
             out[sc.id] = prior
-            _package(prior, tag)
+            _package(prior if prior.get("error") else _with_context(prior), tag)
             continue
         print(f"... running {sc.id} (live calls, paced at {client.limiter.per_minute}/min)", flush=True)
         s = runner.run_scenario(sc, client=client)
@@ -145,7 +155,7 @@ def package(argv: list[str]) -> int:
         if s.get("error"):
             print(f"skipped {path.stem}: the run did not finish")
             continue
-        _, md_path = write_package(s, a.out)
+        _, md_path = write_package(_with_context(s), a.out)
         print(f"wrote {md_path}")
     return 0
 

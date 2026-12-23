@@ -12,7 +12,7 @@ confidence score that code computes; the score is not yet calibrated against out
 | [Design document (PDF)](docs/Veritas-design-document.pdf) | the design, dated 21 Dec 2026 |
 | [Approval packages](docs/approval_packages/) | one per scenario, JSON and Markdown (see [Approval packages](#approval-packages)) |
 | [Sample traces](docs/sample_traces/) | reasoning traces from the latest run |
-| [Usage declaration](docs/usage_declaration.md) | model calls and tokens, generated from the call log |
+| [Usage declaration](docs/usage_declaration.md) | time, model calls, tool calls and tokens, computing resources and external services |
 
 [docs/design.md](docs/design.md) holds earlier planning notes, not the current design document. Project rules for
 contributors are in [CLAUDE.md](CLAUDE.md).
@@ -69,6 +69,35 @@ them to [docs/approval_packages/](docs/approval_packages/). No remediation is pr
 is **no approve command yet**. A run that ends in an error gets no package.
 
 The committed packages are from the latest run.
+
+### Package format (version 2)
+
+The Markdown file holds the same content as the JSON, in readable form. Where something was not recorded, both say
+`not available`; nothing is filled in.
+
+| JSON field | Content |
+|---|---|
+| `package_version`, `investigation_id`, `entity` | identity of the package |
+| `status`, `status_label`, `notices` | outcome, and that nothing is applied or approvable yet |
+| `incident_summary` | sentences assembled by code from the fields below; no model writes it |
+| `initial_signal` | the alert as received, masked |
+| `affected_components` | `alerting_entity`, and `upstream` and `downstream` lineage with depth and edge kind. These are dependencies; impact on each is not assessed |
+| `timeline` | timestamped records found in evidence, plus the alert onset, oldest first (newest 200); `scope` says which evidence was available |
+| `hypotheses_evaluated` | per hypothesis: failure class, statement, mechanism, prior, final posterior, rank, accepted updates and their evidence IDs, outcome. Veritas does not formally confirm or refute a hypothesis |
+| `investigation_activities` | `probes` (time, stage, probe, parameters, result, evidence IDs), `stages` (the steps of the run) and `tool_calls` (probes executed) |
+| `diagnosis`, `confidence` | root cause or abstention, causal chain, caps, verifier verdict, score |
+| `claims`, `evidence`, `evidence_text_not_recorded` | each claim with its evidence IDs and verbatim quotes, and the stored text |
+| `missing_evidence`, `injection_flags_seen` | what was lacking, and what the firewall flagged |
+| `context_source` | whether the descriptive sections were recorded during the run or rebuilt afterwards |
+| `content_sha256` | sha256 of the canonical JSON without this field |
+
+A run records these sections as it finishes. The committed packages come from a run made before that, so
+`python run.py package` rebuilt them without model calls, from the saved results, their traces and the incident folders'
+`alert.json` and `lineage.json`. In them, hypothesis statements and mechanisms are `not available`, the timeline covers
+only evidence referenced by a claim, and parameters of the baseline probes were not recorded.
+
+[docs/usage_declaration.md](docs/usage_declaration.md) lists, per incident, investigation time, model calls, tool calls
+and tokens, followed by computing resources and external services.
 
 ## Run your own incident
 

@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 
 SPEC = importlib.util.spec_from_file_location("usage_declaration", Path(__file__).resolve().parents[1] / "scripts" / "usage_declaration.py")
@@ -19,3 +20,29 @@ def test_numbers_come_straight_from_the_log():
     assert "| Logged calls | 3 |" in md and "| Failed | 1 |" in md
     assert "| Input tokens | 150 |" in md and "| Output tokens | 15 |" in md and "| LLMError | 1 |" in md
     assert "Models in the log but not in the current config: none." in md
+
+
+CFG = {"provider": "p", "calibration_version": "c", "roles": {"triage": {
+    "model": "m-1", "temperature": 0.0, "top_p": 1.0, "seed": 1, "base_url": "https://api.example.test/v1"}}}
+
+
+def test_per_incident_figures_come_from_the_saved_result_and_its_trace(tmp_path):
+    results, traces = tmp_path / "results", tmp_path / "traces"
+    results.mkdir()
+    traces.mkdir()
+    usage = {"requests": 3, "errors": 1, "input_tokens": 1200, "output_tokens": 30}
+    base = {"seconds": 4.5, "usage": usage, "claims": [], "outcome": "ABSTAINED", "error": None}
+    for name in ("a", "b"):
+        (results / f"{name}.json").write_text(json.dumps({**base, "scenario_id": name}), encoding="utf-8")
+    events = [{"event": "baseline_probe", "ts": "t", "probe": "lineage", "ok": True},
+              {"event": "run_end", "ts": "t", "outcome": "ABSTAINED"}]
+    (traces / "a.jsonl").write_text("\n".join(map(json.dumps, events)), encoding="utf-8")
+    incidents = ud.load_incidents(results, [traces])
+    md = ud.build([row("triage", 1, 1)], CFG, incidents)
+    assert "| a | 4.5 s | 3 | 1 | 1 | 1,200 | 30 | 1,230 |" in md
+    assert "| b | 4.5 s | 3 | 1 | not available | 1,200 | 30 | 1,230 |" in md  # no trace: nothing is filled in
+    assert "api.example.test" in md and "Hardware used for the logged runs (CPU, memory): not available" in md
+
+
+def test_no_saved_results_is_stated():
+    assert "Per-incident figures: not available" in ud.build([row("triage", 1, 1)], CFG)

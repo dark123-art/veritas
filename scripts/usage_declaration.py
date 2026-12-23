@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate docs/usage_declaration.md from traces/usage.jsonl and config/models.yaml.
 
-Every number comes from those two files: nothing is estimated and no price is assumed.
-    python scripts/usage_declaration.py [--usage traces/usage.jsonl] [--out docs/usage_declaration.md]
+Every number comes from those two files, or for the per-incident table from the saved results under
+traces/results/ and their traces: nothing is estimated and no price is assumed.
+    python scripts/usage_declaration.py [--usage traces/usage.jsonl] [--results DIR] [--out docs/usage_declaration.md]
 """
 from __future__ import annotations
 
@@ -10,10 +11,14 @@ import argparse
 import json
 from collections import defaultdict
 from pathlib import Path
+from urllib.parse import urlparse
 
 import yaml
 
+from veritas.approval.context import activities, read_trace, trace_matches
+
 ROOT = Path(__file__).resolve().parents[1]
+NA = "not available"
 
 
 def load_rows(path: Path) -> list[dict]:
@@ -36,7 +41,55 @@ def table(header: list[str], body: list[list]) -> list[str]:
     return out
 
 
-def build(rows: list[dict], cfg: dict) -> str:
+def load_incidents(results: Path, trace_dirs: list[Path]) -> list[dict]:
+    """One row per saved result; tool calls come from the first trace that matches the result."""
+    out = []
+    for path in sorted(results.glob("*.json")):
+        s = json.loads(path.read_text(encoding="utf-8"))
+        events = next((ev for ev in (read_trace(d / f"{s['scenario_id']}.jsonl") for d in trace_dirs)
+                       if ev and not s.get("error") and trace_matches(ev, s)), [])
+        acts = (s.get("context") or {}).get("activities") or activities(events)
+        out.append({"id": s["scenario_id"], "seconds": s.get("seconds"), "usage": s.get("usage") or {},
+                    "tool_calls": acts["tool_calls"] if acts else None, "error": bool(s.get("error"))})
+    return out
+
+
+def _incident_section(incidents: list[dict]) -> list[str]:
+    L = ["", "## Per incident", ""]
+    if not incidents:
+        return L + [f"Per-incident figures: {NA} (no saved results)."]
+    body = []
+    for i in incidents:
+        u = i["usage"]
+        have = "input_tokens" in u and "output_tokens" in u
+        body.append([i["id"] + (" (run failed)" if i["error"] else ""),
+                     f"{i['seconds']} s" if i["seconds"] is not None else NA,
+                     u.get("requests", NA), u.get("errors", NA), NA if i["tool_calls"] is None else i["tool_calls"],
+                     f"{u['input_tokens']:,}" if have else NA, f"{u['output_tokens']:,}" if have else NA,
+                     f"{u['input_tokens'] + u['output_tokens']:,}" if have else NA])
+    L += table(["Incident", "Investigation time", "Model calls", "Failed", "Tool calls", "Input tokens",
+                "Output tokens", "Total tokens"], body)
+    return L + ["", "The latest saved run of each incident only, so these do not add up to the totals above. "
+                "Investigation time is wall-clock and includes request pacing and retry waits. A tool call is one "
+                "probe executed, counted from the run's trace; the read operations inside a probe were not recorded."]
+
+
+def _environment_section(rows: list[dict], cfg: dict) -> list[str]:
+    hosts = sorted({urlparse(r["base_url"]).hostname for r in cfg["roles"].values() if r.get("base_url")})
+    providers = sorted({r["provider"] for r in rows})
+    return ["", "## Computing resources and external services", "",
+            "- Computing: Veritas is a single Python process (3.11+) run from the command line, with an in-memory "
+            "SQLite evidence store and file-backed data adapters. It loads no local model; inference runs on the "
+            "model provider's servers.",
+            f"- Hardware used for the logged runs (CPU, memory): {NA}; it was not recorded.",
+            f"- External service: model API calls, provider type(s) in the log: {', '.join(providers) or NA}; "
+            f"endpoint host(s) in the current config: {', '.join(hosts) or NA}. The log does not record the "
+            "endpoint of each call.",
+            "- Data sources: the incident folders' local files. No cloud data service is called by the adapters.",
+            f"- Cost and billing: {NA}; not recorded."]
+
+
+def build(rows: list[dict], cfg: dict, incidents: list[dict] | None = None) -> str:
     t = agg(rows)
     by_model, by_role, by_mode, errs = defaultdict(list), defaultdict(list), defaultdict(list), defaultdict(int)
     for r in rows:
@@ -63,7 +116,10 @@ def build(rows: list[dict], cfg: dict) -> str:
         ["First call", ts[0]], ["Last call", ts[-1]]])
     L += ["", "A failed call is logged with 0 tokens. The client may retry a rate-limit or 5xx response inside one logged "
           "call, so the number of HTTP requests sent can be higher than the number of logged calls; the log does not "
-          "record those inner retries.", "", "## By model (as called)", ""]
+          "record those inner retries."]
+    L += _incident_section(incidents or [])
+    L += _environment_section(rows, cfg)
+    L += ["", "## By model (as called)", ""]
     L += table(["Provider", "Model", "Calls", "Failed", "Input tokens", "Output tokens"],
                [[p, m, a["calls"], a["errors"], f"{a['in']:,}", f"{a['out']:,}"]
                 for (p, m), rs in sorted(by_model.items()) for a in [agg(rs)]])
@@ -92,10 +148,12 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--usage", default=str(ROOT / "traces" / "usage.jsonl"))
     ap.add_argument("--config", default=str(ROOT / "config" / "models.yaml"))
+    ap.add_argument("--results", default=str(ROOT / "traces" / "results" / "configured"))
     ap.add_argument("--out", default=str(ROOT / "docs" / "usage_declaration.md"))
     a = ap.parse_args()
     cfg = yaml.safe_load(Path(a.config).read_text(encoding="utf-8"))
-    md = build(load_rows(Path(a.usage)), cfg)
+    incidents = load_incidents(Path(a.results), [ROOT / "docs" / "sample_traces", ROOT / "traces"])
+    md = build(load_rows(Path(a.usage)), cfg, incidents)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(md, encoding="utf-8")

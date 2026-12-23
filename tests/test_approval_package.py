@@ -1,5 +1,6 @@
 """Approval packages are built by code from the run result and stored evidence, for every outcome."""
 import json
+from pathlib import Path
 
 import pytest
 
@@ -7,6 +8,7 @@ from agent_kit import run_agent
 from test_agent import no_root_diag, perm_script
 from test_agent_paths import _benign_script
 from test_investigate import _folder, scripted  # noqa: F401  (fixture)
+from veritas.approval.context import saved_context
 from veritas.approval.package import NO_QUOTES, NOTICES, build_package, content_hash, render_markdown, write_package
 from veritas.bench import cli, runner
 from veritas.bench.scenarios import by_category
@@ -115,3 +117,47 @@ def test_committed_packages_match_their_hashes():
     for path in paths:
         p = json.loads(path.read_text(encoding="utf-8"))
         assert p["content_sha256"] == content_hash(p), path.name
+
+
+def test_package_describes_the_investigation_from_what_the_run_recorded(tmp_path):
+    s, orch = _run(perm_script, tmp_path)
+    p = build_package(s)
+    assert s["entity"] in p["incident_summary"] and p["initial_signal"]["entity"] == s["entity"]
+    comp = p["affected_components"]
+    assert comp["alerting_entity"] == s["entity"] and {"upstream", "downstream"} <= set(comp)
+    stamps = [e["ts"] for e in p["timeline"]["events"]]
+    assert "E-0000" in [e["evidence_id"] for e in p["timeline"]["events"]] and stamps == sorted(stamps)
+    assert p["hypotheses_evaluated"] and all(h["statement"] for h in p["hypotheses_evaluated"])
+    acts = p["investigation_activities"]
+    assert acts["tool_calls"] == len(orch.history)
+    assert [a["probe"] for a in acts["probes"] if a["result"] == "ran"] == [h["probe"] for h in orch.history]
+    md = render_markdown(p)
+    for heading in ("Incident summary", "Initial signal", "Affected components and dependencies", "Timeline",
+                    "Hypotheses evaluated", "Investigation activities"):
+        assert f"## {heading}" in md
+
+
+def test_missing_context_is_reported_not_available_and_nothing_is_filled_in(tmp_path):
+    s = _run(perm_script, tmp_path)[0]
+    del s["context"]
+    p = build_package(s)
+    for key in ("initial_signal", "affected_components", "timeline", "hypotheses_evaluated",
+                "investigation_activities"):
+        assert p[key] == "not available"
+    assert "not available" in render_markdown(p)
+
+
+def test_context_of_a_saved_result_is_rebuilt_only_from_a_trace_that_matches(tmp_path):
+    s, _ = _run(perm_script, tmp_path)
+    live = s.pop("context")
+    folder = by_category("permissions_failure").path
+    trace = Path(s["trace_path"])
+    rebuilt = saved_context(s, folder, [trace])
+    assert rebuilt["signal"] == live["signal"]
+    assert rebuilt["activities"] == live["activities"]
+    assert [h["final_posterior"] for h in rebuilt["hypotheses"]] == [h["final_posterior"] for h in live["hypotheses"]]
+    assert all(h["statement"] is None for h in rebuilt["hypotheses"])
+    for d in ("upstream", "downstream"):
+        assert rebuilt["components"][d]["components"] == live["components"][d]["components"]
+    other = saved_context({**s, "confidence": s["confidence"] + 0.1}, folder, [trace])
+    assert other["activities"] is None and other["hypotheses"] is None and other["components"] is None

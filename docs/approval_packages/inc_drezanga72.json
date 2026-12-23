@@ -1,5 +1,5 @@
 {
-  "package_version": 1,
+  "package_version": 2,
   "investigation_id": "inc_drezanga72",
   "entity": "pl_umbex_jbj3",
   "status": "ABSTAINED",
@@ -8,6 +8,338 @@
     "No remediation is proposed or applied in Level 1.",
     "There is no approve command yet: this package cannot be approved or rejected through Veritas."
   ],
+  "incident_summary": "Alert on pl_umbex_jbj3 (source: pipeline_failure, onset: 2026-03-24T06:30:00Z). Triage verdict: incident; severity: sev2. Veritas abstained: no root cause claim. Confidence 0.00 (abstain), not calibrated.",
+  "context_source": "rebuilt from the saved result, its trace and the incident's input files",
+  "initial_signal": {
+    "alert_text": "pl_umbex_jbj3 failed with no visible error",
+    "entity": "pl_umbex_jbj3",
+    "onset": "2026-03-24T06:30:00Z",
+    "severity": "HIGH",
+    "source": "pipeline_failure"
+  },
+  "affected_components": {
+    "alerting_entity": "pl_umbex_jbj3",
+    "upstream": {
+      "observability": "found",
+      "evidence_id": null,
+      "components": [
+        {
+          "entity": "ds_milrotay_gxm8.nyxlurkor_kvbm",
+          "depth": 1,
+          "via": "pl_umbex_jbj3",
+          "kind": "reads"
+        }
+      ]
+    },
+    "downstream": {
+      "observability": "found",
+      "evidence_id": null,
+      "components": [
+        {
+          "entity": "ds_milrotay_gxm8.milquives_tncj",
+          "depth": 1,
+          "via": "pl_umbex_jbj3",
+          "kind": "writes"
+        },
+        {
+          "entity": "dash_grasal_2xxf",
+          "depth": 2,
+          "via": "ds_milrotay_gxm8.milquives_tncj",
+          "kind": "feeds"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "scope": "only the evidence referenced by a claim; the run's other evidence was not saved",
+    "omitted": 0,
+    "events": [
+      {
+        "ts": "2026-03-15T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 602, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 298787, \"run_id\": \"r009\", \"start_ts\": \"2026-03-15T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-16T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 584, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 303720, \"run_id\": \"r008\", \"start_ts\": \"2026-03-16T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-17T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 640, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 303383, \"run_id\": \"r007\", \"start_ts\": \"2026-03-17T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-18T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 600, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 301863, \"run_id\": \"r006\", \"start_ts\": \"2026-03-18T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-19T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 599, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 299258, \"run_id\": \"r005\", \"start_ts\": \"2026-03-19T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-20T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 635, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 299913, \"run_id\": \"r004\", \"start_ts\": \"2026-03-20T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-21T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 636, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 299921, \"run_id\": \"r003\", \"start_ts\": \"2026-03-21T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-22T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 624, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 303108, \"run_id\": \"r002\", \"start_ts\": \"2026-03-22T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-23T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 637, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 302450, \"run_id\": \"r001\", \"start_ts\": \"2026-03-23T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-24T06:18:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 0, \"duration_s\": 41, \"error\": \"task failed\", \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-03-24T06:18:00Z\", \"status\": \"FAILED\"}"
+      },
+      {
+        "ts": "2026-03-24T06:30:00Z",
+        "evidence_id": "E-0000",
+        "record": "alert onset"
+      }
+    ]
+  },
+  "hypotheses_evaluated": [
+    {
+      "id": "H-1",
+      "failure_class": "data_quality",
+      "benign": false,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.25,
+      "final_posterior": 0.3333,
+      "rank": 1,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0002"
+      ],
+      "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-2",
+      "failure_class": "sql_transform",
+      "benign": false,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.25,
+      "final_posterior": 0.25,
+      "rank": 2,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0001"
+      ],
+      "outcome": "ranked 2 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-3",
+      "failure_class": "infra_config_change",
+      "benign": false,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.15,
+      "final_posterior": 0.125,
+      "rank": 3,
+      "accepted_updates": 0,
+      "update_evidence_ids": [],
+      "outcome": "ranked 3 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-4",
+      "failure_class": "auth_permissions_connectivity",
+      "benign": false,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.15,
+      "final_posterior": 0.125,
+      "rank": 4,
+      "accepted_updates": 0,
+      "update_evidence_ids": [],
+      "outcome": "ranked 4 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-6",
+      "failure_class": "unknown",
+      "benign": false,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.15,
+      "final_posterior": 0.125,
+      "rank": 5,
+      "accepted_updates": 0,
+      "update_evidence_ids": [],
+      "outcome": "ranked 5 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-5",
+      "failure_class": "unknown",
+      "benign": true,
+      "statement": null,
+      "mechanism": null,
+      "prior": 0.05,
+      "final_posterior": 0.0417,
+      "rank": 6,
+      "accepted_updates": 0,
+      "update_evidence_ids": [],
+      "outcome": "ranked 6 of 6 by final posterior; not formally confirmed or refuted"
+    }
+  ],
+  "investigation_activities": {
+    "tool_calls": 6,
+    "probes": [
+      {
+        "ts": "2026-12-22T11:59:29.991385+00:00",
+        "stage": "baseline",
+        "probe": "run_history",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-22T11:59:29.995919+00:00",
+        "stage": "baseline",
+        "probe": "lineage",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0002",
+          "E-0003"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-22T12:00:09.499200+00:00",
+        "stage": "step 1",
+        "probe": "volume_vs_baseline",
+        "params": {
+          "baseline_end": "2026-03-23T06:30:00Z",
+          "baseline_start": "2026-03-16T06:30:00Z",
+          "entity": "ds_milrotay_gxm8.nyxlurkor_kvbm",
+          "metric": "row_count",
+          "window_end": "2026-03-24T07:30:00Z",
+          "window_start": "2026-03-23T06:30:00Z"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-22T12:00:09.499200+00:00",
+        "stage": "step 1",
+        "probe": "change_timeline",
+        "params": {
+          "entity": "pl_umbex_jbj3",
+          "window_end": "2026-03-24T07:30:00Z",
+          "window_start": "2026-03-23T06:30:00Z"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0005",
+          "E-0006",
+          "E-0007"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-22T12:00:26.411029+00:00",
+        "stage": "step 2",
+        "probe": "error_cluster",
+        "params": {
+          "baseline_end": "2026-03-23T06:30:00Z",
+          "baseline_start": "2026-03-16T06:30:00Z",
+          "entity": "pl_umbex_jbj3",
+          "min_severity": "ERROR",
+          "top": 5,
+          "window_end": "2026-03-24T07:30:00Z",
+          "window_start": "2026-03-23T06:30:00Z"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0008"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-22T12:00:26.411029+00:00",
+        "stage": "step 2",
+        "probe": "schema_diff",
+        "params": {
+          "entity": "ds_milrotay_gxm8.nyxlurkor_kvbm",
+          "last_good": "2026-03-23T06:30:00Z",
+          "window_end": "2026-03-24T07:30:00Z",
+          "window_start": "2026-03-23T06:30:00Z"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0009"
+        ],
+        "reason": null
+      }
+    ],
+    "stages": [
+      {
+        "ts": "2026-12-22T11:59:29.984932+00:00",
+        "stage": "run_start",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-22T11:59:47.211277+00:00",
+        "stage": "triage",
+        "detail": "verdict incident, severity sev2"
+      },
+      {
+        "ts": "2026-12-22T12:00:01.751286+00:00",
+        "stage": "hypotheses",
+        "detail": "6 hypotheses generated"
+      },
+      {
+        "ts": "2026-12-22T12:00:09.499200+00:00",
+        "stage": "step",
+        "detail": "step 1: probe; 2 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-22T12:00:26.411029+00:00",
+        "stage": "step",
+        "detail": "step 2: probe; 0 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-22T12:00:41.619518+00:00",
+        "stage": "step",
+        "detail": "step 3: stop; 0 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-22T12:00:52.635903+00:00",
+        "stage": "diagnosis",
+        "detail": "round 1: 3 claims"
+      },
+      {
+        "ts": "2026-12-22T12:00:52.636857+00:00",
+        "stage": "calibration",
+        "detail": "confidence 0.0 (abstain)"
+      },
+      {
+        "ts": "2026-12-22T12:00:52.638115+00:00",
+        "stage": "run_end",
+        "detail": "outcome ABSTAINED"
+      }
+    ]
+  },
   "diagnosis": {
     "is_incident": "yes",
     "severity": "sev2",
@@ -111,5 +443,5 @@
     "Error cluster logs for error messages"
   ],
   "injection_flags_seen": [],
-  "content_sha256": "22d84a3ab4d66015539d53cf03b54b1181d72a71325d8d667353c34eba7fd491"
+  "content_sha256": "276d02845bdbef9f5d7e6a10b0e431d53dd69519006e37038738876ddb6265c4"
 }
