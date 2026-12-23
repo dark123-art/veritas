@@ -9,6 +9,7 @@ confidence score that code computes; the score is not yet calibrated against out
 
 | Document | What it is |
 |---|---|
+| [Demo video](https://drive.google.com/file/d/1crcwRlTyzQk4NKfhEAJvbw5TJgwzYv0R/view?usp=sharing) | recorded demonstration (Google Drive) |
 | [Design document (PDF)](docs/Veritas-design-document.pdf) | the design, dated 21 Dec 2026 |
 | [Approval packages](docs/approval_packages/) | one per scenario, JSON and Markdown (see [Approval packages](#approval-packages)) |
 | [Sample traces](docs/sample_traces/) | reasoning traces from the latest run |
