@@ -128,23 +128,39 @@ def test_diagnosis_abstention_rules():
         diagnosis(confidence_band="low")
 
 
+def _step(**kw):
+    return RemediationStep(**{**dict(order=1, component_kind="configuration", component="c", action="a",
+                                     proposed_change="x: 1 -> 2", mutates=True, reversible=True, rollback="x: 2 -> 1",
+                                     verification="read x", claim_ids=["C-001"]), **kw})
+
+
+def _remediation(**kw):
+    return Remediation(**{**dict(summary="s", addresses_claim_id="C-001", strategy="fix", risk="low",
+                                 data_loss_possible=False, generated_by="model"), **kw})
+
+
 def test_remediation_executed_by_veritas_is_unrepresentable():
-    base = dict(summary="s", addresses_claim_id="C-001", strategy="fix",
-                blast_radius="one table", risk="low", data_loss_possible=False)
-    r = Remediation(**base)
+    r = _remediation(steps=[_step()])
     assert r.executed_by_veritas is False and r.requires_human_approval is True
-    with pytest.raises(ValidationError):
-        Remediation(**base, executed_by_veritas=True)
-    with pytest.raises(ValidationError):
-        Remediation(**base, requires_human_approval=False)
+    for bad in ({"executed_by_veritas": True}, {"requires_human_approval": False}):
+        with pytest.raises(ValidationError):
+            _remediation(**bad)
 
 
-def test_remediation_step_needs_rollback_when_reversible_mutation():
-    kw = dict(order=1, action="a", target="t", verification="v")
-    with pytest.raises(ValidationError):
-        RemediationStep(mutates=True, reversible=True, **kw)
-    assert RemediationStep(mutates=True, reversible=True, rollback="undo", **kw)
-    assert RemediationStep(mutates=False, reversible=True, **kw)
+def test_remediation_step_needs_rollback_claims_component_and_change_text():
+    for bad in ({"rollback": None}, {"claim_ids": []}, {"component": ""}, {"proposed_change": ""}):
+        with pytest.raises(ValidationError):
+            _step(**bad)
+    assert _step(reversible=False, rollback=None)
+    assert _step(mutates=False, rollback=None, claim_ids=[])
+
+
+def test_no_change_can_be_recommended_without_a_root_cause():
+    for bad in ({"addresses_claim_id": None}, {"strategy": "investigate_further"}):
+        with pytest.raises(ValidationError):
+            _remediation(steps=[_step()], **bad)
+    look = _step(mutates=False, rollback=None, claim_ids=[])
+    assert _remediation(steps=[look], addresses_claim_id=None, strategy="investigate_further")
 
 
 def test_manifest_round_trip():

@@ -125,91 +125,8 @@ def test_unobservable_evidence_cannot_back_a_posterior_update_or_claim(tmp_path)
     assert res.status == "PENDING_APPROVAL"
 
 
-STRING_REM = {"summary": "s", "addresses_claim_id": "C-004", "strategy": "fix",
-              "immediate": ["Grant the role back."], "durable": ["Review IAM changes.", "Alert on SetIamPolicy."],
-              "preconditions": [], "blast_radius": "one dataset", "risk": "low", "data_loss_possible": False}
-
-
-def _string_rem_diag(base):
-    def diag(prompt, n):
-        d = base(prompt, n)
-        d["remediation"] = json.loads(json.dumps(STRING_REM))
-        return d
-    return diag
-
-
-def test_coercion_reshapes_only_strings_with_conservative_flags(monkeypatch):
-    from veritas.models import DiagnosisDraft
-    from veritas.reasoning import diagnoser
-    from veritas.reasoning.diagnoser import COERCED_NOTE, _prepare
-    monkeypatch.setattr(diagnoser, "INCLUDE_REMEDIATION", True)  # the Level 2 path
-    claim = {"id": "C-001", "type": "observation", "text": "t", "status": "valid",
-             "refs": [{"evidence_id": "E-0001", "quote": "abc"}]}
-    raw = {"claims": [claim], "failure_class": "unknown", "stated_probability": 0.9,
-           "remediation": json.loads(json.dumps(STRING_REM))}
-    notes: list[str] = []
-    out = _prepare(raw, notes)
-    # nothing outside remediation changes (except the validator-owned claim status being stripped, as before)
-    assert out["claims"] == [{k: v for k, v in claim.items() if k != "status"}]
-    assert {k: v for k, v in out.items() if k not in ("remediation", "claims")} == \
-           {k: v for k, v in raw.items() if k not in ("remediation", "claims")}
-    d = DiagnosisDraft.model_validate(out)
-    steps = d.remediation.immediate + d.remediation.durable
-    assert [s.order for s in d.remediation.durable] == [1, 2] and len(steps) == 3
-    for s in steps:
-        assert s.mutates and not s.reversible and s.needs_human_review and s.note == COERCED_NOTE
-    assert d.remediation.data_loss_possible == "unknown"
-    assert len(notes) == 2 and all(COERCED_NOTE in n for n in notes)
-    # a model that already said data loss is possible keeps that; object steps are left alone
-    raw2 = {"remediation": {**STRING_REM, "data_loss_possible": True,
-                            "immediate": [{"order": 1, "action": "a", "target": "t", "mutates": False,
-                                           "reversible": True, "verification": "v"}], "durable": []}}
-    n2: list[str] = []
-    r2 = _prepare(raw2, n2)["remediation"]
-    assert n2 == [] and r2["data_loss_possible"] is True and r2["immediate"] == raw2["remediation"]["immediate"]
-
-
-def test_string_remediation_is_repaired_logged_and_not_fatal(tmp_path, monkeypatch):
-    from veritas.reasoning import diagnoser
-    monkeypatch.setattr(diagnoser, "INCLUDE_REMEDIATION", True)  # the Level 2 path
-    sc = by_category("permissions_failure")
-    res, prov, *_ = run_agent("permissions_failure", perm_script(sc, _string_rem_diag(perm_diag)), tmp_path)
-    assert not res.diagnosis.abstained and res.diagnosis.root_cause_claim_id == "C-004"
-    assert prov.counts["diagnoser"] == 1  # reshaped by code: no extra model call
-    step = res.remediation.immediate[0]
-    assert step.note == "coerced from free text" and step.needs_human_review and step.mutates
-    assert res.remediation.data_loss_possible == "unknown" and res.remediation.executed_by_veritas is False
-    ev = [json.loads(l) for l in (tmp_path / "traces" / "inc-test.jsonl").read_text().splitlines()]
-    fe = [e for e in ev if e["event"] == "format_error_repaired"]
-    assert len(fe) == 1 and fe[0]["role"] == "diagnoser" and "free text" in fe[0]["repairs"][0]
-    assert next(e for e in ev if e["event"] == "diagnosis")["format_repairs"] == fe[0]["repairs"]
-
-
-def test_coerced_step_cannot_make_an_invalid_diagnosis_valid(tmp_path):
-    sc = by_category("permissions_failure")
-
-    def fabricate(base):
-        def diag(prompt, n):
-            d = base(prompt, n)
-            d["claims"][3]["refs"] = [{"evidence_id": "E-0999", "quote": "role removed by the platform team"}]
-            return d
-        return diag
-
-    plain, *_ = run_agent("permissions_failure", perm_script(sc, fabricate(perm_diag)), tmp_path / "a")
-    coerced, prov, *_ = run_agent("permissions_failure",
-                                  perm_script(sc, _string_rem_diag(fabricate(perm_diag))), tmp_path / "b")
-    for r in (plain, coerced):
-        assert r.diagnosis.abstained and r.diagnosis.root_cause_claim_id is None
-        assert "C-004" not in {c.id for c in r.claims}
-    a, b = plain.diagnosis, coerced.diagnosis
-    assert (a.confidence, a.confidence_band, a.caps_applied, a.missing_evidence) == \
-           (b.confidence, b.confidence_band, b.caps_applied, b.missing_evidence)
-    assert [(c.id, c.status) for c in plain.claims] == [(c.id, c.status) for c in coerced.claims]
-    assert prov.counts["diagnoser"] == 2  # the citation repair attempt still happened exactly once
-
-
-# ---- Level 1 diagnoser: simplified output, root pointer derived in code ---------------------------------
-def test_level1_ignores_model_remediation_and_model_root_pointer(tmp_path):
+# ---- diagnoser: simplified output, root pointer derived in code ---------------------------------
+def test_diagnoser_remediation_and_root_pointer_from_the_model_are_ignored(tmp_path):
     sc = by_category("permissions_failure")
 
     def diag(prompt, n):
@@ -220,7 +137,8 @@ def test_level1_ignores_model_remediation_and_model_root_pointer(tmp_path):
         return d
 
     res, prov, *_ = run_agent("permissions_failure", perm_script(sc, diag), tmp_path)
-    assert prov.counts["diagnoser"] == 1 and res.remediation is None
+    assert prov.counts["diagnoser"] == 1 and res.remediation.generated_by == "model"  # from its own step
+    assert res.remediation.steps[0].component == "datasets/ds_umbdre_sa7v"
     assert res.diagnosis.root_cause_claim_id == "C-004" and not res.diagnosis.abstained
     assert res.diagnosis.causal_chain == ["C-001", "C-002", "C-003"]  # dependencies first, derived from depends_on
 

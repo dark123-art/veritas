@@ -138,6 +138,21 @@ def why_not_all(prompt, selected, quote_needle):
     return out
 
 
+def remediator_for(component, change="old -> new", /, **over):
+    """A well-formed recommendation reply: one reversible change to ``component``, justified by the root-cause claim."""
+    step = {"phase": "immediate", "component_kind": "infrastructure", "component": component, "repository": None,
+            "action": "Restore the earlier state", "proposed_change": change, "mutates": True, "reversible": True,
+            "rollback": "Set the new state again", "validation": "Read the component and confirm its state",
+            "justification": "The cited claim shows that this change caused the failure", "claim_ids": ["C-004"], **over}
+
+    def reply(prompt, n):
+        return {"summary": "Undo the change that caused the failure.", "strategy": "rollback", "steps": [step],
+                "risk": "medium", "risks": ["The change may have been intended"], "data_loss_possible": False,
+                "preconditions": ["Confirm that the change was not intended"],
+                "alternatives_considered": ["Waiting: the failure continues"]}
+    return reply
+
+
 def iso(dt):
     return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 

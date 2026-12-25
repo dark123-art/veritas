@@ -9,7 +9,7 @@ from .claims import Claim, EvidenceRef
 from .common import FailureClass
 from .diagnosis import Challenge, WhyNot
 from .hypotheses import Hypothesis
-from .remediation import Remediation
+from .remediation import ComponentKind, Risk, Strategy
 
 
 class _Resp(BaseModel):
@@ -86,7 +86,6 @@ class DiagnosisDraft(_Resp):
     failure_class: FailureClass = FailureClass.UNKNOWN
     unexplained_symptoms: list[UnexplainedSymptom] = []
     alternatives: list[WhyNot] = []
-    remediation: Remediation | None = None
     stated_probability: float = Field(default=0.0, ge=0, le=1)
     missing_evidence: list[str] = []
     assumptions: list[str] = []
@@ -104,5 +103,32 @@ class VerifierDraft(_Resp):
     injection_notes: list[str] = []
 
 
+class RemediationStepDraft(_Resp):
+    phase: Literal["immediate", "durable"] = "immediate"
+    component_kind: ComponentKind
+    component: str = Field(min_length=1)
+    repository: str | None = None
+    action: str = Field(min_length=1)
+    proposed_change: str = Field(min_length=1)
+    mutates: bool
+    reversible: bool
+    rollback: str | None = None
+    validation: str = Field(min_length=1)
+    justification: str = Field(min_length=1)
+    claim_ids: list[str] = []
+
+
+class RemediationDraft(_Resp):
+    summary: str = Field(min_length=1)
+    strategy: Strategy
+    steps: list[Any] = []  # parsed one by one (reasoning.remediation), so one bad step does not cost the rest
+    risk: Risk
+    risks: list[str] = []
+    data_loss_possible: Literal["unknown"] | bool = "unknown"
+    preconditions: list[str] = []
+    alternatives_considered: list[str] = []
+
+
 __all__ = ["BenignExplanation", "TriageResult", "HypothesisDraft", "HypothesisSet", "PosteriorUpdate",
-           "ProbeCall", "StepDecision", "UnexplainedSymptom", "DiagnosisDraft", "VerifierDraft", "Hypothesis"]
+           "ProbeCall", "StepDecision", "UnexplainedSymptom", "DiagnosisDraft", "VerifierDraft", "Hypothesis",
+           "RemediationDraft", "RemediationStepDraft"]

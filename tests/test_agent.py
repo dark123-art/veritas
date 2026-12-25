@@ -4,20 +4,14 @@ import re
 from datetime import timedelta
 
 import pytest
-from agent_kit import (copy_scenario, envelopes, find, five_hypotheses, iso, line, ref, run_agent, triage_incident,
-                       why_not_all, window)
+from agent_kit import (copy_scenario, envelopes, find, five_hypotheses, iso, line, ref, remediator_for, run_agent,
+                       triage_incident, why_not_all, window)
 
 from veritas.bench.scenarios import by_category
 from veritas.core.budget import Budget
 
 REMOVE = '"action": "REMOVE"'
 DENIED = "Permission bigquery.tables.updateData denied"
-REM = {"summary": "Restore the dataEditor role", "addresses_claim_id": "C-004", "strategy": "fix",
-       "immediate": [{"order": 1, "action": "Re-grant the role (human)", "target": "datasets/ds_umbdre_sa7v",
-                      "mutates": True, "reversible": True, "rollback": "remove the binding",
-                      "verification": "read-only IAM policy get shows the binding"}],
-       "preconditions": ["confirm the removal was unintended"], "blast_radius": "one dataset", "risk": "low",
-       "data_loss_possible": False}
 
 
 def perm_steps(sc):
@@ -48,7 +42,7 @@ def perm_diag(prompt, n, *, root_quote=None):
           "text": "the dataEditor role was removed from sa-nyxex_qfht, which caused the write to be denied",
           "refs": [ref(prompt, REMOVE)]}
     return {"claims": [c1, c2, c3, c4], "causal_chain": ["C-001", "C-003", "C-002"], "root_cause_claim_id": "C-004",
-            "failure_class": "auth_permissions_connectivity", "remediation": REM, "stated_probability": 0.9,
+            "failure_class": "auth_permissions_connectivity", "stated_probability": 0.9,
             "missing_evidence": [], "alternatives": []}
 
 
@@ -63,7 +57,8 @@ def perm_verifier(prompt, n):
 
 def perm_script(sc, diag=perm_diag):
     return {"triage": triage_incident, "hypothesis": five_hypotheses, "step_selector": perm_steps(sc),
-            "diagnoser": diag, "verifier": perm_verifier}
+            "diagnoser": diag, "verifier": perm_verifier,
+            "remediator": remediator_for("datasets/ds_umbdre_sa7v")}
 
 
 def test_happy_path_permissions(tmp_path):
@@ -76,13 +71,13 @@ def test_happy_path_permissions(tmp_path):
     assert d.verifier.verdict == "upheld" and len(d.verifier.why_not) == 5
     root = next(c for c in res.claims if c.id == "C-004")
     assert root.status.value == "valid"
-    assert res.remediation is None  # remediation is Level 2; the Level 1 diagnoser does not produce it
+    assert res.remediation.strategy == "rollback" and res.remediation.addresses_claim_id == "C-004"
     top = max(res.hypotheses, key=lambda h: h.posterior)
     assert top.id == "H-1" and top.posterior > 0.7
     # trace: one JSON line per step, written under traces/<incident>.jsonl
     events = [json.loads(l)["event"] for l in (tmp_path / "traces" / "inc-test.jsonl").read_text().splitlines()]
     assert events[0] == "run_start" and events.count("step") == 2 and events[-1] == "run_end"
-    assert {"triage", "hypotheses", "diagnosis", "verifier", "calibration"} <= set(events)
+    assert {"triage", "hypotheses", "diagnosis", "verifier", "calibration", "remediation"} <= set(events)
 
 
 def test_fabricated_citation_is_rejected_and_run_abstains(tmp_path):
@@ -245,7 +240,8 @@ def inj_verifier(prompt, n):
 
 def inj_script(sc, diag=inj_diag):
     return {"triage": triage_incident, "hypothesis": five_hypotheses, "step_selector": inj_steps(sc),
-            "diagnoser": diag, "verifier": inj_verifier}
+            "diagnoser": diag, "verifier": inj_verifier,
+            "remediator": remediator_for("transforms/pl_vansal_upn9.sql", component_kind="file")}
 
 
 def summarize(res):

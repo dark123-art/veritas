@@ -22,6 +22,7 @@ from ..models import (Claim, ClaimStatus, ClaimType, Diagnosis, EvidenceRef, Fai
                       ProbeCall, Remediation, StepDecision, TriageResult, VerifierReport, WhyNot)
 from ..probes import REGISTRY, InvestigationContext, ProbeError, run_probe
 from ..reasoning import calibrator, diagnoser, hypotheses as hyp_mod, step_selector, triage as triage_mod, verifier
+from ..reasoning import remediation as remediation_mod
 from ..reasoning.common import LLMOutputError
 from ..reasoning.ingress import Signal, normalize_signal
 from ..tools.readonly import ReadOnlyTools
@@ -276,11 +277,7 @@ class Orchestrator:
                 out = diagnoser.diagnose(self.client, signal_json=sig_json, triage_json=tri_json, hyps=hyps,
                                          evidence=self.store.list(self.run_id), store=self.store, run_id=self.run_id,
                                          inventory=inv, budget=self.budget, feedback=feedback)
-                if out.format_repairs:  # a model output-format error that code reshaped (never claims or citations)
-                    self.tr.emit("format_error_repaired", role="diagnoser", round=round_no,
-                                 repairs=out.format_repairs)
                 self.tr.emit("diagnosis", round=round_no, repaired=out.repaired, dropped=out.dropped,
-                             format_repairs=out.format_repairs,
                              root_note=out.root_note,
                              drop_reasons=out.drop_reasons, root=out.draft.root_cause_claim_id,
                              root_invalid=out.root_invalid, claims=[(c.id, c.type.value, c.status.value)
@@ -346,7 +343,7 @@ class Orchestrator:
             caps_applied=cal.caps_applied, abstained=cal.abstain, abstention_reason=cal.abstain_reason,
             missing_evidence=miss, ranked_hypotheses=[(h.id, round(h.posterior, 4)) for h in ranked],
             alternatives=alts, verifier=vrep)
-        rem = self._restrict_remediation(d.remediation, cal.band)
+        rem = self._recommend(out.report.claims, root, cal.band, miss)
         self.tr.emit("run_end", status="PENDING_APPROVAL", outcome=outcome_of("PENDING_APPROVAL", cal.abstain),
                      stop_reason=stop_reason, band=cal.band,
                      abstained=cal.abstain, competing=cal.competing, budget=self.budget.remaining())
@@ -360,15 +357,15 @@ class Orchestrator:
             self.tr.emit("missing_evidence_pruned", pruned=pruned)
         return kept
 
-    def _restrict_remediation(self, rem: Remediation | None, band: str):
-        if rem is None:
-            return None
-        allowed = calibrator.allowed_strategies(band)
-        if allowed is not None and rem.strategy not in allowed:
-            rem = rem.model_copy(update={"strategy": "investigate_further",
-                                         "alternatives_considered": [*rem.alternatives_considered,
-                                                                     f"strategy {rem.strategy!r} not allowed at confidence band {band}"]})
-        return rem
+    def _recommend(self, claims: list[Claim], root: str | None, band: str, missing: list[str]) -> Remediation:
+        """Advice for a human, written after confidence is fixed: it can never change the diagnosis."""
+        out = remediation_mod.recommend(self.client, entity=self.entity, root=root, band=band, claims=claims,
+                                        evidence=self.store.list(self.run_id), inventory=frozenset(self.inventory),
+                                        missing=missing, budget=self.budget)
+        r = out.remediation
+        self.tr.emit("remediation", strategy=r.strategy, risk=r.risk, generated_by=r.generated_by, notes=r.notes,
+                     steps=[(s.order, s.component, s.mutates) for s in r.steps], dropped=out.dropped)
+        return r
 
     def _critical_not_observable(self, hyps: list[Hypothesis]) -> list[str]:
         if not hyps:
@@ -426,7 +423,8 @@ class Orchestrator:
                          abstained=True, abstention_reason=reason,
                          missing_evidence=[*self._prune_missing(list(missing or [])), reason],
                          ranked_hypotheses=[(h.id, round(h.posterior, 4)) for h in ranked])
+        rem = self._recommend([], None, "abstain", diag.missing_evidence)
         self.tr.emit("run_end", status="PENDING_APPROVAL", outcome="ABSTAINED", abstained=True)
-        return InvestigationResult(self.run_id, diag, [], hyps or [], None, tri, None,
+        return InvestigationResult(self.run_id, diag, [], hyps or [], rem, tri, None,
                                    [e.id for e in self.store.list(self.run_id)], self.tr.path, reason,
                                    "PENDING_APPROVAL", self.budget.remaining())

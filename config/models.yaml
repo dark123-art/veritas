@@ -76,3 +76,12 @@ roles:
     temperature: 0.3
     top_p: 1.0
     seed: 5
+  remediator:
+    provider: openai_compatible
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: LLM_API_KEY
+    send_seed: false
+    model: "gemini-3.5-flash-lite"
+    temperature: 0.0
+    top_p: 1.0
+    seed: 6

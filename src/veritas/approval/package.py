@@ -14,10 +14,10 @@ from pathlib import Path
 
 from ..firewall import Masker
 
-PACKAGE_VERSION = 2
+PACKAGE_VERSION = 3
 NOTICES = (
-    "No remediation is proposed or applied in Level 1.",
-    "There is no approve command yet: this package cannot be approved or rejected through Veritas.",
+    "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+    "A human decides. A decision is recorded separately and never changes this file.",
 )
 STATUS_LABELS = {"PENDING_APPROVAL": "pending approval", "ABSTAINED": "abstained",
                  "NO_ACTION_NEEDED": "no action needed"}
@@ -97,6 +97,7 @@ def build_package(summary: dict, *, masker: Masker | None = None) -> dict:
             "verifier_verdict": s.get("verifier_verdict"),
         },
         "confidence": {"score": s["confidence"], "band": s["confidence_band"], "calibrated": False},
+        "remediation": s.get("remediation", NA),  # None: nothing recommended; NA: the saved result has no record of it
         "claims": claims,
         "evidence": evidence,
         "evidence_text_not_recorded": unavailable,
@@ -194,6 +195,40 @@ def _context_sections(p: dict) -> list[str]:
     return out
 
 
+def _remediation_section(p: dict) -> list[str]:
+    out = ["", "## Recommended remediation", ""]
+    r = p.get("remediation", NA)
+    if r == NA:
+        return out + ["Not recorded in this saved result."]
+    if r is None:
+        return out + ["None. No action is needed."]
+    out += ["Text for a human to review. Nothing below was executed or applied.", "", _inline(r["summary"]), "",
+            f"- Strategy: {_inline(r['strategy'].replace('_', ' '))}",
+            f"- Addresses: {r['addresses_claim_id'] or 'no root cause is asserted'}",
+            f"- Risk: {r['risk']}",
+            f"- Data loss possible: {({True: 'yes', False: 'no'}).get(r['data_loss_possible'], 'unknown')}",
+            f"- Written by: {'a model, then checked by code' if r['generated_by'] == 'model' else 'code'}"]
+    for s in r["steps"]:
+        undo = "not needed, it changes nothing" if not s["mutates"] else (
+            _inline(s["rollback"]) if s["reversible"] else "irreversible: this step cannot be rolled back")
+        out += ["", f"### Step {s['order']} ({s['phase']}): {_inline(s['action'])}", "",
+                f"- Component: {_inline(s['component'])} ({s['component_kind']})",
+                f"- Repository: {_inline(s['repository'] or 'not recorded in the evidence')}",
+                f"- Changes something: {'yes' if s['mutates'] else 'no, read-only'}",
+                f"- Justification: {_inline(s['justification'] or 'see the missing evidence')}",
+                f"- Based on: {', '.join(s['claim_ids'] + s['evidence_ids']) or 'no claim'}",
+                f"- Rollback: {undo}", f"- Validation: {_inline(s['verification'])}"]
+        out += [f"- Note: {_inline(n)}" for n in s["notes"]]
+        out += ["", "Proposed change (not applied):" if s["mutates"] else "Check:", "", *_block(s["proposed_change"])]
+    for title, key, empty in (("Risks", "risks", "None stated."), ("Confirm first", "preconditions", "None stated."),
+                              ("Alternatives considered", "alternatives_considered", "None stated."),
+                              ("Information the evidence lacks", "missing_information", "None listed."),
+                              ("Changes made by code", "notes", "None.")):
+        out += ["", f"### {title}", "", *_bullets(r[key], empty)]
+    return out + ["", "### Components affected", ""] + _table(
+        ["Component", "How"], [[c["component"], c["relation"]] for c in r["affected_components"]])
+
+
 def render_markdown(p: dict) -> str:
     d, c = p["diagnosis"], p["confidence"]
     out = [f"# Approval package: {_inline(p['investigation_id'])}", "",
@@ -216,6 +251,7 @@ def render_markdown(p: dict) -> str:
             f"- Confidence caps applied: {_inline(', '.join(d['caps_applied'])) if d['caps_applied'] else 'none'}"]
     if d["causal_chain"]:
         out += ["", "Causal chain:", ""] + [f"{n}. {_inline(t)}" for n, t in enumerate(d["causal_chain"], 1)]
+    out += _remediation_section(p)
     out += ["", "## Claims", ""]
     if not p["claims"]:
         out += ["No claims were recorded.", ""]

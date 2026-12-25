@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-REQUIRED_ROLES = ("triage", "hypothesis", "step_selector", "diagnoser", "verifier")
+REQUIRED_ROLES = ("triage", "hypothesis", "step_selector", "diagnoser", "verifier", "remediator")
 PROVIDERS = ("anthropic", "openai_compatible")
 _ENV_NAME = re.compile(r"^[A-Z_][A-Z0-9_]{0,63}$")
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[3] / "config" / "models.yaml"

@@ -92,6 +92,7 @@ def summarize(sc: Scenario, res, orch: Orchestrator, usage: dict, seconds: float
                            for i in referenced if i in evid},
         "injection_flags_seen": sorted({f for e in evid.values() for f in e.injection_flags}),
         "remediation_strategy": res.remediation.strategy if res.remediation else None,
+        "remediation": res.remediation.model_dump(mode="json") if res.remediation else None,
         "verifier_verdict": res.verifier.verdict if res.verifier else None,
         "status": res.status, "outcome": res.outcome, "stop_reason": res.stop_reason, "evidence_count": len(evid),
         "trace_path": str(res.trace_path), "usage": usage, "seconds": round(seconds, 1),
@@ -166,6 +167,18 @@ def status_lines(s: dict) -> list[str]:
             "  missing evidence: " + ("; ".join(_first(m) for m in s["missing_evidence"]) or "none")]
 
 
+def remediation_lines(r: dict | None) -> list[str]:
+    """The recommendation in brief; the approval package has the full text."""
+    if not r:
+        return []
+    out = [f"  recommendation : {r['strategy'].replace('_', ' ')}, risk {r['risk']} (text only, nothing was applied)"]
+    for step in r["steps"]:
+        text = _first(step["proposed_change"])
+        out.append(f"    {step['order']}. {step['component']}: {_first(step['action'])}"
+                   + (f" [{text}]" if step["mutates"] else ""))
+    return out
+
+
 def format_summary(s: dict) -> str:
     if s.get("error"):
         u = s.get("usage") or {}
@@ -180,6 +193,7 @@ def format_summary(s: dict) -> str:
         f"  confidence     : {s['confidence']:.2f} ({s['confidence_band']})",
         f"  abstained      : {'YES - ' + _first(s['abstention_reason']) if s['abstained'] else 'no'}",
         f"  cited evidence : {', '.join(s['cited_evidence_ids']) or 'none'}",
+        *remediation_lines(s.get("remediation")),
         *status_lines(s),
         f"  usage          : {u['requests']} requests ({u['errors']} errors), {u['input_tokens']} in / "
         f"{u['output_tokens']} out tokens, {s['seconds']}s",
