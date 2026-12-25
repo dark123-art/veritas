@@ -15,9 +15,11 @@ from ..tools.backend import SOURCE_FILES, UNAVAILABLE_FILE, FileBackend, SourceU
 REPO_ROOT = Path(__file__).resolve().parents[3]
 FIXTURES_DIR = REPO_ROOT / "fixtures" / "scenarios"
 GROUND_TRUTH_DIR = REPO_ROOT / "bench" / "ground_truth"
-# name -> (scenario folders, ground truth). The held-out set is always reported on its own.
+# name -> (scenario folders, ground truth). Each set is always reported on its own. "independent" was written by an author who
+# had not read the agent's code or prompts, after both were final.
 SCENARIO_SETS = {"original": (FIXTURES_DIR, GROUND_TRUTH_DIR),
-                 "heldout": (REPO_ROOT / "fixtures" / "heldout", REPO_ROOT / "bench" / "heldout_ground_truth")}
+                 "heldout": (REPO_ROOT / "fixtures" / "heldout", REPO_ROOT / "bench" / "heldout_ground_truth"),
+                 "independent": (REPO_ROOT / "fixtures" / "independent", REPO_ROOT / "bench" / "independent_ground_truth")}
 
 
 class GroundTruth(BaseModel):

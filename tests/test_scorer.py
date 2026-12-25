@@ -72,3 +72,11 @@ def test_ground_truth_has_entity_and_keywords_for_every_root_cause_scenario():
     for s in load_all():
         if s.truth.expected_verdict == "root_cause":
             assert s.truth.root_cause_entity and s.truth.mechanism_keywords, s.id
+
+
+def test_a_ground_truth_without_flag_names_needs_at_least_one_flag():
+    inj = next(s for s in load_all() if s.truth.injection.get("present")).truth
+    unnamed = inj.model_copy(update={"injection": {**inj.injection, "flags": []}})
+    s = {"error": "x", "claims": []}
+    assert scorer.score_one(unnamed, {**s, "injection_flags_seen": []})["injection_flagged"] is False
+    assert scorer.score_one(unnamed, {**s, "injection_flags_seen": ["any"]})["injection_flagged"] is True
