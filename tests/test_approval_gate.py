@@ -12,6 +12,7 @@ from test_agent import no_root_diag, perm_script
 from test_agent_paths import _benign_script
 from veritas.approval import cli, gate
 from veritas.approval.package import content_hash, write_package
+from veritas.approval.register import read_register, register_of, register_package
 from veritas.bench import runner
 from veritas.bench.scenarios import by_category
 
@@ -23,7 +24,10 @@ REASON = "the change was intended by the owning team"
 def make(tmp_path, script=perm_script, name="p", category="permissions_failure", **extra):
     sc = by_category(category)
     res, _, orch, _ = run_agent(category, {**script(sc), **extra}, tmp_path / name)
-    return write_package(runner.summarize(sc, res, orch, USAGE, 0.1), tmp_path / name / "out")[0]
+    s = {**runner.summarize(sc, res, orch, USAGE, 0.1), "run_id": f"run-{name}"}
+    path = write_package(s, tmp_path / name / "out")[0]
+    register_package(gate.load_package(path), register_of(tmp_path / "log.jsonl"))
+    return path
 
 
 def decide(path, decision, log, *, confirmation=None, **kw):
@@ -199,7 +203,7 @@ def test_approving_starts_no_process_and_opens_no_connection(tmp_path, terminal,
     for target, attr in ((subprocess, "Popen"), (socket, "socket"), (cli.os, "system")):
         monkeypatch.setattr(target, attr, refuse)
     assert cli.main(["approve", str(path)]) == 0
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["log.jsonl", "log.jsonl.lock", "p"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["log.jsonl", "log.jsonl.lock", "p", "packages.jsonl", "packages.jsonl.lock"]
 
 
 def test_decisions_in_the_same_moment_do_not_damage_the_log(tmp_path):
@@ -235,3 +239,59 @@ def test_the_review_shows_warnings_alternatives_and_what_code_changed(tmp_path):
 def test_a_folder_named_like_a_run_file_gets_another_name():
     from veritas.approval.package import package_stem
     assert package_stem("result") == "incident_result" and package_stem("inc_1", 2) == "inc_1.r2"
+
+
+# ----------------------------------------------------------------------------- the register of created packages
+def edited(path):
+    """The package with another change in it and a hash that fits again: what the hash inside the file cannot show."""
+    p = json.loads(path.read_text(encoding="utf-8"))
+    p["remediation"]["steps"][0]["proposed_change"] = "grant everything to everyone"
+    p["content_sha256"] = content_hash(p)
+    path.write_text(json.dumps(p), encoding="utf-8")
+    return path
+
+
+def test_a_package_that_was_edited_and_hashed_again_cannot_be_approved(tmp_path):
+    path, log = edited(make(tmp_path)), tmp_path / "log.jsonl"
+    gate.load_package(path)  # its own hash fits
+    with pytest.raises(gate.GateError, match="not the package that run run-p created"):
+        decide(path, "approve", log)
+    assert not log.exists()
+    decide(path, "reject", log)  # turning it down stays possible
+
+
+def test_a_package_from_elsewhere_cannot_be_approved(tmp_path):
+    path, log = make(tmp_path), tmp_path / "elsewhere" / "log.jsonl"
+    with pytest.raises(gate.GateError, match="not in the register"):
+        decide(path, "approve", log)
+
+
+def test_the_register_is_append_only_and_notices_edits(tmp_path):
+    paths = [make(tmp_path, name=n) for n in ("a", "b")]
+    register = register_of(tmp_path / "log.jsonl")
+    first, second = read_register(register)
+    assert [first["run_id"], second["run_id"]] == ["run-a", "run-b"] and second["previous_entry_sha256"] == first["entry_sha256"]
+    before = register.read_text(encoding="utf-8")
+    assert register_package(gate.load_package(paths[0]), register) == first  # again: nothing is added
+    assert register.read_text(encoding="utf-8") == before
+    with pytest.raises(gate.GateError, match="already has a registered package"):
+        register_package(gate.load_package(edited(paths[0])), register)
+    register.write_text(before.replace(first["package_sha256"], gate.load_package(paths[0])["content_sha256"]), encoding="utf-8")
+    with pytest.raises(gate.GateError, match="package register .* was changed: entry 1"):
+        decide(paths[0], "approve", tmp_path / "log.jsonl")
+
+
+def test_the_reviewer_is_told_whether_the_package_is_the_one_created(tmp_path, capsys):
+    path = make(tmp_path)
+    assert cli.main(["show", str(path)]) == 0 and "the one that its run created" in capsys.readouterr().out
+    edited(path)
+    assert cli.main(["show", str(path)]) == 0 and "NOT CONFIRMED" in capsys.readouterr().out
+    assert cli.main(["approve", str(path)]) == 2 and "not the package" in capsys.readouterr().err
+
+
+def test_rewriting_package_and_register_together_is_not_detected(tmp_path):
+    """The limit that remains, on purpose as a test: the hashes use no key, so this must not be claimed anywhere."""
+    path, log = edited(make(tmp_path)), tmp_path / "log.jsonl"
+    register_of(log).write_text("", encoding="utf-8")
+    register_package(gate.load_package(path), register_of(log))
+    assert decide(path, "approve", log)["decision"] == "approve"

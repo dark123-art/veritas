@@ -16,6 +16,7 @@ from pathlib import Path
 
 from . import gate
 from .package import plain, render_review
+from .register import read_register, register_of, why_unregistered
 from .views import STATUS_TEXT, write_views
 
 DEFAULT_LOG = Path(__file__).resolve().parents[3] / "decisions" / "decisions.jsonl"
@@ -40,7 +41,7 @@ def _path(raw: str | Path) -> Path:
 
 
 def _decide(package: dict, decision: str, a: argparse.Namespace, entries: list[dict]) -> int:
-    problem = gate.why_not(package, decision, entries)
+    problem = gate.why_not(package, decision, entries, read_register(register_of(a.log)))
     if problem:
         raise gate.GateError(problem)
     if not sys.stdin.isatty():
@@ -76,7 +77,9 @@ def main(argv: list[str]) -> int:
     try:
         package, entries = gate.load_package(_path(a.package)), gate.read_log(a.log)
         print(render_review(package))
-        print("\n".join(_status_lines(package, entries)) + "\n")
+        print("\n".join(_status_lines(package, entries)))
+        unknown = why_unregistered(package, read_register(register_of(a.log)))
+        print("Package check  : " + (f"NOT CONFIRMED: {plain(unknown)}" if unknown else "it is the one that its run created") + "\n")
         return 0 if a.action == "show" else _decide(package, a.action.replace("-", "_"), a, entries)
     except gate.GateError as e:
         print(f"error: {e}", file=sys.stderr)

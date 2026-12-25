@@ -65,7 +65,7 @@ def test_sent_back_package_gets_a_linked_revision_and_stays_as_it_was(tmp_path, 
     assert (first["revision"], first["previous_investigation"], second["revision"]) == (1, None, 2)
     assert second["investigation_id"] == first["investigation_id"]
     assert second["previous_investigation"] == {
-        "revision": 1, "run_id": "not available", "package_sha256": first["content_sha256"], "log_entry_sha256": entry["entry_sha256"],
+        "revision": 1, "run_id": "run-p", "package_sha256": first["content_sha256"], "log_entry_sha256": entry["entry_sha256"],
         "reviewer_request": entry["reason"]}
     assert gate.approval_status(second, gate.read_log(log)) == "PENDING"  # a new package needs its own decision
     assert "Follows revision 1" in second_path.with_suffix(".md").read_text(encoding="utf-8")

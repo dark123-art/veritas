@@ -11,6 +11,7 @@ from pathlib import Path
 from ..approval.context import saved_context
 from ..approval.cli import DEFAULT_LOG
 from ..approval.gate import GateError, follow_up, load_package, read_log
+from ..approval.register import register_of, register_package
 from ..approval.package import package_stem, plain, write_package
 from ..approval.views import write_views
 from ..llm.pacing import PacedClient
@@ -50,6 +51,10 @@ def _package(summary: dict) -> None:
     if summary.get("error"):
         return
     json_path, md_path = write_package(summary, Path(summary["run_dir"]))
+    try:
+        register_package(load_package(json_path), register_of(DEFAULT_LOG))
+    except (GateError, OSError) as e:
+        print(f"  NOT REGISTERED : {e}. This package can be read and rejected, but not approved", flush=True)
     print(f"  package        : {md_path}\n                   {json_path}", flush=True)
     _status_view(json_path)
 

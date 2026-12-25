@@ -7,6 +7,7 @@ from agent_kit import ScriptedProvider, make_cfg
 from test_agent import perm_script
 from veritas.approval import gate
 from veritas.approval.package import write_package
+from veritas.approval.register import register_of
 from veritas.bench import cli, runner, runs
 from veritas.bench.scenarios import by_category
 from veritas.core.orchestrator import Tracer
@@ -48,8 +49,10 @@ def test_running_the_same_incident_again_leaves_every_earlier_file_and_decision_
     assert cli.main(argv) == 0
     after = files(tmp_path)
     changed = {p for p in before if after.get(p) != before[p]}
-    assert changed <= {tmp_path / "usage.jsonl", tmp_path / "cfg" / "models.yaml"}  # the usage log only grows
-    assert after[tmp_path / "usage.jsonl"].startswith(before[tmp_path / "usage.jsonl"])
+    register = register_of(cli.DEFAULT_LOG)
+    assert changed <= {tmp_path / "usage.jsonl", tmp_path / "cfg" / "models.yaml", register}
+    for grows in (tmp_path / "usage.jsonl", register):  # these two are only added to
+        assert after[grows].startswith(before[grows]) and len(after[grows]) > len(before[grows])
     assert len(list(runner.runs_dir().iterdir())) == 2
     second = gate.load_package(next(d for d in runner.runs_dir().iterdir() if d != first) / f"{sc.id}.json")
     assert second["run_id"] != package["run_id"] == first.name
