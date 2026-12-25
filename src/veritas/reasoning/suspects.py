@@ -458,11 +458,15 @@ def _anomalies(f: _Facts, onset: Onset, states: dict[str, str]) -> list[Candidat
     if any(m["pattern"] != "gradual" for m in _symptoms(f)):
         groups.append((f.job, [m for m in own if m["pattern"] == "gradual"]))
     merged: dict[str, list[dict]] = {}
+    tipped: dict[str, dict] = {}  # component -> a measurement of it that turned at the onset, not before
     for name, ms in groups:
         if ms:
             merged.setdefault(name, []).extend(ms)
     for name, ms in merged.items():
         ms = sorted(ms, key=lambda m: _SEVERITY.get(m["pattern"], 3))
+        if sharp := next((m for m in ms if m["pattern"] != "gradual" and onset.last_good
+                          and onset.last_good < _at(m, "first_unusual_ts") <= onset.first_bad_end), None):
+            tipped[name] = sharp
         at = min(_at(m, "first_unusual_ts") for m in ms)
         tests = [_timing(f, at, onset, False)]
         using = [p for p in f.peers if name in f.roles[p].get("upstream", []) or name in f.roles[p].get("shares", [])]
@@ -478,6 +482,15 @@ def _anomalies(f: _Facts, onset: Onset, states: dict[str, str]) -> list[Candidat
                              what="; ".join(_label(m) + f" (since {m['first_unusual_ts']})" for m in ms[:4]),
                              outcome="ruled_out" if ruled else "supported" if tests[0].result == "pass"
                              and not any(x.test == "seen_before" for x in tests) else "open"))
+    # Slow growth that was there while everything still worked does not say why it broke on that day. If a measurement shows
+    # what turned at the onset, the cause has to include it; without one, reaching a limit stays a fair explanation.
+    for i, c in enumerate(out):
+        turn = next((m for n, m in tipped.items() if n != c.component), None)
+        if c.outcome == "supported" and turn and c.at < onset.last_good and all(m["pattern"] == "gradual" for m in merged[c.component]):
+            why = SuspectTest(test="turning_point", result="unclear", evidence_ids=[turn["_ev"]],
+                              detail=f"it was already going on while {f.job} was still fine ({_day(onset.last_good)}), so alone it does not "
+                                     f"explain why the problem began then. What turned at the onset: {_label(turn)}")
+            out[i] = c.model_copy(update={"outcome": "open", "tests": [*c.tests, why]})
     return out
 
 

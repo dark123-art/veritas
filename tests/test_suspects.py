@@ -336,3 +336,17 @@ def test_no_name_of_a_known_scenario_is_in_the_code_or_the_prompts():
     words = {w for n in names for w in re.split(r"[_.]", n) if len(w) >= 5}
     text = "\n".join(p.read_text(encoding="utf-8") for d, g in (("src", "*.py"), ("prompts", "*.md")) for p in (root / d).rglob(g))
     assert len(names) >= 28 and not [w for w in words if w in text]
+
+
+@pytest.mark.parametrize("turned", [True, False])
+def test_slow_growth_alone_does_not_pass_if_a_measurement_shows_what_turned(inc, turned):
+    """The feeding job gets slower every day; on the last day the main job starts before it has ended."""
+    inc.edges += [("raw", "job_feed"), ("job_feed", "tab_in")]
+    grow = [100, 101, 99, 100, 101, 104, 108, 112, 116, 120, 124, 128, 132, 136]
+    inc.metrics += [{"ts": iso(at(d, -1.5)), "metric": "rows_available", "entity": "raw", "value": v} for d, v in enumerate(grow)]
+    inc.rows["job_feed"], inc.extra["job_feed"], inc.start["job_feed"] = [500 + n for n in NOISE], [{} for _ in NOISE], -1.0
+    inc.seconds["job_feed"] = [60] * (DAYS - 1) + [3900 if turned else 60]
+    drop(inc, "job_main")
+    c, tests = of(inc.report(), "rows_available of raw")
+    assert c.outcome == ("open" if turned else "supported")
+    assert ("turning_point" in tests) == turned

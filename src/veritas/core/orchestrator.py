@@ -20,7 +20,7 @@ from pydantic import ValidationError
 from ..firewall import Firewall
 from ..llm.client import LLMClient
 from ..models import (Claim, ClaimStatus, ClaimType, Diagnosis, EvidenceRef, FailureClass, Hypothesis, Observability,
-                      ProbeCall, ProbeRequest, Remediation, StepDecision, SuspectReport, SuspectVerdict, TriageResult,
+                      Onset, ProbeCall, ProbeRequest, Remediation, StepDecision, SuspectReport, SuspectVerdict, TriageResult,
                       VerifierReport, WhyNot)
 from ..probes import REGISTRY, InvestigationContext, ProbeError, run_probe
 from ..reasoning import calibrator, diagnoser, hypotheses as hyp_mod, step_selector, triage as triage_mod, verifier
@@ -248,7 +248,11 @@ class Orchestrator:
 
     def _test_suspects(self) -> SuspectReport:
         """Test every possible cause against what is recorded so far. Code only."""
-        r = suspects_mod.examine(self.entity, self.onset, self.store.list(self.run_id))
+        try:
+            r = suspects_mod.examine(self.entity, self.onset, self.store.list(self.run_id))
+        except Exception as e:  # records of an unexpected form: the cause then counts as not tested, never as passed
+            self.tr.emit("suspect_tests_error", error=type(e).__name__)
+            r = SuspectReport(onset=Onset(known=False), note=f"The tests could not be run on these records ({type(e).__name__}).")
         if r != self.suspects:
             self.suspects = r
             self.tr.emit("suspect_tests", candidates=len(r.candidates), report=r.model_dump(mode="json"))
@@ -261,7 +265,11 @@ class Orchestrator:
             return None
         evidence = {e.id: e for e in self.store.list(self.run_id)}
         linked = check_link(root, out.report.claims, evidence, self.entity).shown
-        v = suspects_mod.judge(self.suspects, root, out.report.claims, evidence, self.entity, linked)
+        try:
+            v = suspects_mod.judge(self.suspects, root, out.report.claims, evidence, self.entity, linked)
+        except Exception as e:
+            self.tr.emit("suspect_tests_error", error=type(e).__name__)
+            v = SuspectVerdict(result="untested", gaps=["The suspected cause could not be tested: the test could not read its records"])
         self.tr.emit("suspect_verdict", **v.model_dump(mode="json"))
         return v
 

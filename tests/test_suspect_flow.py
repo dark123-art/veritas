@@ -92,3 +92,20 @@ def test_an_older_result_without_the_tests_can_still_be_packaged(tmp_path):
     md = render_markdown(build_package(s))
     assert md.split("## Tests of the suspected cause")[1].strip().startswith("Not recorded")
     assert DENIED in md
+
+
+def test_a_fault_in_the_tests_never_counts_as_passed_and_never_ends_the_run(tmp_path, monkeypatch):
+    from veritas.reasoning import suspects
+
+    def broken(*a, **k):
+        raise TypeError("unexpected record")
+
+    monkeypatch.setattr(suspects, "examine", broken)
+    res, *_ = run(tmp_path, perm_diag)
+    assert "could not be run" in res.suspects.note and res.suspects.verdict.result != "failed"
+    assert events(tmp_path, "suspect_tests_error")
+    monkeypatch.setattr(suspects, "judge", broken)
+    (tmp_path / "2").mkdir()
+    res, *_ = run(tmp_path / "2", perm_diag)
+    assert res.suspects.verdict.result == "untested" and "suspect_not_tested" in res.diagnosis.caps_applied
+    assert not any(s.mutates for s in res.remediation.steps)
