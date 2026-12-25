@@ -21,7 +21,7 @@ class Challenge(_Frozen):
     kind: Literal[
         "support", "temporal", "mechanism", "completeness", "depth", "counterfactual", "injection"
     ]
-    claim_id: str | None
+    claim_id: str | None = None
     issue: str
     severity: Literal["fatal", "major", "minor"]
     refs: list[EvidenceRef] = []

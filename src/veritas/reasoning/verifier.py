@@ -9,6 +9,7 @@ from ..llm.client import LLMClient
 from ..models import (Challenge, Claim, Evidence, Hypothesis, ProbeCall, VerifierDraft, VerifierReport, WhyNot)
 from ..validator import ValidationReport, check_ref
 from .common import call_json, evidence_blocks, render, template, untrusted
+from .quotes import align_all, drop_malformed_refs
 
 MAX_PROBES = 3
 _RANK = {"upheld": 0, "weakened": 1, "refuted": 2}
@@ -50,7 +51,10 @@ def verify(client: LLMClient, *, claims: list[Claim], root: str | None, chain: l
                                         "posterior": round(h.posterior, 4)} for h in hyps],
                       evidence_blocks=evidence_blocks(evs), probe_catalog=catalog,
                       inventory=untrusted(sorted(inventory), "inventory"), k=str(k))
-        return call_json(client, "verifier", user, VerifierDraft, budget=budget)
+        d = call_json(client, "verifier", user, VerifierDraft, budget=budget,
+                      prepare=lambda raw: drop_malformed_refs(raw, "challenges", "why_not"))
+        return d.model_copy(update={k: [x.model_copy(update={"refs": align_all(x.refs, store, run_id)})
+                                        for x in getattr(d, k)] for k in ("challenges", "why_not")})
 
     d = ask(evidence, MAX_PROBES if run_probes else 0)
     extra: list[str] = []

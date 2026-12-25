@@ -13,6 +13,8 @@ Check benign explanations explicitly:
 - non-production environment, test data, or a known-flaky monitor
 - duplicate of an already-open incident
 - the monitor itself is misconfigured or measuring wrongly
+- a brief disturbance that is already over: a run was slow or retried, then finished successfully with its normal
+  output, and nothing is still failing. It is NOT benign if any run failed, or if output is missing, incomplete or wrong
 
 Return:
 {

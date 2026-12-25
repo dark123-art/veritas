@@ -7,6 +7,7 @@ from ..llm.client import LLMClient
 from ..models import Evidence, FailureClass, Hypothesis, HypothesisSet, ProbeRequest, StepDecision, TriageResult
 from ..validator import check_ref
 from .common import call_json, evidence_blocks, render, reviewer_lead, template, untrusted
+from .quotes import align_all
 
 
 def _check_factory(catalog_names: set[str]):
@@ -69,13 +70,13 @@ def ensure_benign(hyps: list[Hypothesis], catalog_names: set[str]) -> list[Hypot
     probes = [ProbeRequest(probe=p, params={}) for p in BENIGN_PROBES if p in catalog_names]
     benign = Hypothesis(
         id=f"H-{n}", kind="benign", failure_class=FailureClass.UNKNOWN,
-        statement="The signal is wrong or benign: a monitor or measurement fault, normal variation, or a planned event "
-                  "explains it, so no incident action is needed.",
-        mechanism="the alerting measurement departs from normal because of how it is measured or an expected event, "
-                  "not because anything failed",
+        statement="The signal is wrong or benign: a monitor or measurement fault, normal variation, a planned event, or a "
+                  "brief disturbance that the system already recovered from explains it, so no incident action is needed.",
+        mechanism="the alerting measurement departs from normal because of how it is measured, an expected event, or a "
+                  "delay or retry that ended by itself, not because anything failed",
         predicted_if_true=["the observed values sit inside the entity's own history for comparable runs",
-                           "no new error template and no unplanned change coincides with the signal"],
-        refuted_if=["a failed run, a new error template or an unplanned change coincides with the signal"],
+                           "every run around the signal finished successfully with its normal output"],
+        refuted_if=["a run failed, or its output is missing, incomplete or wrong", "the disturbance is still going on"],
         discriminating_probes=probes, prior=BENIGN_PRIOR, posterior=BENIGN_PRIOR)
     scaled = [h.model_copy(update={"prior": h.prior * (1 - BENIGN_PRIOR), "posterior": h.posterior * (1 - BENIGN_PRIOR)})
               for h in hyps]
@@ -94,6 +95,7 @@ def apply_updates(hyps: list[Hypothesis], decision: StepDecision, store: Evidenc
         if u.hypothesis_id not in by_id:
             rejected.append({"hypothesis_id": u.hypothesis_id, "reason": "unknown hypothesis"})
             continue
+        u = u.model_copy(update={"refs": align_all(u.refs, store, run_id)})
         if not u.refs:
             rejected.append({"hypothesis_id": u.hypothesis_id, "reason": "update cites no evidence"})
             continue

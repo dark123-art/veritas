@@ -20,6 +20,8 @@ ELLIPSIS = "…"
 
 _TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?")
 _NUM_RE = re.compile(r"(?<![A-Za-z_\-\d.])(\d+(?:[.,]\d+)*)(?![\d_])")
+_RECORD_TIME = re.compile(r'"(?:ts|start_ts|first_seen)": "([^"]+)"')  # when a record happened, not what it refers to
+_ONE_WORD = re.compile(r"[\W_]*(?:[A-Za-z]?[a-z]+|[A-Z]+)[\W_]*")  # not SetIamPolicy: that names something
 _ID_RE = re.compile(r"\b[A-Z]-\d+\b")
 _COULD_NOT = re.compile(r"^\s*(could not|couldn't|unable to|cannot|can't|was not able to)\s+observe\b", re.I)
 _FOUND_TYPES = {ClaimType.OBSERVATION, ClaimType.CAUSAL_LINK, ClaimType.ROOT_CAUSE,
@@ -44,6 +46,33 @@ def quote_in(quote: str, content: str) -> bool:
             return False
         pos = i + len(f)
     return True
+
+
+def cited_lines(quote: str, content: str) -> list[str]:
+    """The lines of ``content`` that a verbatim quote covers; empty if it is not verbatim."""
+    lines = [n for l in content.splitlines() if (n := normalize(l))]
+    spans, pos = [], 0
+    for l in lines:
+        spans.append((pos, pos + len(l), l))
+        pos += len(l) + 1
+    hay, pos, out = " ".join(lines), 0, {}
+    for frag in filter(None, (normalize(f) for f in quote.split(ELLIPSIS))):
+        i = hay.find(frag, pos)
+        if i < 0:
+            return []
+        pos = i + len(frag)
+        out.update({a: l for a, b, l in spans if a < pos and b > i})
+    return [out[a] for a in sorted(out)]
+
+
+def record_time(quote: str, ev: Evidence) -> datetime | None:
+    """When the quoted record happened, for a quote that leaves its time out."""
+    times = []
+    for line in cited_lines(quote, ev.content):
+        for m in _RECORD_TIME.finditer(line):
+            if (d := parse_timestamp(m.group(1))) is not None:
+                times.append(d)
+    return min(times) if times else ev.event_times[0] if len(ev.event_times) == 1 else None
 
 
 def parse_timestamp(s: str) -> datetime | None:
@@ -86,7 +115,8 @@ class ClaimResult:
     status: ClaimStatus = ClaimStatus.UNCHECKED
     errors: list[str] = field(default_factory=list)
     weak_reasons: list[str] = field(default_factory=list)
-    time: datetime | None = None  # earliest timestamp found in the claim's supporting quotes
+    time: datetime | None = None  # earliest timestamp in the claim's supporting quotes, else in the quoted records
+    time_quoted: bool = False  # False: the time comes from the records, not from the quotes
     temporal_verified: bool | None = None  # None = not applicable / not determinable
     tools: frozenset[str] = frozenset()  # distinct tools behind the claim and its dependencies
     evidence_ids: frozenset[str] = frozenset()  # all supporting evidence in the dependency closure
@@ -195,7 +225,9 @@ def _grade(c: Claim, by_id: dict[str, Claim], results: dict[str, ClaimResult], s
             err.append(chk.error or "bad reference")
         if chk.evidence is not None:
             evs[ref.evidence_id] = chk.evidence
-            if chk.ok and ref.stance == "supports":
+            if chk.ok and _ONE_WORD.fullmatch(ref.quote):
+                err.append(f"the quote {ref.quote[:40]!r} is a single word and shows nothing: quote the whole field or sentence")
+            elif chk.ok and ref.stance == "supports":
                 supports.append((ref, chk.evidence))
     if not any(ref.stance == "supports" for ref in c.refs):
         err.append("claim has no supporting reference")
@@ -244,7 +276,8 @@ def _grade(c: Claim, by_id: dict[str, Claim], results: dict[str, ClaimResult], s
 
     sup_quotes = [ref.quote for ref, _ in supports]
     ts = [t for q in sup_quotes for t in timestamps_in(q)]
-    r.time = min(ts) if ts else None
+    r.time_quoted = bool(ts)
+    r.time = min(ts) if ts else min((t for ref, ev in supports if (t := record_time(ref.quote, ev))), default=None)
     r.tools = frozenset(ev.tool for _, ev in supports) | frozenset(
         t for d in c.depends_on if d in results for t in results[d].tools)
     r.evidence_ids = frozenset(ev.id for _, ev in supports) | frozenset(
@@ -253,14 +286,19 @@ def _grade(c: Claim, by_id: dict[str, Claim], results: dict[str, ClaimResult], s
     # 6: temporal order
     if c.type in (ClaimType.CAUSAL_LINK, ClaimType.TEMPORAL):
         cause_t = effect_t = None
+        quoted = True
         if len(c.depends_on) == 2 and all(d in results for d in c.depends_on):
-            cause_t, effect_t = results[c.depends_on[0]].time, results[c.depends_on[1]].time
+            a, b = results[c.depends_on[0]], results[c.depends_on[1]]
+            cause_t, effect_t, quoted = a.time, b.time, a.time_quoted and b.time_quoted
         elif c.type is ClaimType.TEMPORAL and len(c.refs) >= 2:
             ts_by_ref = [timestamps_in(ref.quote) for ref in c.refs[:2]]
             if all(ts_by_ref):
                 cause_t, effect_t = min(ts_by_ref[0]), min(ts_by_ref[1])
         if cause_t is not None and effect_t is not None:
-            if cause_t > effect_t + skew:
+            if cause_t > effect_t + skew and not quoted:  # the claims do not state these times: unverified, not wrong
+                r.temporal_verified = False
+                r.weak_reasons.append("temporal_unverifiable")
+            elif cause_t > effect_t + skew:
                 err.append(f"cause time {cause_t.isoformat()} is after effect time {effect_t.isoformat()}")
             else:
                 r.temporal_verified = True

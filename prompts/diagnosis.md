@@ -22,7 +22,7 @@ EACH CLAIM has exactly these keys:
 
 RULES
 1. Quotes are copied VERBATIM from one evidence block, shorter than 200 characters. To join two fragments of the
-   SAME evidence use "…" between them. Never paraphrase inside a quote.
+   SAME evidence use "…" between them. Never paraphrase inside a quote. Quote a whole field or sentence; a single word shows nothing.
 2. Keep each claim's "text" short and factual: one sentence. Any number or timestamp written in the text must appear
    verbatim in that same claim's quote; if you cannot quote it, leave it out of the text. Entity names must appear in
    the quotes or the cited evidence too. Do not state derived numbers or counts.

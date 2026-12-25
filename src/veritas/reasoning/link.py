@@ -21,7 +21,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from ..models import Claim, ClaimType, Evidence, EvidenceKind, Observability
-from ..validator import ELLIPSIS, closure_of, normalize
+from ..validator import cited_lines, closure_of
 
 CHANGE_KINDS = {EvidenceKind.CHANGE, EvidenceKind.AUDIT_EVENT, EvidenceKind.CONFIG, EvidenceKind.SCHEMA}
 _WHERE = {"resource", "resources", "name", "entity", "pipeline", "service", "component", "path"}  # which component
@@ -59,23 +59,6 @@ class _Record:
         except ValueError:
             return {}
         return d if isinstance(d, dict) else {}
-
-
-def _cited(ev: Evidence, quote: str) -> list[_Record]:
-    """The lines of the evidence that the quote covers, found the way the validator matches quotes."""
-    lines = [n for l in ev.content.splitlines() if (n := normalize(l))]
-    hay, spans, pos = " ".join(lines), [], 0
-    for l in lines:
-        spans.append((pos, pos + len(l), l))
-        pos += len(l) + 1
-    out, pos = [], 0
-    for frag in filter(None, (normalize(f) for f in quote.split(ELLIPSIS))):
-        i = hay.find(frag, pos)
-        if i < 0:
-            return []
-        pos = i + len(frag)
-        out += [_Record(ev, l) for a, b, l in spans if a < pos and b > i]
-    return _unique(out)
 
 
 def _unique(rs: Iterable[_Record]) -> list[_Record]:
@@ -170,7 +153,7 @@ def check_link(root: str, claims: list[Claim], evidence: dict[str, Evidence], en
     def records(claim_ids: Iterable[str]) -> list[_Record]:
         return _unique(r for i in sorted(claim_ids) if i in by_id for ref in by_id[i].refs
                        if ref.stance == "supports" and (ev := evidence.get(ref.evidence_id))
-                       and ev.observability is Observability.FOUND for r in _cited(ev, ref.quote))
+                       and ev.observability is Observability.FOUND for r in (_Record(ev, l) for l in cited_lines(ref.quote, ev.content)))
 
     everything = records(ids)
     origin = records(causes or {root})

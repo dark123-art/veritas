@@ -179,3 +179,31 @@ def test_citing_the_suggested_evidence_makes_the_claim_valid(store):
     r = grade(store, [C("C-001", "observation", "ds_main.orders was affected",
                         [("E-0001", "SetIamPolicy"), ("E-0000", "Permission denied")])], frozenset({"ds_main.orders"}))
     assert r.status("C-001") is ClaimStatus.VALID
+
+
+def test_a_single_plain_word_is_not_a_quote(store):
+    bad = C("C-001", "observation", "there was a retry", [("E-0000", "retry")])
+    ok = C("C-002", "observation", "the policy was set", [("E-0001", "SetIamPolicy")])
+    r = grade(store, [bad, ok])
+    assert "single word" in r.results["C-001"].errors[0] and r.status("C-002") is ClaimStatus.VALID
+
+
+def test_a_quote_without_a_time_uses_the_time_of_its_record(store):
+    def link(cause, effect):
+        cl = [C("C-001", "observation", "a", [cause]), C("C-002", "observation", "b", [effect]),
+              C("C-003", "causal_link", "a led to b", [cause, effect], depends_on=["C-001", "C-002"])]
+        return grade(store, cl).results["C-003"]
+    change, denied = ("E-0001", '"delta": "REMOVE sa-ingest"'), ("E-0000", "Permission denied for sa-ingest")
+    assert link(change, denied).temporal_verified is True
+    late = link(("E-0000", "retry 3 failed"), denied)  # 10:05 -> 10:00, but neither quote states a time
+    assert late.temporal_verified is False and late.errors == [] and late.status is not ClaimStatus.INVALID
+
+
+def test_the_time_of_a_record_is_never_the_time_of_something_it_refers_to():
+    from veritas.validator import record_time
+    from veritas.models import Evidence
+    def ev(content, **kw):
+        return Evidence(**make_draft(content, **kw).model_dump(), id="E-0001", content_sha256="0" * 64)
+    e = ev('{"name": "cfg", "previous_ts": "2025-12-01T00:00:00Z", "ts": "2026-01-01T09:00:00Z"}\n{"name": "other"}')
+    assert record_time('"name": "cfg"', e).isoformat() == "2026-01-01T09:00:00+00:00"
+    assert record_time('"name": "other"', e) is None  # another record's time is not used
