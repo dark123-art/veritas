@@ -23,7 +23,7 @@ NA = "not available"
 
 
 def load_rows(path: Path) -> list[dict]:
-    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").split("\n") if l.strip()]
 
 
 def agg(rows: list[dict]) -> dict:
@@ -95,7 +95,7 @@ def _environment_section(rows: list[dict], cfg: dict) -> list[str]:
 # Declared by the project author: it is not in the logs, so it is fixed text rather than a computed figure.
 DEVELOPMENT_ASSISTANCE = [
     "", "## Development assistance", "",
-    "During the hackathon, Claude Code was used to write and review the code, and Claude was used to help draft the "
+    "During the hackathon, Claude Code was used to write and review the code and the test scenarios, and Claude was used to help draft the "
     "design document and presentation. These calls are not in the run logs, so no token figures are given."]
 
 
@@ -163,6 +163,8 @@ def main() -> None:
     ap.add_argument("--config", default=str(ROOT / "config" / "models.yaml"))
     ap.add_argument("--out", default=str(ROOT / "docs" / "usage_declaration.md"))
     a = ap.parse_args()
+    if not Path(a.usage).is_file():  # a fresh clone: the log is not committed, and the committed declaration must stay
+        raise SystemExit(f"no usage log at {a.usage}: no model call was made here yet, so there is nothing to declare")
     cfg = yaml.safe_load(Path(a.config).read_text(encoding="utf-8"))
     incidents = load_incidents(list(saved_results("configured").values()),
                                [ROOT / "docs" / "sample_traces", ROOT / "traces"])

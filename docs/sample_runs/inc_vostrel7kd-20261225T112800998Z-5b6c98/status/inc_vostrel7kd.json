@@ -1,0 +1,595 @@
+{
+  "approval_status": "PENDING",
+  "approval_status_label": "pending, no decision yet",
+  "decision": null,
+  "note": "Derived from the unchanged package and the decision log. An approval is a recorded decision: Veritas applied nothing.",
+  "package": {
+    "package_version": 3,
+    "investigation_id": "inc_vostrel7kd",
+    "run_id": "inc_vostrel7kd-20261225T112800998Z-5b6c98",
+    "agent_version": "430ec124ec710577",
+    "revision": 1,
+    "previous_investigation": null,
+    "entity": "pl_chubdorn_w2xs",
+    "status": "PENDING_APPROVAL",
+    "status_label": "pending approval",
+    "notices": [
+      "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+      "A human decides. A decision is recorded separately and never changes this file."
+    ],
+    "incident_summary": "Alert on pl_chubdorn_w2xs (source: data_quality, onset: 2026-06-11T05:10:00Z). Triage verdict: incident; severity: sev3. Asserted root cause: A code commit modified the SQL transform in pl_chubdorn_w2xs to add a WHERE clause filtering out rows without a terminal number Confidence 0.50 (low), not calibrated.",
+    "context_source": "recorded during the run",
+    "initial_signal": {
+      "alert_text": "ds_frelgat_5ymc.lindwex_t4ka received only 17% of its usual number of rows",
+      "entity": "pl_chubdorn_w2xs",
+      "onset": "2026-06-11T05:10:00Z",
+      "severity": "HIGH",
+      "source": "data_quality"
+    },
+    "affected_components": {
+      "alerting_entity": "pl_chubdorn_w2xs",
+      "upstream": {
+        "observability": "found",
+        "evidence_id": "E-0002",
+        "components": [
+          {
+            "entity": "ds_frelgat_5ymc.mopstrig_h7ne",
+            "depth": 1,
+            "via": "pl_chubdorn_w2xs",
+            "kind": "reads"
+          },
+          {
+            "entity": "ref_trunvel_6rjd",
+            "depth": 2,
+            "via": "ds_frelgat_5ymc.mopstrig_h7ne",
+            "kind": "describes"
+          }
+        ]
+      },
+      "downstream": {
+        "observability": "found",
+        "evidence_id": "E-0003",
+        "components": [
+          {
+            "entity": "ds_frelgat_5ymc.lindwex_t4ka",
+            "depth": 1,
+            "via": "pl_chubdorn_w2xs",
+            "kind": "writes"
+          },
+          {
+            "entity": "dash_borsquel_8ugp",
+            "depth": 2,
+            "via": "ds_frelgat_5ymc.lindwex_t4ka",
+            "kind": "feeds"
+          }
+        ]
+      }
+    },
+    "timeline": {
+      "scope": "all evidence collected by the run",
+      "omitted": 0,
+      "events": [
+        {
+          "ts": "2026-06-02T05:00:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 409, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 239757, \"run_id\": \"x006\", \"start_ts\": \"2026-06-02T05:00:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-06-03T05:00:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 415, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 237036, \"run_id\": \"x007\", \"start_ts\": \"2026-06-03T05:00:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-06-04T05:00:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 413, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 239788, \"run_id\": \"x008\", \"start_ts\": \"2026-06-04T05:00:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-06-05T05:00:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 445, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 241406, \"run_id\": \"x009\", \"start_ts\": \"2026-06-05T05:00:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-06-06T05:00:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 412, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 237932, \"run_id\": \"x010\", \"start_ts\": \"2026-06-06T05:00:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-06-07T05:00:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 425, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 237413, \"run_id\": \"x011\", \"start_ts\": \"2026-06-07T05:00:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-06-08T05:00:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 177, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 41036, \"run_id\": \"x012\", \"start_ts\": \"2026-06-08T05:00:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-06-09T05:00:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 450, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 238931, \"run_id\": \"x013\", \"start_ts\": \"2026-06-09T05:00:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-06-10T05:00:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 432, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 240834, \"run_id\": \"x014\", \"start_ts\": \"2026-06-10T05:00:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-06-10T13:31:00Z",
+          "evidence_id": "E-0005",
+          "record": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_e0fcfa»\", \"resource\": \"ds_frelgat_5ymc.tmp_try\", \"ts\": \"2026-06-10T13:31:00Z\"}"
+        },
+        {
+          "ts": "2026-06-10T14:05:00Z",
+          "evidence_id": "E-0006",
+          "record": "{\"author\": \"Lena «EMAIL_e0fcfa»\", \"files\": [{\"path\": \"transforms/pl_chubdorn_w2xs.sql\", \"status\": \"modified\"}], \"message\": \"Skip rows without a terminal number\", \"patch\": \"   FROM staged\\n+ WHERE term…"
+        },
+        {
+          "ts": "2026-06-10T16:20:00Z",
+          "evidence_id": "E-0005",
+          "record": "{\"delta\": [], \"method\": \"jobs.update\", \"principal\": \"user:deploy-bot\", \"resource\": \"pl_chubdorn_w2xs\", \"ts\": \"2026-06-10T16:20:00Z\"}"
+        },
+        {
+          "ts": "2026-06-10T16:20:00Z",
+          "evidence_id": "E-0007",
+          "record": "{\"diff\": [{\"after\": \"6b1e22852d63\", \"before\": \"b94dce0acf25\", \"change\": \"changed\", \"path\": \"source_revision\"}], \"kind\": \"config\", \"name\": \"pl_chubdorn_w2xs\", \"previous_ts\": \"2026-05-19T13:00:00Z\", \"ts…"
+        },
+        {
+          "ts": "2026-06-11T05:00:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 177, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 39644, \"run_id\": \"x015\", \"start_ts\": \"2026-06-11T05:00:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-06-11T05:00:09Z",
+          "evidence_id": "E-0004",
+          "record": "{\"baseline_count\": 1, \"count\": 1, \"example\": \"no file for 2026-06-10 from s01, s02, s03, s05, s06\", \"first_seen\": \"2026-06-11T05:00:09Z\", \"last_seen\": \"2026-06-11T05:00:09Z\", \"new_vs_baseline\": false,…"
+        },
+        {
+          "ts": "2026-06-11T05:10:00Z",
+          "evidence_id": "E-0000",
+          "record": "alert onset"
+        }
+      ]
+    },
+    "hypotheses_evaluated": [
+      {
+        "id": "H-1",
+        "failure_class": "sql_transform",
+        "benign": false,
+        "statement": "A recent code change filtering out rows without a terminal number caused a reduction in output row volume.",
+        "mechanism": "A code commit modified the SQL transform in pl_chubdorn_w2xs to add a 'WHERE terminal_no IS NOT NULL' filter, permanently dropping all rows lacking a terminal number from the output dataset ds_frelgat_5ymc.lindwex_t4ka.",
+        "prior": 0.6,
+        "final_posterior": 0.85,
+        "rank": 1,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0001",
+          "E-0006"
+        ],
+        "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-2",
+        "failure_class": "data_quality",
+        "benign": false,
+        "statement": "Upstream source data omission caused pipeline pl_chubdorn_w2xs to receive significantly fewer input records.",
+        "mechanism": "Upstream feeder systems failed to produce files for multiple sources (s01, s02, s03, s05, s06), starving pipeline pl_chubdorn_w2xs of input data and resulting in low output row counts.",
+        "prior": 0.15,
+        "final_posterior": 0.05,
+        "rank": 2,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0004"
+        ],
+        "outcome": "ranked 2 of 6 by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-3",
+        "failure_class": "pipeline",
+        "benign": false,
+        "statement": "An orchestration or job execution timeout / premature task termination truncated the pipeline run.",
+        "mechanism": "Pipeline pl_chubdorn_w2xs suffered an execution interruption or premature exit during the run, completing in 177 seconds instead of the median 414 seconds, thus processing only a fraction of the data.",
+        "prior": 0.1,
+        "final_posterior": 0.03,
+        "rank": 3,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0001"
+        ],
+        "outcome": "ranked 3 of 6 by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-5",
+        "failure_class": "unknown",
+        "benign": false,
+        "statement": "The drop in row count is caused by an undetermined factor not covered by standard failure classes.",
+        "mechanism": "An unknown platform or environmental anomaly interacted with pipeline execution in an unanticipated manner, leading to reduced row output.",
+        "prior": 0.05,
+        "final_posterior": 0.03,
+        "rank": 4,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0006"
+        ],
+        "outcome": "ranked 4 of 6 by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-4",
+        "failure_class": "schema_contract",
+        "benign": false,
+        "statement": "A breaking schema change in the upstream table caused parsing failures and dropped records.",
+        "mechanism": "A modification to the upstream schema of ds_frelgat_5ymc.mopstrig_h7ne caused downstream parsing logic to fail silently or discard malformed records.",
+        "prior": 0.05,
+        "final_posterior": 0.02,
+        "rank": 5,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0009"
+        ],
+        "outcome": "ranked 5 of 6 by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-6",
+        "failure_class": "unknown",
+        "benign": true,
+        "statement": "The alert is benign due to a planned schedule change or seasonal volume drop that matches historical patterns.",
+        "mechanism": "The low row count on 2026-06-11 and 2026-06-08 represents recurring weekend or holiday low-volume patterns where data volume naturally drops without impacting business integrity.",
+        "prior": 0.05,
+        "final_posterior": 0.02,
+        "rank": 6,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0006"
+        ],
+        "outcome": "ranked 6 of 6 by final posterior; not formally confirmed or refuted"
+      }
+    ],
+    "investigation_activities": {
+      "tool_calls": 7,
+      "probes": [
+        {
+          "ts": "2026-12-25T11:28:01.025907+00:00",
+          "stage": "baseline",
+          "probe": "run_history",
+          "params": null,
+          "result": "ran",
+          "evidence_ids": [
+            "E-0001"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T11:28:01.028992+00:00",
+          "stage": "baseline",
+          "probe": "lineage",
+          "params": null,
+          "result": "ran",
+          "evidence_ids": [
+            "E-0002",
+            "E-0003"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T11:28:01.033837+00:00",
+          "stage": "baseline",
+          "probe": "error_cluster",
+          "params": null,
+          "result": "ran",
+          "evidence_ids": [
+            "E-0004"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T11:28:01.040960+00:00",
+          "stage": "baseline",
+          "probe": "change_timeline",
+          "params": {
+            "entity": "pl_chubdorn_w2xs"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0005",
+            "E-0006",
+            "E-0007"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T11:28:01.042704+00:00",
+          "stage": "baseline",
+          "probe": "iam_change_events",
+          "params": {
+            "entity": "pl_chubdorn_w2xs"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0008"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T11:28:01.045506+00:00",
+          "stage": "baseline",
+          "probe": "schema_diff",
+          "params": {
+            "entity": "pl_chubdorn_w2xs"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0009"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T11:30:24.371936+00:00",
+          "stage": "verifier",
+          "probe": "volume_vs_baseline",
+          "params": {
+            "entity": "ds_frelgat_5ymc.mopstrig_h7ne",
+            "window_start": "2026-06-01T05:00:00Z"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0010"
+          ],
+          "reason": null
+        }
+      ],
+      "stages": [
+        {
+          "ts": "2026-12-25T11:28:01.019537+00:00",
+          "stage": "run_start",
+          "detail": ""
+        },
+        {
+          "ts": "2026-12-25T11:28:03.712309+00:00",
+          "stage": "triage",
+          "detail": "verdict incident, severity sev3"
+        },
+        {
+          "ts": "2026-12-25T11:28:13.599892+00:00",
+          "stage": "hypotheses",
+          "detail": "6 hypotheses generated"
+        },
+        {
+          "ts": "2026-12-25T11:28:15.987315+00:00",
+          "stage": "step",
+          "detail": "step 1: stop; 6 posterior updates accepted, 0 rejected"
+        },
+        {
+          "ts": "2026-12-25T11:28:18.810576+00:00",
+          "stage": "diagnosis",
+          "detail": "round 1: 5 claims"
+        },
+        {
+          "ts": "2026-12-25T11:30:27.872441+00:00",
+          "stage": "verifier",
+          "detail": "round 1: verdict weakened"
+        },
+        {
+          "ts": "2026-12-25T11:30:27.873919+00:00",
+          "stage": "calibration",
+          "detail": "confidence 0.5 (low)"
+        },
+        {
+          "ts": "2026-12-25T11:30:27.875352+00:00",
+          "stage": "missing_evidence_pruned",
+          "detail": ""
+        },
+        {
+          "ts": "2026-12-25T11:30:29.616252+00:00",
+          "stage": "remediation",
+          "detail": ""
+        },
+        {
+          "ts": "2026-12-25T11:30:29.616914+00:00",
+          "stage": "run_end",
+          "detail": "outcome PENDING_APPROVAL"
+        }
+      ]
+    },
+    "diagnosis": {
+      "is_incident": "yes",
+      "severity": "sev3",
+      "failure_class": "sql_transform",
+      "root_cause": "A code commit modified the SQL transform in pl_chubdorn_w2xs to add a WHERE clause filtering out rows without a terminal number",
+      "root_cause_claim_id": "C-005",
+      "causal_chain": [
+        "Pipeline pl_chubdorn_w2xs had a modified transform file with a patch adding a WHERE clause",
+        "Dataset ds_frelgat_5ymc.lindwex_t4ka received only 17% of its usual number of rows",
+        "Modifying the transform to skip rows without a terminal number caused the drop in output rows for dataset ds_frelgat_5ymc.lindwex_t4ka"
+      ],
+      "abstained": false,
+      "abstention_reason": null,
+      "caps_applied": [
+        "verifier_weakened",
+        "author_asserted_only"
+      ],
+      "verifier_verdict": "weakened"
+    },
+    "confidence": {
+      "score": 0.5,
+      "band": "low",
+      "calibrated": false
+    },
+    "remediation": {
+      "summary": "Investigate the SQL transform change that added a restrictive WHERE clause and dropped row counts.",
+      "addresses_claim_id": "C-005",
+      "strategy": "investigate_further",
+      "steps": [
+        {
+          "order": 1,
+          "phase": "immediate",
+          "component_kind": "file",
+          "component": "transforms/pl_chubdorn_w2xs.sql",
+          "repository": null,
+          "action": "Check the current SQL transform file to review the WHERE clause filtering out rows without a terminal number.",
+          "proposed_change": "No change: check transforms/pl_chubdorn_w2xs.sql",
+          "mutates": false,
+          "reversible": false,
+          "rollback": null,
+          "verification": "Read the transform file content.",
+          "justification": "A code commit modified the SQL transform in pl_chubdorn_w2xs to add a WHERE clause filtering out rows without a terminal number [E-0006].",
+          "claim_ids": [
+            "C-005"
+          ],
+          "evidence_ids": [
+            "E-0006"
+          ],
+          "request_to": null,
+          "request": null,
+          "notes": []
+        }
+      ],
+      "preconditions": [
+        "Confirm access to the repository files."
+      ],
+      "risk": "low",
+      "risks": [
+        "Read-only check does not modify anything."
+      ],
+      "data_loss_possible": false,
+      "affected_components": [
+        {
+          "component": "pl_chubdorn_w2xs",
+          "relation": "raised the alert"
+        },
+        {
+          "component": "ds_frelgat_5ymc.lindwex_t4ka",
+          "relation": "downstream of the alerting component; may see the effect"
+        },
+        {
+          "component": "dash_borsquel_8ugp",
+          "relation": "downstream of the alerting component; may see the effect"
+        }
+      ],
+      "alternatives_considered": [
+        "Reverting the patch immediately without peer review."
+      ],
+      "missing_information": [
+        "the repository that holds transforms/pl_chubdorn_w2xs.sql is not recorded in the evidence"
+      ],
+      "generated_by": "model",
+      "notes": [],
+      "requires_human_approval": true,
+      "executed_by_veritas": false
+    },
+    "claims": [
+      {
+        "id": "C-001",
+        "type": "observation",
+        "validator_status": "valid",
+        "text": "Dataset ds_frelgat_5ymc.lindwex_t4ka received only 17% of its usual number of rows",
+        "evidence_ids": [
+          "E-0000"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0000",
+            "quote": "\"alert_text\": \"ds_frelgat_5ymc.lindwex_t4ka received only 17% of its usual number of rows\"…\"entity\": \"pl_chubdorn_w2xs\"…\"onset\": \"2026-06-11T05:10:00Z\"…\"severity\": \"HIGH\"…\"source\": \"data_quality\"",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-002",
+        "type": "observation",
+        "validator_status": "valid",
+        "text": "Pipeline pl_chubdorn_w2xs had a modified transform file with a patch adding a WHERE clause",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0006",
+            "quote": "\"files\": [{\"path\": \"transforms/pl_chubdorn_w2xs.sql\", \"status\": \"modified\"}]…\"message\": \"Skip rows without a terminal number\"…\"patch\": \"   FROM staged\\n+ WHERE terminal_no IS NOT NULL\"…\"ts\": \"2026-06-10T14:05:00Z\"",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-003",
+        "type": "observation",
+        "validator_status": "valid",
+        "text": "Pipeline pl_chubdorn_w2xs successfully completed run x015 with rows 39644",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0001",
+            "quote": "{\"duration_s\": 177, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 39644, \"run_id\": \"x015\", \"start_ts\": \"2026-06-11T05:00:00Z\", \"status\": \"success\"}",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-004",
+        "type": "causal_link",
+        "validator_status": "valid",
+        "text": "Modifying the transform to skip rows without a terminal number caused the drop in output rows for dataset ds_frelgat_5ymc.lindwex_t4ka",
+        "evidence_ids": [
+          "E-0000",
+          "E-0006"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0006",
+            "quote": "\"patch\": \"   FROM staged\\n+ WHERE terminal_no IS NOT NULL\"…\"ts\": \"2026-06-10T14:05:00Z\"",
+            "stance": "supports"
+          },
+          {
+            "evidence_id": "E-0000",
+            "quote": "\"alert_text\": \"ds_frelgat_5ymc.lindwex_t4ka received only 17% of its usual number of rows\"…\"onset\": \"2026-06-11T05:10:00Z\"",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-005",
+        "type": "root_cause",
+        "validator_status": "weak",
+        "text": "A code commit modified the SQL transform in pl_chubdorn_w2xs to add a WHERE clause filtering out rows without a terminal number",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0006",
+            "quote": "\"files\": [{\"path\": \"transforms/pl_chubdorn_w2xs.sql\", \"status\": \"modified\"}]…\"message\": \"Skip rows without a terminal number\"…\"patch\": \"   FROM staged\\n+ WHERE terminal_no IS NOT NULL\"…\"ts\": \"2026-06-10T14:05:00Z\"",
+            "stance": "supports"
+          }
+        ]
+      }
+    ],
+    "evidence": {
+      "E-0000": {
+        "content": "{\n \"alert_text\": \"ds_frelgat_5ymc.lindwex_t4ka received only 17% of its usual number of rows\",\n \"entity\": \"pl_chubdorn_w2xs\",\n \"onset\": \"2026-06-11T05:10:00Z\",\n \"severity\": \"HIGH\",\n \"source\": \"data_quality\"\n}",
+        "content_sha256": "48d2d49420edc11a17c1e8e674eac065b73d587f119dc9057985f4e4f38e96e7",
+        "probe": "ingress@1",
+        "observability": "found"
+      },
+      "E-0001": {
+        "content": "{\"duration_s\": 409, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 239757, \"run_id\": \"x006\", \"start_ts\": \"2026-06-02T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 415, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 237036, \"run_id\": \"x007\", \"start_ts\": \"2026-06-03T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 413, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 239788, \"run_id\": \"x008\", \"start_ts\": \"2026-06-04T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 445, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 241406, \"run_id\": \"x009\", \"start_ts\": \"2026-06-05T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 412, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 237932, \"run_id\": \"x010\", \"start_ts\": \"2026-06-06T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 425, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 237413, \"run_id\": \"x011\", \"start_ts\": \"2026-06-07T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 177, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 41036, \"run_id\": \"x012\", \"start_ts\": \"2026-06-08T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 450, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 238931, \"run_id\": \"x013\", \"start_ts\": \"2026-06-09T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 432, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 240834, \"run_id\": \"x014\", \"start_ts\": \"2026-06-10T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 177, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 39644, \"run_id\": \"x015\", \"start_ts\": \"2026-06-11T05:00:00Z\", \"status\": \"success\"}\nsummary: {\"failed\": 0, \"first_failed_start_ts\": null, \"last_success_start_ts\": \"2026-06-11T05:00:00Z\", \"median_duration_s\": 414.0, \"runs\": 10}",
+        "content_sha256": "469ad9dd18704ed76be55e59f0ceaab10e279f1727e18fa2854aef0de623c587",
+        "probe": "run_history@1",
+        "observability": "found"
+      },
+      "E-0006": {
+        "content": "{\"author\": \"Lena «EMAIL_e0fcfa»\", \"files\": [{\"path\": \"transforms/pl_chubdorn_w2xs.sql\", \"status\": \"modified\"}], \"message\": \"Skip rows without a terminal number\", \"patch\": \"   FROM staged\\n+ WHERE terminal_no IS NOT NULL\", \"sha\": \"6b1e22852d63\", \"ts\": \"2026-06-10T14:05:00Z\"}",
+        "content_sha256": "3d151849c67680ab417045ae558975c380cd7705c635132c7e865cabdf9f68ee",
+        "probe": "change_timeline@1",
+        "observability": "found"
+      }
+    },
+    "evidence_text_not_recorded": [],
+    "missing_evidence": [
+      "Root cause analysis of the upstream data delivery failure for the identified sites.",
+      "evidence that confirms or rules out this alternative: An orchestration or job execution timeout / premature task termination truncated the pipeline run."
+    ],
+    "injection_flags_seen": [],
+    "content_sha256": "16a41b4a9a93e8d2eb367672917e195f932f558d4c73869726d5c668d4f6336e"
+  }
+}

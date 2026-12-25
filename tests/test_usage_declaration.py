@@ -2,6 +2,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
 SPEC = importlib.util.spec_from_file_location("usage_declaration", Path(__file__).resolve().parents[1] / "scripts" / "usage_declaration.py")
 ud = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(ud)
@@ -60,3 +62,12 @@ def test_development_assistance_is_declared_without_token_figures():
     section = md.split("## Development assistance")[1].split("\n## ")[0]
     assert "Claude Code was used to write and review the code" in section
     assert "no token figures are given" in section and not any(ch.isdigit() for ch in section)
+
+
+def test_without_a_log_the_command_says_so_and_keeps_the_committed_file(tmp_path, monkeypatch):
+    out = tmp_path / "usage.md"
+    out.write_text("committed", encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["usage_declaration.py", "--usage", str(tmp_path / "none.jsonl"), "--out", str(out)])
+    with pytest.raises(SystemExit, match="no usage log"):
+        ud.main()
+    assert out.read_text(encoding="utf-8") == "committed"

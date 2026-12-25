@@ -1,0 +1,662 @@
+{
+  "package_version": 3,
+  "investigation_id": "inc_yarbolm5gz",
+  "run_id": "inc_yarbolm5gz-20261225T113029656Z-b6faf3",
+  "agent_version": "430ec124ec710577",
+  "revision": 1,
+  "previous_investigation": null,
+  "entity": "pl_krovist_a9mf",
+  "status": "PENDING_APPROVAL",
+  "status_label": "pending approval",
+  "notices": [
+    "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+    "A human decides. A decision is recorded separately and never changes this file."
+  ],
+  "incident_summary": "Alert on pl_krovist_a9mf (source: run_time, onset: 2026-09-10T03:10:00Z). Triage verdict: incident; severity: sev3. Asserted root cause: The reduction of max_workers on compute pool pool_gorwick_3ndh caused resource contention, task waiting periods, and the delayed completion of pipeline pl_krovist_a9mf Confidence 0.60 (medium), not calibrated.",
+  "context_source": "recorded during the run",
+  "initial_signal": {
+    "alert_text": "pl_krovist_a9mf took 6.2 times as long as usual and delivered ds_blonsut_2kzr.prenkod_h8bu after its deadline",
+    "entity": "pl_krovist_a9mf",
+    "onset": "2026-09-10T03:10:00Z",
+    "severity": "MEDIUM",
+    "source": "run_time"
+  },
+  "affected_components": {
+    "alerting_entity": "pl_krovist_a9mf",
+    "upstream": {
+      "observability": "found",
+      "evidence_id": "E-0002",
+      "components": [
+        {
+          "entity": "ds_blonsut_2kzr.jastim_w5xc",
+          "depth": 1,
+          "via": "pl_krovist_a9mf",
+          "kind": "reads"
+        },
+        {
+          "entity": "pool_gorwick_3ndh",
+          "depth": 1,
+          "via": "pl_krovist_a9mf",
+          "kind": "runs"
+        }
+      ]
+    },
+    "downstream": {
+      "observability": "found",
+      "evidence_id": "E-0003",
+      "components": [
+        {
+          "entity": "ds_blonsut_2kzr.prenkod_h8bu",
+          "depth": 1,
+          "via": "pl_krovist_a9mf",
+          "kind": "writes"
+        },
+        {
+          "entity": "dash_velkrin_9ptd",
+          "depth": 2,
+          "via": "ds_blonsut_2kzr.prenkod_h8bu",
+          "kind": "feeds"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "scope": "all evidence collected by the run",
+    "omitted": 0,
+    "events": [
+      {
+        "ts": "2026-09-01T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 613, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1190962, \"run_id\": \"x017\", \"start_ts\": \"2026-09-01T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-02T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 634, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1228149, \"run_id\": \"x020\", \"start_ts\": \"2026-09-02T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-03T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 628, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1211967, \"run_id\": \"x023\", \"start_ts\": \"2026-09-03T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-04T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 615, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1194219, \"run_id\": \"x026\", \"start_ts\": \"2026-09-04T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-05T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 663, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1211032, \"run_id\": \"x029\", \"start_ts\": \"2026-09-05T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-06T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 646, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1176047, \"run_id\": \"x032\", \"start_ts\": \"2026-09-06T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-07T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 624, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1195000, \"run_id\": \"x035\", \"start_ts\": \"2026-09-07T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-08T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 638, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1186970, \"run_id\": \"x038\", \"start_ts\": \"2026-09-08T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-09T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 632, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1174690, \"run_id\": \"x041\", \"start_ts\": \"2026-09-09T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-09T10:08:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_646f8f»\", \"resource\": \"ds_blonsut_2kzr.tmp_look\", \"ts\": \"2026-09-09T10:08:00Z\"}"
+      },
+      {
+        "ts": "2026-09-09T11:32:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Anouk «EMAIL_646f8f»\", \"files\": [{\"path\": \"lib/tegmoss_7yqn.py\", \"status\": \"modified\"}], \"message\": \"Tidy up option handling\", \"patch\": \"-        size = opts.get(\\\"batch_size\\\", DEFAULT_SI…"
+      },
+      {
+        "ts": "2026-09-09T16:12:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Sam «EMAIL_d642d5»\", \"files\": [{\"path\": \"dashboards/loads.json\", \"status\": \"modified\"}], \"message\": \"Rename a chart axis\", \"patch\": \"-  y: Rows\\n+  y: Rows per day\", \"sha\": \"55c1be447d8b\",…"
+      },
+      {
+        "ts": "2026-09-09T17:40:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"compute.pools.update\", \"principal\": \"user:«EMAIL_d642d5»\", \"resource\": \"pool_gorwick_3ndh\", \"ts\": \"2026-09-09T17:40:00Z\"}"
+      },
+      {
+        "ts": "2026-09-09T17:40:00Z",
+        "evidence_id": "E-0007",
+        "record": "{\"diff\": [{\"after\": 8, \"before\": 16, \"change\": \"changed\", \"path\": \"max_workers\"}], \"kind\": \"config\", \"name\": \"pool_gorwick_3ndh\", \"previous_ts\": \"2026-08-20T10:00:00Z\", \"ts\": \"2026-09-09T17:40:00Z\"}"
+      },
+      {
+        "ts": "2026-09-09T21:15:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobs.update\", \"principal\": \"user:deploy-bot\", \"resource\": \"pl_krovist_a9mf\", \"ts\": \"2026-09-09T21:15:00Z\"}"
+      },
+      {
+        "ts": "2026-09-09T21:15:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobs.update\", \"principal\": \"user:deploy-bot\", \"resource\": \"pl_smulpek_y7ge\", \"ts\": \"2026-09-09T21:15:00Z\"}"
+      },
+      {
+        "ts": "2026-09-09T21:15:00Z",
+        "evidence_id": "E-0007",
+        "record": "{\"diff\": [{\"after\": \"loader:205\", \"before\": \"loader:204\", \"change\": \"changed\", \"path\": \"image\"}, {\"after\": \"c0c28f0f6fcb\", \"before\": \"9d6a1701ff41\", \"change\": \"changed\", \"path\": \"source_revision\"}], \"…"
+      },
+      {
+        "ts": "2026-09-09T21:15:00Z",
+        "evidence_id": "E-0007",
+        "record": "{\"diff\": [{\"after\": \"loader:205\", \"before\": \"loader:204\", \"change\": \"changed\", \"path\": \"image\"}, {\"after\": \"c0c28f0f6fcb\", \"before\": \"9d6a1701ff41\", \"change\": \"changed\", \"path\": \"source_revision\"}], \"…"
+      },
+      {
+        "ts": "2026-09-10T01:20:31Z",
+        "evidence_id": "E-0004",
+        "record": "{\"baseline_count\": 0, \"count\": 6, \"example\": \"8 of 8 workers of pool_gorwick_3ndh busy, task waited 3 s for a free one\", \"first_seen\": \"2026-09-10T01:20:31Z\", \"last_seen\": \"2026-09-10T02:02:05Z\", \"new…"
+      },
+      {
+        "ts": "2026-09-10T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 3973, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1193086, \"run_id\": \"x044\", \"start_ts\": \"2026-09-10T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-10T03:10:00Z",
+        "evidence_id": "E-0000",
+        "record": "alert onset"
+      }
+    ]
+  },
+  "hypotheses_evaluated": [
+    {
+      "id": "H-1",
+      "failure_class": "infra_config_change",
+      "benign": false,
+      "statement": "Reduction of worker capacity on compute pool pool_gorwick_3ndh caused resource contention and task queuing.",
+      "mechanism": "The max_workers setting for compute pool pool_gorwick_3ndh was reduced from 16 to 8 [E-0007, R3]. Pipeline pl_krovist_a9mf, running on this pool, experienced worker exhaustion and task waiting periods [E-0004, R2], leading to a 6.2x increase in pipeline duration [E-0000, R1].",
+      "prior": 0.4,
+      "final_posterior": 0.8095,
+      "rank": 1,
+      "accepted_updates": 2,
+      "update_evidence_ids": [
+        "E-0004",
+        "E-0007",
+        "E-0010"
+      ],
+      "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-2",
+      "failure_class": "framework_app_code_defect",
+      "benign": false,
+      "statement": "A code change in batch size handling introduced artificial delay or increased task count in pipeline pl_krovist_a9mf.",
+      "mechanism": "A change in lib/tegmoss_7yqn.py modified chunking logic to use min(opts.get('batch_size'), opts.get('max_inflight', 50)) [E-0006, R1], which was deployed to pipeline pl_krovist_a9mf via source revision update [E-0007, R1]. This smaller or throttled batch size increased processing overhead and total run duration.",
+      "prior": 0.2,
+      "final_posterior": 0.0476,
+      "rank": 2,
+      "accepted_updates": 2,
+      "update_evidence_ids": [
+        "E-0001"
+      ],
+      "outcome": "ranked 2 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-3",
+      "failure_class": "data_quality",
+      "benign": false,
+      "statement": "An upstream volume or row size anomaly in ds_blonsut_2kzr.jastim_w5xc caused heavier parsing and processing loads.",
+      "mechanism": "Upstream dataset ds_blonsut_2kzr.jastim_w5xc [E-0002, R2] contained larger or more complex records that required significantly more CPU time per row during pipeline execution.",
+      "prior": 0.15,
+      "final_posterior": 0.0476,
+      "rank": 3,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0001"
+      ],
+      "outcome": "ranked 3 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-4",
+      "failure_class": "unknown",
+      "benign": true,
+      "statement": "The alert is a transient measurement artifact and pipeline pl_krovist_a9mf completed successfully within an acceptable operational margin.",
+      "mechanism": "Although the run duration was longer than the median, pipeline pl_krovist_a9mf completed successfully [E-0001, R10] and delivered the expected number of rows, making the deadline violation a temporary scheduling quirk rather than a systemic failure.",
+      "prior": 0.1,
+      "final_posterior": 0.0476,
+      "rank": 4,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0000"
+      ],
+      "outcome": "ranked 4 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-5",
+      "failure_class": "unknown",
+      "benign": false,
+      "statement": "An undetermined systemic resource constraint or transient infrastructure degradation caused the pipeline delay.",
+      "mechanism": "An uncaptured low-level cloud platform or storage backend latency spike impacted read/write operations during the pipeline execution window.",
+      "prior": 0.15,
+      "final_posterior": 0.0476,
+      "rank": 5,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0004"
+      ],
+      "outcome": "ranked 5 of 5 by final posterior; not formally confirmed or refuted"
+    }
+  ],
+  "investigation_activities": {
+    "tool_calls": 7,
+    "probes": [
+      {
+        "ts": "2026-12-25T11:30:29.681078+00:00",
+        "stage": "baseline",
+        "probe": "run_history",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T11:30:29.685041+00:00",
+        "stage": "baseline",
+        "probe": "lineage",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0002",
+          "E-0003"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T11:30:29.691762+00:00",
+        "stage": "baseline",
+        "probe": "error_cluster",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T11:30:29.702651+00:00",
+        "stage": "baseline",
+        "probe": "change_timeline",
+        "params": {
+          "entity": "pl_krovist_a9mf"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0005",
+          "E-0006",
+          "E-0007"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T11:30:29.704860+00:00",
+        "stage": "baseline",
+        "probe": "iam_change_events",
+        "params": {
+          "entity": "pl_krovist_a9mf"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0008"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T11:30:29.707820+00:00",
+        "stage": "baseline",
+        "probe": "schema_diff",
+        "params": {
+          "entity": "pl_krovist_a9mf"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0009"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T11:30:29.710484+00:00",
+        "stage": "baseline",
+        "probe": "schema_diff",
+        "params": {
+          "entity": "pool_gorwick_3ndh"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0010"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T11:30:39.511530+00:00",
+        "stage": "step 1",
+        "probe": "run_history",
+        "params": {
+          "entity": "pl_smulpek_y7ge",
+          "limit": 5,
+          "window_end": "2026-09-10T04:10:00Z",
+          "window_start": "2026-09-09T03:10:00Z"
+        },
+        "result": "refused",
+        "evidence_ids": [],
+        "reason": "entities not in inventory: ['pl_smulpek_y7ge']. Use a known name instead, such as: pl_krovist_a9mf, ds_blonsut_2kzr.jastim_w5xc, pool_gorwick_3ndh, ds_blonsut_2kzr.prenkod_h8bu"
+      },
+      {
+        "ts": "2026-12-25T11:30:46.785270+00:00",
+        "stage": "verifier",
+        "probe": "run_history",
+        "params": {
+          "entity": "pl_smulpek_y7ge",
+          "window_start": "2026-09-09T03:10:00Z"
+        },
+        "result": "refused",
+        "evidence_ids": [],
+        "reason": "entities not in inventory: ['pl_smulpek_y7ge']. Use a known name instead, such as: pl_krovist_a9mf, ds_blonsut_2kzr.jastim_w5xc, pool_gorwick_3ndh, ds_blonsut_2kzr.prenkod_h8bu"
+      }
+    ],
+    "stages": [
+      {
+        "ts": "2026-12-25T11:30:29.676643+00:00",
+        "stage": "run_start",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-25T11:30:32.015504+00:00",
+        "stage": "triage",
+        "detail": "verdict incident, severity sev3"
+      },
+      {
+        "ts": "2026-12-25T11:30:37.339273+00:00",
+        "stage": "hypotheses",
+        "detail": "5 hypotheses generated"
+      },
+      {
+        "ts": "2026-12-25T11:30:39.511530+00:00",
+        "stage": "step",
+        "detail": "step 1: probe; 5 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-25T11:30:41.033126+00:00",
+        "stage": "step",
+        "detail": "step 2: stop; 2 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-25T11:30:43.667697+00:00",
+        "stage": "diagnosis",
+        "detail": "round 1: 5 claims"
+      },
+      {
+        "ts": "2026-12-25T11:30:46.787078+00:00",
+        "stage": "verifier",
+        "detail": "round 1: verdict weakened"
+      },
+      {
+        "ts": "2026-12-25T11:30:46.788760+00:00",
+        "stage": "calibration",
+        "detail": "confidence 0.6 (medium)"
+      },
+      {
+        "ts": "2026-12-25T11:30:48.806246+00:00",
+        "stage": "remediation",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-25T11:30:48.806861+00:00",
+        "stage": "run_end",
+        "detail": "outcome PENDING_APPROVAL"
+      }
+    ]
+  },
+  "diagnosis": {
+    "is_incident": "yes",
+    "severity": "sev3",
+    "failure_class": "infra_config_change",
+    "root_cause": "The reduction of max_workers on compute pool pool_gorwick_3ndh caused resource contention, task waiting periods, and the delayed completion of pipeline pl_krovist_a9mf",
+    "root_cause_claim_id": "C-005",
+    "causal_chain": [
+      "The compute pool pool_gorwick_3ndh max_workers was changed from 16 to 8",
+      "Tasks on pool_gorwick_3ndh experienced worker exhaustion with tasks waiting for a free worker",
+      "Reducing max_workers on pool_gorwick_3ndh caused worker starvation and task queuing, extending the duration of pipeline pl_krovist_a9mf"
+    ],
+    "abstained": false,
+    "abstention_reason": null,
+    "caps_applied": [
+      "verifier_weakened",
+      "change_not_linked_to_failure"
+    ],
+    "verifier_verdict": "weakened"
+  },
+  "confidence": {
+    "score": 0.6,
+    "band": "medium",
+    "calibrated": false
+  },
+  "remediation": {
+    "summary": "Roll back the maximum worker count on compute pool pool_gorwick_3ndh from 8 back to 16 to resolve worker exhaustion and pipeline delays.",
+    "addresses_claim_id": "C-005",
+    "strategy": "rollback",
+    "steps": [
+      {
+        "order": 1,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pool_gorwick_3ndh",
+        "repository": null,
+        "action": "Restore max_workers to its previous value on compute pool pool_gorwick_3ndh",
+        "proposed_change": "max_workers: 8 -> 16",
+        "mutates": true,
+        "reversible": true,
+        "rollback": "max_workers: 16 -> 8",
+        "verification": "Check that the compute pool configuration shows max_workers as 16 and that worker exhaustion warning logs disappear in subsequent pipeline runs",
+        "justification": "Reducing max_workers on compute pool pool_gorwick_3ndh caused resource contention, task waiting periods, and the delayed completion of pipeline pl_krovist_a9mf",
+        "claim_ids": [
+          "C-001",
+          "C-002",
+          "C-003",
+          "C-004",
+          "C-005"
+        ],
+        "evidence_ids": [
+          "E-0000",
+          "E-0001",
+          "E-0004",
+          "E-0007",
+          "E-0010"
+        ],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      }
+    ],
+    "preconditions": [
+      "Confirm that the compute pool has sufficient cluster capacity to support 16 workers."
+    ],
+    "risk": "medium",
+    "risks": [
+      "Increasing max_workers increases concurrency on the compute pool, which may raise resource consumption."
+    ],
+    "data_loss_possible": false,
+    "affected_components": [
+      {
+        "component": "pool_gorwick_3ndh",
+        "relation": "would be changed by step 1"
+      },
+      {
+        "component": "pl_krovist_a9mf",
+        "relation": "raised the alert"
+      },
+      {
+        "component": "ds_blonsut_2kzr.prenkod_h8bu",
+        "relation": "downstream of the alerting component; may see the effect"
+      },
+      {
+        "component": "dash_velkrin_9ptd",
+        "relation": "downstream of the alerting component; may see the effect"
+      }
+    ],
+    "alternatives_considered": [
+      "Keeping max_workers at 8 and optimizing tasks: requires significant code changes and does not address the immediate infrastructure constraint."
+    ],
+    "missing_information": [],
+    "generated_by": "model",
+    "notes": [
+      "risk raised from low to medium by code, from what the steps would do"
+    ],
+    "requires_human_approval": true,
+    "executed_by_veritas": false
+  },
+  "claims": [
+    {
+      "id": "C-001",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "The compute pool pool_gorwick_3ndh max_workers was changed from 16 to 8",
+      "evidence_ids": [
+        "E-0007",
+        "E-0010"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0007",
+          "quote": "\"diff\": [{\"after\": 8, \"before\": 16, \"change\": \"changed\", \"path\": \"max_workers\"}]…\"kind\": \"config\"…\"name\": \"pool_gorwick_3ndh\"…\"ts\": \"2026-09-09T17:40:00Z\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0010",
+          "quote": "max_workers: 16 -> 8 (changed)",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-002",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Tasks on pool_gorwick_3ndh experienced worker exhaustion with tasks waiting for a free worker",
+      "evidence_ids": [
+        "E-0004"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0004",
+          "quote": "\"example\": \"8 of 8 workers of pool_gorwick_3ndh busy, task waited 3 s for a free one\"…\"first_seen\": \"2026-09-10T01:20:31Z\"…\"last_seen\": \"2026-09-10T02:02:05Z\"…\"resources\": [\"pl_dwenhal_4sct\", \"pl_krovist_a9mf\"]…\"severity\": \"WARNING\"…\"template\": \"<N> of <N> workers of pool_gorwick_3ndh busy, task waited <N> s for a free one\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-003",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Pipeline pl_krovist_a9mf took longer than usual and delivered its dataset after its deadline",
+      "evidence_ids": [
+        "E-0000",
+        "E-0001"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0000",
+          "quote": "\"alert_text\": \"pl_krovist_a9mf took 6.2 times as long as usual and delivered ds_blonsut_2kzr.prenkod_h8bu after its deadline\"…\"entity\": \"pl_krovist_a9mf\"…\"onset\": \"2026-09-10T03:10:00Z\"…\"severity\": \"MEDIUM\"…\"source\": \"run_time\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0001",
+          "quote": "\"duration_s\": 3973…\"pipeline\": \"pl_krovist_a9mf\"…\"rows\": 1193086…\"run_id\": \"x044\"…\"start_ts\": \"2026-09-10T02:00:00Z\"…\"status\": \"success\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-004",
+      "type": "causal_link",
+      "validator_status": "valid",
+      "text": "Reducing max_workers on pool_gorwick_3ndh caused worker starvation and task queuing, extending the duration of pipeline pl_krovist_a9mf",
+      "evidence_ids": [
+        "E-0004",
+        "E-0007"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0007",
+          "quote": "\"diff\": [{\"after\": 8, \"before\": 16, \"change\": \"changed\", \"path\": \"max_workers\"}]…\"name\": \"pool_gorwick_3ndh\"…\"ts\": \"2026-09-09T17:40:00Z\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0004",
+          "quote": "\"example\": \"8 of 8 workers of pool_gorwick_3ndh busy, task waited 3 s for a free one\"…\"first_seen\": \"2026-09-10T01:20:31Z\"…\"resources\": [\"pl_dwenhal_4sct\", \"pl_krovist_a9mf\"]",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-005",
+      "type": "root_cause",
+      "validator_status": "valid",
+      "text": "The reduction of max_workers on compute pool pool_gorwick_3ndh caused resource contention, task waiting periods, and the delayed completion of pipeline pl_krovist_a9mf",
+      "evidence_ids": [
+        "E-0007"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0007",
+          "quote": "\"diff\": [{\"after\": 8, \"before\": 16, \"change\": \"changed\", \"path\": \"max_workers\"}]…\"name\": \"pool_gorwick_3ndh\"…\"ts\": \"2026-09-09T17:40:00Z\"",
+          "stance": "supports"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "E-0000": {
+      "content": "{\n \"alert_text\": \"pl_krovist_a9mf took 6.2 times as long as usual and delivered ds_blonsut_2kzr.prenkod_h8bu after its deadline\",\n \"entity\": \"pl_krovist_a9mf\",\n \"onset\": \"2026-09-10T03:10:00Z\",\n \"severity\": \"MEDIUM\",\n \"source\": \"run_time\"\n}",
+      "content_sha256": "f8702a37e5198664a3959865a1b5c987ced376190bf08b1d116155208cc09d66",
+      "probe": "ingress@1",
+      "observability": "found"
+    },
+    "E-0001": {
+      "content": "{\"duration_s\": 613, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1190962, \"run_id\": \"x017\", \"start_ts\": \"2026-09-01T02:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 634, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1228149, \"run_id\": \"x020\", \"start_ts\": \"2026-09-02T02:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 628, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1211967, \"run_id\": \"x023\", \"start_ts\": \"2026-09-03T02:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 615, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1194219, \"run_id\": \"x026\", \"start_ts\": \"2026-09-04T02:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 663, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1211032, \"run_id\": \"x029\", \"start_ts\": \"2026-09-05T02:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 646, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1176047, \"run_id\": \"x032\", \"start_ts\": \"2026-09-06T02:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 624, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1195000, \"run_id\": \"x035\", \"start_ts\": \"2026-09-07T02:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 638, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1186970, \"run_id\": \"x038\", \"start_ts\": \"2026-09-08T02:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 632, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1174690, \"run_id\": \"x041\", \"start_ts\": \"2026-09-09T02:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 3973, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1193086, \"run_id\": \"x044\", \"start_ts\": \"2026-09-10T02:00:00Z\", \"status\": \"success\"}\nsummary: {\"failed\": 0, \"first_failed_start_ts\": null, \"last_success_start_ts\": \"2026-09-10T02:00:00Z\", \"median_duration_s\": 633.0, \"runs\": 10}",
+      "content_sha256": "060b3cb10fc25faa45440eb5171faf5b538d878139254641a5067e178f8c6388",
+      "probe": "run_history@1",
+      "observability": "found"
+    },
+    "E-0004": {
+      "content": "log clusters 2026-09-09T03:10:00Z..2026-09-10T04:10:00Z severity>=WARNING\n{\"baseline_count\": 0, \"count\": 6, \"example\": \"8 of 8 workers of pool_gorwick_3ndh busy, task waited 3 s for a free one\", \"first_seen\": \"2026-09-10T01:20:31Z\", \"last_seen\": \"2026-09-10T02:02:05Z\", \"new_vs_baseline\": true, \"resources\": [\"pl_dwenhal_4sct\", \"pl_krovist_a9mf\"], \"severity\": \"WARNING\", \"template\": \"<N> of <N> workers of pool_gorwick_3ndh busy, task waited <N> s for a free one\"}",
+      "content_sha256": "a42d104f05f0fcf5f7118b15f602eac5eb55f5ac337c224b4f5614f33c8906dd",
+      "probe": "error_cluster@2",
+      "observability": "found"
+    },
+    "E-0007": {
+      "content": "{\"diff\": [{\"after\": \"loader:205\", \"before\": \"loader:204\", \"change\": \"changed\", \"path\": \"image\"}, {\"after\": \"c0c28f0f6fcb\", \"before\": \"9d6a1701ff41\", \"change\": \"changed\", \"path\": \"source_revision\"}], \"kind\": \"config\", \"name\": \"pl_krovist_a9mf\", \"previous_ts\": \"2026-08-24T10:00:00Z\", \"ts\": \"2026-09-09T21:15:00Z\"}\n{\"diff\": [{\"after\": \"loader:205\", \"before\": \"loader:204\", \"change\": \"changed\", \"path\": \"image\"}, {\"after\": \"c0c28f0f6fcb\", \"before\": \"9d6a1701ff41\", \"change\": \"changed\", \"path\": \"source_revision\"}], \"kind\": \"config\", \"name\": \"pl_smulpek_y7ge\", \"previous_ts\": \"2026-08-24T10:00:00Z\", \"ts\": \"2026-09-09T21:15:00Z\"}\n{\"diff\": [{\"after\": 8, \"before\": 16, \"change\": \"changed\", \"path\": \"max_workers\"}], \"kind\": \"config\", \"name\": \"pool_gorwick_3ndh\", \"previous_ts\": \"2026-08-20T10:00:00Z\", \"ts\": \"2026-09-09T17:40:00Z\"}",
+      "content_sha256": "c3e4a3491691ca4f9ab50122137f0191b4c178d00d55ffddc3cef5e193d0f4ce",
+      "probe": "change_timeline@1",
+      "observability": "found"
+    },
+    "E-0010": {
+      "content": "schema_diff pool_gorwick_3ndh last_good=2026-09-09T03:10:00Z now=2026-09-10T04:10:00Z\nsnapshots: before=2026-08-20T10:00:00Z after=2026-09-09T17:40:00Z\nmax_workers: 16 -> 8 (changed)",
+      "content_sha256": "da6fc42be8d7b36d69770c5d5e8705c57cf9b7f67bc35bfb4cb41903a95cca72",
+      "probe": "schema_diff@1",
+      "observability": "found"
+    }
+  },
+  "evidence_text_not_recorded": [],
+  "missing_evidence": [
+    "detailed worker utilization metrics and queue wait time distributions for pool_gorwick_3ndh during the execution window",
+    "The link is unproven: it could not be shown that max_workers affected pl_krovist_a9mf. No cited record connects them; look for a log entry or run of pl_krovist_a9mf that names what changed",
+    "Performance profiling comparing the new vs old code version on the same pool configuration."
+  ],
+  "injection_flags_seen": [],
+  "content_sha256": "f2c94e458286062e1df7ff95884915a4bc3aeb383fb53e5b3fe74171649d8317"
+}

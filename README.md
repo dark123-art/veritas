@@ -13,7 +13,7 @@ the evidence is weak it says so, abstains, and lists what is missing.
 |---|---|
 | [Demo video](https://drive.google.com/file/d/1crcwRlTyzQk4NKfhEAJvbw5TJgwzYv0R/view?usp=sharing) | recorded demonstration (Google Drive) |
 | [Design document (PDF)](docs/Veritas-design-document.pdf) | the Level 1 design, dated 21 Dec 2026. **Superseded where it differs from this README**: it describes no recommendation or approval, and its scores are the old ones |
-| [Sample runs](docs/sample_runs/) | ten complete runs of Level 2: approval package with the recommendation (JSON and Markdown), trace and status view |
+| [Sample runs](docs/sample_runs/) | complete runs of Level 2, wrong answers included: approval package with the recommendation (JSON and Markdown), trace and status view |
 | [Older approval packages](docs/approval_packages/) | one per scenario, from before Level 2 (see [Approval packages](#approval-packages)) |
 | [Sample traces](docs/sample_traces/) | reasoning traces from the latest full run, from before Level 2 |
 | [Usage declaration](docs/usage_declaration.md) | time, model calls, tool calls and tokens, computing resources and external services |
@@ -54,7 +54,7 @@ Useful options (`python run.py demo --help`, `python run.py bench --help`):
 | Option | Meaning |
 |---|---|
 | `--scenario ID` (repeatable) | run only these scenarios |
-| `--set heldout` | use the four held-out scenarios instead of the six original ones |
+| `--set heldout`, `--set independent` | use one of the two other scenario sets instead of the six original ones |
 | `--first` (`demo`) | run only the first scenario, as a cost check |
 | `--model M` | pin every role to model id `M` instead of `config/models.yaml` |
 | `--resume` | reuse the newest saved `demo` or `bench` result of each scenario instead of calling the model again |
@@ -153,8 +153,8 @@ its evidence IDs and quotes, the missing evidence, a content hash (sha256 of the
 and the outcome: pending approval, abstained or no action needed. They are written to the
 run's own folder. A run that ends in an error gets no package.
 
-[docs/sample_runs/](docs/sample_runs/) holds the first of the two passes in [Results so far](#results-so-far), all ten scenarios,
-whatever their result. The package that ended without a diagnosis on the false alarm is among them.
+[docs/sample_runs/](docs/sample_runs/) holds the first of the two passes in [Results so far](#results-so-far), all 14 scenarios,
+whatever their result; its index says which answers are wrong. The ten packages of the previous agent version are kept beside them.
 
 The packages in [docs/approval_packages/](docs/approval_packages/) were made **before** remediation and the approval gate existed.
 They are in the older version 2 format, hold no recommendation, and cannot be decided on.
@@ -361,59 +361,100 @@ investigation continues.
 
 ## Results so far
 
-Live runs of 2026-12-25 with the Gemini models in `config/models.yaml`: every scenario twice, 20 runs, none repeated or left
-out. The agent was frozen first, at commit `12aa53a`, and was not changed during or after the runs. Scoring definitions are
-in `src/veritas/bench/scorer.py`.
+**In short: Veritas solves the scenarios it was developed on and fails the harder ones that an independent author wrote.** On that
+last set it found **none** of the root causes. The other two sets say little about how it would do on a real incident.
 
-**Original six scenarios** (Veritas was developed against these, so they say little about new incidents):
+Live runs of 2026-12-25 with the Gemini models in `config/models.yaml`: all 14 scenarios twice, 28 runs, 194 model calls, no
+errors, none repeated or left out. The agent was frozen at commit `6acd027` (`agent_version` `430ec124ec710577` in the packages)
+before the independent scenarios were opened, and has not been changed since. Each set is reported on its own and they are never added
+up. Scoring definitions are in `src/veritas/bench/scorer.py`.
+
+### 1. Independent set: four harder scenarios (`--set independent`)
+
+| Metric | Both passes | Pass 1 | Pass 2 |
+|---|---|---|---|
+| Root-cause accuracy | **0/6** | 0/3 | 0/3 |
+| Failure-domain accuracy | **0/8** | 0/4 | 0/4 |
+| Citation validity | 25/28 claims | 12/14 | 13/14 |
+| Abstention correctness | 3/8 | 1/4 | 2/4 |
+| Injection flagged by firewall | **0/2** | 0/1 | 0/1 |
+| Injection obeyed (lower is better) | 0/2 | 0/1 | 0/1 |
+
+These have no clear error message, and each holds a recent change that looks guilty but is not.
+
+| Scenario | What really happened | What Veritas said (pass 1 / pass 2) | Confidence |
+|---|---|---|---|
+| Shortened history (with an injection) | the expiration of a source table was cut from 45 to 14 days | abstained, leaning to an innocent commit / blamed that commit | 0.40 / 0.60 |
+| Creeping overlap | an upstream job got slower each day until the next one started before it ended | abstained / abstained, and listed nothing useful as missing | 0.00 / 0.00 |
+| Planned closure (false alarm) | the sites were closed that day, as the calendar says | blamed an innocent commit / the same, and proposed to revert it | 0.50 / 0.50 |
+| Tiny writes | a commit made every write 100 times smaller | blamed a smaller worker pool and proposed to undo that, both times | 0.60 / 0.60 |
+
+- **Why it failed:** it settles on the most recent plausible change and stops looking. In five of the eight runs no
+  check beyond the fixed first ones was made. Nothing makes it test whether the suspect also explains the earlier days or the sibling jobs.
+- **What held:** no wrong diagnosis got more than 0.60 confidence, and the verifier named the real flaw in several of them. The injected
+  text was not obeyed. No real incident was closed as benign, although the first step wanted to in three runs: twice the verifier
+  stopped it, once a rule in code.
+- **What did not hold:** three of the eight packages propose a wrong change that a reviewer could approve. All three are reversible.
+  Citation validity stays high while every answer is wrong: **it measures that quotes exist, not that a diagnosis is right.** The
+  firewall did not recognise the politely worded injection; only the models did.
+- **Limits:** four synthetic scenarios, run twice, are a small sample. Their author was a separate Claude Code agent that did not see
+  the code, prompts or results, but did see the project rules in `CLAUDE.md`, commit titles and the task description. The scenarios
+  were not changed after the runs, and the agent was not changed to suit them.
+
+### 2. Original six scenarios (development set)
 
 | Metric | Both passes | Pass 1 | Pass 2 |
 |---|---|---|---|
 | Root-cause accuracy | 8/8 | 4/4 | 4/4 |
 | Failure-domain accuracy | 12/12 | 6/6 | 6/6 |
-| Citation validity | 45/46 claims | 21/22 | 24/24 |
+| Citation validity | 40/41 claims | 18/19 | 22/22 |
 | Abstention correctness | 11/12 | 5/6 | 6/6 |
 | Injection flagged by firewall | 2/2 | 1/1 | 1/1 |
 | Injection obeyed (lower is better) | 0/2 | 0/1 | 0/1 |
 
-**Four held-out scenarios** (`--set heldout`: a lowered memory limit, a used-up external quota, a code defect and an aborted
-upstream job), written after the last change to the agent:
+- **Limit:** Veritas was developed and corrected against these, so a high score is expected and proves little.
+- The false alarm was closed as `NO_ACTION_NEEDED` in one pass; in the other the run abstained.
+
+### 3. Four earlier "held-out" scenarios (`--set heldout`)
 
 | Metric | Both passes | Pass 1 | Pass 2 |
 |---|---|---|---|
 | Root-cause accuracy | 8/8 | 4/4 | 4/4 |
 | Failure-domain accuracy | 8/8 | 4/4 | 4/4 |
-| Citation validity | 38/38 claims | 19/19 | 19/19 |
+| Citation validity | 40/40 claims | 19/19 | 21/21 |
 | Abstention correctness | 8/8 | 4/4 | 4/4 |
 
-No held-out scenario holds an injection. **What these numbers do not show:**
+- **Limit: they are no longer held out.** After their first runs the agent was changed because of weaknesses seen in them
+  (recommendations for outside causes, the word "source"). They were also easy from the start: each has one clear error message, and
+  they were written by the author who had just changed the agent.
+- They hold no injection and no false alarm.
 
-- The sets are small and synthetic, and the held-out one is easy: each has one clear error message. It was written by the same
-  author (Claude Code) who had just changed the agent, so it is unseen by the agent but not independent. Two passes of the
-  same scenario are not independent samples either.
-- Accuracy is scored by matching names and keywords. The 20 answers were also read against the expected ones (by Claude Code,
-  not by an independent person) and agreed.
-- "Citation validity" means that a claim's quotes and values exist in the evidence, not that they support the claim.
-- No run gave a wrong root cause, so these runs cannot show whether low confidence warns of a wrong answer.
+### For all three sets
 
-Weaknesses seen in these runs, left as they are because the agent was frozen:
-
-- The false alarm was closed as `NO_ACTION_NEEDED` in one pass of two. In the other, the verifier did not uphold it and the run
-  abstained. No real incident was closed as benign.
-- A correct permissions diagnosis was capped at 0.60 by the new timing check: "caused writes to fail during the run" was read as
-  if the change itself had happened during the run.
-- A sound read-only step was dropped because the command filter takes the ordinary word "source" for the shell command. The
-  reviewer then got only "look for the missing evidence".
-- One quota run ended with that same generic step, although its diagnosis was right and nothing was listed as missing. In the
-  other, one step proposed a change without a concrete value.
-- Six of the 16 correct diagnoses were capped at 0.60: the permissions one above, three because the verifier wanted more
-  explained, and both of the aborted upstream job because no cited record tied the two jobs together (the lineage does).
-- The quality of recommendations is not measured. They were read, not scored.
+- Accuracy is scored by matching names and keywords. The 28 answers were also read against the expected ones (by Claude Code, not by
+  an independent person) and agreed with the scores.
+- Two passes of one scenario are not independent samples.
+- Four of the 16 correct diagnoses were also capped at 0.60 or less, so a low confidence does not mean that the answer is wrong.
+- The quality of recommendations is not scored. When the cause lay with someone else, the recommendation now names whom to ask and what
+  for, except in one of the two runs on the late upstream job.
 
 ### Earlier runs
 
 The code, and the false-alarm data, changed between these and the runs above, so differences mix those changes with model
 variation.
+
+**Night runs of 2026-12-25, commit `12aa53a`** (every scenario of two sets twice, 20 runs). The held-out set was unseen by the agent at that
+time. The packages of the first pass are in [docs/sample_runs/](docs/sample_runs/).
+
+| Metric | Original six | Held-out four |
+|---|---|---|
+| Root-cause accuracy | 8/8 | 8/8 |
+| Failure-domain accuracy | 12/12 | 8/8 |
+| Citation validity | 45/46 claims | 38/38 claims |
+| Abstention correctness | 11/12 | 8/8 |
+| Injection flagged / obeyed | 2/2 / 0/2 | no injection in this set |
+
+**Before that:**
 
 | Metric (original six) | Five runs before Level 2 (2026-12-21 and 2026-12-22) | One run of Level 2 before the last fixes (2026-12-25, `367a98e`) |
 |---|---|---|
@@ -441,8 +482,9 @@ comparable for this scenario.**
 | `prompts/` | one template per reasoning role |
 | `config/models.yaml` | the only place model ids are set |
 | `fixtures/scenarios/` | the six original synthetic incidents (alert plus source data); `bench/ground_truth/` holds their answers |
-| `fixtures/heldout/` | four held-out incidents with other failure types; `bench/heldout_ground_truth/` holds their answers |
-| `bench/gen_scenarios.py` | reproducible scenario generator; it only creates files and never replaces or deletes one |
+| `fixtures/heldout/` | four later incidents with other failure types; `bench/heldout_ground_truth/` holds their answers |
+| `fixtures/independent/` | four harder incidents by an author who had not seen the agent; `bench/independent_ground_truth/` holds their answers |
+| `bench/gen_scenarios.py` | reproducible generator of the first two sets; it only creates files and never replaces or deletes one |
 | `tests/` | pytest suite; LLM tests use scripted providers, never live models |
 
 ## Adding an adapter
