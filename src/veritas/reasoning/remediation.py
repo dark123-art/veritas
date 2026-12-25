@@ -21,6 +21,7 @@ from ..models import (AffectedComponent, Claim, ClaimStatus, Evidence, Observabi
 from ..tools.readonly import find_write_verbs
 from .calibrator import allowed_strategies
 from .common import LLMOutputError, call_json, evidence_blocks, render, template, untrusted
+from .observation import action_in, why_not_read_only
 
 STRATEGIES = ("rollback", "fix", "mitigate", "escalate", "monitor", "investigate_further")
 MAX_STEPS = 5
@@ -75,15 +76,17 @@ def step_problems(s: RemediationStepDraft, facts: _Facts) -> list[str]:
     if unknown or not s.claim_ids:
         out.append(f"claim_ids must name validated claims ({', '.join(sorted(facts.claims))}); got {s.claim_ids}")
     read_only = s.proposed_change.strip().lower().startswith(NO_CHANGE)
-    if not s.mutates and (not read_only or find_write_verbs(s.proposed_change)):
+    looks = s.proposed_change.strip()[len(NO_CHANGE):].lstrip(" :.-")
+    if not s.mutates and (not read_only or action_in(looks) or action_in(s.action)):
         out.append('the proposed change alters something, so "mutates" must be true (a step that only looks starts '
                    'with "No change: ")')
     if s.mutates and read_only:
         out.append('"mutates" is true but no change is proposed')
     if s.mutates and s.reversible and not (s.rollback or "").strip():
         out.append("a reversible change needs a rollback")
-    if find_write_verbs(s.validation):
-        out.append("validation must be a read-only check")
+    why = why_not_read_only(s.validation)
+    if why:
+        out.append(f"validation must be a read-only check: {why}")
     source = _flat(facts.text())
     if any(find_write_verbs(line) and _flat(line) in source for line in s.proposed_change.splitlines() if line.strip()):
         out.append("the proposed change copies a command out of the source data")
@@ -162,8 +165,8 @@ def investigate_only(entity: str, missing: list[str], why: str, evidence: list[E
         ["the evidence that would confirm or rule out the leading hypotheses"]
     steps = [RemediationStep(
         order=n, phase="immediate", component_kind="infrastructure", component=entity,
-        action="Obtain the missing evidence", proposed_change=f"No change. Still missing: {m}", mutates=False, reversible=True,
-        verification="The evidence is available, and a new investigation can cite it") for n, m in enumerate(items, 1)]
+        action="Look for the missing evidence", proposed_change=f"No change. Still missing: {m}", mutates=False, reversible=True,
+        verification="Confirm that the evidence is available, so that a new investigation can cite it") for n, m in enumerate(items, 1)]
     return Remediation(
         summary="No change is recommended. Gather the missing evidence, then investigate again.",
         addresses_claim_id=root, strategy="investigate_further", steps=steps, risk="low",

@@ -72,7 +72,8 @@ person**. It cannot change the diagnosis, and a bad reply costs only the recomme
   if the evidence records one, otherwise "not recorded in the evidence"
 - the proposed change as text, whether it changes anything, and its rollback or that it is irreversible
 - the justification, with the claim and evidence IDs behind it
-- a read-only check that shows whether it worked
+- a read-only check that shows whether it worked, such as the setting reading back as intended or the next scheduled run
+  having succeeded. Code refuses a check that runs, triggers or changes anything, in a command or in plain words
 
 The recommendation also has a strategy, a risk level, risks, things to confirm first, alternatives and the components
 affected. The model proposes and code decides what is shown (`src/veritas/reasoning/remediation.py`):

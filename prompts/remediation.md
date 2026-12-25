@@ -33,7 +33,9 @@ EACH STEP has exactly these keys:
   "mutates":         true if carrying it out changes anything, otherwise false
   "reversible":      true or false
   "rollback":        how a person would undo it; null only if it changes nothing or cannot be undone
-  "validation":      a READ-ONLY check that shows whether it worked
+  "validation":      a READ-ONLY check that shows whether it worked. It looks at something that already exists or that
+                     happens by itself: the setting reads back as intended, the next SCHEDULED run succeeded, the error
+                     no longer appears in the logs. Never run, re-run, trigger, write or change anything to test it.
   "justification":   why the claims support this step, in one sentence
   "claim_ids":       ids of the validated claims that justify it, at least one
 
