@@ -14,7 +14,7 @@ the evidence is weak it says so, abstains, and lists what is missing.
 | [Demo video](https://drive.google.com/file/d/1crcwRlTyzQk4NKfhEAJvbw5TJgwzYv0R/view?usp=sharing) | recorded demonstration (Google Drive) |
 | [Design document (PDF)](docs/Veritas-design-document.pdf) | the design, dated 21 Dec 2026 |
 | [Approval packages](docs/approval_packages/) | one per scenario, JSON and Markdown, from before Level 2 (see [Approval packages](#approval-packages)) |
-| [Sample traces](docs/sample_traces/) | reasoning traces from the latest run |
+| [Sample traces](docs/sample_traces/) | reasoning traces from the latest full run, from before Level 2 |
 | [Usage declaration](docs/usage_declaration.md) | time, model calls, tool calls and tokens, computing resources and external services |
 
 [docs/design.md](docs/design.md) holds earlier planning notes, not the current design document. Project rules for
@@ -36,7 +36,7 @@ python run.py test     # unit tests (no live model calls)
 python run.py demo     # all scenarios in fixtures/scenarios/ through the real agent, live model calls
 python run.py investigate <folder>   # one incident folder of your own, live model calls
 python run.py bench    # score runs against bench/ground_truth/ and print a markdown table
-python run.py package  # rebuild docs/approval_packages/ from saved results, no model calls
+python run.py package  # rebuild packages from saved results into a new folder, no model calls
 python run.py review show <package>  # read a recommendation; approve, reject or send it back, no model calls
 python run.py usage    # regenerate docs/usage_declaration.md from traces/usage.jsonl
 ```
@@ -55,13 +55,19 @@ Useful options (`python run.py demo --help`, `python run.py bench --help`):
 | `--scenario ID` (repeatable) | run only these scenarios |
 | `--first` (`demo`) | run only the first scenario, as a cost check |
 | `--model M` | pin every role to model id `M` instead of `config/models.yaml` |
-| `--resume` | reuse results already saved under `traces/results/` instead of calling the model again |
+| `--resume` | reuse the newest saved `demo` or `bench` result of each scenario instead of calling the model again |
+| `--samples` (`demo`) | also copy each run to a new folder under `docs/sample_runs/` |
 
 Requests are paced to at most 12 per minute (`VERITAS_RPM` overrides) to stay under free-tier limits. Rate-limit and
-5xx responses (429, 502, 503, 504) are retried up to 6 times with exponential backoff. Each run writes a reasoning
-trace to `traces/<scenario>.jsonl` (git-ignored); `demo` also copies one per scenario to
-[docs/sample_traces/](docs/sample_traces/). Every model call appends a line to `traces/usage.jsonl`, and
+5xx responses (429, 502, 503, 504) are retried up to 6 times with exponential backoff. Every model call appends a line to `traces/usage.jsonl`, and
 [docs/usage_declaration.md](docs/usage_declaration.md) is generated from it by `python run.py usage`.
+
+### Where a run is stored
+
+Every run gets its own ID (incident name, UTC start time and a random suffix) and its own new folder,
+`traces/runs/<run id>/` (git-ignored), with its trace, result, approval package and status views. The files are opened for
+creation only, so **a run never replaces an earlier trace, package or decision**; tests run the same incident twice and
+compare every file. The package and each decision record the run ID.
 
 ## Remediation recommendations
 
@@ -92,7 +98,7 @@ These checks cover form and sources. They do **not** prove that a change is righ
 Every package waits for a person. Reviewing makes no model call and applies nothing:
 
 ```powershell
-python run.py review show traces\approval_packages\configured\<incident>.json
+python run.py review show traces\runs\<run id>\<incident>.json
 python run.py review approve <package>
 python run.py review reject <package>
 python run.py review investigate-further <package>
@@ -123,7 +129,7 @@ After an investigate-further decision, a person starts the follow-up, which make
 python run.py investigate <incident folder> --revision-of <package>
 ```
 
-It writes a new package and trace (`<incident>.r2...`) linked to the first, which needs its own decision. The reviewer's
+It writes a new package and trace (`<incident>.r2...`) in a new run folder, linked to the first, which needs its own decision. The reviewer's
 note and the earlier result reach only the two planning steps, marked as a lead: they have no evidence ID, so no claim
 can cite them. An incident can be sent back three times.
 
@@ -132,10 +138,10 @@ can cite them. An incident can be sent back three times.
 Every finished investigation (`demo`, `bench`, `investigate`) gets a JSON and a Markdown package, built by code from the
 run result and the stored evidence: the diagnosis or abstention, confidence, the recommended remediation, each claim with
 its evidence IDs and quotes, the missing evidence, a content hash (sha256 of the canonical JSON without the hash field)
-and the outcome: pending approval, abstained or no action needed. They are written to `traces/approval_packages/`;
-`demo` also copies them to [docs/approval_packages/](docs/approval_packages/). A run that ends in an error gets no package.
+and the outcome: pending approval, abstained or no action needed. They are written to the
+run's own folder. A run that ends in an error gets no package.
 
-The committed packages are from the latest live run, which was made **before** remediation and the approval gate existed.
+The committed packages in [docs/approval_packages/](docs/approval_packages/) are from the latest full live run, which was made **before** remediation and the approval gate existed.
 They are in the older version 2 format, hold no recommendation, and cannot be decided on.
 
 ### Package format (version 3)
@@ -145,7 +151,7 @@ The Markdown file holds the same content as the JSON, in readable form. Where so
 
 | JSON field | Content |
 |---|---|
-| `package_version`, `investigation_id`, `entity` | identity of the package |
+| `package_version`, `investigation_id`, `run_id`, `entity` | identity of the package and of the run that wrote it |
 | `revision`, `previous_investigation` | 1 for a first run; a follow-up links to the package that was sent back and holds the reviewer's request |
 | `status`, `status_label`, `notices` | outcome of the investigation, and that nothing was applied. The approval status is in the status view, not here |
 | `incident_summary` | sentences assembled by code from the fields below; no model writes it |
@@ -177,8 +183,7 @@ python run.py investigate C:\path\to\my_incident
 
 The folder needs `alert.json` plus whatever source files you have; no ground truth is needed. `--model M` pins every role
 to one model id. The command prints which sources are not observable, then the same summary as `demo` (without a
-ground-truth category). The reasoning trace goes to `traces/<folder name>.jsonl`, replacing any earlier trace of that
-name (follow-ups have their own); nothing is written to `docs/sample_traces/`. Secrets and PII are masked before text reaches a model, but the
+ground-truth category). Everything it writes goes to a new folder under `traces/runs/`. Secrets and PII are masked before text reaches a model, but the
 masked text **is sent to the model provider**.
 
 All files are UTF-8. A `.jsonl` file holds one JSON object per line. Times are ISO-8601 (`2026-01-31T06:20:00Z`); a
@@ -204,8 +209,8 @@ to the model.
 
 | File | Required per record | Optional fields the code reads |
 |---|---|---|
-| `logs.jsonl` | `ts` | `severity` (`DEBUG`, `INFO`, `NOTICE`, `WARNING`, `ERROR`, `CRITICAL`, `ALERT`, `EMERGENCY`; default `DEBUG`; error clustering reads `ERROR` and above unless the model asks for another level), `message` (the text that is clustered) |
-| `metrics.jsonl` | `ts`, `metric`, `entity`, `value` (number) | none. The volume check reads metric `rows_loaded` unless the model names another |
+| `logs.jsonl` | `ts` | `severity` (`DEBUG`, `INFO`, `NOTICE`, `WARNING`, `ERROR`, `CRITICAL`, `ALERT`, `EMERGENCY`; default `DEBUG`; the log search reads `WARNING` and above unless the model asks for another level), `message` (the text that is grouped), `resource` (the component that logged it; needed to tie a log entry to a component) |
+| `metrics.jsonl` | `ts`, `metric`, `entity`, `value` (number) | none. The volume check reads metric `rows_loaded` unless the model names another; if the metric does not exist, it compares the ones that do |
 | `runs.jsonl` | `pipeline` (matched exactly against the entity), `start_ts`, `status` (`success`; anything else counts as failed) | `duration_s` |
 | `audit.jsonl` | `ts` | `method` (IAM changes are records whose method contains `iam`), `delta` (list of `{"action": "ADD" or "REMOVE", ...}`, counted for IAM changes) |
 | `git_history.jsonl` | `ts`, `sha` | `files` (list of `{"path": ...}`), and for the model to read: `author`, `message`, `patch` |
@@ -281,7 +286,8 @@ These are enforced in code and covered by tests, not left to prompts. Their limi
   in the cited evidence, wrong observability, and causes dated after their effects. It checks that the quotes and values
   **exist, not that they support the claim**: an unrelated but real quote passes. Judging support is left to the model
   verifier. When the order of cause and effect cannot be determined, the claim is **not downgraded** (it is only noted,
-  and the confidence score is capped). Invalid claims are dropped; an invalid root cause makes the run abstain. The
+  and the confidence score is capped). A quote that differs
+  only in case, white space or escapes is first replaced by the exact stored text; a paraphrase is not. Invalid claims are dropped; an invalid root cause makes the run abstain. The
   model never sets claim status or confidence: code does.
 - **Data is wrapped as data.** Source records are masked and injection-scanned. Alert text, evidence, timeline lines,
   the evidence digest, quoted claims, the entity list, triage output and repair messages reach prompts inside escaped
@@ -292,6 +298,10 @@ These are enforced in code and covered by tests, not left to prompts. Their limi
   secret in an unrecognised form can get through.
 - **Append-only evidence.** The SQLite evidence store rejects `UPDATE` and `DELETE` with triggers; evidence IDs are
   assigned by the store, never by a model.
+- **Coincidence is not proof.** If no cited record ties what changed to what failed, code caps the confidence at 0.60 and
+  lists the unproven link as missing evidence (`src/veritas/reasoning/link.py`). A record ties them if the change names the
+  failing component, if a log entry or run of that component names what changed, or if lineage connects them and the
+  change gives no further detail. It matches names, so a record that uses another name for the same thing is missed.
 - **Weak evidence is stated.** Confidence comes from code (citation validity, chain coverage, verifier outcome,
   temporal precedence, source independence, and a small weight on the model's own stated probability), with hard caps
   and abstention rules. Abstentions list the missing evidence.
@@ -307,13 +317,15 @@ run manifest (the builder exists but no run uses it), and offline replay of demo
 ## How it works
 
 ```text
-alert -> baseline probes -> triage -> hypotheses (incl. a "signal is wrong or benign" one)
+alert -> run history, lineage, logs -> triage -> hypotheses (incl. a "signal is wrong or benign" one)
       -> [select probes -> run -> update posteriors]* -> diagnose -> verify -> calibrate -> recommend
       -> approval package -> a person: approve | reject | investigate further (-> linked follow-up run)
 ```
 
 Models propose; code decides; a person approves. The orchestrator (`src/veritas/core/orchestrator.py`) is a deterministic state machine
-with a tool-call, step, time and token budget. Posterior updates are accepted only with verbatim citations. The
+with a tool-call, step, time and token budget. Posterior updates are accepted only with verbatim citations. Every run
+searches the logs before the model plans anything, and a planner that stops while no hypothesis clearly leads first gets
+the untested probes that the leading hypotheses named. The
 root-cause pointer and causal chain are derived in code from the single `root_cause` claim; zero or several means no
 root cause is asserted. Model replies are requested in JSON mode where the endpoint supports it; code fences and
 trailing commas are cleaned up, nothing is ever filled in, and the schema is still checked. A rejected reply gets one
@@ -322,8 +334,14 @@ verifier upholds it; otherwise the investigation continues.
 
 ## Results so far
 
-These runs were made before the remediation step existed. **No live run has exercised it yet:** it is covered by tests with
-scripted model replies, and the quality of its recommendations is not measured.
+**The runs in the table were made before Level 2 and before the fixes that followed from them** (log search in every run,
+planner, citations, unproven links). Those fixes are covered by tests with scripted model replies; their effect on the
+scores has not been measured.
+
+One live run (2026-12-25, permissions scenario) has exercised the remediation step: it found the right cause and
+recommended a rollback. It also showed two faults that are now fixed: its check asked the reviewer to run the pipeline, and
+it reported 0.95 confidence although nothing it cited tied the changed account to the pipeline. The quality of
+recommendations is not measured.
 
 Five full runs of the six scenarios, with every role on the Gemini models in `config/models.yaml` (2026-12-21 and
 2026-12-22). **The code changed between runs, so this is not a controlled repeat:** differences between runs mix code
@@ -343,7 +361,7 @@ scenario moves a run's root-cause accuracy by 25 points. Scoring definitions are
 - The schema-change scenario failed three of the five runs.
 - "Citation validity" means a claim's quotes and values exist in the evidence, not that they support the claim.
 
-The traces in [docs/sample_traces/](docs/sample_traces/) are from the latest run.
+The traces in [docs/sample_traces/](docs/sample_traces/) are from the latest run in the table.
 
 ## Layout
 
