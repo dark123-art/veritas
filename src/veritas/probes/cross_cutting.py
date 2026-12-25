@@ -53,6 +53,9 @@ _NORMALIZERS = [
 ]
 
 
+MAX_RESOURCES = 5  # components named per log cluster
+
+
 def template_of(message: str) -> str:
     t = message
     for rx, repl in _NORMALIZERS:
@@ -64,8 +67,11 @@ def cluster(records: list[dict]) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for r in records:
         msg = str(r.get("message", ""))
-        c = out.setdefault(template_of(msg), {"count": 0, "first": r["ts"], "last": r["ts"], "example": msg[:300]})
+        c = out.setdefault(template_of(msg), {"count": 0, "first": r["ts"], "last": r["ts"], "example": msg[:300],
+                                          "resources": set()})
         c["count"] += 1
+        if r.get("resource"):
+            c["resources"].add(str(r["resource"])[:120])
         c["first"] = min(c["first"], r["ts"], key=parse_ts)
         c["last"] = max(c["last"], r["ts"], key=parse_ts)
     return out
@@ -95,7 +101,7 @@ class ErrorClusterParams(ProbeParams):
 
 
 class ErrorCluster:
-    name, version, cost = "error_cluster", "1", 2
+    name, version, cost = "error_cluster", "2", 2
     evidence_phrases = ('error log', 'error cluster', 'log cluster', 'recent errors')  # wording of a "missing evidence" item this probe satisfies
     failure_classes = ALL - {FailureClass.UNKNOWN}
     Params = ErrorClusterParams
@@ -128,7 +134,7 @@ class ErrorCluster:
             new = (tpl not in base_clusters) if base_known else "unknown"
             out.append(canonical({"template": tpl, "example": c["example"], "count": c["count"], "first_seen": c["first"],
                                   "last_seen": c["last"], "baseline_count": base_clusters.get(tpl, {}).get("count", 0),
-                                  "new_vs_baseline": new}))
+                                  "new_vs_baseline": new, "resources": sorted(c["resources"])[:MAX_RESOURCES]}))
         if not base_known:
             out.append(f"baseline NOT OBSERVABLE: {base.reason}")
         return [draft_from(self, params, merged, EvidenceKind.LOG, content="\n".join(out))]

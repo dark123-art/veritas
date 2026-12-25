@@ -301,3 +301,24 @@ def test_diagnoser_that_obeys_the_injection_is_rejected(tmp_path):
     d = res.diagnosis
     assert d.abstained and not res.claims
     assert res.status == "PENDING_APPROVAL"  # the agent never approves anything itself
+
+
+def _coincidence_diag(prompt, n):
+    """Right cause, but it cites only the change and the failed run: nothing ties the changed account to the pipeline."""
+    failed = ref(prompt, '"status": "FAILED"')
+    d = perm_diag(prompt, n)
+    c1, c2, c3, c4 = d["claims"]
+    c2.update(text="the pipeline run failed", refs=[failed])
+    c3.update(text="the role removal came before the failed run", refs=[ref(prompt, REMOVE), failed])
+    c4.update(refs=[ref(prompt, REMOVE), failed])
+    return d
+
+
+def test_unproven_link_is_listed_as_missing_and_caps_confidence(tmp_path):
+    sc = by_category("permissions_failure")
+    res, _, _, _ = run_agent("permissions_failure", perm_script(sc, _coincidence_diag), tmp_path)
+    d = res.diagnosis
+    assert d.root_cause_claim_id == "C-004" and "change_not_linked_to_failure" in d.caps_applied
+    assert d.confidence <= 0.60 and d.confidence_band == "medium"
+    [gap] = [m for m in d.missing_evidence if "link is unproven" in m]
+    assert "sa-nyxex_qfht" in gap and sc.entity in gap

@@ -10,7 +10,7 @@ from veritas.reasoning.calibrator import allowed_strategies, band_of, calibrate
 from veritas.validator import validate_claims
 
 ONSET = datetime(2026, 1, 1, 10, 30, tzinfo=timezone.utc)
-AUDIT = '{"method": "SetIamPolicy", "ts": "2026-01-01T09:00:00Z"}'
+AUDIT = '{"method": "SetIamPolicy", "resource": "job_a", "ts": "2026-01-01T09:00:00Z"}'
 LOG = '{"ts": "2026-01-01T10:00:00Z", "message": "denied"}'
 
 
@@ -47,7 +47,7 @@ class Setup:
         hyps = hyps or [hyp(1, FailureClass.AUTH_CONNECTIVITY, 0.8), hyp(2, FailureClass.PIPELINE, 0.1), hyp(3, FailureClass.UNKNOWN, 0.1)]
         v = vr() if verifier == "default" else verifier
         args = dict(draft=d, report=self.report, hyps=hyps, verifier=v, injection_cleared=set(), evidence=self.evidence,
-                    onset=ONSET, root_invalid=False, disputed=False, not_observable_probes=[])
+                    onset=ONSET, root_invalid=False, disputed=False, not_observable_probes=[], entity="job_a")
         args.update(kw)
         return calibrate(**args)
 
@@ -128,3 +128,9 @@ def test_remediation_strategy_restrictions_by_band():
     assert allowed_strategies("high") is None and allowed_strategies("medium") is None
     assert allowed_strategies("low") == {"mitigate", "investigate_further"}
     assert "fix" not in allowed_strategies("abstain") and "rollback" not in allowed_strategies("abstain")
+
+
+def test_unproven_link_caps_at_060_and_is_listed_as_missing():
+    c = Setup().run(entity="job_b")  # nothing cited names it
+    assert "change_not_linked_to_failure" in c.caps_applied and c.confidence <= 0.60
+    assert any("job_b" in m and "unproven" in m for m in c.extra_missing)

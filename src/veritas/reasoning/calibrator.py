@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from ..models import Claim, ClaimStatus, ClaimType, DiagnosisDraft, FailureClass, Hypothesis, Observability, VerifierReport
 from ..models import Evidence
 from ..validator import SKEW, ValidationReport, closure_of
+from .link import check_link
 
 WEIGHTS = {"citation_validity": 0.20, "chain_coverage": 0.15, "discrimination": 0.15, "verifier": 0.15,
            "temporal_precedence": 0.10, "source_independence": 0.10, "self_consistency": 0.10,
@@ -19,6 +20,7 @@ CAP_SINGLE_SOURCE = 0.65
 CAP_AUTHOR_ONLY = 0.50
 CAP_UNKNOWN_CLASS = 0.40
 CAP_NOT_OBSERVABLE = 0.60
+CAP_LINK = 0.60
 CAP_UNEXPLAINED = 0.60
 CAP_UNEXPLAINED_ALERTING = 0.40
 CAP_INJECTION = 0.50
@@ -49,7 +51,7 @@ class Calibration:
 def calibrate(*, draft: DiagnosisDraft, report: ValidationReport, hyps: list[Hypothesis],
               verifier: VerifierReport | None, injection_cleared: set[str], evidence: dict[str, Evidence],
               onset: datetime, root_invalid: bool, disputed: bool,
-              not_observable_probes: list[str], calibration_map=identity_map) -> Calibration:
+              not_observable_probes: list[str], entity: str, calibration_map=identity_map) -> Calibration:
     claims = {c.id: c for c in report.claims}
     root = draft.root_cause_claim_id
     caps: list[tuple[str, float]] = []
@@ -99,6 +101,10 @@ def calibrate(*, draft: DiagnosisDraft, report: ValidationReport, hyps: list[Hyp
         caps.append(("top2_margin_below_0.15", CAP_CLOSE_MARGIN))
     if tp < 1.0:
         caps.append(("temporal_precedence_not_verified", CAP_TEMPORAL))
+    link = check_link(root, report.claims, evidence, entity)
+    if not link.shown:
+        caps.append(("change_not_linked_to_failure", CAP_LINK))
+        extra.append(link.missing(entity))
     if len(res[root].tools) <= 1:
         caps.append(("single_tool_chain", CAP_SINGLE_SOURCE))
     if "author_asserted_only" in res[root].weak_reasons:

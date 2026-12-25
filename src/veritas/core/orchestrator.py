@@ -329,7 +329,7 @@ class Orchestrator:
         crit = self._critical_not_observable(hyps)
         cal = calibrator.calibrate(draft=d, report=out.report, hyps=hyps, verifier=vrep, injection_cleared=cleared,
                                    evidence=evid, onset=self.onset, root_invalid=out.root_invalid,
-                                   disputed=disputed, not_observable_probes=crit)
+                                   disputed=disputed, not_observable_probes=crit, entity=self.entity)
         self.tr.emit("calibration", confidence=round(cal.confidence, 4), band=cal.band, raw=round(cal.raw, 4),
                      features=cal.features, caps=cal.caps_applied, abstain=cal.abstain, reason=cal.abstain_reason)
         ranked = sorted(hyps, key=lambda h: -h.posterior)

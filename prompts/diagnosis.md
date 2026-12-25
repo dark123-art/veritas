@@ -30,7 +30,9 @@ RULES
    can only support a claim whose text starts with "could not observe".
 4. A "causal_link" claim has "depends_on": [cause_claim_id, effect_claim_id] (exactly two, cause first). The cause
    must be dated no later than the effect. It needs evidence of the mechanism, not only that the two events
-   happened close together.
+   happened close together. Among its refs, cite the record that connects the two: one about the failing component
+   that names what changed (the account, column, setting or component). If no evidence does, say so in
+   "missing_evidence".
 5. Give EXACTLY ONE claim of type "root_cause", or none. Its "depends_on" lists the causal_link claim(s) that
    lead to the alerting symptom. The root cause is the earliest evidenced link whose absence would plausibly have
    prevented the incident. If that link has its own unexplained cause, put that in "missing_evidence".
