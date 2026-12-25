@@ -1,0 +1,24 @@
+{
+ "edges": [
+  {
+   "src": "ds_lurkipho_7q39.salqui_mmdx",
+   "dst": "pl_vantayfen_b5x2",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_vantayfen_b5x2",
+   "dst": "ds_lurkipho_7q39.bexmil_dajb",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_lurkipho_7q39.bexmil_dajb",
+   "dst": "dash_torkiki_uh5r",
+   "kind": "feeds"
+  },
+  {
+   "src": "api_vanbex_dk36",
+   "dst": "pl_vantayfen_b5x2",
+   "kind": "calls"
+  }
+ ]
+}

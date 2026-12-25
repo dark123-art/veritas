@@ -1,0 +1,2 @@
+{"author": "Dev fenkivan.milzan@example.com", "files": [{"path": "lib/parse_tortaymil_cvry.py", "status": "modified"}], "message": "Simplify date handling", "patch": "-    return datetime.fromisoformat(value)\n+    return datetime.strptime(value, \"%d/%m/%Y\")", "sha": "e973a2be0030", "ts": "2026-03-09T00:40:00Z"}
+{"author": "Dev fenkivan.milzan@example.com", "files": [{"path": "docs/oncall.md", "status": "modified"}], "message": "Add an owner to the on-call list", "sha": "2255043ac92d", "ts": "2026-03-07T23:40:00Z"}

@@ -110,7 +110,7 @@ def test_folders_without_ground_truth_are_skipped_with_a_message(tmp_path, capsy
 def test_demo_and_bench_do_not_crash_when_no_folder_has_ground_truth(tmp_path, monkeypatch, scripted, capsys,
                                                                      command):
     _folder(tmp_path / "", name="no_truth")
-    monkeypatch.setattr(cli, "load_all", lambda: load_all(tmp_path, tmp_path / "truth"))
+    monkeypatch.setattr(cli, "load_all", lambda *_: load_all(tmp_path, tmp_path / "truth"))
     assert cli.main([command]) == 0
     assert "skipping no_truth" in capsys.readouterr().err
     assert scripted.calls == []

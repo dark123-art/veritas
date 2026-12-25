@@ -1,0 +1,2 @@
+{"data": {"worker": {"cpu": 2, "memory_mb": 8192}, "workers": 4}, "kind": "config", "name": "pool_graphotay_64eh", "ts": "2026-04-01T06:10:00Z"}
+{"data": {"worker": {"cpu": 2, "memory_mb": 2048}, "workers": 4}, "kind": "config", "name": "pool_graphotay_64eh", "ts": "2026-04-21T01:10:00Z"}

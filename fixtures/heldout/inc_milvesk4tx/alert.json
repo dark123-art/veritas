@@ -1,0 +1,7 @@
+{
+ "entity": "pl_milsal_767w",
+ "onset": "2026-04-21T06:10:00Z",
+ "severity": "HIGH",
+ "source": "pipeline_failure",
+ "alert_text": "pl_milsal_767w failed: nothing was loaded into ds_kigra_5q75.korvesro_d4cu"
+}

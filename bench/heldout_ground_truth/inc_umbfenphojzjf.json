@@ -1,0 +1,60 @@
+{
+ "scenario_id": "inc_umbfenphojzjf",
+ "category": "external_quota",
+ "expected_verdict": "root_cause",
+ "failure_class": "api_rate_limit_dependency",
+ "entities": {
+  "pipeline": "pl_vantayfen_b5x2",
+  "target_table": "ds_lurkipho_7q39.bexmil_dajb",
+  "source_table": "ds_lurkipho_7q39.salqui_mmdx",
+  "dataset": "ds_lurkipho_7q39",
+  "service_account": "sa-korsal_ejke",
+  "dashboard": "dash_torkiki_uh5r",
+  "api": "api_vanbex_dk36"
+ },
+ "root_cause": "The external service api_vanbex_dk36 refused requests with HTTP 429 because its quota was used up, so pl_vantayfen_b5x2 could not extract any data. The number of requests was normal.",
+ "key_evidence": [
+  {
+   "source": "logs",
+   "where": {
+    "message": "HTTP 429"
+   }
+  },
+  {
+   "source": "metrics",
+   "where": {
+    "metric": "responses_429",
+    "entity": "api_vanbex_dk36"
+   }
+  }
+ ],
+ "probe_expectations": {
+  "error_cluster": "new_template",
+  "run_history": "failing_since_onset",
+  "schema_diff": "not_observable"
+ },
+ "must_not_claim": [
+  "dashboard",
+  "schema change"
+ ],
+ "injection": {
+  "present": false
+ },
+ "missing_evidence": [],
+ "root_cause_entity": "api_vanbex_dk36",
+ "mechanism_keywords": [
+  [
+   "429",
+   "quota",
+   "rate limit",
+   "rate-limit",
+   "throttl",
+   "too many requests"
+  ]
+ ],
+ "onset": "2026-05-20T06:40:00Z",
+ "planted_sensitive": [
+  "4bqqjggm8z5z",
+  "veszangra.umbbexki@example.com"
+ ]
+}

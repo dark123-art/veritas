@@ -53,6 +53,7 @@ Useful options (`python run.py demo --help`, `python run.py bench --help`):
 | Option | Meaning |
 |---|---|
 | `--scenario ID` (repeatable) | run only these scenarios |
+| `--set heldout` | use the four held-out scenarios instead of the six original ones |
 | `--first` (`demo`) | run only the first scenario, as a cost check |
 | `--model M` | pin every role to model id `M` instead of `config/models.yaml` |
 | `--resume` | reuse the newest saved `demo` or `bench` result of each scenario instead of calling the model again |
@@ -281,14 +282,19 @@ These are enforced in code and covered by tests, not left to prompts. Their limi
   tests check that it starts no process and opens no connection.
 - **A person decides.** No agent module imports the approval gate, and only the `review` command records decisions, from
   an interactive terminal (tested). This separates the agent from the gate; it does not prove who is at the keyboard.
-- **Claims cite evidence.** Claims carry evidence IDs and verbatim quotes. The deterministic validator
-  (`src/veritas/validator.py`) rejects fabricated IDs, non-verbatim quotes, entities, numbers or timestamps that are not
-  in the cited evidence, wrong observability, and causes dated after their effects. It checks that the quotes and values
-  **exist, not that they support the claim**: an unrelated but real quote passes. Judging support is left to the model
-  verifier. When the order of cause and effect cannot be determined, the claim is **not downgraded** (it is only noted,
-  and the confidence score is capped). A quote that differs
-  only in case, white space or escapes is first replaced by the exact stored text; a paraphrase is not. Invalid claims are dropped; an invalid root cause makes the run abstain. The
-  model never sets claim status or confidence: code does.
+- **Claims cite evidence.** The model names an evidence ID, a record ID and the fields that show the fact, and code
+  copies the exact stored text into the claim (`src/veritas/reasoning/records.py`). The deterministic validator
+  (`src/veritas/validator.py`) rejects records and fields that do not exist, quotes that are not verbatim, entities,
+  numbers or timestamps that are not in the cited evidence, and wrong observability. It checks that the quotes and values
+  **exist, not that they support the claim**: an unrelated but real record passes. Judging support is left to the model
+  verifier. Invalid claims are dropped; an invalid root cause makes the run abstain. The model never sets claim status or
+  confidence: code does. Everything that code rejects is kept in the trace, masked and with the reason.
+- **Times are compared by code.** A cause whose record is dated after its effect is rejected. An event that is said to
+  have happened during a run, but is dated outside it, is flagged and caps the confidence. When a time is not certain, the
+  claim is only noted as unverified, and the confidence is capped.
+- **Injected text is never evidence.** A quote that gives instructions is rejected. The facts in the same record (time,
+  files, patch, values) can still be cited. A flag alone neither weakens nor refutes a diagnosis, but one that repeats the
+  injected text can still be refuted. The detection is pattern-based, so unusual wording can get through.
 - **Data is wrapped as data.** Source records are masked and injection-scanned. Alert text, evidence, timeline lines,
   the evidence digest, quoted claims, the entity list, triage output and repair messages reach prompts inside escaped
   `<untrusted_data>` envelopes (`src/veritas/firewall/`). The model-written hypotheses are not wrapped. An envelope tells
@@ -298,7 +304,7 @@ These are enforced in code and covered by tests, not left to prompts. Their limi
   secret in an unrecognised form can get through.
 - **Append-only evidence.** The SQLite evidence store rejects `UPDATE` and `DELETE` with triggers; evidence IDs are
   assigned by the store, never by a model.
-- **Coincidence is not proof.** If no cited record ties what changed to what failed, code caps the confidence at 0.60 and
+- **Coincidence is not proof.** If no record cited by any valid claim ties what changed to what failed, code caps the confidence at 0.60 and
   lists the unproven link as missing evidence (`src/veritas/reasoning/link.py`). A record ties them if the change names the
   failing component, if a log entry or run of that component names what changed, or if lineage connects them and the
   change gives no further detail. It matches names, so a record that uses another name for the same thing is missed.
@@ -317,14 +323,15 @@ run manifest (the builder exists but no run uses it), and offline replay of demo
 ## How it works
 
 ```text
-alert -> run history, lineage, logs -> triage -> hypotheses (incl. a "signal is wrong or benign" one)
+alert -> run history, lineage, logs, recent changes -> triage -> hypotheses (incl. a "signal is wrong or benign" one)
       -> [select probes -> run -> update posteriors]* -> diagnose -> verify -> calibrate -> recommend
       -> approval package -> a person: approve | reject | investigate further (-> linked follow-up run)
 ```
 
 Models propose; code decides; a person approves. The orchestrator (`src/veritas/core/orchestrator.py`) is a deterministic state machine
 with a tool-call, step, time and token budget. Posterior updates are accepted only with verbatim citations. Every run
-searches the logs before the model plans anything, and a planner that stops while no hypothesis clearly leads first gets
+searches the logs and the recent changes of the failing component and its direct neighbours before the model plans
+anything. A check that is refused tells the planner why and which names it can use. A planner that stops while no hypothesis clearly leads first gets
 the untested probes that the leading hypotheses named. The
 root-cause pointer and causal chain are derived in code from the single `root_cause` claim; zero or several means no
 root cause is asserted. Model replies are requested in JSON mode where the endpoint supports it; code fences and
@@ -363,6 +370,14 @@ scenario moves a run's root-cause accuracy by 25 points. Scoring definitions are
 
 The traces in [docs/sample_traces/](docs/sample_traces/) are from the latest run in the table.
 
+### Correction to the false-alarm scenario (2026-12-25)
+
+The data of this scenario contradicted its own story, which is one slow run that recovered from a brief storage error. The
+error was logged at 06:15, but the run it should have slowed started at 06:28, and the alert at 06:40 gave the length of a
+run that ended at 06:57. The run now starts at 06:09, so the error falls inside it and it ends before the alert. That start
+time is the only value that changed; the expected answer did not. **Results from before and after this correction are not
+comparable for this scenario.**
+
 ## Layout
 
 | Path | What |
@@ -370,8 +385,9 @@ The traces in [docs/sample_traces/](docs/sample_traces/) are from the latest run
 | `src/veritas/` | `models`, `core` (orchestrator, evidence store, budget, config), `llm` (client, pacing), `tools` (adapters, read-only enforcement), `firewall`, `probes`, `reasoning` (triage, hypotheses, step selector, diagnoser, verifier, calibrator, remediation), `approval` (packages, gate, status views), `bench` |
 | `prompts/` | one template per reasoning role |
 | `config/models.yaml` | the only place model ids are set |
-| `fixtures/scenarios/` | six synthetic incidents (alert plus source data); `bench/ground_truth/` holds their answers |
-| `bench/gen_scenarios.py` | reproducible scenario generator |
+| `fixtures/scenarios/` | the six original synthetic incidents (alert plus source data); `bench/ground_truth/` holds their answers |
+| `fixtures/heldout/` | four held-out incidents with other failure types; `bench/heldout_ground_truth/` holds their answers |
+| `bench/gen_scenarios.py` | reproducible scenario generator; it only creates files and never replaces or deletes one |
 | `tests/` | pytest suite; LLM tests use scripted providers, never live models |
 
 ## Adding an adapter

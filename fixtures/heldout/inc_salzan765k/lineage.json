@@ -1,0 +1,24 @@
+{
+ "edges": [
+  {
+   "src": "ds_torumbfen_j4pb.exvan_bjyk",
+   "dst": "pl_milro_8a4p",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_milro_8a4p",
+   "dst": "ds_torumbfen_j4pb.torgravan_3dyb",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_torumbfen_j4pb.torgravan_3dyb",
+   "dst": "dash_gradredre_ytcb",
+   "kind": "feeds"
+  },
+  {
+   "src": "pl_salkorlur_s9dv",
+   "dst": "ds_torumbfen_j4pb.exvan_bjyk",
+   "kind": "writes"
+  }
+ ]
+}

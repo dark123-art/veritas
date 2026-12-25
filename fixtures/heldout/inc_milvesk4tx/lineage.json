@@ -1,0 +1,24 @@
+{
+ "edges": [
+  {
+   "src": "ds_kigra_5q75.exumb_ufut",
+   "dst": "pl_milsal_767w",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_milsal_767w",
+   "dst": "ds_kigra_5q75.korvesro_d4cu",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_kigra_5q75.korvesro_d4cu",
+   "dst": "dash_zankorkor_8a6u",
+   "kind": "feeds"
+  },
+  {
+   "src": "pool_graphotay_64eh",
+   "dst": "pl_milsal_767w",
+   "kind": "runs"
+  }
+ ]
+}

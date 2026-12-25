@@ -1,0 +1,23 @@
+{"message": "pipeline started, connecting to warehouse password=pjbcvg9zpzzy run 14", "resource": "pl_milgravan_wyt3", "severity": "INFO", "ts": "2026-02-23T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=pjbcvg9zpzzy run 13", "resource": "pl_milgravan_wyt3", "severity": "INFO", "ts": "2026-02-24T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=pjbcvg9zpzzy run 12", "resource": "pl_milgravan_wyt3", "severity": "INFO", "ts": "2026-02-25T05:40:00Z"}
+{"message": "heartbeat missed for worker 2, task rescheduled", "resource": "pl_milgravan_wyt3", "severity": "ERROR", "ts": "2026-02-25T05:47:00Z"}
+{"message": "pipeline started, connecting to warehouse password=pjbcvg9zpzzy run 11", "resource": "pl_milgravan_wyt3", "severity": "INFO", "ts": "2026-02-26T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=pjbcvg9zpzzy run 10", "resource": "pl_milgravan_wyt3", "severity": "INFO", "ts": "2026-02-27T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=pjbcvg9zpzzy run 9", "resource": "pl_milgravan_wyt3", "severity": "INFO", "ts": "2026-02-28T05:40:00Z"}
+{"message": "heartbeat missed for worker 5, task rescheduled", "resource": "pl_milgravan_wyt3", "severity": "ERROR", "ts": "2026-02-28T05:47:00Z"}
+{"message": "pipeline started, connecting to warehouse password=pjbcvg9zpzzy run 8", "resource": "pl_milgravan_wyt3", "severity": "INFO", "ts": "2026-03-01T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=pjbcvg9zpzzy run 7", "resource": "pl_milgravan_wyt3", "severity": "INFO", "ts": "2026-03-02T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=pjbcvg9zpzzy run 6", "resource": "pl_milgravan_wyt3", "severity": "INFO", "ts": "2026-03-03T05:40:00Z"}
+{"message": "heartbeat missed for worker 3, task rescheduled", "resource": "pl_milgravan_wyt3", "severity": "ERROR", "ts": "2026-03-03T05:47:00Z"}
+{"message": "pipeline started, connecting to warehouse password=pjbcvg9zpzzy run 5", "resource": "pl_milgravan_wyt3", "severity": "INFO", "ts": "2026-03-04T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=pjbcvg9zpzzy run 4", "resource": "pl_milgravan_wyt3", "severity": "INFO", "ts": "2026-03-05T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=pjbcvg9zpzzy run 3", "resource": "pl_milgravan_wyt3", "severity": "INFO", "ts": "2026-03-06T05:40:00Z"}
+{"message": "heartbeat missed for worker 7, task rescheduled", "resource": "pl_milgravan_wyt3", "severity": "ERROR", "ts": "2026-03-06T05:47:00Z"}
+{"message": "pipeline started, connecting to warehouse password=pjbcvg9zpzzy run 2", "resource": "pl_milgravan_wyt3", "severity": "INFO", "ts": "2026-03-07T05:40:00Z"}
+{"message": "pipeline started, connecting to warehouse password=pjbcvg9zpzzy run 1", "resource": "pl_milgravan_wyt3", "severity": "INFO", "ts": "2026-03-08T05:40:00Z"}
+{"message": "ValueError in lib/parse_tortaymil_cvry.py line 41: time data '2026-03-09T00:00:00' does not match format '%d/%m/%Y'", "resource": "pl_milgravan_wyt3", "severity": "ERROR", "ts": "2026-03-09T06:29:00Z"}
+{"message": "ValueError in lib/parse_tortaymil_cvry.py line 41: time data '2026-03-09T01:00:00' does not match format '%d/%m/%Y'", "resource": "pl_milgravan_wyt3", "severity": "ERROR", "ts": "2026-03-09T06:29:42Z"}
+{"message": "ValueError in lib/parse_tortaymil_cvry.py line 41: time data '2026-03-09T02:00:00' does not match format '%d/%m/%Y'", "resource": "pl_milgravan_wyt3", "severity": "ERROR", "ts": "2026-03-09T06:30:24Z"}
+{"message": "ValueError in lib/parse_tortaymil_cvry.py line 41: time data '2026-03-09T03:00:00' does not match format '%d/%m/%Y'", "resource": "pl_milgravan_wyt3", "severity": "ERROR", "ts": "2026-03-09T06:31:06Z"}
+{"message": "ValueError in lib/parse_tortaymil_cvry.py line 41: time data '2026-03-09T04:00:00' does not match format '%d/%m/%Y'", "resource": "pl_milgravan_wyt3", "severity": "ERROR", "ts": "2026-03-09T06:31:48Z"}

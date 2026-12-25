@@ -1,0 +1,7 @@
+{
+ "entity": "pl_vantayfen_b5x2",
+ "onset": "2026-05-20T06:40:00Z",
+ "severity": "HIGH",
+ "source": "pipeline_failure",
+ "alert_text": "pl_vantayfen_b5x2 failed: ds_lurkipho_7q39.bexmil_dajb was not updated"
+}

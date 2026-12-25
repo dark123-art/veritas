@@ -12,4 +12,4 @@
 {"bytes": 15339646, "duration_s": 609, "pipeline": "pl_zantay_7j9a", "rows": 132060, "run_id": "r003", "start_ts": "2026-03-13T05:40:00Z", "status": "success"}
 {"bytes": 15339646, "duration_s": 600, "pipeline": "pl_zantay_7j9a", "rows": 127359, "run_id": "r002", "start_ts": "2026-03-14T05:40:00Z", "status": "success"}
 {"bytes": 15339646, "duration_s": 606, "pipeline": "pl_zantay_7j9a", "rows": 129984, "run_id": "r001", "start_ts": "2026-03-15T05:40:00Z", "status": "success"}
-{"bytes": 15339646, "duration_s": 1790, "pipeline": "pl_zantay_7j9a", "rows": 129997, "run_id": "r000", "start_ts": "2026-03-16T06:28:00Z", "status": "success"}
+{"bytes": 15339646, "duration_s": 1790, "pipeline": "pl_zantay_7j9a", "rows": 129997, "run_id": "r000", "start_ts": "2026-03-16T06:09:00Z", "status": "success"}

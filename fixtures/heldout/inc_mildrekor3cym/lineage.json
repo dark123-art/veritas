@@ -1,0 +1,19 @@
+{
+ "edges": [
+  {
+   "src": "ds_millur_4y92.umbdremil_budg",
+   "dst": "pl_milgravan_wyt3",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_milgravan_wyt3",
+   "dst": "ds_millur_4y92.phogra_7mgs",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_millur_4y92.phogra_7mgs",
+   "dst": "dash_kinyxbex_emma",
+   "kind": "feeds"
+  }
+ ]
+}

@@ -15,7 +15,7 @@ from ..approval.package import package_stem, write_package
 from ..approval.views import write_views
 from ..llm.pacing import PacedClient
 from . import runner, runs, scorer
-from .scenarios import (REPO_ROOT, FIXTURES_DIR, GroundTruth, IncidentError, Scenario, load_all, load_incident,
+from .scenarios import (REPO_ROOT, FIXTURES_DIR, SCENARIO_SETS, GroundTruth, IncidentError, Scenario, load_all, load_incident,
                         unobservable_sources)
 
 SAMPLES_DIR = REPO_ROOT / "docs" / "sample_traces"
@@ -28,7 +28,7 @@ def _client() -> PacedClient:
 
 
 def _select(args) -> list[Scenario]:
-    scs = load_all()
+    scs = load_all(*SCENARIO_SETS[args.set])
     if args.scenario:
         scs = [s for s in scs if s.id in args.scenario]
         if not scs:
@@ -98,6 +98,8 @@ def _totals(results: dict[str, dict]) -> str:
 def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--model", help="pin every role to this model id (overrides config/models.yaml)")
     p.add_argument("--scenario", action="append", help="scenario id (repeatable); default: all")
+    p.add_argument("--set", choices=sorted(SCENARIO_SETS), default="original",
+                   help="which scenarios: the six original ones (default) or the held-out ones")
     p.add_argument("--resume", action="store_true", help="reuse saved results instead of calling the model again")
 
 

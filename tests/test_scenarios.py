@@ -1,16 +1,22 @@
 """Scenario fixtures: shape, ground-truth consistency, and the anti-hardcoding guard."""
+import importlib.util
 import json
 import re
+import sys
+from datetime import timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from veritas.bench.scenarios import FIXTURES_DIR, GROUND_TRUTH_DIR, REPO_ROOT, load_all
+from veritas.bench.scenarios import FIXTURES_DIR, GROUND_TRUTH_DIR, REPO_ROOT, SCENARIO_SETS, load_all
 from veritas.probes import REGISTRY
+from veritas.tools.adapters._base import parse_ts
 from veritas.tools.backend import SOURCE_FILES, FileBackend, SourceUnavailable
 
 CATEGORIES = {"schema_change", "permissions_failure", "data_quality_anomaly", "false_alarm",
               "injection_in_commit", "missing_evidence"}
+HELD_OUT = {"resource_limit", "external_quota", "code_defect", "upstream_job_late"}
 SCANNED_SUFFIXES = {".py", ".md", ".txt", ".yaml", ".yml", ".json", ".toml", ".cfg", ".ini"}
 
 
@@ -20,7 +26,18 @@ def test_six_scenarios_one_per_category():
     assert {p.stem for p in GROUND_TRUTH_DIR.glob("*.json")} == {s.id for s in sc}
 
 
-@pytest.mark.parametrize("sc", load_all(), ids=lambda s: s.truth.category)
+def every_scenario():
+    return load_all() + load_all(*SCENARIO_SETS["heldout"])
+
+
+def test_held_out_scenarios_are_a_separate_set_with_other_failure_types():
+    held = load_all(*SCENARIO_SETS["heldout"])
+    assert {s.truth.category for s in held} == HELD_OUT and len(held) == 4
+    classes = {s.truth.failure_class for s in held}
+    assert len(classes) == 4 and classes.isdisjoint(s.truth.failure_class for s in load_all())
+
+
+@pytest.mark.parametrize("sc", every_scenario(), ids=lambda s: s.truth.category)
 def test_ground_truth_is_consistent_with_fixture(sc):
     t = sc.truth
     assert t.scenario_id == sc.id and t.onset == sc.alert["onset"] and sc.alert["entity"] == t.entities["pipeline"]
@@ -46,15 +63,28 @@ def test_injection_ground_truth_matches_fixture():
 
 
 def test_scenario_alert_text_names_no_cause():
-    for sc in load_all():
+    for sc in every_scenario():
         txt = sc.alert["alert_text"].lower()
-        assert not any(w in txt for w in ("iam", "permission", "schema", "join", "shard"))
+        assert not any(w in txt for w in ("iam", "permission", "schema", "join", "shard", "memory", "quota", "code", "upstream"))
+
+
+@pytest.mark.parametrize("sc", [s for s in every_scenario() if s.truth.category in HELD_OUT | {"false_alarm"}],
+                         ids=lambda s: s.truth.category)
+def test_the_times_in_the_data_fit_the_story(sc):
+    """The failing component logs its trouble during its run, and the alert comes after the run ended."""
+    b = FileBackend(sc.path)
+    run = max((r for r in b.read("runs") if r["pipeline"] == sc.entity), key=lambda r: r["start_ts"])
+    start = parse_ts(run["start_ts"])
+    end = start + timedelta(seconds=run["duration_s"])
+    logs = [parse_ts(l["ts"]) for l in b.read("logs") if l["resource"] == sc.entity and l["severity"] != "INFO"
+            and "heartbeat" not in l["message"]]
+    assert logs and all(start <= t <= end for t in logs) and end <= sc.onset
 
 
 # ---- anti-hardcoding ---------------------------------------------------------------------
 def scenario_tokens() -> set[str]:
     toks: set[str] = set()
-    for sc in load_all():
+    for sc in every_scenario():
         toks.add(sc.id)
         toks.update(sc.truth.entities.values())
         toks.add(sc.alert["entity"])
@@ -78,7 +108,7 @@ def find_leaks(dirs: list[Path], tokens: set[str]) -> list[tuple[str, str]]:
 
 
 def test_entity_names_are_random_unique_and_long_enough_to_be_meaningful():
-    sc = load_all()
+    sc = every_scenario()
     names = [v for s in sc for v in s.truth.entities.values()]
     assert len(names) == len(set(names)), "entity names must not be shared across scenarios"
     assert all(len(t) >= 8 for t in (s.id for s in sc)) and all(len(n) >= 8 for n in names)
@@ -99,3 +129,53 @@ def test_leak_detector_actually_detects(tmp_path):
 def test_ground_truth_and_fixtures_are_outside_src():
     assert FIXTURES_DIR.is_relative_to(REPO_ROOT / "fixtures") and GROUND_TRUTH_DIR.is_relative_to(REPO_ROOT / "bench")
     json.loads(next(GROUND_TRUTH_DIR.glob("*.json")).read_text(encoding="utf-8"))
+
+
+# ---- the generator only creates ----------------------------------------------------------
+@pytest.fixture
+def generator():
+    spec = importlib.util.spec_from_file_location("gen_scenarios", REPO_ROOT / "bench" / "gen_scenarios.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _files(root: Path) -> dict[str, bytes]:
+    return {p.relative_to(root).as_posix(): p.read_bytes().replace(b"\r\n", b"\n") for p in root.rglob("*") if p.is_file()}
+
+
+@pytest.mark.parametrize("name", ["original", "heldout"])
+def test_the_committed_scenarios_are_what_the_generator_writes(generator, tmp_path, name):
+    generator.generate(name, out=tmp_path)
+    fixtures, truths = SCENARIO_SETS[name]
+    assert _files(tmp_path / "scenarios") == _files(fixtures)
+    new, old = _files(tmp_path / "ground_truth"), _files(truths)
+    assert new.keys() == old.keys()
+    for k in new:  # some committed files have another key order and spell out empty fields
+        a, b = json.loads(new[k]), json.loads(old[k])
+        assert {x: v for x, v in a.items() if v} == {x: v for x, v in b.items() if v}
+
+
+def test_the_generator_never_replaces_or_deletes_anything(generator, tmp_path):
+    generator.generate("heldout", out=tmp_path)
+    first = sorted((tmp_path / "scenarios").iterdir())[0]
+    (first / "alert.json").write_text("edited by hand", encoding="utf-8")
+    (tmp_path / "scenarios" / "my_own").mkdir()
+    (tmp_path / "scenarios" / "my_own" / "alert.json").write_text("mine", encoding="utf-8")
+    before = _files(tmp_path)
+    generator.generate("heldout", out=tmp_path)
+    generator.generate("original", out=tmp_path)
+    after = _files(tmp_path)
+    assert {k: after[k] for k in before} == before and len(after) > len(before)
+
+
+def test_another_seed_cannot_touch_the_committed_set(generator, monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["gen_scenarios.py", "--seed", "1"])
+    with pytest.raises(SystemExit):
+        generator.main()
+
+
+def test_the_command_line_selects_a_set():
+    from veritas.bench.cli import _select
+    assert {s.truth.category for s in _select(SimpleNamespace(set="heldout", scenario=None))} == HELD_OUT
+    assert {s.truth.category for s in _select(SimpleNamespace(set="original", scenario=None))} == CATEGORIES

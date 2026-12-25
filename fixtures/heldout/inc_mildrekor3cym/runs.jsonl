@@ -1,0 +1,15 @@
+{"bytes": 13225204, "duration_s": 613, "pipeline": "pl_milgravan_wyt3", "rows": 110927, "run_id": "r014", "start_ts": "2026-02-23T05:40:00Z", "status": "success"}
+{"bytes": 13225204, "duration_s": 601, "pipeline": "pl_milgravan_wyt3", "rows": 112827, "run_id": "r013", "start_ts": "2026-02-24T05:40:00Z", "status": "success"}
+{"bytes": 13225204, "duration_s": 639, "pipeline": "pl_milgravan_wyt3", "rows": 111835, "run_id": "r012", "start_ts": "2026-02-25T05:40:00Z", "status": "success"}
+{"bytes": 13225204, "duration_s": 626, "pipeline": "pl_milgravan_wyt3", "rows": 112143, "run_id": "r011", "start_ts": "2026-02-26T05:40:00Z", "status": "success"}
+{"bytes": 13225204, "duration_s": 605, "pipeline": "pl_milgravan_wyt3", "rows": 111010, "run_id": "r010", "start_ts": "2026-02-27T05:40:00Z", "status": "success"}
+{"bytes": 13225204, "duration_s": 586, "pipeline": "pl_milgravan_wyt3", "rows": 113183, "run_id": "r009", "start_ts": "2026-02-28T05:40:00Z", "status": "success"}
+{"bytes": 13225204, "duration_s": 595, "pipeline": "pl_milgravan_wyt3", "rows": 113650, "run_id": "r008", "start_ts": "2026-03-01T05:40:00Z", "status": "success"}
+{"bytes": 13225204, "duration_s": 612, "pipeline": "pl_milgravan_wyt3", "rows": 112200, "run_id": "r007", "start_ts": "2026-03-02T05:40:00Z", "status": "success"}
+{"bytes": 13225204, "duration_s": 600, "pipeline": "pl_milgravan_wyt3", "rows": 112710, "run_id": "r006", "start_ts": "2026-03-03T05:40:00Z", "status": "success"}
+{"bytes": 13225204, "duration_s": 612, "pipeline": "pl_milgravan_wyt3", "rows": 114214, "run_id": "r005", "start_ts": "2026-03-04T05:40:00Z", "status": "success"}
+{"bytes": 13225204, "duration_s": 586, "pipeline": "pl_milgravan_wyt3", "rows": 112937, "run_id": "r004", "start_ts": "2026-03-05T05:40:00Z", "status": "success"}
+{"bytes": 13225204, "duration_s": 600, "pipeline": "pl_milgravan_wyt3", "rows": 114535, "run_id": "r003", "start_ts": "2026-03-06T05:40:00Z", "status": "success"}
+{"bytes": 13225204, "duration_s": 636, "pipeline": "pl_milgravan_wyt3", "rows": 109548, "run_id": "r002", "start_ts": "2026-03-07T05:40:00Z", "status": "success"}
+{"bytes": 13225204, "duration_s": 602, "pipeline": "pl_milgravan_wyt3", "rows": 110553, "run_id": "r001", "start_ts": "2026-03-08T05:40:00Z", "status": "success"}
+{"bytes": 0, "duration_s": 300, "error": "unhandled exception", "pipeline": "pl_milgravan_wyt3", "rows": 0, "run_id": "r000", "start_ts": "2026-03-09T06:28:00Z", "status": "FAILED"}

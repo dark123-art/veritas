@@ -1,0 +1,1 @@
+{"author": "Dev veszangra.umbbexki@example.com", "files": [{"path": "dashboards/overview.json", "status": "modified"}], "message": "Rename a chart title", "patch": "-  title: Loads\n+  title: Daily loads", "sha": "6b588ac83cb4", "ts": "2026-05-19T23:40:00Z"}

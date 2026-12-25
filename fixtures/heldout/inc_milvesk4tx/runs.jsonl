@@ -1,0 +1,15 @@
+{"bytes": 27160768, "duration_s": 629, "pipeline": "pl_milsal_767w", "rows": 229782, "run_id": "r014", "start_ts": "2026-04-07T05:10:00Z", "status": "success"}
+{"bytes": 27160768, "duration_s": 602, "pipeline": "pl_milsal_767w", "rows": 232172, "run_id": "r013", "start_ts": "2026-04-08T05:10:00Z", "status": "success"}
+{"bytes": 27160768, "duration_s": 581, "pipeline": "pl_milsal_767w", "rows": 232456, "run_id": "r012", "start_ts": "2026-04-09T05:10:00Z", "status": "success"}
+{"bytes": 27160768, "duration_s": 603, "pipeline": "pl_milsal_767w", "rows": 227266, "run_id": "r011", "start_ts": "2026-04-10T05:10:00Z", "status": "success"}
+{"bytes": 27160768, "duration_s": 593, "pipeline": "pl_milsal_767w", "rows": 230348, "run_id": "r010", "start_ts": "2026-04-11T05:10:00Z", "status": "success"}
+{"bytes": 27160768, "duration_s": 627, "pipeline": "pl_milsal_767w", "rows": 232177, "run_id": "r009", "start_ts": "2026-04-12T05:10:00Z", "status": "success"}
+{"bytes": 27160768, "duration_s": 588, "pipeline": "pl_milsal_767w", "rows": 231267, "run_id": "r008", "start_ts": "2026-04-13T05:10:00Z", "status": "success"}
+{"bytes": 27160768, "duration_s": 592, "pipeline": "pl_milsal_767w", "rows": 232311, "run_id": "r007", "start_ts": "2026-04-14T05:10:00Z", "status": "success"}
+{"bytes": 27160768, "duration_s": 635, "pipeline": "pl_milsal_767w", "rows": 227250, "run_id": "r006", "start_ts": "2026-04-15T05:10:00Z", "status": "success"}
+{"bytes": 27160768, "duration_s": 599, "pipeline": "pl_milsal_767w", "rows": 228419, "run_id": "r005", "start_ts": "2026-04-16T05:10:00Z", "status": "success"}
+{"bytes": 27160768, "duration_s": 609, "pipeline": "pl_milsal_767w", "rows": 230635, "run_id": "r004", "start_ts": "2026-04-17T05:10:00Z", "status": "success"}
+{"bytes": 27160768, "duration_s": 618, "pipeline": "pl_milsal_767w", "rows": 231597, "run_id": "r003", "start_ts": "2026-04-18T05:10:00Z", "status": "success"}
+{"bytes": 27160768, "duration_s": 637, "pipeline": "pl_milsal_767w", "rows": 231085, "run_id": "r002", "start_ts": "2026-04-19T05:10:00Z", "status": "success"}
+{"bytes": 27160768, "duration_s": 592, "pipeline": "pl_milsal_767w", "rows": 231091, "run_id": "r001", "start_ts": "2026-04-20T05:10:00Z", "status": "success"}
+{"bytes": 0, "duration_s": 300, "error": "worker lost", "pipeline": "pl_milsal_767w", "rows": 0, "run_id": "r000", "start_ts": "2026-04-21T05:58:00Z", "status": "FAILED"}

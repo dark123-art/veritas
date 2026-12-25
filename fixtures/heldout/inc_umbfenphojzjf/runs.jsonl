@@ -1,0 +1,15 @@
+{"bytes": 41653646, "duration_s": 608, "pipeline": "pl_vantayfen_b5x2", "rows": 352322, "run_id": "r014", "start_ts": "2026-05-06T05:40:00Z", "status": "success"}
+{"bytes": 41653646, "duration_s": 637, "pipeline": "pl_vantayfen_b5x2", "rows": 353573, "run_id": "r013", "start_ts": "2026-05-07T05:40:00Z", "status": "success"}
+{"bytes": 41653646, "duration_s": 624, "pipeline": "pl_vantayfen_b5x2", "rows": 354975, "run_id": "r012", "start_ts": "2026-05-08T05:40:00Z", "status": "success"}
+{"bytes": 41653646, "duration_s": 601, "pipeline": "pl_vantayfen_b5x2", "rows": 351137, "run_id": "r011", "start_ts": "2026-05-09T05:40:00Z", "status": "success"}
+{"bytes": 41653646, "duration_s": 595, "pipeline": "pl_vantayfen_b5x2", "rows": 352817, "run_id": "r010", "start_ts": "2026-05-10T05:40:00Z", "status": "success"}
+{"bytes": 41653646, "duration_s": 637, "pipeline": "pl_vantayfen_b5x2", "rows": 350674, "run_id": "r009", "start_ts": "2026-05-11T05:40:00Z", "status": "success"}
+{"bytes": 41653646, "duration_s": 635, "pipeline": "pl_vantayfen_b5x2", "rows": 354452, "run_id": "r008", "start_ts": "2026-05-12T05:40:00Z", "status": "success"}
+{"bytes": 41653646, "duration_s": 629, "pipeline": "pl_vantayfen_b5x2", "rows": 355225, "run_id": "r007", "start_ts": "2026-05-13T05:40:00Z", "status": "success"}
+{"bytes": 41653646, "duration_s": 624, "pipeline": "pl_vantayfen_b5x2", "rows": 352946, "run_id": "r006", "start_ts": "2026-05-14T05:40:00Z", "status": "success"}
+{"bytes": 41653646, "duration_s": 601, "pipeline": "pl_vantayfen_b5x2", "rows": 352932, "run_id": "r005", "start_ts": "2026-05-15T05:40:00Z", "status": "success"}
+{"bytes": 41653646, "duration_s": 585, "pipeline": "pl_vantayfen_b5x2", "rows": 350069, "run_id": "r004", "start_ts": "2026-05-16T05:40:00Z", "status": "success"}
+{"bytes": 41653646, "duration_s": 621, "pipeline": "pl_vantayfen_b5x2", "rows": 354149, "run_id": "r003", "start_ts": "2026-05-17T05:40:00Z", "status": "success"}
+{"bytes": 41653646, "duration_s": 589, "pipeline": "pl_vantayfen_b5x2", "rows": 350802, "run_id": "r002", "start_ts": "2026-05-18T05:40:00Z", "status": "success"}
+{"bytes": 41653646, "duration_s": 584, "pipeline": "pl_vantayfen_b5x2", "rows": 354625, "run_id": "r001", "start_ts": "2026-05-19T05:40:00Z", "status": "success"}
+{"bytes": 0, "duration_s": 300, "error": "extract failed", "pipeline": "pl_vantayfen_b5x2", "rows": 0, "run_id": "r000", "start_ts": "2026-05-20T06:28:00Z", "status": "FAILED"}

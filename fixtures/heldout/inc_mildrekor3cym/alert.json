@@ -1,0 +1,7 @@
+{
+ "entity": "pl_milgravan_wyt3",
+ "onset": "2026-03-09T06:40:00Z",
+ "severity": "HIGH",
+ "source": "pipeline_failure",
+ "alert_text": "pl_milgravan_wyt3 failed: no rows were written to ds_millur_4y92.phogra_7mgs"
+}
