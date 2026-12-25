@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-platform task runner: python run.py {setup|test|demo|bench|investigate|package|usage}.
+"""Cross-platform task runner: python run.py {setup|test|demo|bench|investigate|package|review|usage}.
 
 Stdlib only, so it works in Windows PowerShell, cmd, bash and macOS/Linux alike.
 The Makefile is a thin wrapper around this file.
@@ -65,13 +65,19 @@ def cmd_package(rest: list[str]) -> int:
     return _bench_cli("package", rest)
 
 
+def cmd_review(rest: list[str]) -> int:
+    """A person reads an approval package and records a decision; no model calls, nothing is applied."""
+    os.environ["VERITAS_CALLER_CWD"] = os.getcwd()
+    return run(python_exe(), "-m", "veritas.approval.cli", *rest)
+
+
 def cmd_usage(rest: list[str]) -> int:
     """Regenerate docs/usage_declaration.md from traces/usage.jsonl and config/models.yaml."""
     return run(python_exe(), "scripts/usage_declaration.py", *rest)
 
 
 COMMANDS = {"setup": cmd_setup, "test": cmd_test, "demo": cmd_demo, "bench": cmd_bench, "investigate": cmd_investigate,
-            "package": cmd_package, "usage": cmd_usage}
+            "package": cmd_package, "review": cmd_review, "usage": cmd_usage}
 
 
 def main(argv: list[str]) -> int:

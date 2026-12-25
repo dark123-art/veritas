@@ -278,6 +278,48 @@ def render_markdown(p: dict) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
+def plain(text: object) -> str:
+    """One terminal line: control characters are removed, so package text cannot redraw the reviewer's screen."""
+    return " ".join("".join(ch if ch.isprintable() else " " for ch in str(text)).split())
+
+
+def render_review(p: dict) -> str:
+    """The package in brief for a terminal: diagnosis, evidence, proposed changes, risks, validation, rollback."""
+    d, c = p["diagnosis"], p["confidence"]
+    out = [f"Package {plain(p['investigation_id'])}  (sha256 {p['content_sha256']})",
+           f"  Outcome      : {p['status_label']}",
+           f"  Root cause   : {plain(d['root_cause'] or 'none asserted')}",
+           f"  Confidence   : {c['score']:.2f} ({c['band']}), not calibrated"]
+    if d["abstained"]:
+        out += [f"  Abstained    : {plain(d['abstention_reason'] or 'no reason recorded')}"]
+    root = next((x for x in p["claims"] if x["id"] == d["root_cause_claim_id"]), None)
+    for q in (root or {}).get("quotes") or []:
+        out += [f"  Evidence     : {q['evidence_id']} ({q['stance']}): {plain(q['quote'])}"]
+    out += [f"  Missing      : {plain(m)}" for m in p["missing_evidence"]]
+    r = p.get("remediation", NA)
+    if not isinstance(r, dict):
+        return "\n".join(out + ["", "Recommendation: " + ("none, no action is needed" if r is None else "not recorded")])
+    out += ["", f"Recommendation: {plain(r['summary'])}",
+            f"  Strategy     : {r['strategy'].replace('_', ' ')}   Risk: {r['risk']}   Data loss possible: "
+            + {True: "yes", False: "no"}.get(r["data_loss_possible"], "unknown")]
+    for s in r["steps"]:
+        undo = "not needed, read-only" if not s["mutates"] else (
+            plain(s["rollback"]) if s["reversible"] else "IRREVERSIBLE")
+        out += ["", f"  Step {s['order']} ({s['phase']}): {plain(s['action'])}",
+                f"    Component  : {plain(s['component'])} ({s['component_kind']}); repository: "
+                + plain(s["repository"] or "not recorded in the evidence"),
+                "    Change     : " + ("(proposed, not applied)" if s["mutates"] else "(read-only check)"),
+                *[f"      | {plain(line)}" for line in s["proposed_change"].splitlines()],
+                f"    Because    : {plain(s['justification'] or 'see the missing evidence')} "
+                f"[{', '.join(s['claim_ids'] + s['evidence_ids']) or 'no claim'}]",
+                f"    Rollback   : {undo}", f"    Validation : {plain(s['verification'])}",
+                *[f"    Note       : {plain(n)}" for n in s["notes"]]]
+    out += [""] + [f"  Risk         : {plain(x)}" for x in r["risks"]] + \
+        [f"  Confirm first: {plain(x)}" for x in r["preconditions"]] + \
+        [f"  Affected     : {plain(x['component'])} ({plain(x['relation'])})" for x in r["affected_components"]]
+    return "\n".join(out)
+
+
 def write_package(summary: dict, out_dir: Path, *, masker: Masker | None = None) -> tuple[Path, Path]:
     package = build_package(summary, masker=masker)
     out_dir = Path(out_dir)
