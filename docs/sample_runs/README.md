@@ -6,7 +6,9 @@ approval package (JSON and Markdown), the trace, and the status view. What the r
 ## Development pass (commit `8cac214`)
 
 The second of two live passes on the four scenarios that the version before had failed. **Not a benchmark:** the agent was changed because of these
-scenarios. They are the only samples with the suspect tests (package version 4). One more rule was added after them. The present version could not be run
+scenarios. They are the only samples with the suspect tests (package version 4). Two changes came after them: one more rule for the cause, and
+the separation of stopping a fault from repairing its damage. So the recommendation for the shortened history still says that the change restores row
+counts, **which is wrong**: deleted partitions do not come back. The present version could not be run
 live yet, because the model quota was used up.
 
 | Scenario | Run | Outcome | Confidence | Matches the expected answer |

@@ -85,6 +85,20 @@ person**. It cannot change the diagnosis, and a bad reply costs only the recomme
 - a read-only check that shows whether it worked, such as the setting reading back as intended or the next scheduled run
   having succeeded. Code refuses a check that runs, triggers or changes anything, in a command or in plain words
 
+**Stopping the fault and repairing its damage are separate** (`src/veritas/reasoning/damage.py`). Setting an expiration back from 14 to 45 days
+keeps new partitions longer; it does not bring back the deleted ones. If data was lost, duplicated or corrupted, the recommendation:
+
+- says what the change does **not** repair. Code looks for damage in the validated claims and in the measured output, so a reply that
+  leaves it out is corrected
+- has a separate step with the phase `recovery`, or says that recovery is **unknown** and adds a read-only step to find out what is
+  affected and whether a source or copy still holds it. A backup or snapshot that no cited record shows is not accepted as a source
+- gives a recovery deadline only with a verbatim quote from a record that states it, otherwise "none shown by the evidence"
+- says when to check. Code removes the expectation that deleted data returns, and computes how long a shortened history needs to fill
+  up again (here 31 days)
+
+The damage is recognised from wording and a few measurements, by pattern: damage described in unusual words can be missed, and "none found" does
+not prove that there is none.
+
 The recommendation also has a strategy, a risk level, risks, things to confirm first, alternatives and the components
 affected. The model proposes and code decides what is shown (`src/veritas/reasoning/remediation.py`):
 
@@ -132,8 +146,10 @@ package's hash.
 - **Only the package that the run created can be approved.** When a run writes its package, the hash also goes into a separate
   append-only register, `decisions/packages.jsonl`. Approval is refused if the package is not in it or has another hash, even when someone
   edited the package and computed its own hash again. Such a package can still be rejected or sent back. `review show` says whether the
-  package is the one that was created. Packages from another computer, the samples in this repository and packages rebuilt with
-  `run.py package` are not registered, so they cannot be approved.
+  package is the one that was created. The register is not part of the repository. So in a fresh clone, none of the samples in
+  `docs/sample_runs/` is registered and none can be approved, and neither can a package from another computer or one rebuilt with
+  `run.py package`. **On the computer that made it, a sample is an ordinary package:** if it is in the register there and recommends a
+  change, it can be approved. To try the commands, use a copy in another folder, because the status views are written beside the package.
 - **What remains open: someone who can write all the files.** The hashes use no key. Whoever changes the package **and** the register and
   computes the hashes of both again is not noticed, and neither is someone who removes the newest entries (a test records this limit). To
   close it, the register has to be kept where the person who could change a package cannot write. Until then, protect `traces/` and
@@ -162,14 +178,14 @@ its evidence IDs and quotes, the missing evidence, a content hash (sha256 of the
 and the outcome: pending approval, abstained or no action needed. They are written to the
 run's own folder. A run that ends in an error gets no package.
 
-[docs/sample_runs/](docs/sample_runs/) holds the second development pass in [Results so far](#results-so-far) (four runs, the only samples in the
-present format, from the commit before the last change to the agent), and the first pass of the two versions before. They are
+[docs/sample_runs/](docs/sample_runs/) holds the second development pass in [Results so far](#results-so-far) (four runs, the newest samples, in
+format version 4, from before the last two changes to the agent: they do not yet separate stopping the fault from repairing damage), and the first pass of the two versions before. They are
 there whatever their result; the index says which answers are wrong.
 
 The packages in [docs/approval_packages/](docs/approval_packages/) were made **before** remediation and the approval gate existed.
 They are in the older version 2 format, hold no recommendation, and cannot be decided on.
 
-### Package format (version 4)
+### Package format (version 5)
 
 The Markdown file holds the same content as the JSON, in readable form. Where something was not recorded, both say
 `not available`; nothing is filled in.
@@ -187,7 +203,7 @@ The Markdown file holds the same content as the JSON, in readable form. Where so
 | `suspect_tests` | what code found out about each possible cause: `onset`, `related_jobs`, `candidates` with every test and its result, `verdict` on the cause that was named, and `note` if fewer than two candidates exist or a source could not be read |
 | `investigation_activities` | `probes` (time, stage, probe, parameters, result, evidence IDs), `stages` (the steps of the run) and `tool_calls` (probes executed) |
 | `diagnosis`, `confidence` | root cause or abstention, causal chain, caps, verifier verdict, score |
-| `remediation` | the recommendation: `summary`, `strategy`, `steps`, `risk`, `risks`, `data_loss_possible`, `preconditions`, `affected_components`, `alternatives_considered`, `missing_information`, and `notes` on what code changed. `null` if no action is needed |
+| `remediation` | the recommendation: `summary`, `strategy`, `steps`, `damage` (new in version 5: `kind`, `what`, `not_repaired`, `recovery`, `recovery_steps`, `recovery_unknown`, `deadline`, `timeframe`), `risk`, `risks`, `data_loss_possible`, `preconditions`, `affected_components`, `alternatives_considered`, `missing_information`, and `notes` on what code changed. `null` if no action is needed |
 | `claims`, `evidence`, `evidence_text_not_recorded` | each claim with its evidence IDs and verbatim quotes, and the stored text |
 | `missing_evidence`, `injection_flags_seen` | what was lacking, and what the firewall flagged |
 | `context_source` | whether the descriptive sections were recorded during the run or rebuilt afterwards |
@@ -399,11 +415,12 @@ facts, so a cause that left no record cannot be a candidate. A candidate that pa
 ## Results so far
 
 **In short: the present version has no benchmark result yet.** The model quota ran out on 2026-12-25 in the first of its 36 planned
-runs, after three answered calls. The latest complete benchmark is of the version before it, which found none of the root causes in
+runs, after three answered calls. Since then one more change was made, to recommendations only (stopping a fault and repairing its damage are
+now separate); it was tested offline and **has not been tried live**. The latest complete benchmark is of the version before it, which found none of the root causes in
 four harder scenarios by an independent author. Suspect tests were then built, and in two development passes on those same four scenarios
 Veritas found two of three causes each time. That is progress on known cases, not evidence for new ones.
 
-| Set | What it is now | Present version (`81f4965`, `agent_version` `1ae1193bf20067fa`) | Version before (`6acd027`), root cause |
+| Set | What it is now | Present version (`5e437f5`, `agent_version` `cfb0703c5fdc358a`) | Version before (`6acd027`), root cause |
 |---|---|---|---|
 | `independent2`, four scenarios | **the only unseen set** | **not run yet, no score** | did not exist |
 | `independent`, four | development cases since the suspect tests | not run; see the two development passes below | 0/6 |
@@ -415,8 +432,8 @@ Each set is reported on its own and they are never added up. Scoring definitions
 ### The newest set: four unseen scenarios (`--set independent2`)
 
 **No result.** The four scenarios have different causes and failure classes, and one holds an injection. A separate Claude Code agent wrote
-them without seeing the code or the prompts, and they stayed sealed until the last change to the agent was committed (`d5e68e1`; the set
-itself came with `81f4965`). Only their form was checked. The author did know the task list, so it knew that tests of onset, related jobs and alternatives
+them without seeing the code or the prompts, and they stayed sealed until the change `d5e68e1` was committed (the set
+itself came with `81f4965`). The later change to recommendations (`5e437f5`) was made without opening them. Only their form was checked. The author did know the task list, so it knew that tests of onset, related jobs and alternatives
 were planned, as well as the rules in `CLAUDE.md`, some commit titles and a few names of changed files.
 `python run.py bench --set independent2` runs them.
 
