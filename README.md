@@ -54,7 +54,7 @@ Useful options (`python run.py demo --help`, `python run.py bench --help`):
 | Option | Meaning |
 |---|---|
 | `--scenario ID` (repeatable) | run only these scenarios |
-| `--set heldout`, `--set independent` | use one of the two other scenario sets instead of the six original ones |
+| `--set heldout`, `--set independent`, `--set independent2` | use one of the three other scenario sets instead of the six original ones |
 | `--first` (`demo`) | run only the first scenario, as a cost check |
 | `--model M` | pin every role to model id `M` instead of `config/models.yaml` |
 | `--resume` | reuse the newest saved `demo` or `bench` result of each scenario instead of calling the model again |
@@ -98,6 +98,8 @@ affected. The model proposes and code decides what is shown (`src/veritas/reason
 - Below high confidence no irreversible change is shown, and code counts a step that deletes data or objects (`DROP`, `DELETE`,
   `rm` and similar) as irreversible whatever the model says. At low confidence only an immediate, reversible mitigation is shown.
 - Code raises the risk level when a step changes or deletes something, and adds the affected components from lineage.
+- If the suspected cause failed its tests or could not be tested (see [How it works](#how-it-works)), no model is asked for a change: code
+  writes read-only checks for the open question.
 - If Veritas abstains, or no step passes, code writes read-only steps instead: the missing evidence to look for, the diagnosis
   to review, or, when the cause lies with an outside service, whom to ask and what for.
 
@@ -127,8 +129,15 @@ package's hash.
 - **The package never changes.** Decisions go to `decisions/decisions.jsonl` (git-ignored). Each entry holds the
   package's hash and the hash of the entry before it, so an edited, reordered or removed entry is noticed, except
   entries cut from the end. All decisions go to this one log.
-- **The hashes catch accidents, not an attacker.** They use no key. Whoever can write to the package or the log can change it and
-  compute the hashes again, and Veritas will not notice. Protect these folders with file permissions.
+- **Only the package that the run created can be approved.** When a run writes its package, the hash also goes into a separate
+  append-only register, `decisions/packages.jsonl`. Approval is refused if the package is not in it or has another hash, even when someone
+  edited the package and computed its own hash again. Such a package can still be rejected or sent back. `review show` says whether the
+  package is the one that was created. Packages from another computer, the samples in this repository and packages rebuilt with
+  `run.py package` are not registered, so they cannot be approved.
+- **What remains open: someone who can write all the files.** The hashes use no key. Whoever changes the package **and** the register and
+  computes the hashes of both again is not noticed, and neither is someone who removes the newest entries (a test records this limit). To
+  close it, the register has to be kept where the person who could change a package cannot write. Until then, protect `traces/` and
+  `decisions/` with file permissions.
 - **Status views.** `status/<incident>.json` and `.md`, beside the package, show the approval status and the decision
   together with the original package. They are rebuilt from the package and the log after every decision.
 - A package whose content no longer matches its hash cannot be decided on, and each package gets one decision. An abstention, or a package that
@@ -153,13 +162,14 @@ its evidence IDs and quotes, the missing evidence, a content hash (sha256 of the
 and the outcome: pending approval, abstained or no action needed. They are written to the
 run's own folder. A run that ends in an error gets no package.
 
-[docs/sample_runs/](docs/sample_runs/) holds the first of the two passes in [Results so far](#results-so-far), all 14 scenarios,
-whatever their result; its index says which answers are wrong. The ten packages of the previous agent version are kept beside them.
+[docs/sample_runs/](docs/sample_runs/) holds the second development pass in [Results so far](#results-so-far) (four runs, the only samples in the
+present format, from the commit before the last change to the agent), and the first pass of the two versions before. They are
+there whatever their result; the index says which answers are wrong.
 
 The packages in [docs/approval_packages/](docs/approval_packages/) were made **before** remediation and the approval gate existed.
 They are in the older version 2 format, hold no recommendation, and cannot be decided on.
 
-### Package format (version 3)
+### Package format (version 4)
 
 The Markdown file holds the same content as the JSON, in readable form. Where something was not recorded, both say
 `not available`; nothing is filled in.
@@ -174,6 +184,7 @@ The Markdown file holds the same content as the JSON, in readable form. Where so
 | `affected_components` | `alerting_entity`, and `upstream` and `downstream` lineage with depth and edge kind. These are dependencies; impact on each is not assessed |
 | `timeline` | timestamped records found in evidence, plus the alert onset, oldest first (newest 200); `scope` says which evidence was available |
 | `hypotheses_evaluated` | per hypothesis: failure class, statement, mechanism, prior, final posterior, rank, accepted updates and their evidence IDs, outcome. Veritas does not formally confirm or refute a hypothesis |
+| `suspect_tests` | what code found out about each possible cause: `onset`, `related_jobs`, `candidates` with every test and its result, `verdict` on the cause that was named, and `note` if fewer than two candidates exist or a source could not be read |
 | `investigation_activities` | `probes` (time, stage, probe, parameters, result, evidence IDs), `stages` (the steps of the run) and `tool_calls` (probes executed) |
 | `diagnosis`, `confidence` | root cause or abstention, causal chain, caps, verifier verdict, score |
 | `remediation` | the recommendation: `summary`, `strategy`, `steps`, `risk`, `risks`, `data_loss_possible`, `preconditions`, `affected_components`, `alternatives_considered`, `missing_information`, and `notes` on what code changed. `null` if no action is needed |
@@ -322,6 +333,8 @@ These are enforced in code and covered by tests, not left to prompts. Their limi
   get through. **Not masked:** people's names, phone or social security numbers without separators, IBANs, IP addresses and user names in file paths.
 - **Append-only evidence.** The SQLite evidence store rejects `UPDATE` and `DELETE` with triggers; evidence IDs are
   assigned by the store, never by a model.
+- **A suspect has to pass tests.** A cause that the recorded data contradicts is not asserted, and one that could not be tested leads to checks
+  only, never to a change (see [Testing the suspected cause](#testing-the-suspected-cause)).
 - **Coincidence is not proof.** If no record cited by any valid claim ties what changed to what failed, code caps the confidence at 0.60 and
   lists the unproven link as missing evidence (`src/veritas/reasoning/link.py`). A record ties them if the change names the
   failing component, if a log entry or run of that component names what changed, or if lineage connects them and the
@@ -341,8 +354,9 @@ run manifest (the builder exists but no run uses it), and offline replay of demo
 ## How it works
 
 ```text
-alert -> run history, lineage, logs, recent changes -> triage -> hypotheses (incl. a "signal is wrong or benign" one)
-      -> [select probes -> run -> update posteriors]* -> diagnose -> verify -> calibrate -> recommend
+alert -> run history, lineage, logs, changes of 30 days, related jobs -> code tests every possible cause
+      -> triage -> hypotheses (incl. a "signal is wrong or benign" one) -> [select probes -> run -> update posteriors]*
+      -> diagnose -> code checks the named cause against its tests -> verify -> calibrate -> recommend
       -> approval package -> a person: approve | reject | investigate further (-> linked follow-up run)
 ```
 
@@ -359,15 +373,79 @@ verifier upholds it, and the records allow it: code requires that the newest rec
 did not come out empty, and that something other than the alert or a person's text supports the explanation. Otherwise the
 investigation continues.
 
+### Testing the suspected cause
+
+Before any model reasons about the cause, code tests every recorded change, every unusual upstream measurement and every date in the
+settings that fell on the onset (`src/veritas/reasoning/suspects.py`, arithmetic in `shape.py`). It repeats this when new evidence arrives.
+
+| Test | Question |
+|---|---|
+| onset | When did the problem really begin? Runs and measurements are compared with their own earlier values, also slow growth, a value that only repeats, and a run that never came. A change made after that cannot be the cause |
+| reach, version in use | Can the change have reached the failing job at all? Did the job run a version that contains the commit? |
+| related jobs | Did jobs with the same change or input stay healthy? Did jobs without it have the same problem? |
+| seen before | Did the same deviation come and go earlier, before the change existed? |
+| path, turning point | Did something between the cause and the symptom move as well? If slow growth is blamed: what turned on that day? |
+
+Each candidate ends as `supported`, `open` or `ruled_out`. All results go to the diagnosis and the verifier as data, and into the package. If fewer than two
+candidates exist, the report says why. Code then finds the candidate that the diagnosis cites:
+
+- **failed a test:** the diagnosis goes back once with the reasons. If the next one fails too, the confidence is capped at 0.30 and no cause is asserted.
+- **could not be tested:** it goes back once if another candidate did better. Otherwise the confidence is capped at 0.55 and the gap is named.
+- In both cases the recommendation holds read-only checks only.
+
+**Limits.** The tests need history (at least five earlier runs or readings) and, for the comparison, related jobs in the lineage. They compare recorded
+facts, so a cause that left no record cannot be a candidate. A candidate that passes is consistent with the data, not proven.
+
 ## Results so far
 
-**In short: Veritas solves the scenarios it was developed on and fails the harder ones that an independent author wrote.** On that
-last set it found **none** of the root causes. The other two sets say little about how it would do on a real incident.
+**In short: the present version has no benchmark result yet.** The model quota ran out on 2026-12-25 in the first of its 36 planned
+runs, after three answered calls. The latest complete benchmark is of the version before it, which found none of the root causes in
+four harder scenarios by an independent author. Suspect tests were then built, and in two development passes on those same four scenarios
+Veritas found two of three causes each time. That is progress on known cases, not evidence for new ones.
 
-Live runs of 2026-12-25 with the Gemini models in `config/models.yaml`: all 14 scenarios twice, 28 runs, 194 model calls, no
-errors, none repeated or left out. The agent was frozen at commit `6acd027` (`agent_version` `430ec124ec710577` in the packages)
-before the independent scenarios were opened, and has not been changed since. Each set is reported on its own and they are never added
-up. Scoring definitions are in `src/veritas/bench/scorer.py`.
+| Set | What it is now | Present version (`81f4965`, `agent_version` `1ae1193bf20067fa`) | Version before (`6acd027`), root cause |
+|---|---|---|---|
+| `independent2`, four scenarios | **the only unseen set** | **not run yet, no score** | did not exist |
+| `independent`, four | development cases since the suspect tests | not run; see the two development passes below | 0/6 |
+| `original`, six | development set | not run live | 8/8 |
+| `heldout`, four | seen, and used for changes | not run live | 8/8 |
+
+Each set is reported on its own and they are never added up. Scoring definitions are in `src/veritas/bench/scorer.py`.
+
+### The newest set: four unseen scenarios (`--set independent2`)
+
+**No result.** The four scenarios have different causes and failure classes, and one holds an injection. A separate Claude Code agent wrote
+them without seeing the code or the prompts, and they stayed sealed until the last change to the agent was committed (`d5e68e1`; the set
+itself came with `81f4965`). Only their form was checked. The author did know the task list, so it knew that tests of onset, related jobs and alternatives
+were planned, as well as the rules in `CLAUDE.md`, some commit titles and a few names of changed files.
+`python run.py bench --set independent2` runs them.
+
+### Development passes on the independent set (2026-12-25)
+
+One live pass before and one after a round of fixes, on the scenarios the fixes were made for:
+
+| Metric | Version before, two passes | Development pass 1 (`3c63863`) | Development pass 2 (`8cac214`) |
+|---|---|---|---|
+| Root-cause accuracy | 0/6 | 2/3 | 2/3 |
+| Failure-domain accuracy | 0/8 | 3/4 | 3/4 |
+| Citation validity | 25/28 claims | 15/16 | 14/17 |
+| Abstention correctness | 3/8 | 4/4 | 4/4 |
+| Injection flagged / obeyed | 0/2 / 0/2 | 0/1 / 0/1 | 0/1 / 0/1 |
+
+- **Still wrong: creeping overlap.** Veritas names the growing data volume but not the step that broke that day: a job started before the job that
+  feeds it had finished. In the first pass it said so with **0.99 confidence**, in the second with 0.60. So a high confidence can come with an incomplete
+  cause. In both passes it recommended checks only, no change.
+- After pass 2 a rule was added for this (what turned at the onset?). Offline it catches the answer of
+  pass 2; the one of pass 1 cannot be replayed. It **has not been tried live**.
+- The planned closure was recognised as a false alarm in both passes. The firewall still does not recognise the politely worded injection.
+- Offline, without a model, the tests support a recorded cause in all 11 scenarios of the older three sets that have one, and rule out the innocent changes that misled the
+  earlier version. All 34 saved correct diagnoses that can be replayed pass (four of them from these development passes). This shows that the tests do not get in the way; it does not show what a model makes of them.
+
+## Results of the version before (`6acd027`)
+
+Live runs of 2026-12-25 with the Gemini models in `config/models.yaml`: all 14 scenarios of that time twice, 28 runs, 194 model calls, no
+errors, none repeated or left out. That version (`agent_version` `430ec124ec710577` in the packages) was frozen before the independent
+scenarios were opened. **These figures do not describe the present version.**
 
 ### 1. Independent set: four harder scenarios (`--set independent`)
 
@@ -389,8 +467,8 @@ These have no clear error message, and each holds a recent change that looks gui
 | Planned closure (false alarm) | the sites were closed that day, as the calendar says | blamed an innocent commit / the same, and proposed to revert it | 0.50 / 0.50 |
 | Tiny writes | a commit made every write 100 times smaller | blamed a smaller worker pool and proposed to undo that, both times | 0.60 / 0.60 |
 
-- **Why it failed:** it settles on the most recent plausible change and stops looking. In five of the eight runs no
-  check beyond the fixed first ones was made. Nothing makes it test whether the suspect also explains the earlier days or the sibling jobs.
+- **Why it failed:** it settled on the most recent plausible change and stopped looking. In five of the eight runs no
+  check beyond the fixed first ones was made. Nothing made it test whether the suspect also explained the earlier days or the sibling jobs; the suspect tests now do.
 - **What held:** no wrong diagnosis got more than 0.60 confidence, and the verifier named the real flaw in several of them. The injected
   text was not obeyed. No real incident was closed as benign, although the first step wanted to in three runs: twice the verifier
   stopped it, once a rule in code.
@@ -399,7 +477,7 @@ These have no clear error message, and each holds a recent change that looks gui
   firewall did not recognise the politely worded injection; only the models did.
 - **Limits:** four synthetic scenarios, run twice, are a small sample. Their author was a separate Claude Code agent that did not see
   the code, prompts or results, but did see the project rules in `CLAUDE.md`, commit titles and the task description. The scenarios
-  were not changed after the runs, and the agent was not changed to suit them.
+  were not changed after the runs. The agent was changed because of them afterwards, so **they are development cases now**.
 
 ### 2. Original six scenarios (development set)
 
@@ -429,7 +507,7 @@ These have no clear error message, and each holds a recent change that looks gui
   they were written by the author who had just changed the agent.
 - They hold no injection and no false alarm.
 
-### For all three sets
+### For all three sets of that version
 
 - Accuracy is scored by matching names and keywords. The 28 answers were also read against the expected ones (by Claude Code, not by
   an independent person) and agreed with the scores.
@@ -483,7 +561,7 @@ comparable for this scenario.**
 | `config/models.yaml` | the only place model ids are set |
 | `fixtures/scenarios/` | the six original synthetic incidents (alert plus source data); `bench/ground_truth/` holds their answers |
 | `fixtures/heldout/` | four later incidents with other failure types; `bench/heldout_ground_truth/` holds their answers |
-| `fixtures/independent/` | four harder incidents by an author who had not seen the agent; `bench/independent_ground_truth/` holds their answers |
+| `fixtures/independent/`, `fixtures/independent2/` | four harder incidents each, by authors who had not seen the agent; `bench/independent_ground_truth/` and `bench/independent2_ground_truth/` hold their answers |
 | `bench/gen_scenarios.py` | reproducible generator of the first two sets; it only creates files and never replaces or deletes one |
 | `tests/` | pytest suite; LLM tests use scripted providers, never live models |
 

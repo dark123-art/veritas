@@ -1,9 +1,22 @@
 # Sample runs
 
-Complete runs of Level 2, chosen by a fixed rule and not by their result: the first pass of every scenario. Each folder holds the
+Complete runs of Level 2, chosen by a fixed rule and not by their result: a whole pass over a set. Each folder holds the
 approval package (JSON and Markdown), the trace, and the status view. What the results mean is in the [README](../../README.md#results-so-far).
 
-## Current agent (commit `6acd027`)
+## Development pass (commit `8cac214`)
+
+The second of two live passes on the four scenarios that the version before had failed. **Not a benchmark:** the agent was changed because of these
+scenarios. They are the only samples with the suspect tests (package version 4). One more rule was added after them. The present version could not be run
+live yet, because the model quota was used up.
+
+| Scenario | Run | Outcome | Confidence | Matches the expected answer |
+|---|---|---|---|---|
+| shortened history | [inc_hobnelt4vq-20261225T122053668Z-bec37a](inc_hobnelt4vq-20261225T122053668Z-bec37a/inc_hobnelt4vq.md) | pending approval | 0.99 | yes |
+| creeping overlap | [inc_quasdrip82-20261225T122141915Z-accbb5](inc_quasdrip82-20261225T122141915Z-accbb5/inc_quasdrip82.md) | pending approval | 0.60 | **no**, incomplete |
+| planned closure | [inc_vostrel7kd-20261225T122219880Z-af2bdc](inc_vostrel7kd-20261225T122219880Z-af2bdc/inc_vostrel7kd.md) | no action needed | 1.00 | yes |
+| tiny writes | [inc_yarbolm5gz-20261225T122228050Z-a19967](inc_yarbolm5gz-20261225T122228050Z-a19967/inc_yarbolm5gz.md) | pending approval | 0.60 | yes |
+
+## The version before (commit `6acd027`)
 
 | Set | Scenario | Run | Outcome | Confidence | Matches the expected answer |
 |---|---|---|---|---|---|

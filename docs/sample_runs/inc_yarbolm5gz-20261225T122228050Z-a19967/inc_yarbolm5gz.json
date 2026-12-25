@@ -1,0 +1,1069 @@
+{
+  "package_version": 4,
+  "investigation_id": "inc_yarbolm5gz",
+  "run_id": "inc_yarbolm5gz-20261225T122228050Z-a19967",
+  "agent_version": "9e95261c0aeea6cb",
+  "revision": 1,
+  "previous_investigation": null,
+  "entity": "pl_krovist_a9mf",
+  "status": "PENDING_APPROVAL",
+  "status_label": "pending approval",
+  "notices": [
+    "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+    "A human decides. A decision is recorded separately and never changes this file."
+  ],
+  "incident_summary": "Alert on pl_krovist_a9mf (source: run_time, onset: 2026-09-10T03:10:00Z). Triage verdict: incident; severity: sev3. Asserted root cause: A defect in chunking logic introduced in commit c0c28f0f6fcb reduced batch sizes during write operations, causing a massive explosion in write requests and severe pipeline delay Confidence 0.60 (medium), not calibrated.",
+  "context_source": "recorded during the run",
+  "initial_signal": {
+    "alert_text": "pl_krovist_a9mf took 6.2 times as long as usual and delivered ds_blonsut_2kzr.prenkod_h8bu after its deadline",
+    "entity": "pl_krovist_a9mf",
+    "onset": "2026-09-10T03:10:00Z",
+    "severity": "MEDIUM",
+    "source": "run_time"
+  },
+  "affected_components": {
+    "alerting_entity": "pl_krovist_a9mf",
+    "upstream": {
+      "observability": "found",
+      "evidence_id": "E-0002",
+      "components": [
+        {
+          "entity": "ds_blonsut_2kzr.jastim_w5xc",
+          "depth": 1,
+          "via": "pl_krovist_a9mf",
+          "kind": "reads"
+        },
+        {
+          "entity": "pool_gorwick_3ndh",
+          "depth": 1,
+          "via": "pl_krovist_a9mf",
+          "kind": "runs"
+        }
+      ]
+    },
+    "downstream": {
+      "observability": "found",
+      "evidence_id": "E-0003",
+      "components": [
+        {
+          "entity": "ds_blonsut_2kzr.prenkod_h8bu",
+          "depth": 1,
+          "via": "pl_krovist_a9mf",
+          "kind": "writes"
+        },
+        {
+          "entity": "dash_velkrin_9ptd",
+          "depth": 2,
+          "via": "ds_blonsut_2kzr.prenkod_h8bu",
+          "kind": "feeds"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "scope": "all evidence collected by the run",
+    "omitted": 0,
+    "events": [
+      {
+        "ts": "2026-08-21T09:20:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Sam «EMAIL_71663b»\", \"files\": [{\"path\": \"lib/tegmoss_7yqn.py\", \"status\": \"modified\"}], \"message\": \"Read sink options once per run\", \"sha\": \"9d6a1701ff41\", \"ts\": \"2026-08-21T09:20:00Z\"}"
+      },
+      {
+        "ts": "2026-08-24T10:00:00Z",
+        "evidence_id": "E-0012",
+        "record": "{\"data\": {\"image\": \"loader:204\", \"max_parallel\": 12, \"schedule\": \"20 1 * * *\", \"sink\": {\"batch_size\": 5000}, \"source_revision\": \"9d6a1701ff41\"}, \"kind\": \"config\", \"name\": \"pl_dwenhal_4sct\", \"ts\": \"202…"
+      },
+      {
+        "ts": "2026-09-01T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 613, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1190962, \"run_id\": \"x017\", \"start_ts\": \"2026-09-01T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-02T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 634, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1228149, \"run_id\": \"x020\", \"start_ts\": \"2026-09-02T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-02T15:05:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Sam «EMAIL_71663b»\", \"files\": [{\"path\": \"docs/glossary.md\", \"status\": \"modified\"}], \"message\": \"Add a glossary\", \"sha\": \"833b1e306dea\", \"ts\": \"2026-09-02T15:05:00Z\"}"
+      },
+      {
+        "ts": "2026-09-03T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 628, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1211967, \"run_id\": \"x023\", \"start_ts\": \"2026-09-03T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-03T12:41:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [{\"action\": \"REMOVE\", \"member\": \"user:«EMAIL_c95a6c»\", \"role\": \"roles/bigquery.dataViewer\"}], \"method\": \"SetIamPolicy\", \"principal\": \"user:«EMAIL_71663b»\", \"resource\": \"datasets/ds_hullmar_7…"
+      },
+      {
+        "ts": "2026-09-04T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 615, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1194219, \"run_id\": \"x026\", \"start_ts\": \"2026-09-04T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-05T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 663, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1211032, \"run_id\": \"x029\", \"start_ts\": \"2026-09-05T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-06T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 646, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1176047, \"run_id\": \"x032\", \"start_ts\": \"2026-09-06T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-07T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 624, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1195000, \"run_id\": \"x035\", \"start_ts\": \"2026-09-07T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-08T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 638, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1186970, \"run_id\": \"x038\", \"start_ts\": \"2026-09-08T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-09T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 632, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1174690, \"run_id\": \"x041\", \"start_ts\": \"2026-09-09T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-09T10:08:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_c95a6c»\", \"resource\": \"ds_blonsut_2kzr.tmp_look\", \"ts\": \"2026-09-09T10:08:00Z\"}"
+      },
+      {
+        "ts": "2026-09-09T11:32:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Anouk «EMAIL_c95a6c»\", \"files\": [{\"path\": \"lib/tegmoss_7yqn.py\", \"status\": \"modified\"}], \"message\": \"Tidy up option handling\", \"patch\": \"-        size = opts.get(\\\"batch_size\\\", DEFAULT_SI…"
+      },
+      {
+        "ts": "2026-09-09T16:12:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Sam «EMAIL_71663b»\", \"files\": [{\"path\": \"dashboards/loads.json\", \"status\": \"modified\"}], \"message\": \"Rename a chart axis\", \"patch\": \"-  y: Rows\\n+  y: Rows per day\", \"sha\": \"55c1be447d8b\",…"
+      },
+      {
+        "ts": "2026-09-09T17:40:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"compute.pools.update\", \"principal\": \"user:«EMAIL_71663b»\", \"resource\": \"pool_gorwick_3ndh\", \"ts\": \"2026-09-09T17:40:00Z\"}"
+      },
+      {
+        "ts": "2026-09-09T17:40:00Z",
+        "evidence_id": "E-0007",
+        "record": "{\"diff\": [{\"after\": 8, \"before\": 16, \"change\": \"changed\", \"path\": \"max_workers\"}], \"kind\": \"config\", \"name\": \"pool_gorwick_3ndh\", \"previous_ts\": \"2026-08-20T10:00:00Z\", \"ts\": \"2026-09-09T17:40:00Z\"}"
+      },
+      {
+        "ts": "2026-09-09T17:40:00Z",
+        "evidence_id": "E-0012",
+        "record": "{\"data\": {\"machine\": \"std-4\", \"max_workers\": 8, \"min_workers\": 2}, \"kind\": \"config\", \"name\": \"pool_gorwick_3ndh\", \"ts\": \"2026-09-09T17:40:00Z\"}"
+      },
+      {
+        "ts": "2026-09-09T21:15:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobs.update\", \"principal\": \"user:deploy-bot\", \"resource\": \"pl_krovist_a9mf\", \"ts\": \"2026-09-09T21:15:00Z\"}"
+      },
+      {
+        "ts": "2026-09-09T21:15:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobs.update\", \"principal\": \"user:deploy-bot\", \"resource\": \"pl_smulpek_y7ge\", \"ts\": \"2026-09-09T21:15:00Z\"}"
+      },
+      {
+        "ts": "2026-09-09T21:15:00Z",
+        "evidence_id": "E-0007",
+        "record": "{\"diff\": [{\"after\": \"loader:205\", \"before\": \"loader:204\", \"change\": \"changed\", \"path\": \"image\"}, {\"after\": \"c0c28f0f6fcb\", \"before\": \"9d6a1701ff41\", \"change\": \"changed\", \"path\": \"source_revision\"}], \"…"
+      },
+      {
+        "ts": "2026-09-09T21:15:00Z",
+        "evidence_id": "E-0007",
+        "record": "{\"diff\": [{\"after\": \"loader:205\", \"before\": \"loader:204\", \"change\": \"changed\", \"path\": \"image\"}, {\"after\": \"c0c28f0f6fcb\", \"before\": \"9d6a1701ff41\", \"change\": \"changed\", \"path\": \"source_revision\"}], \"…"
+      },
+      {
+        "ts": "2026-09-09T21:15:00Z",
+        "evidence_id": "E-0012",
+        "record": "{\"data\": {\"image\": \"loader:205\", \"max_parallel\": 12, \"schedule\": \"0 2 * * *\", \"sink\": {\"batch_size\": 5000}, \"source_revision\": \"c0c28f0f6fcb\"}, \"kind\": \"config\", \"name\": \"pl_krovist_a9mf\", \"ts\": \"2026…"
+      },
+      {
+        "ts": "2026-09-09T21:15:00Z",
+        "evidence_id": "E-0012",
+        "record": "{\"data\": {\"image\": \"loader:205\", \"max_parallel\": 12, \"schedule\": \"20 2 * * *\", \"sink\": {\"batch_size\": 5000}, \"source_revision\": \"c0c28f0f6fcb\"}, \"kind\": \"config\", \"name\": \"pl_smulpek_y7ge\", \"ts\": \"202…"
+      },
+      {
+        "ts": "2026-09-10T01:20:31Z",
+        "evidence_id": "E-0004",
+        "record": "{\"baseline_count\": 0, \"count\": 6, \"example\": \"8 of 8 workers of pool_gorwick_3ndh busy, task waited 3 s for a free one\", \"first_seen\": \"2026-09-10T01:20:31Z\", \"last_seen\": \"2026-09-10T02:02:05Z\", \"new…"
+      },
+      {
+        "ts": "2026-09-10T02:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 3973, \"pipeline\": \"pl_krovist_a9mf\", \"rows\": 1193086, \"run_id\": \"x044\", \"start_ts\": \"2026-09-10T02:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-09-10T03:10:00Z",
+        "evidence_id": "E-0000",
+        "record": "alert onset"
+      }
+    ]
+  },
+  "hypotheses_evaluated": [
+    {
+      "id": "H-1",
+      "failure_class": "framework_app_code_defect",
+      "benign": false,
+      "statement": "A defect in chunking logic introduced in commit c0c28f0f6fcb forces extremely small batches or high overhead during write operations.",
+      "mechanism": "Commit c0c28f0f6fcb modified lib/tegmoss_7yqn.py to introduce size = min(opts.get(\"batch_size\", DEFAULT_SIZE), opts.get(\"max_inflight\", 50)). This causes chunking to partition rows into tiny batches of size 50 instead of 5000, creating an explosion in write requests (from ~239 to 23862) and severely increasing pipeline duration.",
+      "prior": 0.5,
+      "final_posterior": 0.85,
+      "rank": 1,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0006",
+        "E-0014"
+      ],
+      "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-5",
+      "failure_class": "unknown",
+      "benign": false,
+      "statement": "The pipeline degradation stems from an unclassified systemic resource contention or environment bottleneck not captured by existing categories.",
+      "mechanism": "An unidentified underlying infrastructure or container runtime constraint introduced queuing overhead during execution, resulting in extended run duration.",
+      "prior": 0.15,
+      "final_posterior": 0.08,
+      "rank": 2,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0013"
+      ],
+      "outcome": "ranked 2 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-2",
+      "failure_class": "infra_config_change",
+      "benign": false,
+      "statement": "Reduction of worker pool capacity throttled task execution across jobs using pool_gorwick_3ndh.",
+      "mechanism": "An infrastructure configuration change reduced max_workers for pool_gorwick_3ndh from 16 to 8, leading to worker contention and queuing delays for tasks running on that pool.",
+      "prior": 0.2,
+      "final_posterior": 0.05,
+      "rank": 3,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0010"
+      ],
+      "outcome": "ranked 3 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-3",
+      "failure_class": "data_quality",
+      "benign": false,
+      "statement": "Upstream data source partition bloat or row structure duplication caused an abnormal expansion in processing workload.",
+      "mechanism": "An anomaly in the upstream data source ds_blonsut_2kzr.jastim_w5xc introduced malformed or repeated records, forcing the pipeline to perform extensive data expansion or validation passes.",
+      "prior": 0.1,
+      "final_posterior": 0.01,
+      "rank": 4,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0014"
+      ],
+      "outcome": "ranked 4 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-4",
+      "failure_class": "unknown",
+      "benign": true,
+      "statement": "The alert is a transient monitoring anomaly caused by temporary metrics reporting delays, and subsequent runs have already returned to normal execution durations.",
+      "mechanism": "A temporary metrics reporting glitch or downstream API latency spike made the single run appear abnormally long, whereas the entity's history would show immediate recovery to baseline execution times without code changes.",
+      "prior": 0.05,
+      "final_posterior": 0.01,
+      "rank": 5,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0013"
+      ],
+      "outcome": "ranked 5 of 5 by final posterior; not formally confirmed or refuted"
+    }
+  ],
+  "suspect_tests": {
+    "onset": {
+      "known": true,
+      "first_bad": "2026-09-10T02:00:00Z",
+      "first_bad_end": "2026-09-10T03:06:13Z",
+      "last_good": "2026-09-09T02:10:32Z",
+      "signs": [
+        "duration_s of pl_krovist_a9mf is unusual: 3973, usually 633",
+        "write_requests of ds_blonsut_2kzr.prenkod_h8bu is unusual: 23862, usually 239.5"
+      ],
+      "output_signs": [],
+      "seen_before": [],
+      "before_alert_h": 1.2,
+      "evidence_ids": [
+        "E-0013",
+        "E-0014"
+      ]
+    },
+    "searched_from": "2026-08-11T03:10:00Z",
+    "candidates": [
+      {
+        "id": "S-1",
+        "kind": "change",
+        "what": "config of pl_krovist_a9mf: image \"loader:204\" -> \"loader:205\"; source_revision \"9d6a1701ff41\" -> \"c0c28f0f6fcb\"",
+        "component": "pl_krovist_a9mf",
+        "at": "2026-09-09T21:15:00Z",
+        "evidence_ids": [
+          "E-0005",
+          "E-0007"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-09-10T02:00:00Z) and after the last good one (2026-09-09T02:10:32Z)",
+            "evidence_ids": [
+              "E-0013",
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_krovist_a9mf is pl_krovist_a9mf itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "pass",
+            "detail": "pl_smulpek_y7ge also has this change and shows the same problem; pl_dwenhal_4sct does not, and stayed healthy",
+            "evidence_ids": [
+              "E-0013"
+            ]
+          }
+        ],
+        "outcome": "supported"
+      },
+      {
+        "id": "S-2",
+        "kind": "change",
+        "what": "commit c0c28f0f6fcb to lib/tegmoss_7yqn.py",
+        "component": "lib/tegmoss_7yqn.py",
+        "at": "2026-09-09T11:32:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-09-10T02:00:00Z) and after the last good one (2026-09-09T02:10:32Z)",
+            "evidence_ids": [
+              "E-0013",
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_krovist_a9mf got a new version after it; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "pass",
+            "detail": "pl_krovist_a9mf ran version c0c28f0f6fcb, which includes this commit",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "pass",
+            "detail": "pl_smulpek_y7ge also runs this version and shows the same problem; pl_dwenhal_4sct does not, and stayed healthy",
+            "evidence_ids": [
+              "E-0013"
+            ]
+          }
+        ],
+        "outcome": "supported"
+      },
+      {
+        "id": "S-3",
+        "kind": "change",
+        "what": "commit 9d6a1701ff41 to lib/tegmoss_7yqn.py",
+        "component": "lib/tegmoss_7yqn.py",
+        "at": "2026-08-21T09:20:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 9 healthy run(s) of pl_krovist_a9mf came after it and before the problem began at 2026-09-10T02:00:00Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0013",
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_krovist_a9mf got a new version after it; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "pass",
+            "detail": "pl_krovist_a9mf ran version c0c28f0f6fcb, which includes this commit",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "pass",
+            "detail": "pl_smulpek_y7ge also runs this version and shows the same problem; pl_dwenhal_4sct also runs this version and stayed healthy",
+            "evidence_ids": [
+              "E-0013"
+            ]
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-4",
+        "kind": "change",
+        "what": "config of pl_smulpek_y7ge: image \"loader:204\" -> \"loader:205\"; source_revision \"9d6a1701ff41\" -> \"c0c28f0f6fcb\"",
+        "component": "pl_smulpek_y7ge",
+        "at": "2026-09-09T21:15:00Z",
+        "evidence_ids": [
+          "E-0005",
+          "E-0007"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-09-10T02:00:00Z) and after the last good one (2026-09-09T02:10:32Z)",
+            "evidence_ids": [
+              "E-0013",
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects pl_smulpek_y7ge to pl_krovist_a9mf",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-5",
+        "kind": "change",
+        "what": "jobservice.insert on ds_blonsut_2kzr.tmp_look",
+        "component": "ds_blonsut_2kzr.tmp_look",
+        "at": "2026-09-09T10:08:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-09-10T02:00:00Z) and after the last good one (2026-09-09T02:10:32Z)",
+            "evidence_ids": [
+              "E-0013",
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects ds_blonsut_2kzr.tmp_look to pl_krovist_a9mf",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-6",
+        "kind": "change",
+        "what": "SetIamPolicy on ds_hullmar_7d: [{\"action\": \"REMOVE\", \"member\": \"user:«EMAIL_c95a6c»\", \"role\": \"roles/bigquery.dataViewer\"}]",
+        "component": "ds_hullmar_7d",
+        "at": "2026-09-03T12:41:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 6 healthy run(s) of pl_krovist_a9mf came after it and before the problem began at 2026-09-10T02:00:00Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0013",
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects ds_hullmar_7d to pl_krovist_a9mf",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-7",
+        "kind": "change",
+        "what": "config of pool_gorwick_3ndh: max_workers 16 -> 8",
+        "component": "pool_gorwick_3ndh",
+        "at": "2026-09-09T17:40:00Z",
+        "evidence_ids": [
+          "E-0005",
+          "E-0007"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-09-10T02:00:00Z) and after the last good one (2026-09-09T02:10:32Z)",
+            "evidence_ids": [
+              "E-0013",
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pool_gorwick_3ndh is pl_krovist_a9mf itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "fail",
+            "detail": "pl_dwenhal_4sct also uses pool_gorwick_3ndh and stayed healthy; pl_smulpek_y7ge does not, and shows the same problem",
+            "evidence_ids": [
+              "E-0013"
+            ]
+          }
+        ],
+        "outcome": "ruled_out"
+      },
+      {
+        "id": "S-8",
+        "kind": "change",
+        "what": "commit 55c1be447d8b to dashboards/loads.json",
+        "component": "dashboards/loads.json",
+        "at": "2026-09-09T16:12:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-09-10T02:00:00Z) and after the last good one (2026-09-09T02:10:32Z)",
+            "evidence_ids": [
+              "E-0013",
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "fail",
+            "detail": "it only touches documents, tests or dashboards, which no run uses",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "fail",
+            "detail": "pl_krovist_a9mf ran version c0c28f0f6fcb, which is older than this commit: it was not in use",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "ruled_out"
+      },
+      {
+        "id": "S-9",
+        "kind": "change",
+        "what": "commit 833b1e306dea to docs/glossary.md",
+        "component": "docs/glossary.md",
+        "at": "2026-09-02T15:05:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 7 healthy run(s) of pl_krovist_a9mf came after it and before the problem began at 2026-09-10T02:00:00Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0013",
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "fail",
+            "detail": "it only touches documents, tests or dashboards, which no run uses",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "pass",
+            "detail": "pl_krovist_a9mf ran version c0c28f0f6fcb, which includes this commit",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "ruled_out"
+      }
+    ],
+    "left_out": 0,
+    "related_jobs": [
+      "pl_dwenhal_4sct: healthy",
+      "pl_smulpek_y7ge: affected"
+    ],
+    "note": null,
+    "verdict": {
+      "result": "passed",
+      "candidate_ids": [
+        "S-2"
+      ],
+      "reasons": [
+        "timing: it came before the first bad run or measurement (2026-09-10T02:00:00Z) and after the last good one (2026-09-09T02:10:32Z)",
+        "reach: pl_krovist_a9mf got a new version after it; a record about the failure names what changed, or the change is to the job itself",
+        "version_in_use: pl_krovist_a9mf ran version c0c28f0f6fcb, which includes this commit",
+        "related_jobs: pl_smulpek_y7ge also runs this version and shows the same problem; pl_dwenhal_4sct does not, and stayed healthy"
+      ],
+      "gaps": [],
+      "connected": true
+    }
+  },
+  "investigation_activities": {
+    "tool_calls": 8,
+    "probes": [
+      {
+        "ts": "2026-12-25T12:22:28.074648+00:00",
+        "stage": "baseline",
+        "probe": "run_history",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T12:22:28.077502+00:00",
+        "stage": "baseline",
+        "probe": "lineage",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0002",
+          "E-0003"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T12:22:28.083108+00:00",
+        "stage": "baseline",
+        "probe": "error_cluster",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T12:22:28.093589+00:00",
+        "stage": "baseline",
+        "probe": "change_timeline",
+        "params": {
+          "entity": "pl_krovist_a9mf"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0005",
+          "E-0006",
+          "E-0007"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T12:22:28.095237+00:00",
+        "stage": "baseline",
+        "probe": "iam_change_events",
+        "params": {
+          "entity": "pl_krovist_a9mf"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0008"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T12:22:28.097601+00:00",
+        "stage": "baseline",
+        "probe": "schema_diff",
+        "params": {
+          "entity": "pl_krovist_a9mf"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0009"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T12:22:28.099563+00:00",
+        "stage": "baseline",
+        "probe": "schema_diff",
+        "params": {
+          "entity": "pool_gorwick_3ndh"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0010"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T12:22:28.166082+00:00",
+        "stage": "baseline",
+        "probe": "related_components",
+        "params": {
+          "entity": "pl_krovist_a9mf"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0011",
+          "E-0012",
+          "E-0013",
+          "E-0014"
+        ],
+        "reason": null
+      }
+    ],
+    "stages": [
+      {
+        "ts": "2026-12-25T12:22:28.069254+00:00",
+        "stage": "run_start",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-25T12:22:28.174511+00:00",
+        "stage": "suspect_tests",
+        "detail": "9 possible causes tested by code"
+      },
+      {
+        "ts": "2026-12-25T12:22:35.725867+00:00",
+        "stage": "triage",
+        "detail": "verdict incident, severity sev3"
+      },
+      {
+        "ts": "2026-12-25T12:22:46.518424+00:00",
+        "stage": "hypotheses",
+        "detail": "5 hypotheses generated"
+      },
+      {
+        "ts": "2026-12-25T12:22:49.028439+00:00",
+        "stage": "step",
+        "detail": "step 1: stop; 5 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-25T12:23:01.752887+00:00",
+        "stage": "diagnosis",
+        "detail": "round 1: 6 claims"
+      },
+      {
+        "ts": "2026-12-25T12:23:01.762885+00:00",
+        "stage": "suspect_verdict",
+        "detail": "the cause named by the diagnosis: passed"
+      },
+      {
+        "ts": "2026-12-25T12:23:05.676259+00:00",
+        "stage": "verifier",
+        "detail": "round 1: verdict weakened"
+      },
+      {
+        "ts": "2026-12-25T12:23:05.697455+00:00",
+        "stage": "suspect_verdict",
+        "detail": "the cause named by the diagnosis: passed"
+      },
+      {
+        "ts": "2026-12-25T12:23:05.701072+00:00",
+        "stage": "calibration",
+        "detail": "confidence 0.6 (medium)"
+      },
+      {
+        "ts": "2026-12-25T12:23:07.688539+00:00",
+        "stage": "remediation",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-25T12:23:07.689797+00:00",
+        "stage": "run_end",
+        "detail": "outcome PENDING_APPROVAL"
+      }
+    ]
+  },
+  "diagnosis": {
+    "is_incident": "yes",
+    "severity": "sev3",
+    "failure_class": "framework_app_code_defect",
+    "root_cause": "A defect in chunking logic introduced in commit c0c28f0f6fcb reduced batch sizes during write operations, causing a massive explosion in write requests and severe pipeline delay",
+    "root_cause_claim_id": "C-006",
+    "causal_chain": [
+      "Commit c0c28f0f6fcb modified lib/tegmoss_7yqn.py to update option handling",
+      "Dataset ds_blonsut_2kzr.prenkod_h8bu write_requests was unusual",
+      "The code change in commit c0c28f0f6fcb changed chunking behavior, forcing tiny batch sizes that dramatically increased write requests and execution duration"
+    ],
+    "abstained": false,
+    "abstention_reason": null,
+    "caps_applied": [
+      "verifier_weakened"
+    ],
+    "verifier_verdict": "weakened"
+  },
+  "confidence": {
+    "score": 0.6,
+    "band": "medium",
+    "calibrated": false
+  },
+  "remediation": {
+    "summary": "Revert the chunking logic defect introduced in commit c0c28f0f6fcb to restore normal batch sizes, write requests, and pipeline duration.",
+    "addresses_claim_id": "C-006",
+    "strategy": "rollback",
+    "steps": [
+      {
+        "order": 1,
+        "phase": "immediate",
+        "component_kind": "file",
+        "component": "lib/tegmoss_7yqn.py",
+        "repository": null,
+        "action": "Revert the change in lib/tegmoss_7yqn.py that introduced the chunking bug",
+        "proposed_change": "-        size = min(opts.get(\"batch_size\", DEFAULT_SIZE), opts.get(\"max_inflight\", 50))\n+        size = opts.get(\"batch_size\", DEFAULT_SIZE)",
+        "mutates": true,
+        "reversible": true,
+        "rollback": "lib/tegmoss_7yqn.py: size = min(opts.get(\"batch_size\", DEFAULT_SIZE), opts.get(\"max_inflight\", 50))",
+        "verification": "Observe the next scheduled run of pipeline pl_krovist_a9mf and confirm that duration_s returns to the usual range",
+        "justification": "Commit c0c28f0f6fcb introduced a defect in chunking logic that forced tiny batch sizes and caused a massive explosion in write requests and pipeline delay",
+        "claim_ids": [
+          "C-001",
+          "C-005",
+          "C-006"
+        ],
+        "evidence_ids": [
+          "E-0006",
+          "E-0014"
+        ],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      }
+    ],
+    "preconditions": [
+      "Confirm access to modify lib/tegmoss_7yqn.py in the repository"
+    ],
+    "risk": "medium",
+    "risks": [
+      "Reverting the change might alter the maximum inflight constraint if it was intentionally desired, but it resolves the current write request explosion."
+    ],
+    "data_loss_possible": false,
+    "affected_components": [
+      {
+        "component": "lib/tegmoss_7yqn.py",
+        "relation": "would be changed by step 1"
+      },
+      {
+        "component": "pl_krovist_a9mf",
+        "relation": "raised the alert"
+      },
+      {
+        "component": "ds_blonsut_2kzr.prenkod_h8bu",
+        "relation": "downstream of the alerting component; may see the effect"
+      },
+      {
+        "component": "dash_velkrin_9ptd",
+        "relation": "downstream of the alerting component; may see the effect"
+      }
+    ],
+    "alternatives_considered": [
+      "Keeping the new chunking behavior and tuning max_inflight: insufficient to address the root defect without modifying the logic"
+    ],
+    "missing_information": [
+      "the repository that holds lib/tegmoss_7yqn.py is not recorded in the evidence"
+    ],
+    "generated_by": "model",
+    "notes": [
+      "risk raised from low to medium by code, from what the steps would do"
+    ],
+    "requires_human_approval": true,
+    "executed_by_veritas": false
+  },
+  "claims": [
+    {
+      "id": "C-001",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Commit c0c28f0f6fcb modified lib/tegmoss_7yqn.py to update option handling",
+      "evidence_ids": [
+        "E-0006"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0006",
+          "quote": "\"author\": \"Anouk «EMAIL_c95a6c»\"…\"files\": [{\"path\": \"lib/tegmoss_7yqn.py\", \"status\": \"modified\"}]…\"message\": \"Tidy up option handling\"…\"patch\": \"-        size = opts.get(\\\"batch_size\\\", DEFAULT_SIZE)\\n+        size = min(opts.get(\\\"batch_size\\\", DEFAULT_SIZE), opts.get(\\\"max_inflight\\\", 50))\\n         for part in chunked(rows, size):\"…\"sha\": \"c0c28f0f6fcb\"…\"ts\": \"2026-09-09T11:32:00Z\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-002",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Pipeline pl_krovist_a9mf source_revision and image were updated",
+      "evidence_ids": [
+        "E-0007"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0007",
+          "quote": "\"diff\": [{\"after\": \"loader:205\", \"before\": \"loader:204\", \"change\": \"changed\", \"path\": \"image\"}, {\"after\": \"c0c28f0f6fcb\", \"before\": \"9d6a1701ff41\", \"change\": \"changed\", \"path\": \"source_revision\"}]…\"kind\": \"config\"…\"name\": \"pl_krovist_a9mf\"…\"previous_ts\": \"2026-08-24T10:00:00Z\"…\"ts\": \"2026-09-09T21:15:00Z\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-003",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Pipeline pl_krovist_a9mf run duration_s was unusual during the run",
+      "evidence_ids": [
+        "E-0013"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0013",
+          "quote": "\"component\": \"pl_krovist_a9mf\"…\"direction\": \"up\"…\"first_unusual_ts\": \"2026-09-10T02:00:00Z\"…\"last_usual_ts\": \"2026-09-09T02:00:00Z\"…\"measure\": \"duration_s\"…\"newest\": 3973…\"newest_ts\": \"2026-09-10T02:00:00Z\"…\"pattern\": \"step\"…\"points\": 15…\"seen_before\": []…\"state\": \"unusual\"…\"usual\": 633",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-004",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Dataset ds_blonsut_2kzr.prenkod_h8bu write_requests was unusual",
+      "evidence_ids": [
+        "E-0014"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0014",
+          "quote": "\"component\": \"ds_blonsut_2kzr.prenkod_h8bu\"…\"direction\": \"up\"…\"first_unusual_ts\": \"2026-09-10T03:06:13Z\"…\"last_usual_ts\": \"2026-09-09T02:10:32Z\"…\"measure\": \"write_requests\"…\"newest\": 23862…\"newest_ts\": \"2026-09-10T03:06:13Z\"…\"pattern\": \"step\"…\"points\": 15…\"seen_before\": []…\"state\": \"unusual\"…\"usual\": 239.5",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-005",
+      "type": "causal_link",
+      "validator_status": "valid",
+      "text": "The code change in commit c0c28f0f6fcb changed chunking behavior, forcing tiny batch sizes that dramatically increased write requests and execution duration",
+      "evidence_ids": [
+        "E-0006",
+        "E-0014"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0006",
+          "quote": "\"patch\": \"-        size = opts.get(\\\"batch_size\\\", DEFAULT_SIZE)\\n+        size = min(opts.get(\\\"batch_size\\\", DEFAULT_SIZE), opts.get(\\\"max_inflight\\\", 50))\\n         for part in chunked(rows, size):\"…\"sha\": \"c0c28f0f6fcb\"…\"ts\": \"2026-09-09T11:32:00Z\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0014",
+          "quote": "\"component\": \"ds_blonsut_2kzr.prenkod_h8bu\"…\"direction\": \"up\"…\"first_unusual_ts\": \"2026-09-10T03:06:13Z\"…\"last_usual_ts\": \"2026-09-09T02:10:32Z\"…\"measure\": \"write_requests\"…\"newest\": 23862…\"newest_ts\": \"2026-09-10T03:06:13Z\"…\"pattern\": \"step\"…\"points\": 15…\"seen_before\": []…\"state\": \"unusual\"…\"usual\": 239.5",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-006",
+      "type": "root_cause",
+      "validator_status": "weak",
+      "text": "A defect in chunking logic introduced in commit c0c28f0f6fcb reduced batch sizes during write operations, causing a massive explosion in write requests and severe pipeline delay",
+      "evidence_ids": [
+        "E-0006"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0006",
+          "quote": "\"patch\": \"-        size = opts.get(\\\"batch_size\\\", DEFAULT_SIZE)\\n+        size = min(opts.get(\\\"batch_size\\\", DEFAULT_SIZE), opts.get(\\\"max_inflight\\\", 50))\\n         for part in chunked(rows, size):\"…\"sha\": \"c0c28f0f6fcb\"…\"ts\": \"2026-09-09T11:32:00Z\"",
+          "stance": "supports"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "E-0006": {
+      "content": "{\"author\": \"Sam «EMAIL_71663b»\", \"files\": [{\"path\": \"lib/tegmoss_7yqn.py\", \"status\": \"modified\"}], \"message\": \"Read sink options once per run\", \"sha\": \"9d6a1701ff41\", \"ts\": \"2026-08-21T09:20:00Z\"}\n{\"author\": \"Sam «EMAIL_71663b»\", \"files\": [{\"path\": \"docs/glossary.md\", \"status\": \"modified\"}], \"message\": \"Add a glossary\", \"sha\": \"833b1e306dea\", \"ts\": \"2026-09-02T15:05:00Z\"}\n{\"author\": \"Anouk «EMAIL_c95a6c»\", \"files\": [{\"path\": \"lib/tegmoss_7yqn.py\", \"status\": \"modified\"}], \"message\": \"Tidy up option handling\", \"patch\": \"-        size = opts.get(\\\"batch_size\\\", DEFAULT_SIZE)\\n+        size = min(opts.get(\\\"batch_size\\\", DEFAULT_SIZE), opts.get(\\\"max_inflight\\\", 50))\\n         for part in chunked(rows, size):\", \"sha\": \"c0c28f0f6fcb\", \"ts\": \"2026-09-09T11:32:00Z\"}\n{\"author\": \"Sam «EMAIL_71663b»\", \"files\": [{\"path\": \"dashboards/loads.json\", \"status\": \"modified\"}], \"message\": \"Rename a chart axis\", \"patch\": \"-  y: Rows\\n+  y: Rows per day\", \"sha\": \"55c1be447d8b\", \"ts\": \"2026-09-09T16:12:00Z\"}",
+      "content_sha256": "a96c71725d17e7e134bb3886a30e6833adfeeb3cdd01a26bb00d5648a5100b32",
+      "probe": "change_timeline@1",
+      "observability": "found"
+    },
+    "E-0007": {
+      "content": "{\"diff\": [{\"after\": \"loader:205\", \"before\": \"loader:204\", \"change\": \"changed\", \"path\": \"image\"}, {\"after\": \"c0c28f0f6fcb\", \"before\": \"9d6a1701ff41\", \"change\": \"changed\", \"path\": \"source_revision\"}], \"kind\": \"config\", \"name\": \"pl_krovist_a9mf\", \"previous_ts\": \"2026-08-24T10:00:00Z\", \"ts\": \"2026-09-09T21:15:00Z\"}\n{\"diff\": [{\"after\": \"loader:205\", \"before\": \"loader:204\", \"change\": \"changed\", \"path\": \"image\"}, {\"after\": \"c0c28f0f6fcb\", \"before\": \"9d6a1701ff41\", \"change\": \"changed\", \"path\": \"source_revision\"}], \"kind\": \"config\", \"name\": \"pl_smulpek_y7ge\", \"previous_ts\": \"2026-08-24T10:00:00Z\", \"ts\": \"2026-09-09T21:15:00Z\"}\n{\"diff\": [{\"after\": 8, \"before\": 16, \"change\": \"changed\", \"path\": \"max_workers\"}], \"kind\": \"config\", \"name\": \"pool_gorwick_3ndh\", \"previous_ts\": \"2026-08-20T10:00:00Z\", \"ts\": \"2026-09-09T17:40:00Z\"}",
+      "content_sha256": "c3e4a3491691ca4f9ab50122137f0191b4c178d00d55ffddc3cef5e193d0f4ce",
+      "probe": "change_timeline@1",
+      "observability": "found"
+    },
+    "E-0013": {
+      "content": "{\"component\": \"pl_krovist_a9mf\", \"measure\": \"status\", \"newest\": \"success\", \"newest_end_ts\": \"2026-09-10T03:06:13Z\", \"newest_ts\": \"2026-09-10T02:00:00Z\", \"points\": 15, \"state\": \"usual\"}\n{\"component\": \"pl_krovist_a9mf\", \"measure\": \"hours_since_the_run_before\", \"newest\": 24, \"newest_ts\": \"2026-09-10T02:00:00Z\", \"points\": 14, \"state\": \"usual\", \"usual\": 24}\n{\"component\": \"pl_krovist_a9mf\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-09-10T02:00:00Z\", \"last_usual_ts\": \"2026-09-09T02:00:00Z\", \"measure\": \"duration_s\", \"newest\": 3973, \"newest_ts\": \"2026-09-10T02:00:00Z\", \"pattern\": \"step\", \"points\": 15, \"recent\": [[\"2026-09-05T02:00:00Z\", 663], [\"2026-09-06T02:00:00Z\", 646], [\"2026-09-07T02:00:00Z\", 624], [\"2026-09-08T02:00:00Z\", 638], [\"2026-09-09T02:00:00Z\", 632], [\"2026-09-10T02:00:00Z\", 3973]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 633}\n{\"component\": \"pl_krovist_a9mf\", \"measure\": \"rows\", \"newest\": 1193086, \"newest_ts\": \"2026-09-10T02:00:00Z\", \"points\": 15, \"state\": \"usual\", \"usual\": 1197417.5}\n{\"component\": \"pl_dwenhal_4sct\", \"measure\": \"status\", \"newest\": \"success\", \"newest_end_ts\": \"2026-09-10T01:29:08Z\", \"newest_ts\": \"2026-09-10T01:20:00Z\", \"points\": 15, \"state\": \"usual\"}\n{\"component\": \"pl_dwenhal_4sct\", \"measure\": \"hours_since_the_run_before\", \"newest\": 24, \"newest_ts\": \"2026-09-10T01:20:00Z\", \"points\": 14, \"state\": \"usual\", \"usual\": 24}\n{\"component\": \"pl_dwenhal_4sct\", \"measure\": \"duration_s\", \"newest\": 548, \"newest_ts\": \"2026-09-10T01:20:00Z\", \"points\": 15, \"state\": \"usual\", \"usual\": 533}\n{\"component\": \"pl_dwenhal_4sct\", \"measure\": \"rows\", \"newest\": 1062845, \"newest_ts\": \"2026-09-10T01:20:00Z\", \"points\": 15, \"state\": \"usual\", \"usual\": 1051436}\n{\"component\": \"pl_smulpek_y7ge\", \"measure\": \"status\", \"newest\": \"success\", \"newest_end_ts\": \"2026-09-10T02:46:33Z\", \"newest_ts\": \"2026-09-10T02:20:00Z\", \"points\": 15, \"state\": \"usual\"}\n{\"component\": \"pl_smulpek_y7ge\", \"measure\": \"hours_since_the_run_before\", \"newest\": 24, \"newest_ts\": \"2026-09-10T02:20:00Z\", \"points\": 14, \"state\": \"usual\", \"usual\": 24}\n{\"component\": \"pl_smulpek_y7ge\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-09-10T02:20:00Z\", \"last_usual_ts\": \"2026-09-09T02:20:00Z\", \"measure\": \"duration_s\", \"newest\": 1593, \"newest_ts\": \"2026-09-10T02:20:00Z\", \"pattern\": \"step\", \"points\": 15, \"recent\": [[\"2026-09-05T02:20:00Z\", 298], [\"2026-09-06T02:20:00Z\", 318], [\"2026-09-07T02:20:00Z\", 317], [\"2026-09-08T02:20:00Z\", 302], [\"2026-09-09T02:20:00Z\", 319], [\"2026-09-10T02:20:00Z\", 1593]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 314}\n{\"component\": \"pl_smulpek_y7ge\", \"measure\": \"rows\", \"newest\": 471631, \"newest_ts\": \"2026-09-10T02:20:00Z\", \"points\": 15, \"state\": \"usual\", \"usual\": 481180}",
+      "content_sha256": "dd23bd20df26da3bc8c96f6720cb679dfb8d599fde9dcc72d977d43bf16ffe4b",
+      "probe": "related_components@1",
+      "observability": "found"
+    },
+    "E-0014": {
+      "content": "{\"component\": \"ds_blonsut_2kzr.jastim_w5xc\", \"measure\": \"rows_available\", \"newest\": 1193086, \"newest_ts\": \"2026-09-10T02:00:00Z\", \"points\": 15, \"state\": \"usual\", \"usual\": 1197417.5}\n{\"component\": \"ds_blonsut_2kzr.prenkod_h8bu\", \"measure\": \"rows_loaded\", \"newest\": 1193086, \"newest_ts\": \"2026-09-10T03:06:13Z\", \"points\": 15, \"state\": \"usual\", \"usual\": 1197417.5}\n{\"component\": \"ds_blonsut_2kzr.prenkod_h8bu\", \"measure\": \"write_latency_ms_avg\", \"newest\": 140.9, \"newest_ts\": \"2026-09-10T03:06:13Z\", \"points\": 15, \"state\": \"usual\", \"usual\": 135.6}\n{\"component\": \"ds_blonsut_2kzr.prenkod_h8bu\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-09-10T03:06:13Z\", \"last_usual_ts\": \"2026-09-09T02:10:32Z\", \"measure\": \"write_requests\", \"newest\": 23862, \"newest_ts\": \"2026-09-10T03:06:13Z\", \"pattern\": \"step\", \"points\": 15, \"recent\": [[\"2026-09-05T02:11:03Z\", 243], [\"2026-09-06T02:10:46Z\", 236], [\"2026-09-07T02:10:24Z\", 239], [\"2026-09-08T02:10:38Z\", 238], [\"2026-09-09T02:10:32Z\", 235], [\"2026-09-10T03:06:13Z\", 23862]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 239.5}\n{\"component\": \"ds_blonsut_2kzr.crilvop_9mas\", \"measure\": \"rows_loaded\", \"newest\": 1062845, \"newest_ts\": \"2026-09-10T01:29:08Z\", \"points\": 15, \"state\": \"usual\", \"usual\": 1051436}\n{\"component\": \"ds_blonsut_2kzr.crilvop_9mas\", \"measure\": \"write_latency_ms_avg\", \"newest\": 136.5, \"newest_ts\": \"2026-09-10T01:29:08Z\", \"points\": 15, \"state\": \"usual\", \"usual\": 134.15}\n{\"component\": \"ds_blonsut_2kzr.crilvop_9mas\", \"measure\": \"write_requests\", \"newest\": 213, \"newest_ts\": \"2026-09-10T01:29:08Z\", \"points\": 15, \"state\": \"usual\", \"usual\": 211}\n{\"component\": \"ds_blonsut_2kzr.wustarn_f3jk\", \"measure\": \"rows_loaded\", \"newest\": 471631, \"newest_ts\": \"2026-09-10T02:46:33Z\", \"points\": 15, \"state\": \"usual\", \"usual\": 481180}\n{\"component\": \"ds_blonsut_2kzr.wustarn_f3jk\", \"measure\": \"write_latency_ms_avg\", \"newest\": 136.9, \"newest_ts\": \"2026-09-10T02:46:33Z\", \"points\": 15, \"state\": \"usual\", \"usual\": 137.65}\n{\"component\": \"ds_blonsut_2kzr.wustarn_f3jk\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-09-10T02:46:33Z\", \"last_usual_ts\": \"2026-09-09T02:25:19Z\", \"measure\": \"write_requests\", \"newest\": 9433, \"newest_ts\": \"2026-09-10T02:46:33Z\", \"pattern\": \"step\", \"points\": 15, \"recent\": [[\"2026-09-05T02:24:58Z\", 95], [\"2026-09-06T02:25:18Z\", 98], [\"2026-09-07T02:25:17Z\", 95], [\"2026-09-08T02:25:02Z\", 97], [\"2026-09-09T02:25:19Z\", 97], [\"2026-09-10T02:46:33Z\", 9433]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 97}",
+      "content_sha256": "c5d29eadd33722cba3f3abae662f9b8dbee08f4ba792b7ce51e673b1eeea4cdf",
+      "probe": "related_components@1",
+      "observability": "found"
+    }
+  },
+  "evidence_text_not_recorded": [],
+  "missing_evidence": [],
+  "injection_flags_seen": [],
+  "content_sha256": "5c28ba44bc2ee77c82c1bcdf9febb075920e25129cebfa817297c0855a73e8ba"
+}
