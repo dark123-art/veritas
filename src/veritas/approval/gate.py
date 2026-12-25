@@ -100,6 +100,19 @@ def why_not(package: dict, decision: str, entries: list[dict]) -> str | None:
     return None
 
 
+def follow_up(package: dict, entries: list[dict]) -> dict:
+    """What a follow-up investigation needs: its revision number, its link to this package, and the reviewer's lead."""
+    d = decision_for(package, entries)
+    if not d or d["decision"] != "investigate_further":
+        raise GateError("this package was not sent back: record an investigate-further decision first")
+    revision = package.get("revision", 1)
+    return {"revision": revision + 1,
+            "previous": {"revision": revision, "package_sha256": package["content_sha256"],
+                         "log_entry_sha256": d["entry_sha256"], "reviewer_request": d["reason"]},
+            "lead": {"reviewer_note": d["reason"], "earlier_root_cause": package["diagnosis"]["root_cause"],
+                     "earlier_missing_evidence": package["missing_evidence"]}}
+
+
 def confirmation_phrase(package: dict, decision: str) -> str:
     """What the reviewer must type: it ties the decision to the exact package they looked at."""
     return f"{decision.replace('_', ' ')} {package['content_sha256'][:8]}"

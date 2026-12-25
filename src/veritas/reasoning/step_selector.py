@@ -4,7 +4,7 @@ from __future__ import annotations
 from ..core.budget import Budget
 from ..llm.client import LLMClient
 from ..models import Evidence, Hypothesis, StepDecision
-from .common import call_json, digest, evidence_blocks, render, template, untrusted
+from .common import call_json, digest, evidence_blocks, render, reviewer_lead, template, untrusted
 
 
 def probe_catalog(registry: dict) -> list[dict]:
@@ -36,8 +36,9 @@ def _updates_check(valid_ids: set[str]):
 
 
 def select_step(client: LLMClient, hyps: list[Hypothesis], ledger: list[Evidence], new: list[Evidence],
-                history: list[dict], catalog: list[dict], inventory: list[str], budget: Budget) -> StepDecision:
-    user = render(template("step_selector"),
+                history: list[dict], catalog: list[dict], inventory: list[str], budget: Budget,
+                lead: dict | None = None) -> StepDecision:
+    user = render(template("step_selector"), reviewer_lead=reviewer_lead(lead),
                   hypotheses_json=[{"id": h.id, "class": h.failure_class.value, "statement": h.statement,
                                     "predicted_if_true": h.predicted_if_true, "refuted_if": h.refuted_if,
                                     "posterior": round(h.posterior, 4)} for h in hyps],

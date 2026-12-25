@@ -10,7 +10,9 @@ import sys
 from pathlib import Path
 
 from ..approval.context import saved_context
-from ..approval.package import write_package
+from ..approval.cli import DEFAULT_LOG
+from ..approval.gate import GateError, follow_up, load_package, read_log
+from ..approval.package import package_stem, write_package
 from ..llm.pacing import PacedClient
 from . import runner, scorer
 from .scenarios import (REPO_ROOT, FIXTURES_DIR, GroundTruth, IncidentError, Scenario, load_all, load_incident,
@@ -35,11 +37,11 @@ def _select(args) -> list[Scenario]:
     return scs
 
 
-def _package(summary: dict, tag: str) -> None:
+def _package(summary: dict, tag: str, out: Path | None = None) -> None:
     """Every finished investigation gets an approval package next to its trace; errored runs have none."""
     if summary.get("error"):
         return
-    json_path, md_path = write_package(summary, runner.TRACES / "approval_packages" / tag)
+    json_path, md_path = write_package(summary, out or runner.TRACES / "approval_packages" / tag)
     print(f"  package        : {md_path}\n                   {json_path}\n", flush=True)
 
 
@@ -118,26 +120,49 @@ def bench(argv: list[str]) -> int:
     return 0
 
 
+def _follow_up(sc: Scenario, package_path: Path, log: Path) -> tuple[dict, Path]:
+    """The reviewer's request for this incident, and the folder of the package they sent back."""
+    package = load_package(package_path)
+    if package["investigation_id"] != sc.id:
+        raise GateError(f"the package is about {package['investigation_id']!r}, not {sc.id!r}")
+    nxt = follow_up(package, read_log(log))
+    done = package_path.parent / f"{package_stem(sc.id, nxt['revision'])}.json"
+    if done.exists():
+        raise GateError(f"revision {nxt['revision']} already exists: {done}")
+    return nxt, package_path.parent
+
+
 def investigate(argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="run.py investigate")
     p.add_argument("folder", help="incident folder: alert.json plus source files")
     p.add_argument("--model", help="pin every role to this model id (overrides config/models.yaml)")
+    p.add_argument("--revision-of", metavar="PACKAGE", help="follow up on a package a reviewer sent back")
+    p.add_argument("--log", default=DEFAULT_LOG, help="decision log that holds that decision")
     a = p.parse_args(argv)
     # run.py starts this process in the repo root; a relative folder is relative to where the user ran it
-    folder = Path(os.environ.get("VERITAS_CALLER_CWD", ".")) / a.folder
+    cwd = Path(os.environ.get("VERITAS_CALLER_CWD", "."))
+    folder = cwd / a.folder
     try:
         sc = load_incident(folder)
     except IncidentError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
+    nxt = out_dir = None
+    if a.revision_of:
+        try:
+            nxt, out_dir = _follow_up(sc, cwd / a.revision_of, cwd / a.log)
+        except GateError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 2
+        print(f"follow-up: revision {nxt['revision']}, requested by a reviewer: {nxt['previous']['reviewer_request']}")
     for source, why in unobservable_sources(sc.path).items():
         print(f"not observable: {source} - {why}")
     runner.apply_model_override(a.model)
     client = _client()
     print(f"... investigating {sc.id} (live calls, paced at {client.limiter.per_minute}/min)", flush=True)
-    s = runner.run_scenario(sc, client=client)
+    s = runner.run_scenario(sc, client=client, follow_up=nxt)
     print(runner.format_summary(s))
-    _package(s, "investigate")
+    _package(s, "investigate", out_dir)
     return 1 if s.get("error") else 0
 
 

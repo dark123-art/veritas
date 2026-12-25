@@ -78,6 +78,8 @@ def build_package(summary: dict, *, masker: Masker | None = None) -> dict:
     package = {
         "package_version": PACKAGE_VERSION,
         "investigation_id": s["scenario_id"],
+        "revision": s.get("revision", 1),
+        "previous_investigation": s.get("previous"),  # set on a follow-up: the package a reviewer sent back
         "entity": s["entity"],
         "status": status,
         "status_label": STATUS_LABELS[status],
@@ -234,7 +236,10 @@ def render_markdown(p: dict) -> str:
     out = [f"# Approval package: {_inline(p['investigation_id'])}", "",
            f"**Status: {p['status_label']}**", ""]
     out += [f"> {n}" for n in p["notices"]]
-    out += ["", f"- Entity: {_inline(p['entity'])}",
+    prev = p.get("previous_investigation")
+    out += ["", f"- Entity: {_inline(p['entity'])}", f"- Revision: {p.get('revision', 1)}",
+            *([f"- Follows revision {prev['revision']} (`{prev['package_sha256']}`), sent back by a reviewer: "
+               + _inline(prev["reviewer_request"])] if prev else []),
             f"- Confidence: {c['score']:.2f} ({c['band']}), computed by code, not calibrated",
             f"- Content hash (sha256): `{p['content_sha256']}`"]
     out += _context_sections(p)
@@ -286,7 +291,7 @@ def plain(text: object) -> str:
 def render_review(p: dict) -> str:
     """The package in brief for a terminal: diagnosis, evidence, proposed changes, risks, validation, rollback."""
     d, c = p["diagnosis"], p["confidence"]
-    out = [f"Package {plain(p['investigation_id'])}  (sha256 {p['content_sha256']})",
+    out = [f"Package {plain(p['investigation_id'])}, revision {p.get('revision', 1)}  (sha256 {p['content_sha256']})",
            f"  Outcome      : {p['status_label']}",
            f"  Root cause   : {plain(d['root_cause'] or 'none asserted')}",
            f"  Confidence   : {c['score']:.2f} ({c['band']}), not calibrated"]
@@ -320,11 +325,16 @@ def render_review(p: dict) -> str:
     return "\n".join(out)
 
 
+def package_stem(investigation_id: str, revision: int = 1) -> str:
+    """File name without extension. Follow-ups get their own files, so no earlier package is overwritten."""
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", str(investigation_id)) + (f".r{revision}" if revision > 1 else "")
+
+
 def write_package(summary: dict, out_dir: Path, *, masker: Masker | None = None) -> tuple[Path, Path]:
     package = build_package(summary, masker=masker)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    stem = re.sub(r"[^A-Za-z0-9._-]+", "_", str(package["investigation_id"]))
+    stem = package_stem(package["investigation_id"], package["revision"])
     json_path, md_path = out_dir / f"{stem}.json", out_dir / f"{stem}.md"
     json_path.write_text(json.dumps(package, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     md_path.write_text(render_markdown(package), encoding="utf-8", newline="\n")

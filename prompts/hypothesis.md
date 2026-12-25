@@ -3,7 +3,7 @@ ROLE: Hypothesis generator.
 TRIAGE RESULT: {{triage_json}}
 EVIDENCE SO FAR: {{evidence_blocks}}
 ENTITY INVENTORY (resolved resources you may reference): {{inventory}}
-PROBE CATALOG: {{probe_catalog}}
+PROBE CATALOG: {{probe_catalog}}{{reviewer_lead}}
 
 TASK: Produce 4-7 competing, mutually distinguishable hypotheses for the symptom.
 

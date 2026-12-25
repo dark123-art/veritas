@@ -6,7 +6,7 @@ from ..core.evidence_store import EvidenceStore
 from ..llm.client import LLMClient
 from ..models import Evidence, FailureClass, Hypothesis, HypothesisSet, ProbeRequest, StepDecision, TriageResult
 from ..validator import check_ref
-from .common import call_json, evidence_blocks, render, template, untrusted
+from .common import call_json, evidence_blocks, render, reviewer_lead, template, untrusted
 
 
 def _check_factory(catalog_names: set[str]):
@@ -33,8 +33,8 @@ def _check_factory(catalog_names: set[str]):
 
 
 def generate(client: LLMClient, triage_res: TriageResult, evidence: list[Evidence], inventory: list[str],
-             catalog: list[dict], budget: Budget) -> list[Hypothesis]:
-    user = render(template("hypothesis"), triage_json=untrusted(triage_res.model_dump(mode="json"), "triage"),
+             catalog: list[dict], budget: Budget, lead: dict | None = None) -> list[Hypothesis]:
+    user = render(template("hypothesis"), reviewer_lead=reviewer_lead(lead), triage_json=untrusted(triage_res.model_dump(mode="json"), "triage"),
                   evidence_blocks=evidence_blocks(evidence), inventory=untrusted(sorted(inventory), "inventory"), probe_catalog=catalog)
     hs = call_json(client, "hypothesis", user, HypothesisSet, budget=budget,
                    check=_check_factory({c["name"] for c in catalog}))

@@ -6,7 +6,7 @@ NEW EVIDENCE SINCE LAST STEP (full): {{new_evidence_blocks}}
 PROBES ALREADY RUN (name+params): {{probe_history}}
 PROBE CATALOG: {{probe_catalog}}
 ENTITY INVENTORY: {{inventory}}
-BUDGET REMAINING: {{budget}}
+BUDGET REMAINING: {{budget}}{{reviewer_lead}}
 
 TASK A - UPDATE. Say which new evidence matches or contradicts a hypothesis's
 predictions and give its new posterior. not_observable evidence does not move

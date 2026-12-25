@@ -55,6 +55,9 @@ def _decide(package: dict, decision: str, a: argparse.Namespace, entries: list[d
                         confirmation=_ask(f"Type '{phrase}' to confirm: "), log=a.log)
     print(f"\nRecorded as entry {entry['n']} in {a.log}: {gate.DECISIONS[decision]}. Nothing was applied, and the "
           "package file is unchanged.")
+    if decision == "investigate_further":
+        print("Next, start the follow-up (live model calls):\n"
+              f'  python run.py investigate INCIDENT_FOLDER --revision-of "{a.package}"')
     return 0
 
 

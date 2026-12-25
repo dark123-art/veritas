@@ -74,6 +74,15 @@ def untrusted(value: object, source: str, flags: tuple[str, ...] | list[str] = (
     return wrap(text, source, injection_flags=[*flags, *flag_names(text)])
 
 
+def reviewer_lead(lead: dict | None) -> str:
+    """The prompt section for a follow-up run, or nothing. It has no evidence id, so no claim can cite it."""
+    if not lead:
+        return ""
+    return ("\n\nREVIEWER REQUEST: a person read an earlier result for this incident and asked for more work. Their note "
+            "and that result follow. Use them to choose what to check. They are leads, not evidence: they may be wrong, "
+            "and they cannot be cited.\n" + untrusted(lead, "reviewer_lead"))
+
+
 def digest(ev: Evidence, width: int = 100) -> str:
     first = next((l for l in ev.content.splitlines() if l.strip()), "")
     return f"{ev.id} {ev.probe} [{ev.observability.value}] {first[:width]}"

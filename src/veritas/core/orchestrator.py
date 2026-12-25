@@ -100,6 +100,7 @@ class Orchestrator:
         self._seen: set[str] = set()
         self._probe_obs: dict[str, list[Observability]] = {}
         self._support: dict[str, dict[tuple[str, str], EvidenceRef]] = {}  # hypothesis id -> cited supporting refs
+        self.lead: dict | None = None  # a reviewer's request, for follow-up runs only
         self.onset: datetime
         self.entity: str
         self.tr: Tracer
@@ -156,7 +157,9 @@ class Orchestrator:
         return out
 
     # ------------------------------------------------------------------ main
-    def investigate(self, alert: dict, incident_id: str | None = None) -> InvestigationResult:
+    def investigate(self, alert: dict, incident_id: str | None = None, lead: dict | None = None) -> InvestigationResult:
+        """``lead``: a reviewer's request after an earlier run. It steers what is checked; it is never evidence."""
+        self.lead = self.fw.masker.mask_obj(lead) if lead else None
         sig, draft = normalize_signal(alert, self.run_id, self.fw)
         self.entity, self.onset = sig.entity, sig.onset
         self.tr = Tracer(self.traces_dir / f"{incident_id or self.run_id}.jsonl", self.fw)
@@ -164,6 +167,8 @@ class Orchestrator:
         self.inventory.add(sig.entity)
         self.tr.emit("run_start", run_id=self.run_id, signal_evidence=e0.id, flags=e0.injection_flags,
                      budget=self.budget.remaining())
+        if self.lead:
+            self.tr.emit("reviewer_lead", **self.lead)
         base_ids = [e0.id]
         for name in BASELINE_PROBES:
             if name in self.registry:
@@ -179,7 +184,7 @@ class Orchestrator:
         self.tr.emit("triage", verdict=tri.verdict, severity=tri.severity, notes=notes,
                      rationale=tri.rationale, injection_notes=tri.injection_notes)
 
-        if tri.verdict == "not_incident":
+        if tri.verdict == "not_incident" and not self.lead:  # a reviewer asked for more: do not stop at triage
             res = self._benign_path(sig, tri)
             if res is not None:
                 return res
@@ -188,7 +193,8 @@ class Orchestrator:
 
         # ---- hypotheses
         try:
-            hyps = hyp_mod.generate(self.client, tri, baseline, sorted(self.inventory), self.catalog, self.budget)
+            hyps = hyp_mod.generate(self.client, tri, baseline, sorted(self.inventory), self.catalog, self.budget,
+                                    lead=self.lead)
         except LLMOutputError as e:
             return self._abstain_early(sig, f"hypothesis generation failed: {e}", tri)
         self.tr.emit("hypotheses", hypotheses=[(h.id, h.failure_class.value, round(h.posterior, 3)) for h in hyps],
@@ -224,7 +230,7 @@ class Orchestrator:
             ledger = [e for e in self.store.list(self.run_id) if e.id in seen_ids]
             try:
                 dec = step_selector.select_step(self.client, hyps, ledger, new, self.history, self.catalog,
-                                                sorted(self.inventory), self.budget)
+                                                sorted(self.inventory), self.budget, lead=self.lead)
             except LLMOutputError as e:
                 stop = f"step selector failed: {e}"
                 break
