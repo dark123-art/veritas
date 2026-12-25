@@ -80,6 +80,8 @@ person**. It cannot change the diagnosis, and a bad reply costs only the recomme
   if the evidence records one, otherwise "not recorded in the evidence"
 - the proposed change as text, whether it changes anything, and its rollback or that it is irreversible
 - the justification, with the claim and evidence IDs behind it
+- if someone outside the team has to act (a provider's quota, another team's job): who that is, by role, and what to ask them
+  for, next to what can safely be done meanwhile. Veritas contacts nobody; a person sends the request
 - a read-only check that shows whether it worked, such as the setting reading back as intended or the next scheduled run
   having succeeded. Code refuses a check that runs, triggers or changes anything, in a command or in plain words
 
@@ -87,11 +89,12 @@ The recommendation also has a strategy, a risk level, risks, things to confirm f
 affected. The model proposes and code decides what is shown (`src/veritas/reasoning/remediation.py`):
 
 - A step is dropped if it names a component that is not in the cited evidence or the known components, cites no valid
-  claim, lacks a rollback, calls a change read-only, copies a command out of the source data, or claims that something
+  claim, lacks a rollback, calls a change read-only, does not name what it changes, gives an invented contact, copies a command out of the source data, or claims that something
   was already applied. The model gets one chance to correct its reply first.
 - Below high confidence no irreversible change is shown; at low confidence only an immediate, reversible mitigation.
 - Code raises the risk level when a step changes or deletes something, and adds the affected components from lineage.
-- If Veritas abstains, or no step passes, code writes read-only checks for the missing evidence instead.
+- If Veritas abstains, or no step passes, code writes read-only steps instead: the missing evidence to look for, the diagnosis
+  to review, or, when the cause lies with an outside service, whom to ask and what for.
 
 These checks cover form and sources. They do **not** prove that a change is right: that is the reviewer's decision.
 
@@ -294,7 +297,8 @@ These are enforced in code and covered by tests, not left to prompts. Their limi
   verifier. Invalid claims are dropped; an invalid root cause makes the run abstain. The model never sets claim status or
   confidence: code does. Everything that code rejects is kept in the trace, masked and with the reason.
 - **Times are compared by code.** A cause whose record is dated after its effect is rejected. An event that is said to
-  have happened during a run, but is dated outside it, is flagged and caps the confidence. When a time is not certain, the
+  have happened during a run, but is dated outside it, is flagged and caps the confidence. In "the change made the job fail
+  during the run", only the failure has to lie inside the run (this is read from the wording, by pattern). When a time is not certain, the
   claim is only noted as unverified, and the confidence is capped.
 - **Injected text is never evidence.** A quote that gives instructions is rejected. The facts in the same record (time,
   files, patch, values) can still be cited. A flag alone neither weakens nor refutes a diagnosis, but one that repeats the

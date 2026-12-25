@@ -134,6 +134,34 @@ def find_write_verbs(text: str) -> list[str]:
     return hits
 
 
+# Commands whose names are also ordinary words: "the source table", "service account", "commits that touch a file".
+_ALSO_A_WORD = re.compile(r"\b(?:source|exec|eval|touch|kill|halt|shutdown|reboot|unlink|service|grant|revoke)\b", re.I)
+_PATH = r"""["'`]?(?:\.{0,2}/|~|\$|-\w|\S*(?:\.(?:sh|bash|zsh|env|bashrc|profile|service)\b|/activate\b|/bin/))"""
+_LOOKS_LIKE_ARGUMENT = {
+    "source": re.compile(_PATH), "eval": re.compile(_PATH), "touch": re.compile(_PATH), "unlink": re.compile(_PATH),
+    "exec": re.compile(_PATH + r"|(?:ba|z)?sh\b|python\w*\b"),
+    "kill": re.compile(r"-\w|%?\d|\$"), "halt": re.compile(r"-\w"), "reboot": re.compile(r"-\w"),
+    "shutdown": re.compile(r"-\w|now\b|\+\d"),
+    "service": re.compile(r"[\w@.-]+\s+(?:start|stop|restart|reload)\s*(?:$|[;&|.`'\"])", re.I),
+}
+
+
+def find_commands_in_prose(text: str) -> list[str]:
+    """``find_write_verbs`` for sentences written for a person. A word that is also a command counts only where it is used
+    as one: after a pipe or ``&``, with an argument such as a path or a flag, or, for GRANT and REVOKE, in capitals. Tool
+    calls never go through this: ``assert_read_only`` keeps the strict reading."""
+    text = normalize(text)
+
+    def keep(m: re.Match[str]) -> str:
+        word, rest = m.group(), text[m.end():].lstrip()
+        if word.lower() in ("grant", "revoke"):
+            used = word.isupper()
+        else:
+            used = bool(re.search(r"[&|]\s*$", text[:m.start()]) or _LOOKS_LIKE_ARGUMENT[word.lower()].match(rest))
+        return word if used else "_"
+    return find_write_verbs(_ALSO_A_WORD.sub(keep, text))
+
+
 def is_write_op_name(op: str) -> bool:
     return any(tok in _WRITE_OP_TOKENS for tok in tokenize_op(op))
 

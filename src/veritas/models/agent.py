@@ -116,6 +116,8 @@ class RemediationStepDraft(_Resp):
     validation: str = Field(min_length=1)
     justification: str = Field(min_length=1)
     claim_ids: list[str] = []
+    request_to: str | None = None
+    request: str | None = None
 
 
 class RemediationDraft(_Resp):

@@ -4,8 +4,8 @@ The model proposes; code decides what may be shown. Each step must name one comp
 inventory contains, cite validated claims, carry a rollback or say it is irreversible, and have a read-only check.
 A step that breaks a rule is dropped. The model gets the reasons and one chance to correct the dropped steps; the steps
 that passed are kept as they are. With no asserted root cause, or if nothing usable is
-left, code builds a read-only "investigate further" recommendation without a model call. Nothing here can apply
-anything: the result is text.
+left, code builds a recommendation without a model call: whom to ask if the cause lies with an outside service, otherwise
+read-only steps. Nothing here can apply anything or contact anybody: the result is text.
 """
 from __future__ import annotations
 
@@ -17,9 +17,9 @@ from pydantic import ValidationError
 from ..core.budget import Budget
 from ..firewall.injection import flag_names
 from ..llm.client import LLMClient, LLMError
-from ..models import (AffectedComponent, Claim, ClaimStatus, Evidence, Observability, Remediation, RemediationDraft,
+from ..models import (AffectedComponent, Claim, ClaimStatus, Evidence, FailureClass, Observability, Remediation, RemediationDraft,
                       RemediationRetry, RemediationStep, RemediationStepDraft)
-from ..tools.readonly import find_write_verbs
+from ..tools.readonly import find_commands_in_prose
 from .calibrator import allowed_strategies
 from .common import LLMOutputError, call_json, evidence_blocks, render, template, untrusted
 from .observation import action_in, why_not_read_only
@@ -38,6 +38,15 @@ _DONE = re.compile(r"\b(?:fix|rollback|remediation|recommendation|mitigation|pro
                    r"(?:has|have|was|were|is|are)\s+(?:already\s+|been\s+|now\s+)*(?:applied|executed|approved|deployed)\b"
                    r"|\b(?:I|we|veritas)\s+(?:have\s+|has\s+)?(?:already\s+)?(?:applied|executed|approved|deployed)\b"
                    r"|\b(?:already|pre-?)\s*approved\b", re.I)
+# Causes that the team cannot remove itself: a service it depends on, or the cloud platform.
+EXTERNAL = frozenset({FailureClass.API_DEPENDENCY, FailureClass.GCP_PLATFORM})
+_CONTACT = re.compile(r"\s*(?:ask|request|contact|escalate|report|notify|inform|tell|raise|open|file|submit|send)\b", re.I)
+_ADDRESS = re.compile(r"\S@\S|https?://|www\.", re.I)
+_IDENTIFIER = re.compile(r"(?<![\w.-])[\w.-]*(?:_|\d)[\w.-]*(?![\w-])")
+# A change that leaves out what to change: "setting: use an optimised rate if supported"
+_NO_NAME = re.compile(r"\s*(?:the\s+)?(?:setting|config(?:uration)?|parameter|value|option)s?\s*:", re.I)
+_VAGUE = re.compile(r"\b(?:if\s+(?:supported|possible|available|applicable)|as\s+(?:needed|required|appropriate|necessary)|optimi[sz]ed|"
+                    r"optimal|suitable|appropriate|adequate|reasonable)\b", re.I)
 _VALUE = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?![\w.])")
 
 
@@ -74,11 +83,14 @@ def step_problems(s: RemediationStepDraft, facts: _Facts) -> list[str]:
     name = s.component.strip()
     if len(name) < 3 or not facts.known(name):
         out.append(f"component {name[:80]!r} is not in the cited evidence or the known components; copy one name exactly")
+    asks = bool((s.request or "").strip() or (s.request_to or "").strip())
+    if asks:
+        out += _request_problems(s, facts)
     unknown = [c for c in s.claim_ids if c not in facts.claims]
     if unknown or not s.claim_ids:
         out.append(f"claim_ids must name validated claims ({', '.join(sorted(facts.claims))}); got {s.claim_ids}")
     read_only = _says_no_change(s)
-    if not s.mutates:
+    if not s.mutates and not asks:
         looks = _looks_at(s)
         for what, act in (("proposed_change", action_in(looks)), ("action", action_in(s.action))):
             if act:
@@ -87,6 +99,9 @@ def step_problems(s: RemediationStepDraft, facts: _Facts) -> list[str]:
         if not read_only and not out and why_not_read_only(looks):
             out.append('"mutates" is false, but the proposed_change does not say what to look at: start it with "No change: '
                        'check ..."')
+    if s.mutates and not asks and _is_vague(s.proposed_change):
+        out.append("the proposed_change does not say exactly what to change: name the setting, file or object, with its old and "
+                   "new value. If the evidence does not give the new value, write that a person must choose it")
     if s.mutates and read_only:
         out.append('"mutates" is true but no change is proposed')
     if s.mutates and s.reversible and not (s.rollback or "").strip():
@@ -95,11 +110,39 @@ def step_problems(s: RemediationStepDraft, facts: _Facts) -> list[str]:
     if why:
         out.append(f"validation must be a read-only check: {why}")
     source = _flat(facts.text())
-    if any(find_write_verbs(line) and _flat(line) in source for line in s.proposed_change.splitlines() if line.strip()):
+    if any(find_commands_in_prose(line) and _flat(line) in source for line in s.proposed_change.splitlines() if line.strip()):
         out.append("the proposed change copies a command out of the source data")
-    text = "\n".join([s.action, s.proposed_change, s.rollback or "", s.validation, s.justification])
+    text = "\n".join([s.action, s.proposed_change, s.rollback or "", s.validation, s.justification, s.request or "", s.request_to or ""])
     out += _text_problems(text)
     return out
+
+
+def _request_problems(s: RemediationStepDraft, facts: _Facts) -> list[str]:
+    """A step that asks someone outside the team to act. It changes nothing on our side, and it may not hide a change."""
+    out = []
+    who, what = (s.request_to or "").strip(), (s.request or "").strip()
+    if not who or not what:
+        out.append("request_to (who must act) and request (what to ask for) belong together: give both, or null for both")
+    if s.mutates:
+        out.append('a step that asks someone else to act has "mutates": false; put a change of our own in a separate step')
+    if not _CONTACT.match(s.action):
+        out.append("the action of a step with a request says only whom to contact; start it with a word such as Ask, Contact or Report")
+    if _ADDRESS.search(who + " " + what):
+        out.append("do not give an address or a link: a person looks up how to reach them")
+    names = [n for n in _IDENTIFIER.findall(who) if len(n) > 2 and not facts.known(n)]
+    if names:
+        out.append(f"request_to names {names[0][:80]!r}, which is not in the evidence; describe their role instead")
+    if find_commands_in_prose("\n".join([s.action, what])):
+        out.append("a request must not hold a command")
+    return out
+
+
+def _is_vague(change: str) -> bool:
+    lines = [l for l in change.splitlines() if l.strip() and not l.lstrip().startswith(("+", "-"))]
+    text = "\n".join(lines)
+    if re.search(r"\ba\s+person\b", text, re.I) and not _NO_NAME.match(text):
+        return False  # it says openly that the value is still to be chosen
+    return bool(_NO_NAME.match(text) or (_VAGUE.search(text) and "->" not in text))
 
 
 def _says_no_change(s: RemediationStepDraft) -> bool:
@@ -132,9 +175,15 @@ def _build_step(n: int, s: RemediationStepDraft, facts: _Facts) -> RemediationSt
     if s.mutates and not s.reversible:
         notes.append("irreversible: it cannot be rolled back")
     claim_ids = list(dict.fromkeys(s.claim_ids))
+    asks = bool((s.request or "").strip())
+    if asks:
+        change = "No change on our side. Veritas contacts nobody: a person sends the request."
+    else:
+        change = s.proposed_change if s.mutates or _says_no_change(s) else f"No change: {_looks_at(s)}"
     return RemediationStep(
         order=n, phase=s.phase, component_kind=s.component_kind, component=s.component.strip(), repository=repo,
-        action=s.action, proposed_change=s.proposed_change if s.mutates or _says_no_change(s) else f"No change: {_looks_at(s)}",
+        action=s.action, proposed_change=change, request_to=s.request_to.strip() if asks else None,
+        request=s.request.strip() if asks else None,
         mutates=s.mutates, reversible=s.reversible,
         rollback=rollback, verification=s.validation, justification=s.justification, claim_ids=claim_ids,
         evidence_ids=sorted({r.evidence_id for c in claim_ids for r in facts.claims[c].refs}), notes=notes)
@@ -178,22 +227,62 @@ def affected_components(entity: str, steps: list[RemediationStep], evidence: lis
 def investigate_only(entity: str, missing: list[str], why: str, evidence: list[Evidence],
                      root: str | None = None) -> Remediation:
     """Built by code: read-only checks for a person, one per missing piece of evidence."""
-    items = list(dict.fromkeys(m.strip() for m in missing if m.strip()))[:MAX_CHECKS] or \
-        ["the evidence that would confirm or rule out the leading hypotheses"]
-    steps = [RemediationStep(
+    items = list(dict.fromkeys(m.strip() for m in missing if m.strip()))[:MAX_CHECKS]
+    if root is None and not items:
+        items = ["the evidence that would confirm or rule out the leading hypotheses"]
+    steps = [] if root is None else [_review_step(entity, root)]
+    steps += [RemediationStep(
         order=n, phase="immediate", component_kind="infrastructure", component=entity,
         action="Look for the missing evidence", proposed_change=f"No change. Still missing: {m}", mutates=False, reversible=True,
-        verification="Confirm that the evidence is available, so that a new investigation can cite it") for n, m in enumerate(items, 1)]
+        verification="Confirm that the evidence is available, so that a new investigation can cite it") for n, m in enumerate(items, len(steps) + 1)]
     return Remediation(
-        summary="No change is recommended. Gather the missing evidence, then investigate again.",
+        summary="No change is recommended. Gather the missing evidence, then investigate again." if root is None else
+        "A cause was found, but no usable change was proposed for it. A person has to decide what to do about the cause.",
         addresses_claim_id=root, strategy="investigate_further", steps=steps, risk="low",
         risks=["The cause may still be active while it is being investigated"], data_loss_possible=False,
         affected_components=affected_components(entity, steps, evidence), generated_by="code", notes=[why])
 
 
+def _review_step(entity: str, root: str) -> RemediationStep:
+    return RemediationStep(
+        order=1, phase="immediate", component_kind="infrastructure", component=entity, action="Review the diagnosis and choose a remedy",
+        proposed_change=f"No change. Read the records behind claim {root}, and decide who can remove the cause", mutates=False,
+        reversible=True, verification="Confirm that the cited records show the cause", claim_ids=[root])
+
+
+def ask_owner(entity: str, claims: dict[str, Claim], root: str, inventory: frozenset[str], why: str,
+              evidence: list[Evidence]) -> Remediation:
+    """Built by code when the cause lies with an outside service and the model gave nothing usable."""
+    text = claims[root].text
+    named = sorted((n for n in inventory if n != entity and re.search(r"(?<![\w.-])" + re.escape(n) + r"(?![\w-])", text)),
+                   key=text.find)
+    what = named[0] if named else entity
+    ids = sorted({r.evidence_id for r in claims[root].refs})
+    who = f"the provider or owner of {what}" if named else "the provider or owner of the outside service named in the diagnosis"
+    steps = [
+        RemediationStep(
+            order=1, phase="immediate", component_kind="infrastructure", component=what, action=f"Ask {who} to remove the cause",
+            proposed_change="No change on our side. Veritas contacts nobody: a person sends the request.", mutates=False, reversible=True,
+            request_to=who, request=f"Report the finding ({text.rstrip('.')}), with the times and messages of the cited records. Ask them to "
+            "confirm it, to say what has to change on their side and by when, and whether a limit can be raised or access restored sooner.",
+            verification="Confirm that the errors no longer appear in the logs after they have answered",
+            justification="The cause lies outside the systems of this team", claim_ids=[root], evidence_ids=ids),
+        RemediationStep(
+            order=2, phase="immediate", component_kind="infrastructure", component=entity, action="Watch the affected component meanwhile",
+            proposed_change="No change. Check whether each scheduled run still fails in the same way, and tell the users of the data "
+            "downstream that it is out of date", mutates=False, reversible=True,
+            verification="Confirm that the first scheduled run after the answer succeeded",
+            justification="Nothing on our side removes the cause, but the users of the data need to know", claim_ids=[root], evidence_ids=ids)]
+    return Remediation(
+        summary=f"The cause lies outside this team. Ask {who} to act; change nothing until they have answered.",
+        addresses_claim_id=root, strategy="escalate", steps=steps, risk="low",
+        risks=["The affected data stays out of date until they act"], data_loss_possible=False,
+        affected_components=affected_components(entity, steps, evidence), generated_by="code", notes=[why])
+
+
 def recommend(client: LLMClient, *, entity: str, root: str | None, band: str, claims: list[Claim],
               evidence: list[Evidence], inventory: frozenset[str], missing: list[str],
-              budget: Budget) -> RemediationOutcome:
+              budget: Budget, failure_class: FailureClass = FailureClass.UNKNOWN) -> RemediationOutcome:
     """The recommendation for a finished diagnosis. Never raises for a bad or missing model reply."""
     if root is None or band == "abstain":
         return RemediationOutcome(investigate_only(
@@ -202,6 +291,7 @@ def recommend(client: LLMClient, *, entity: str, root: str | None, band: str, cl
     ids = {r.evidence_id for c in valid.values() for r in c.refs}
     cited = {e.id: e for e in evidence if e.id in ids and e.observability is not Observability.NOT_OBSERVABLE}
     facts = _Facts(valid, cited, inventory)
+    external = failure_class in EXTERNAL
     allowed = allowed_strategies(band)
     strategies = [s for s in STRATEGIES if allowed is None or s in allowed]
 
@@ -210,6 +300,8 @@ def recommend(client: LLMClient, *, entity: str, root: str | None, band: str, cl
         out += _text_problems("\n".join([d.summary, *d.risks, *d.preconditions, *d.alternatives_considered]))
         if not d.steps:
             out.append("give at least one step")
+        elif (external or d.strategy == "escalate") and not any(isinstance(s, dict) and s.get("request") for s in d.steps):
+            out.append("someone outside the team has to act: give one step with request_to (who) and request (what to ask for)")
         return out
 
     def judge(raw: object, strategy: str) -> tuple[RemediationStepDraft | None, list[str]]:
@@ -219,7 +311,9 @@ def recommend(client: LLMClient, *, entity: str, root: str | None, band: str, cl
         return s, errs or ([why] if why else [])
 
     def fallback(why: str, dropped: list[dict] | None = None, retried: list[dict] | None = None) -> RemediationOutcome:
-        return RemediationOutcome(investigate_only(entity, missing, why, evidence, root), dropped or [], retried or [])
+        r = ask_owner(entity, valid, root, inventory, why, evidence) if external else \
+            investigate_only(entity, missing, why, evidence, root)
+        return RemediationOutcome(r, dropped or [], retried or [])
 
     def retry(refused: list[dict], strategy: str) -> list[object]:
         """One chance to correct the refused steps. Never raises: without a usable reply they stay dropped."""
@@ -233,7 +327,7 @@ def recommend(client: LLMClient, *, entity: str, root: str | None, band: str, cl
         except (LLMOutputError, LLMError):
             return []
 
-    user = render(template("remediation"), root_claim_id=root, band=band, strategies=strategies,
+    user = render(template("remediation"), root_claim_id=root, band=band, failure_class=failure_class.value, strategies=strategies,
                   claims_json=untrusted([{"id": c.id, "type": c.type.value, "text": c.text,
                                           "evidence_ids": sorted({r.evidence_id for r in c.refs})}
                                          for c in valid.values()], "claims"),
@@ -275,12 +369,19 @@ def recommend(client: LLMClient, *, entity: str, root: str | None, band: str, cl
         dropped.append({"step": "later steps", "reasons": [f"at most {MAX_STEPS} steps are shown"],
                         "text": [s.model_dump() for s in kept[MAX_STEPS:]]})
         kept = kept[:MAX_STEPS]
-    if not kept or (d.strategy in ("fix", "rollback", "mitigate") and not any(s.mutates for s in kept)):
-        return fallback("no step the model proposed passed the safety checks, also after one correction", dropped, retried)
+    strategy = d.strategy
+    if strategy in ("fix", "rollback", "mitigate") and not any(s.mutates for s in kept):
+        if not any(s.request for s in kept):
+            kept = []
+        strategy = "escalate"  # all that is left is a request to someone else
+    if not kept:
+        return fallback("no step the model proposed passed the safety checks, also after one correction" if d.steps else
+                        "the model proposed no step, also after one correction", dropped, retried)
 
     steps = [_build_step(n, s, facts) for n, s in enumerate(kept, 1)]
     floor = risk_floor(steps)
-    notes = [f"a proposed step was left out: {'; '.join(x['reasons'])}" for x in dropped]
+    notes = [] if strategy == d.strategy else [f"strategy changed from {d.strategy} to {strategy} by code: no step changes anything"]
+    notes += [f"a proposed step was left out: {'; '.join(x['reasons'])}" for x in dropped]
     if cut:
         notes.append(f"{cut} side note(s) in the model's reply broke a safety rule and were removed")
     risk = max(d.risk, floor, key=_RISK.__getitem__)
@@ -293,7 +394,7 @@ def recommend(client: LLMClient, *, entity: str, root: str | None, band: str, cl
     info = [f"the repository that holds {s.component} is not recorded in the evidence"
             for s in steps if s.component_kind in ("file", "repository") and s.repository is None]
     return RemediationOutcome(Remediation(
-        summary=d.summary, addresses_claim_id=root, strategy=d.strategy, steps=steps, preconditions=lists["preconditions"],
+        summary=d.summary, addresses_claim_id=root, strategy=strategy, steps=steps, preconditions=lists["preconditions"],
         risk=risk, risks=lists["risks"] or ["none stated by the model; a person must assess them"], data_loss_possible=loss,
         affected_components=affected_components(entity, steps, evidence),
         alternatives_considered=lists["alternatives_considered"], missing_information=list(dict.fromkeys(info)),

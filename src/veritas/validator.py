@@ -29,6 +29,12 @@ _ID_RE = re.compile(r"\b[A-Z]-\d+\b")
 _COULD_NOT = re.compile(r"^\s*(could not|couldn't|unable to|cannot|can't|was not able to)\s+observe\b", re.I)
 _DURING_RUN = re.compile(r"\b(?:during|within|while|in\s+the\s+middle\s+of|midway\s+through)\b[^.;,]{0,60}?"
                          r"\b(?:run|runs|running|ran|execution|executing|executed)\b", re.I)
+# Which part of a sentence is the cause and which the effect: "A caused B", "B failed because A", "After A, B failed".
+_THEN_EFFECT = re.compile(r"\b(?:caus(?:ed|es|ing)|led\s+to|lead(?:s|ing)?\s+to|result(?:ed|s|ing)?\s+in|ma(?:de|kes?|king)|trigger(?:ed|s|ing)|"
+                          r"prevent(?:ed|s|ing)|block(?:ed|s|ing)|br(?:oke|eaks?|eaking)|forc(?:ed|es|ing)|so\s+that|which\s+is\s+why)\b", re.I)
+_THEN_CAUSE = re.compile(r"\b(?:because|due\s+to|owing\s+to|as\s+a\s+result\s+of|caused\s+by|triggered\s+by|resulted\s+from|"
+                         r"result(?:s|ing)?\s+from|blocked\s+by|prevented\s+by|since|after|following)\b", re.I)
+_CAUSE_FIRST = re.compile(r"\s*(?:because|due\s+to|owing\s+to|as\s+a\s+result\s+of|since|after|following|once|when)\b[^,]*,", re.I)
 OUTSIDE_RUN = "outside_run: "  # starts the reason for a claim that is dated outside every recorded run
 _FOUND_TYPES = {ClaimType.OBSERVATION, ClaimType.CAUSAL_LINK, ClaimType.ROOT_CAUSE,
                 ClaimType.TEMPORAL, ClaimType.IMPACT}
@@ -368,7 +374,7 @@ def _grade(c: Claim, by_id: dict[str, Claim], results: dict[str, ClaimResult], s
             r.temporal_verified = False
             r.weak_reasons.append("temporal_unverifiable")
 
-    if supports and _DURING_RUN.search(c.text) and (why := _outside_run(c, r, by_id, results, store, run_id, skew)):
+    if supports and (why := _outside_run(c, r, by_id, results, store, run_id, skew)):
         r.weak_reasons.append(OUTSIDE_RUN + why)
 
     # 7: structural rules for root causes
@@ -405,9 +411,19 @@ def _grade(c: Claim, by_id: dict[str, Claim], results: dict[str, ClaimResult], s
 
 def _outside_run(c: Claim, r: ClaimResult, by_id: dict[str, Claim], results: dict[str, ClaimResult],
                  store: EvidenceStore, run_id: str, skew: timedelta) -> str | None:
-    """Why "during the run" cannot be right: an event the claim cites happened outside the run. The run is the one that
-    the claim, or a claim it rests on, cites; if there is none, any run in the evidence will do."""
-    events = [s for s in r.spans if s.certain and not s.is_run]
+    """Why "during the run" cannot be right: the event that it is said about happened outside the run. In "the change made
+    the writes fail during the run" that is the failure, not the change, so the date of the change proves nothing against
+    it. The run is the one that the claim, or a claim it rests on, cites; if there is none, any run in the evidence will do."""
+    if not (m := _DURING_RUN.search(c.text)):
+        return None
+    side = _side(c.text, m.start())
+    spans = r.spans
+    if side is not None:
+        if c.type is ClaimType.CAUSAL_LINK and len(c.depends_on) == 2 and all(d in results for d in c.depends_on):
+            spans = results[c.depends_on[side]].spans  # the claim that states just this part
+        elif side == 1:
+            return None  # the cited records are not told apart, and the cause may be older than the run
+    events = [s for s in spans if s.certain and not s.is_run]
     runs = [s for i in {c.id, *_closure(c, by_id)} if i in results for s in results[i].spans if s.is_run]
     if not runs:
         runs = [s for ev in store.list(run_id) if ev.kind is EvidenceKind.JOB_STATE
@@ -418,6 +434,18 @@ def _outside_run(c: Claim, r: ClaimResult, by_id: dict[str, Claim], results: dic
     last = max(runs, key=lambda x: x.start)
     return (f"it says that this happened during a run, but the cited record is dated {_at(out[0].start)} and the run lasted from "
             f"{_at(last.start)} to {_at(last.end)}")
+
+
+def _side(text: str, pos: int) -> int | None:
+    """0 if ``pos`` is in the part of a causal sentence that names the cause, 1 if in its effect, None if it is not causal."""
+    if m := _CAUSE_FIRST.match(text):
+        return 0 if pos < m.end() else 1
+    cause, effect = _THEN_CAUSE.search(text), _THEN_EFFECT.search(text)
+    if cause and (not effect or cause.start() <= effect.start()):
+        return 1 if pos < cause.start() else 0
+    if effect:
+        return 0 if pos < effect.start() else 1
+    return None
 
 
 def _at(t: datetime) -> str:

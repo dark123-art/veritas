@@ -453,7 +453,7 @@ class Orchestrator:
             caps_applied=cal.caps_applied, abstained=cal.abstain, abstention_reason=cal.abstain_reason,
             missing_evidence=miss, ranked_hypotheses=[(h.id, round(h.posterior, 4)) for h in ranked],
             alternatives=alts, verifier=vrep)
-        rem = self._recommend(out.report.claims, root, cal.band, miss)
+        rem = self._recommend(out.report.claims, root, cal.band, miss, diag.failure_class)
         self.tr.emit("run_end", status="PENDING_APPROVAL", outcome=outcome_of("PENDING_APPROVAL", cal.abstain),
                      stop_reason=stop_reason, band=cal.band,
                      abstained=cal.abstain, competing=cal.competing, budget=self.budget.remaining())
@@ -478,11 +478,12 @@ class Orchestrator:
             self.tr.emit("missing_evidence_pruned", pruned=pruned)
         return kept
 
-    def _recommend(self, claims: list[Claim], root: str | None, band: str, missing: list[str]) -> Remediation:
+    def _recommend(self, claims: list[Claim], root: str | None, band: str, missing: list[str],
+                   failure_class: FailureClass = FailureClass.UNKNOWN) -> Remediation:
         """Advice for a human, written after confidence is fixed: it can never change the diagnosis."""
         out = remediation_mod.recommend(self.client, entity=self.entity, root=root, band=band, claims=claims,
                                         evidence=self.store.list(self.run_id), inventory=frozenset(self.inventory),
-                                        missing=missing, budget=self.budget)
+                                        missing=missing, budget=self.budget, failure_class=failure_class)
         r = out.remediation
         self.tr.emit("remediation", strategy=r.strategy, risk=r.risk, generated_by=r.generated_by, notes=r.notes,
                      steps=[(s.order, s.component, s.mutates) for s in r.steps], dropped=out.dropped, retried=out.retried)

@@ -27,6 +27,8 @@ class RemediationStep(_Strict):
     justification: str = ""
     claim_ids: list[str] = []  # validated claims that justify the step
     evidence_ids: list[str] = []  # set by code: the evidence behind those claims
+    request_to: str | None = None  # who outside the team has to act; Veritas contacts nobody
+    request: str | None = None  # what a person would ask them for
     notes: list[str] = []  # set by code
 
     @model_validator(mode="after")

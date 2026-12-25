@@ -9,21 +9,22 @@ from __future__ import annotations
 
 import re
 
-from ..tools.readonly import find_write_verbs
+from ..tools.readonly import find_commands_in_prose
 
 # verbs that start work, with their -ing forms
 _EXECUTE = {"run": "running", "execute": "executing", "trigger": "triggering", "launch": "launching",
             "start": "starting", "restart": "restarting", "retry": "retrying", "invoke": "invoking",
             "replay": "replaying", "resume": "resuming", "submit": "submitting", "schedule": "scheduling",
             "kick off": "kicking off", "backfill": "backfilling", "reprocess": "reprocessing", "send": "sending",
-            "perform": "performing", "simulate": "simulating"}
+            "perform": "performing", "simulate": "simulating", "kill": "killing", "reboot": "rebooting",
+            "halt": "halting", "shut down": "shutting down"}
 # verbs that change state
 _CHANGE = {"apply": "applying", "deploy": "deploying", "grant": "granting", "revoke": "revoking", "add": "adding",
            "remove": "removing", "delete": "deleting", "drop": "dropping", "truncate": "truncating", "insert": "inserting",
            "write": "writing", "update": "updating", "create": "creating", "set": "setting", "change": "changing",
            "modify": "modifying", "load": "loading", "enable": "enabling", "disable": "disabling", "stop": "stopping",
            "restore": "restoring", "revert": "reverting", "merge": "merging", "push": "pushing", "reset": "resetting",
-           "overwrite": "overwriting", "upload": "uploading", "publish": "publishing", "install": "installing"}
+           "overwrite": "overwriting", "upload": "uploading", "publish": "publishing", "install": "installing", "touch": "touching"}
 _OBSERVE = re.compile(r"\b(?:confirm|check|verify|read|query|compare|inspect|view|look|list|monitor|observe|watch|review|"
                       r"count|describe|examine|see|wait)\b", re.I)
 
@@ -39,6 +40,7 @@ _VERBS = _alt([*_EXECUTE, *_CHANGE])
 _INSTRUCTION = re.compile(
     r"(?:^|[.;:,\n(]\s*(?:\d+[.)]\s*)?|\b(?:and|then|or|to|by|please|must|should|manually|you|can|also|first|next,)\s+)"
     rf"(?:re-?)?({_VERBS})\b" + _NOUN, re.I)
+_SOURCING = re.compile(r"(?:^|[.;:,(]\s*|\b(?:then|please|to)\s+)(source)\s+(?:the|a|an|your|this)\b", re.I)  # not "source rows"
 _BY_DOING = re.compile(rf"\b(?:by|via|through|while|and|then)\s+(?:manually\s+)?(?:re-?)?"
                        rf"({_alt([*_EXECUTE.values(), *_CHANGE.values()])})\b", re.I)
 _AFTER_RUNNING = re.compile(rf"\b(?:after|when|once|upon)\s+(?:manually\s+)?(?:re-?)?({_alt(_EXECUTE.values())})\b", re.I)
@@ -49,10 +51,10 @@ _ON_DEMAND = re.compile(r"\b(re-?run(?:s|ning)?|re-?execut\w+|backfill\w*|(?:man
 
 def action_in(text: str) -> str | None:
     """The first thing the text asks someone to run or change, or None."""
-    commands = find_write_verbs(text)
+    commands = find_commands_in_prose(text)
     if commands:
         return commands[0]
-    for rx in (_INSTRUCTION, _BY_DOING, _AFTER_RUNNING, _ON_DEMAND):
+    for rx in (_INSTRUCTION, _SOURCING, _BY_DOING, _AFTER_RUNNING, _ON_DEMAND):
         m = rx.search(text)
         if m:
             return " ".join(m.group(1).split()).lower()

@@ -183,7 +183,7 @@ def remediation_lines(r: dict | None) -> list[str]:
     for step in r["steps"]:
         text = _first(step["proposed_change"])
         out.append(f"    {step['order']}. {step['component']}: {_first(step['action'])}"
-                   + (f" [{text}]" if step["mutates"] else ""))
+                   + (f" [{text}]" if step["mutates"] else f" [ask {step['request_to']}: {_first(step['request'])}]" if step.get("request") else ""))
     return out
 
 

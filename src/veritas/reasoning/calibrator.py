@@ -175,5 +175,5 @@ def allowed_strategies(band: str) -> set[str] | None:
     if band == "abstain":
         return {"investigate_further", "escalate", "monitor"}
     if band == "low":
-        return {"mitigate", "investigate_further"}
+        return {"mitigate", "investigate_further", "escalate", "monitor"}
     return None

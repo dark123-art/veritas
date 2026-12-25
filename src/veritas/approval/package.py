@@ -219,6 +219,7 @@ def _remediation_section(p: dict) -> list[str]:
                 f"- Component: {inline(s['component'])} ({s['component_kind']})",
                 f"- Repository: {inline(s['repository'] or 'not recorded in the evidence')}",
                 f"- Changes something: {'yes' if s['mutates'] else 'no, read-only'}",
+                *([f"- Who must act: {inline(s['request_to'])}", f"- What to ask for: {inline(s['request'])}"] if s.get("request") else []),
                 f"- Justification: {inline(s['justification'] or 'see the missing evidence')}",
                 f"- Based on: {', '.join(s['claim_ids'] + s['evidence_ids']) or 'no claim'}",
                 f"- Rollback: {undo}", f"- Validation: {inline(s['verification'])}"]
@@ -318,6 +319,7 @@ def render_review(p: dict) -> str:
                 + plain(s["repository"] or "not recorded in the evidence"),
                 "    Change     : " + ("(proposed, not applied)" if s["mutates"] else "(read-only check)"),
                 *[f"      | {plain(line)}" for line in s["proposed_change"].splitlines()],
+                *([f"    Who acts   : {plain(s['request_to'])}", f"    Ask for    : {plain(s['request'])}"] if s.get("request") else []),
                 f"    Because    : {plain(s['justification'] or 'see the missing evidence')} "
                 f"[{', '.join(s['claim_ids'] + s['evidence_ids']) or 'no claim'}]",
                 f"    Rollback   : {undo}", f"    Validation : {plain(s['verification'])}",

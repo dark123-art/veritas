@@ -2,6 +2,7 @@
 import pytest
 
 from veritas.reasoning.observation import why_not_read_only
+from veritas.tools.readonly import ReadOnlyViolation, assert_read_only
 
 RUNS_OR_CHANGES = [
     "Run pipeline job_a and confirm status success", "Confirm the binding, then re-run the job",
@@ -37,3 +38,35 @@ def test_checks_that_only_look_are_allowed(text):
 
 def test_a_check_must_say_what_to_look_at():
     assert "does not say what to look at" in why_not_read_only("The pipeline works with the new role")
+
+
+ORDINARY_WORDS = [
+    "Check the upstream data source logs", "Compare the source table with the target table", "Check source - target row counts",
+    'Check that the source "orders" has new rows', "Check the service account and its roles", "Review commits that touch the parser",
+    "Check whether the host logged a shutdown or a reboot", "Check the service restart history", "Read the exec summary of the job",
+    "Confirm that the role grant for the loader on the dataset is listed", "Check who made the revoke of that role from the account",
+    "Check the logs for a kill signal", "Compare target and source tables",
+]
+COMMANDS = [
+    "Check it, then source ./env.sh", "source ~/.bashrc and look at the variables", "Check with `source venv/bin/activate`",
+    "Look at the pid and kill -9 4711", "Check the disk; reboot -f", "Look, then shutdown -h now", "Kill the stuck worker and check again",
+    "Reboot the host and watch the logs", "Check by killing one worker", "Shut down the pool and compare", "View it with exec /bin/sh",
+    "Check the unit: service nginx restart", "Confirm with GRANT SELECT ON t TO u", "Check REVOKE ALL ON t FROM u",
+    "Touch the marker file and look at the next run", "touch /tmp/ready and check", "cat x | kill 12", "Source the profile and check the path",
+]
+
+
+@pytest.mark.parametrize("text", ORDINARY_WORDS)
+def test_words_that_are_also_commands_are_allowed_in_ordinary_sentences(text):
+    assert why_not_read_only(text) is None
+
+
+@pytest.mark.parametrize("text", COMMANDS)
+def test_the_same_words_are_refused_where_they_are_commands(text):
+    assert "runs or changes something" in why_not_read_only(text)
+
+
+def test_tool_calls_keep_the_strict_reading():
+    for text in ("x | source table", "; kill 1", "exec sh", "grant select on t to u"):
+        with pytest.raises(ReadOnlyViolation):
+            assert_read_only("query", {"text": text})

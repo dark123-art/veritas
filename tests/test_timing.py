@@ -32,12 +32,12 @@ def grade():
     add("effect", {"example": "write failed", "first_seen": "2026-01-02T06:05:00Z", "last_seen": "2026-01-02T06:29:00Z"})
     add("snapshot", {"name": "db", "previous_ts": "2026-01-01T00:00:00Z", "ts": "2026-01-02T12:00:00Z", "diff": []})
 
-    def go(cause, effect, text="the disk error made the job fail"):
+    def go(cause, effect, text="the disk error made the job fail", link="one led to the other"):
         def refs(names):
             return [{"evidence_id": ids[n][0], "quote": ids[n][1]} for n in names.split()]
         claims = [Claim(id="C-001", type="observation", text=text, refs=refs(cause)),
                   Claim(id="C-002", type="observation", text="the job failed", refs=refs(effect)),
-                  Claim(id="C-003", type="causal_link", text="one led to the other", refs=refs(cause),
+                  Claim(id="C-003", type="causal_link", text=link, refs=refs(cause),
                         depends_on=["C-001", "C-002"])]
         return validate_claims(claims, s, "run-1")
     return go
@@ -88,3 +88,34 @@ def test_during_the_run_is_compared_with_the_times_of_the_run(grade, text, flagg
 
 def test_a_run_without_a_known_length_flags_nothing():
     assert not record_span(json.dumps({**RUN, "duration_s": None})).is_run
+
+
+CHANGED = "the setting was changed"
+
+
+@pytest.mark.parametrize("text", [
+    "the changed setting caused writes to fail during the run of job_a",
+    "the changed setting led to write errors while job_a was running",
+    "writes failed during the execution of job_a because the setting was changed",
+    "writes failed while job_a was running, due to the changed setting",
+    "After the setting was changed, writes failed during the run",
+    "the changed setting prevented any write during the run"])
+def test_an_older_cause_of_something_that_fails_during_the_run_is_not_flagged(grade, text):
+    """The words "during the run" are about the failure. The change came first, as a cause does."""
+    r = grade("before", "effect", CHANGED, text)
+    assert not [w for x in r.results.values() for w in x.weak_reasons if w.startswith(OUTSIDE_RUN)]
+
+
+@pytest.mark.parametrize("text", [
+    "a disk error during the run of job_a caused the writes to fail",
+    "the writes failed because of a disk error that came up while job_a was running",
+    "After a disk error during the run, the writes failed"])
+def test_a_cause_that_is_said_to_be_inside_the_run_is_still_checked(grade, text):
+    for cause, out in (("before", True), ("inside", False)):
+        r = grade(cause, "run", "a disk error came up", text).results["C-003"]
+        assert any(w.startswith(OUTSIDE_RUN) for w in r.weak_reasons) is out
+
+
+def test_an_effect_that_is_dated_outside_the_run_it_is_placed_in_is_flagged(grade):
+    r = grade("before", "after run", CHANGED, "the changed setting caused a disk error during the run").results["C-003"]
+    assert any(w.startswith(OUTSIDE_RUN) for w in r.weak_reasons)

@@ -126,7 +126,7 @@ def test_not_ruled_out_alternative_lowers_discrimination():
 
 def test_remediation_strategy_restrictions_by_band():
     assert allowed_strategies("high") is None and allowed_strategies("medium") is None
-    assert allowed_strategies("low") == {"mitigate", "investigate_further"}
+    assert allowed_strategies("low") == {"mitigate", "investigate_further", "escalate", "monitor"}  # the last three change nothing
     assert "fix" not in allowed_strategies("abstain") and "rollback" not in allowed_strategies("abstain")
 
 
