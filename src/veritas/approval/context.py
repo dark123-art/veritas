@@ -61,6 +61,9 @@ def activities(events: list[dict]) -> dict | None:
         if kind == "baseline_probe":
             probes.append(_probe_row(e, "baseline", e, e["ok"]))
             continue
+        if kind == "untested_probe":
+            probes.append(_probe_row(e, "code: untested", e, e["ok"]))
+            continue
         if kind == "verifier_probe":
             probes.append(_probe_row(e, "verifier", e, e["ok"]))
             continue

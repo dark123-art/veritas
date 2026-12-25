@@ -83,9 +83,16 @@ def reviewer_lead(lead: dict | None) -> str:
             "and they cannot be cited.\n" + untrusted(lead, "reviewer_lead"))
 
 
-def digest(ev: Evidence, width: int = 100) -> str:
-    first = next((l for l in ev.content.splitlines() if l.strip()), "")
-    return f"{ev.id} {ev.probe} [{ev.observability.value}] {first[:width]}"
+DIGEST_CHARS = 1200
+
+
+def shortened(ev: Evidence, width: int = DIGEST_CHARS) -> Evidence:
+    """Earlier evidence for the planner. Long text keeps its start and its end, where the newest records and summaries are."""
+    text = ev.content
+    if len(text) <= width:
+        return ev
+    half = width // 2
+    return ev.model_copy(update={"content": f"{text[:half]}\n[... {len(text) - 2 * half} characters left out ...]\n{text[-half:]}"})
 
 
 # A string, or a comma that directly follows a value and precedes a closing bracket. Strings match first, so

@@ -294,8 +294,9 @@ def test_still_uncited_after_repair_is_discarded_but_the_run_goes_on(tmp_path):
                                             "action": "stop", "stop_reason": "enough"}
     script["diagnoser"] = no_root_diag
     res, prov, *_ = run_agent("permissions_failure", script, tmp_path)
-    assert prov.counts["step_selector"] == 2  # one call plus exactly one repair
     ev = [json.loads(l) for l in (tmp_path / "traces" / "inc-test.jsonl").read_text().splitlines()]
+    steps = sum(e["event"] == "step" for e in ev)
+    assert prov.counts["step_selector"] == 2 * steps  # each step: one call plus exactly one repair
     step = next(e for e in ev if e["event"] == "step")
     assert step["updates_rejected"][0]["reason"] == "update cites no evidence"  # discarded by code, as before
     assert res.status == "PENDING_APPROVAL"  # no abort

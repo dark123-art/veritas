@@ -188,7 +188,7 @@ def test_volume_vs_baseline_verdicts(rig, cat, verdict):
 def test_volume_vs_baseline_no_data(rig):
     r = rig("missing_evidence")
     ev = r.run(REGISTRY["volume_vs_baseline"], r.params(
-        VolumeVsBaselineParams, entity=r.sc.truth.entities["target_table"], hours_before=2, metric="no_such_metric",
+        VolumeVsBaselineParams, entity="ds_unknown.no_such_table", hours_before=2,
         baseline_start=r.onset - timedelta(days=14), baseline_end=r.onset - timedelta(days=1)))
     assert ev[0].observability is Observability.NOT_FOUND and "baseline_points=0" in ev[0].content
 
@@ -308,3 +308,19 @@ def test_the_catalog_shows_the_planner_every_default():
     assert logs["min_severity"] == 'string, default: "WARNING"' and "default: window_start" in logs["baseline_end"]
     assert all("required" not in v for p in cat.values() for v in p["params_schema"].values())
     assert "every component" not in cat["run_history"]["description"] and "Covers every component" in cat["error_cluster"]["description"]
+
+
+def test_an_unknown_metric_name_compares_the_metrics_that_do_exist(tmp_path):
+    rows = [{"ts": ts, "metric": m, "entity": "job_a", "value": v} for ts, m, v in (
+        ("2026-01-01T04:00:00Z", "files_seen", 100), ("2026-01-01T05:00:00Z", "files_seen", 102),
+        ("2026-01-01T11:30:00Z", "files_seen", 20), ("2026-01-01T05:00:00Z", "bytes_out", 7),
+        ("2026-01-01T11:30:00Z", "bytes_out", 7), ("2026-01-01T11:30:00Z", "only_now", 1))]
+    (tmp_path / "metrics.jsonl").write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+    e = _probe(tmp_path, "volume_vs_baseline", VolumeVsBaselineParams, metric="row_count")
+    assert e.observability is Observability.FOUND and e.content.startswith("no metric named row_count is recorded for job_a")
+    lines = e.content.splitlines()
+    files = next(i for i, l in enumerate(lines) if "metric=files_seen" in l)
+    assert '"verdict": "anomalous_low"' in lines[files + 1] and '"value": 20' in lines[files + 2]
+    assert '"verdict": "within_baseline"' in e.content and "metric=only_now" not in e.content
+    named = _probe(tmp_path, "volume_vs_baseline", VolumeVsBaselineParams, metric="files_seen")
+    assert "bytes_out" not in named.content and "no metric named" not in named.content

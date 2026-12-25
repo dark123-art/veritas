@@ -1,7 +1,7 @@
 ROLE: Investigation planner.
 
 HYPOTHESES (current posteriors): {{hypotheses_json}}
-EVIDENCE LEDGER (id, probe, 1-line digest, observability): {{ledger_digest}}
+EARLIER EVIDENCE (long text is shortened): {{ledger}}
 NEW EVIDENCE SINCE LAST STEP (full): {{new_evidence_blocks}}
 PROBES ALREADY RUN (name+params): {{probe_history}}
 PROBE CATALOG: {{probe_catalog}}
@@ -12,7 +12,7 @@ TASK A - UPDATE. Say which new evidence matches or contradicts a hypothesis's
 predictions and give its new posterior. not_observable evidence does not move
 posteriors; record it as a gap instead.
 EVERY posterior update must include at least one ref to EXISTING evidence: an evidence_id
-that appears in the ledger or in the new evidence above, with a quote copied verbatim from
+that appears in the earlier or the new evidence above, with a quote copied verbatim from
 that evidence (under 200 characters). An update without refs, or citing an id that does not
 exist, is discarded. Only list a hypothesis in "updates" if you are changing its posterior AND
 can cite evidence for the change; leave the others out.
@@ -32,6 +32,8 @@ TASK B - NEXT ACTION. Choose 1-3 probes, or STOP.
 STOP when (a) the top posterior >= 0.8, its margin over #2 >= 0.3, and every
 causal link has evidence; or (b) no remaining probe discriminates; or (c) budget
 is below the cheapest useful probe.
+If no hypothesis leads as in (a), code first runs the probes that the leading hypotheses
+named as their tests and that have not run yet, and then asks you again.
 
 Return:
 {

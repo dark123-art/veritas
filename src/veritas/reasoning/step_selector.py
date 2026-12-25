@@ -6,7 +6,8 @@ import json
 from ..core.budget import Budget
 from ..llm.client import LLMClient
 from ..models import Evidence, Hypothesis, StepDecision
-from .common import call_json, digest, evidence_blocks, render, reviewer_lead, template, untrusted
+from .common import call_json, evidence_blocks, render, reviewer_lead, shortened, template, untrusted
+from .quotes import drop_malformed_refs
 
 
 # defaults that code fills in from the alert, so the schema cannot show them
@@ -57,9 +58,9 @@ def select_step(client: LLMClient, hyps: list[Hypothesis], ledger: list[Evidence
                   hypotheses_json=[{"id": h.id, "class": h.failure_class.value, "statement": h.statement,
                                     "predicted_if_true": h.predicted_if_true, "refuted_if": h.refuted_if,
                                     "posterior": round(h.posterior, 4)} for h in hyps],
-                  ledger_digest=untrusted("\n".join(digest(e) for e in ledger) or "(none)", "ledger"),
+                  ledger=evidence_blocks([shortened(e) for e in ledger]),
                   new_evidence_blocks=evidence_blocks(new), probe_history=untrusted(history, "probe_history"),
                   probe_catalog=catalog, inventory=untrusted(sorted(inventory), "inventory"), budget=budget.remaining())
     valid = {e.id for e in ledger} | {e.id for e in new}
     return call_json(client, "step_selector", user, StepDecision, budget=budget, check=_updates_check(valid),
-                     soft_check=True)
+                     prepare=lambda raw: drop_malformed_refs(raw, "updates"), soft_check=True)

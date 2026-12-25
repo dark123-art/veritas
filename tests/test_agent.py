@@ -23,8 +23,8 @@ def perm_steps(sc):
             return {"updates": [], "action": "probe", "probes": [
                 {"probe": "iam_change_events", "params": w}, {"probe": "error_cluster", "params": {**w, **base}}]}
         return {"updates": [
-            {"hypothesis_id": "H-1", "posterior": 0.8, "refs": [ref(prompt, REMOVE)]},
-            *[{"hypothesis_id": f"H-{i}", "posterior": 0.05, "refs": [ref(prompt, DENIED, DENIED + " for sa-nyxex_qfht", stance="contradicts")]}
+            {"hypothesis_id": "H-1", "posterior": 0.95, "refs": [ref(prompt, REMOVE)]},
+            *[{"hypothesis_id": f"H-{i}", "posterior": 0.02, "refs": [ref(prompt, DENIED, DENIED + " for sa-nyxex_qfht", stance="contradicts")]}
               for i in (2, 3, 4, 5)]],
             "action": "stop", "stop_reason": "leader explains every symptom"}
     return steps
@@ -332,3 +332,51 @@ def test_the_logs_are_searched_in_every_run_even_if_the_planner_stops_at_once(tm
     assert logs["params"]["min_severity"] == "WARNING"
     for role in ("triage", "hypothesis", "diagnoser"):  # and every later step sees them
         assert DENIED in prov.prompts(role)[0]
+
+
+def test_a_planner_that_stops_without_a_leader_gets_the_untested_probes_run_first(tmp_path):
+    seen = []
+
+    def stop(prompt, n):
+        seen.append([e["attrs"]["source"].split("@")[0] for e in envelopes(prompt) if e["id"]])
+        return {"updates": [], "action": "stop", "stop_reason": "enough"}
+    script = {**perm_script(by_category("permissions_failure"), no_root_diag), "step_selector": stop}
+    _, _, orch, _ = run_agent("permissions_failure", script, tmp_path)
+    ran = [h["probe"] for h in orch.history]
+    assert {"iam_change_events", "schema_diff", "volume_vs_baseline", "change_timeline"} <= set(ran)  # named by hypotheses
+    assert len(ran) == len(set(ran)) and len(seen) == 3 and "iam_change_events" in seen[1]
+    assert orch.budget.tool_calls == len(ran)
+
+
+def test_a_planner_with_a_clear_leader_may_stop(tmp_path):
+    _, _, orch, _ = run_agent("permissions_failure", perm_script(by_category("permissions_failure")), tmp_path)
+    assert [h["probe"] for h in orch.history] == ["run_history", "lineage", "error_cluster", "iam_change_events", "error_cluster"]
+
+
+def test_one_malformed_citation_does_not_cost_the_whole_verifier_reply(tmp_path):
+    def verifier(prompt, n):
+        d = perm_verifier(prompt, n)
+        d["why_not"][0]["refs"].append({"evidence_id": "E-0001"})  # no quote
+        d["challenges"] = [{"kind": "depth", "issue": "why was it removed?", "severity": "minor", "refs": [{"quote": "x"}, 5]}]
+        return d
+    sc = by_category("permissions_failure")
+    res, prov, _, _ = run_agent("permissions_failure", {**perm_script(sc), "verifier": verifier}, tmp_path)
+    assert prov.counts["verifier"] == 1 and res.diagnosis.verifier.verdict == "upheld"
+    assert len(res.diagnosis.verifier.why_not[0].refs) == 1 and res.diagnosis.verifier.challenges[0].refs == []
+
+    def uncited(prompt, n):  # a refutation whose only citation is malformed still does not count
+        d = perm_verifier(prompt, n)
+        d["why_not"][0]["refs"] = [{"evidence_id": "E-0001"}]
+        return d
+    res, *_ = run_agent("permissions_failure", {**perm_script(sc), "verifier": uncited}, tmp_path / "b")
+    assert res.diagnosis.verifier.why_not[0].ruled_out is False
+
+
+def test_a_quote_that_differs_only_in_form_is_replaced_by_the_stored_text(tmp_path):
+    def sloppy(prompt, n):
+        d = perm_diag(prompt, n)
+        d["claims"][3]["refs"] = [ref(prompt, REMOVE, '"ACTION": "remove"')]
+        return d
+    res, prov, _, _ = run_agent("permissions_failure", perm_script(by_category("permissions_failure"), sloppy), tmp_path)
+    assert prov.counts["diagnoser"] == 1  # no repair round was needed
+    assert next(c for c in res.claims if c.id == "C-004").refs[0].quote == REMOVE

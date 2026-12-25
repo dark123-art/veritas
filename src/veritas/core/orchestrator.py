@@ -19,7 +19,7 @@ from pydantic import ValidationError
 from ..firewall import Firewall
 from ..llm.client import LLMClient
 from ..models import (Claim, ClaimStatus, ClaimType, Diagnosis, EvidenceRef, FailureClass, Hypothesis, Observability,
-                      ProbeCall, Remediation, StepDecision, TriageResult, VerifierReport, WhyNot)
+                      ProbeCall, ProbeRequest, Remediation, StepDecision, TriageResult, VerifierReport, WhyNot)
 from ..probes import REGISTRY, InvestigationContext, ProbeError, run_probe
 from ..reasoning import calibrator, diagnoser, hypotheses as hyp_mod, step_selector, triage as triage_mod, verifier
 from ..reasoning import remediation as remediation_mod
@@ -37,6 +37,8 @@ BASELINE_PROBES = ("run_history", "lineage", "error_cluster")
 DEFAULT_LOOKBACK = timedelta(hours=24)
 DEFAULT_LOOKAHEAD = timedelta(hours=1)
 MAX_STALLS = 2
+LEAD_POSTERIOR, LEAD_MARGIN = 0.8, 0.3  # the planner's own stop rule: a hypothesis clearly leads
+MAX_UNTESTED = 3
 BENIGN_POSTERIOR = 0.6  # a benign hypothesis must lead with at least this posterior to be put forward as the answer
 
 
@@ -255,6 +257,10 @@ class Orchestrator:
                          updates_applied=applied, updates_rejected=rejected, probes_run=ran,
                          probes_refused=refused, posteriors={h.id: round(h.posterior, 4) for h in hyps},
                          injection_notes=dec.injection_notes, budget=self.budget.remaining())
+            if dec.action == "stop" and (extra := self._untested(hyps)):
+                new_ids = self._run_untested(extra)
+                if new_ids:
+                    continue
             if dec.action == "stop":
                 stop = dec.stop_reason or "planner stopped"
                 break
@@ -269,6 +275,31 @@ class Orchestrator:
                 stop = "tool-call budget exhausted"
                 break
         return hyps, missing, stop
+
+    def _untested(self, hyps: list[Hypothesis]) -> list[ProbeRequest]:
+        """If no hypothesis clearly leads: the tests that the leading ones named for themselves and that never ran."""
+        faults = sorted((h for h in hyps if h.kind == "fault" and h.failure_class is not FailureClass.UNKNOWN),
+                        key=lambda h: -h.posterior)
+        ranked = sorted((h.posterior for h in hyps), reverse=True)
+        if ranked and ranked[0] >= LEAD_POSTERIOR and ranked[0] - (ranked[1] if len(ranked) > 1 else 0.0) >= LEAD_MARGIN:
+            return []
+        ran = {h["probe"] for h in self.history}
+        todo: dict[str, ProbeRequest] = {}
+        for h in faults[:MAX_UNTESTED]:
+            for p in h.discriminating_probes:
+                if p.probe not in ran:
+                    todo.setdefault(p.probe, p)
+        return list(todo.values())[:MAX_UNTESTED]
+
+    def _run_untested(self, requests: list[ProbeRequest]) -> list[str]:
+        out: list[str] = []
+        for r in requests:
+            res = self.run_probe_request(r.probe, r.params)
+            if not res["ok"] and r.params:
+                res = self.run_probe_request(r.probe, {})  # the planned parameters were refused: use the defaults
+            self.tr.emit("untested_probe", probe=r.probe, params=r.params, **res)
+            out += res.get("evidence_ids", [])
+        return out
 
     # ------------------------------------------------------------------ conclusion
     def _conclude(self, sig: Signal, tri: TriageResult, hyps: list[Hypothesis], evidence, missing: list[str],
