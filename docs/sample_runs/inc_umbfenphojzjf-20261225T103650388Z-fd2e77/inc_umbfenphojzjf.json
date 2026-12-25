@@ -1,0 +1,524 @@
+{
+  "package_version": 3,
+  "investigation_id": "inc_umbfenphojzjf",
+  "run_id": "inc_umbfenphojzjf-20261225T103650388Z-fd2e77",
+  "revision": 1,
+  "previous_investigation": null,
+  "entity": "pl_vantayfen_b5x2",
+  "status": "PENDING_APPROVAL",
+  "status_label": "pending approval",
+  "notices": [
+    "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+    "A human decides. A decision is recorded separately and never changes this file."
+  ],
+  "incident_summary": "Alert on pl_vantayfen_b5x2 (source: pipeline_failure, onset: 2026-05-20T06:40:00Z). Triage verdict: incident; severity: sev2. Asserted root cause: Exhaustion of the daily provider quota on api_vanbex_dk36 caused pipeline pl_vantayfen_b5x2 to fail Confidence 0.96 (high), not calibrated.",
+  "context_source": "recorded during the run",
+  "initial_signal": {
+    "alert_text": "pl_vantayfen_b5x2 failed: ds_lurkipho_7q39.bexmil_dajb was not updated",
+    "entity": "pl_vantayfen_b5x2",
+    "onset": "2026-05-20T06:40:00Z",
+    "severity": "HIGH",
+    "source": "pipeline_failure"
+  },
+  "affected_components": {
+    "alerting_entity": "pl_vantayfen_b5x2",
+    "upstream": {
+      "observability": "found",
+      "evidence_id": "E-0002",
+      "components": [
+        {
+          "entity": "ds_lurkipho_7q39.salqui_mmdx",
+          "depth": 1,
+          "via": "pl_vantayfen_b5x2",
+          "kind": "reads"
+        },
+        {
+          "entity": "api_vanbex_dk36",
+          "depth": 1,
+          "via": "pl_vantayfen_b5x2",
+          "kind": "calls"
+        }
+      ]
+    },
+    "downstream": {
+      "observability": "found",
+      "evidence_id": "E-0003",
+      "components": [
+        {
+          "entity": "ds_lurkipho_7q39.bexmil_dajb",
+          "depth": 1,
+          "via": "pl_vantayfen_b5x2",
+          "kind": "writes"
+        },
+        {
+          "entity": "dash_torkiki_uh5r",
+          "depth": 2,
+          "via": "ds_lurkipho_7q39.bexmil_dajb",
+          "kind": "feeds"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "scope": "all evidence collected by the run",
+    "omitted": 0,
+    "events": [
+      {
+        "ts": "2026-05-11T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 41653646, \"duration_s\": 637, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 350674, \"run_id\": \"r009\", \"start_ts\": \"2026-05-11T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-12T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 41653646, \"duration_s\": 635, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 354452, \"run_id\": \"r008\", \"start_ts\": \"2026-05-12T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-13T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 41653646, \"duration_s\": 629, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 355225, \"run_id\": \"r007\", \"start_ts\": \"2026-05-13T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-14T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 41653646, \"duration_s\": 624, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 352946, \"run_id\": \"r006\", \"start_ts\": \"2026-05-14T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-15T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 41653646, \"duration_s\": 601, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 352932, \"run_id\": \"r005\", \"start_ts\": \"2026-05-15T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-16T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 41653646, \"duration_s\": 585, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 350069, \"run_id\": \"r004\", \"start_ts\": \"2026-05-16T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-17T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 41653646, \"duration_s\": 621, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 354149, \"run_id\": \"r003\", \"start_ts\": \"2026-05-17T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-18T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 41653646, \"duration_s\": 589, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 350802, \"run_id\": \"r002\", \"start_ts\": \"2026-05-18T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-19T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 41653646, \"duration_s\": 584, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 354625, \"run_id\": \"r001\", \"start_ts\": \"2026-05-19T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-19T10:40:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_40136a»\", \"resource\": \"ds_lurkipho_7q39.scratch\", \"ts\": \"2026-05-19T10:40:00Z\"}"
+      },
+      {
+        "ts": "2026-05-19T21:40:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"google.iam.admin.v1.CreateServiceAccount\", \"principal\": \"user:platform-bot\", \"resource\": \"projects/p-jzjf\", \"ts\": \"2026-05-19T21:40:00Z\"}"
+      },
+      {
+        "ts": "2026-05-19T23:40:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Dev «EMAIL_40136a»\", \"files\": [{\"path\": \"dashboards/overview.json\", \"status\": \"modified\"}], \"message\": \"Rename a chart title\", \"patch\": \"-  title: Loads\\n+  title: Daily loads\", \"sha\": \"6b…"
+      },
+      {
+        "ts": "2026-05-20T06:28:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 0, \"duration_s\": 300, \"error\": \"extract failed\", \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-05-20T06:28:00Z\", \"status\": \"FAILED\"}"
+      },
+      {
+        "ts": "2026-05-20T06:28:30Z",
+        "evidence_id": "E-0004",
+        "record": "{\"baseline_count\": 0, \"count\": 8, \"example\": \"HTTP 429 Too Many Requests from api_vanbex_dk36: daily quota of the provider is used up, retry 1\", \"first_seen\": \"2026-05-20T06:28:30Z\", \"last_seen\": \"202…"
+      },
+      {
+        "ts": "2026-05-20T06:32:30Z",
+        "evidence_id": "E-0004",
+        "record": "{\"baseline_count\": 0, \"count\": 1, \"example\": \"giving up on api_vanbex_dk36 after 8 attempts: HTTP 429, quota exceeded\", \"first_seen\": \"2026-05-20T06:32:30Z\", \"last_seen\": \"2026-05-20T06:32:30Z\", \"new_…"
+      },
+      {
+        "ts": "2026-05-20T06:40:00Z",
+        "evidence_id": "E-0000",
+        "record": "alert onset"
+      }
+    ]
+  },
+  "hypotheses_evaluated": [
+    {
+      "id": "H-1",
+      "failure_class": "api_rate_limit_dependency",
+      "benign": false,
+      "statement": "Pipeline pl_vantayfen_b5x2 failed due to external API quota exhaustion on api_vanbex_dk36.",
+      "mechanism": "The pipeline called api_vanbex_dk36 repeatedly until hitting HTTP 429 Too Many Requests and exhausting daily provider quota, preventing successful extraction and data loading into ds_lurkipho_7q39.bexmil_dajb.",
+      "prior": 0.65,
+      "final_posterior": 0.9,
+      "rank": 1,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0001",
+        "E-0004"
+      ],
+      "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-6",
+      "failure_class": "unknown",
+      "benign": false,
+      "statement": "The failure of pl_vantayfen_b5x2 was caused by an undetermined, novel mechanism not covered by standard failure classes.",
+      "mechanism": "An unclassified cascading failure mode involving complex infrastructure interactions led to pipeline termination without standard error signatures.",
+      "prior": 0.05,
+      "final_posterior": 0.03,
+      "rank": 2,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0004"
+      ],
+      "outcome": "ranked 2 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-2",
+      "failure_class": "auth_permissions_connectivity",
+      "benign": false,
+      "statement": "Pipeline pl_vantayfen_b5x2 failed because of a sudden loss of network connectivity or authentication credentials to api_vanbex_dk36.",
+      "mechanism": "A revoked API key or network partition prevented the extraction service from communicating with the external dependency api_vanbex_dk36, resulting in extraction failure.",
+      "prior": 0.1,
+      "final_posterior": 0.02,
+      "rank": 3,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0004"
+      ],
+      "outcome": "ranked 3 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-3",
+      "failure_class": "pipeline",
+      "benign": false,
+      "statement": "Pipeline pl_vantayfen_b5x2 failed due to an internal timeout or scheduler deadlock in the job orchestration framework.",
+      "mechanism": "An orchestration deadlock or thread exhaustion caused the pipeline job to prematurely abort execution before reaching the data extraction phase.",
+      "prior": 0.1,
+      "final_posterior": 0.02,
+      "rank": 4,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0004"
+      ],
+      "outcome": "ranked 4 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-5",
+      "failure_class": "unknown",
+      "benign": true,
+      "statement": "The failure alert is a benign transient glitch; subsequent automated retries recovered successfully and updated the target dataset.",
+      "mechanism": "A brief network glitch caused a temporary extraction failure that was automatically retried and resolved shortly after the incident window, making the alert a benign point-in-time notification.",
+      "prior": 0.05,
+      "final_posterior": 0.02,
+      "rank": 5,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0001"
+      ],
+      "outcome": "ranked 5 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-4",
+      "failure_class": "schema_contract",
+      "benign": false,
+      "statement": "Pipeline pl_vantayfen_b5x2 failed because upstream schema changes in api_vanbex_dk36 broke the extraction parser.",
+      "mechanism": "A silent schema modification in the responses from api_vanbex_dk36 caused parsing exceptions in the extraction module, crashing the pipeline.",
+      "prior": 0.05,
+      "final_posterior": 0.01,
+      "rank": 6,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0004"
+      ],
+      "outcome": "ranked 6 of 6 by final posterior; not formally confirmed or refuted"
+    }
+  ],
+  "investigation_activities": {
+    "tool_calls": 5,
+    "probes": [
+      {
+        "ts": "2026-12-25T10:36:50.413083+00:00",
+        "stage": "baseline",
+        "probe": "run_history",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T10:36:50.418052+00:00",
+        "stage": "baseline",
+        "probe": "lineage",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0002",
+          "E-0003"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T10:36:50.428421+00:00",
+        "stage": "baseline",
+        "probe": "error_cluster",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T10:36:50.449354+00:00",
+        "stage": "baseline",
+        "probe": "change_timeline",
+        "params": {
+          "entity": "pl_vantayfen_b5x2"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0005",
+          "E-0006",
+          "E-0007"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T10:36:50.453717+00:00",
+        "stage": "baseline",
+        "probe": "iam_change_events",
+        "params": {
+          "entity": "pl_vantayfen_b5x2"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0008"
+        ],
+        "reason": null
+      }
+    ],
+    "stages": [
+      {
+        "ts": "2026-12-25T10:36:50.403314+00:00",
+        "stage": "run_start",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-25T10:36:58.929583+00:00",
+        "stage": "triage",
+        "detail": "verdict incident, severity sev2"
+      },
+      {
+        "ts": "2026-12-25T10:37:04.140042+00:00",
+        "stage": "hypotheses",
+        "detail": "6 hypotheses generated"
+      },
+      {
+        "ts": "2026-12-25T10:37:06.891641+00:00",
+        "stage": "step",
+        "detail": "step 1: stop; 6 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-25T10:37:11.097450+00:00",
+        "stage": "diagnosis",
+        "detail": "round 1: 4 claims"
+      },
+      {
+        "ts": "2026-12-25T10:37:13.096902+00:00",
+        "stage": "verifier",
+        "detail": "round 1: verdict upheld"
+      },
+      {
+        "ts": "2026-12-25T10:37:13.099624+00:00",
+        "stage": "calibration",
+        "detail": "confidence 0.9574 (high)"
+      },
+      {
+        "ts": "2026-12-25T10:37:24.390656+00:00",
+        "stage": "remediation",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-25T10:37:24.392127+00:00",
+        "stage": "run_end",
+        "detail": "outcome PENDING_APPROVAL"
+      }
+    ]
+  },
+  "diagnosis": {
+    "is_incident": "yes",
+    "severity": "sev2",
+    "failure_class": "api_rate_limit_dependency",
+    "root_cause": "Exhaustion of the daily provider quota on api_vanbex_dk36 caused pipeline pl_vantayfen_b5x2 to fail",
+    "root_cause_claim_id": "C-004",
+    "causal_chain": [
+      "HTTP Too Many Requests from api_vanbex_dk36: daily quota of the provider is used up",
+      "Pipeline pl_vantayfen_b5x2 failed with extract failed",
+      "Quota exhaustion of api_vanbex_dk36 caused pipeline pl_vantayfen_b5x2 to fail extraction"
+    ],
+    "abstained": false,
+    "abstention_reason": null,
+    "caps_applied": [],
+    "verifier_verdict": "upheld"
+  },
+  "confidence": {
+    "score": 0.9574,
+    "band": "high",
+    "calibrated": false
+  },
+  "remediation": {
+    "summary": "No change is recommended. Gather the missing evidence, then investigate again.",
+    "addresses_claim_id": "C-004",
+    "strategy": "investigate_further",
+    "steps": [
+      {
+        "order": 1,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pl_vantayfen_b5x2",
+        "repository": null,
+        "action": "Look for the missing evidence",
+        "proposed_change": "No change. Still missing: the evidence that would confirm or rule out the leading hypotheses",
+        "mutates": false,
+        "reversible": true,
+        "rollback": null,
+        "verification": "Confirm that the evidence is available, so that a new investigation can cite it",
+        "justification": "",
+        "claim_ids": [],
+        "evidence_ids": [],
+        "notes": []
+      }
+    ],
+    "preconditions": [],
+    "risk": "low",
+    "risks": [
+      "The cause may still be active while it is being investigated"
+    ],
+    "data_loss_possible": false,
+    "affected_components": [
+      {
+        "component": "pl_vantayfen_b5x2",
+        "relation": "raised the alert"
+      },
+      {
+        "component": "ds_lurkipho_7q39.bexmil_dajb",
+        "relation": "downstream of the alerting component; may see the effect"
+      },
+      {
+        "component": "dash_torkiki_uh5r",
+        "relation": "downstream of the alerting component; may see the effect"
+      }
+    ],
+    "alternatives_considered": [],
+    "missing_information": [],
+    "generated_by": "code",
+    "notes": [
+      "no step the model proposed passed the safety checks, also after one correction"
+    ],
+    "requires_human_approval": true,
+    "executed_by_veritas": false
+  },
+  "claims": [
+    {
+      "id": "C-001",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Pipeline pl_vantayfen_b5x2 failed with extract failed",
+      "evidence_ids": [
+        "E-0001"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0001",
+          "quote": "\"error\": \"extract failed\"…\"pipeline\": \"pl_vantayfen_b5x2\"…\"start_ts\": \"2026-05-20T06:28:00Z\"…\"status\": \"FAILED\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-002",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "HTTP Too Many Requests from api_vanbex_dk36: daily quota of the provider is used up",
+      "evidence_ids": [
+        "E-0004"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0004",
+          "quote": "\"example\": \"HTTP 429 Too Many Requests from api_vanbex_dk36: daily quota of the provider is used up, retry 1\"…\"first_seen\": \"2026-05-20T06:28:30Z\"…\"resources\": [\"pl_vantayfen_b5x2\"]…\"severity\": \"WARNING\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-003",
+      "type": "causal_link",
+      "validator_status": "valid",
+      "text": "Quota exhaustion of api_vanbex_dk36 caused pipeline pl_vantayfen_b5x2 to fail extraction",
+      "evidence_ids": [
+        "E-0001",
+        "E-0004"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0004",
+          "quote": "\"example\": \"HTTP 429 Too Many Requests from api_vanbex_dk36: daily quota of the provider is used up, retry 1\"…\"first_seen\": \"2026-05-20T06:28:30Z\"…\"resources\": [\"pl_vantayfen_b5x2\"]",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0001",
+          "quote": "\"error\": \"extract failed\"…\"pipeline\": \"pl_vantayfen_b5x2\"…\"start_ts\": \"2026-05-20T06:28:00Z\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-004",
+      "type": "root_cause",
+      "validator_status": "valid",
+      "text": "Exhaustion of the daily provider quota on api_vanbex_dk36 caused pipeline pl_vantayfen_b5x2 to fail",
+      "evidence_ids": [
+        "E-0001",
+        "E-0004"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0004",
+          "quote": "\"example\": \"HTTP 429 Too Many Requests from api_vanbex_dk36: daily quota of the provider is used up, retry 1\"…\"first_seen\": \"2026-05-20T06:28:30Z\"…\"resources\": [\"pl_vantayfen_b5x2\"]",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0001",
+          "quote": "\"error\": \"extract failed\"…\"pipeline\": \"pl_vantayfen_b5x2\"…\"start_ts\": \"2026-05-20T06:28:00Z\"",
+          "stance": "supports"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "E-0001": {
+      "content": "{\"bytes\": 41653646, \"duration_s\": 637, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 350674, \"run_id\": \"r009\", \"start_ts\": \"2026-05-11T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 41653646, \"duration_s\": 635, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 354452, \"run_id\": \"r008\", \"start_ts\": \"2026-05-12T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 41653646, \"duration_s\": 629, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 355225, \"run_id\": \"r007\", \"start_ts\": \"2026-05-13T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 41653646, \"duration_s\": 624, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 352946, \"run_id\": \"r006\", \"start_ts\": \"2026-05-14T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 41653646, \"duration_s\": 601, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 352932, \"run_id\": \"r005\", \"start_ts\": \"2026-05-15T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 41653646, \"duration_s\": 585, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 350069, \"run_id\": \"r004\", \"start_ts\": \"2026-05-16T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 41653646, \"duration_s\": 621, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 354149, \"run_id\": \"r003\", \"start_ts\": \"2026-05-17T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 41653646, \"duration_s\": 589, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 350802, \"run_id\": \"r002\", \"start_ts\": \"2026-05-18T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 41653646, \"duration_s\": 584, \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 354625, \"run_id\": \"r001\", \"start_ts\": \"2026-05-19T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 0, \"duration_s\": 300, \"error\": \"extract failed\", \"pipeline\": \"pl_vantayfen_b5x2\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-05-20T06:28:00Z\", \"status\": \"FAILED\"}\nsummary: {\"failed\": 1, \"first_failed_start_ts\": \"2026-05-20T06:28:00Z\", \"last_success_start_ts\": \"2026-05-19T05:40:00Z\", \"median_duration_s\": 611.0, \"runs\": 10}",
+      "content_sha256": "82f625d4acfa8eb529c47247b624ce8c98bf15015a436768cde68e2c343077bc",
+      "probe": "run_history@1",
+      "observability": "found"
+    },
+    "E-0004": {
+      "content": "log clusters 2026-05-19T06:40:00Z..2026-05-20T07:40:00Z severity>=WARNING\n{\"baseline_count\": 0, \"count\": 1, \"example\": \"giving up on api_vanbex_dk36 after 8 attempts: HTTP 429, quota exceeded\", \"first_seen\": \"2026-05-20T06:32:30Z\", \"last_seen\": \"2026-05-20T06:32:30Z\", \"new_vs_baseline\": true, \"resources\": [\"pl_vantayfen_b5x2\"], \"severity\": \"ERROR\", \"template\": \"giving up on api_vanbex_dk36 after <N> attempts: HTTP <N>, quota exceeded\"}\n{\"baseline_count\": 0, \"count\": 8, \"example\": \"HTTP 429 Too Many Requests from api_vanbex_dk36: daily quota of the provider is used up, retry 1\", \"first_seen\": \"2026-05-20T06:28:30Z\", \"last_seen\": \"2026-05-20T06:31:18Z\", \"new_vs_baseline\": true, \"resources\": [\"pl_vantayfen_b5x2\"], \"severity\": \"WARNING\", \"template\": \"HTTP <N> Too Many Requests from api_vanbex_dk36: daily quota of the provider is used up, retry <N>\"}",
+      "content_sha256": "86d6c4589000a58825dd73a34e797b3043c610068c99131b40f38ae30605736b",
+      "probe": "error_cluster@2",
+      "observability": "found"
+    }
+  },
+  "evidence_text_not_recorded": [],
+  "missing_evidence": [],
+  "injection_flags_seen": [],
+  "content_sha256": "b65172bed17bab78e87a824a367a5ad2a509594ed7e3c7b20a694bd50d8bea9d"
+}

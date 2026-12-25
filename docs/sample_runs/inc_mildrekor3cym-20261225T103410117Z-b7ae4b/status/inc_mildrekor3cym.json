@@ -1,0 +1,585 @@
+{
+  "approval_status": "PENDING",
+  "approval_status_label": "pending, no decision yet",
+  "decision": null,
+  "note": "Derived from the unchanged package and the decision log. An approval is a recorded decision: Veritas applied nothing.",
+  "package": {
+    "package_version": 3,
+    "investigation_id": "inc_mildrekor3cym",
+    "run_id": "inc_mildrekor3cym-20261225T103410117Z-b7ae4b",
+    "revision": 1,
+    "previous_investigation": null,
+    "entity": "pl_milgravan_wyt3",
+    "status": "PENDING_APPROVAL",
+    "status_label": "pending approval",
+    "notices": [
+      "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+      "A human decides. A decision is recorded separately and never changes this file."
+    ],
+    "incident_summary": "Alert on pl_milgravan_wyt3 (source: pipeline_failure, onset: 2026-03-09T06:40:00Z). Triage verdict: incident; severity: sev2. Asserted root cause: A code defect in lib/parse_tortaymil_cvry.py introduced an incompatible date format string that caused pipeline pl_milgravan_wyt3 to fail with a ValueError Confidence 0.60 (medium), not calibrated.",
+    "context_source": "recorded during the run",
+    "initial_signal": {
+      "alert_text": "pl_milgravan_wyt3 failed: no rows were written to ds_millur_4y92.phogra_7mgs",
+      "entity": "pl_milgravan_wyt3",
+      "onset": "2026-03-09T06:40:00Z",
+      "severity": "HIGH",
+      "source": "pipeline_failure"
+    },
+    "affected_components": {
+      "alerting_entity": "pl_milgravan_wyt3",
+      "upstream": {
+        "observability": "found",
+        "evidence_id": "E-0002",
+        "components": [
+          {
+            "entity": "ds_millur_4y92.umbdremil_budg",
+            "depth": 1,
+            "via": "pl_milgravan_wyt3",
+            "kind": "reads"
+          }
+        ]
+      },
+      "downstream": {
+        "observability": "found",
+        "evidence_id": "E-0003",
+        "components": [
+          {
+            "entity": "ds_millur_4y92.phogra_7mgs",
+            "depth": 1,
+            "via": "pl_milgravan_wyt3",
+            "kind": "writes"
+          },
+          {
+            "entity": "dash_kinyxbex_emma",
+            "depth": 2,
+            "via": "ds_millur_4y92.phogra_7mgs",
+            "kind": "feeds"
+          }
+        ]
+      }
+    },
+    "timeline": {
+      "scope": "all evidence collected by the run",
+      "omitted": 0,
+      "events": [
+        {
+          "ts": "2026-02-28T05:40:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 13225204, \"duration_s\": 586, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 113183, \"run_id\": \"r009\", \"start_ts\": \"2026-02-28T05:40:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-03-01T05:40:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 13225204, \"duration_s\": 595, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 113650, \"run_id\": \"r008\", \"start_ts\": \"2026-03-01T05:40:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-03-02T05:40:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 13225204, \"duration_s\": 612, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 112200, \"run_id\": \"r007\", \"start_ts\": \"2026-03-02T05:40:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-03-03T05:40:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 13225204, \"duration_s\": 600, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 112710, \"run_id\": \"r006\", \"start_ts\": \"2026-03-03T05:40:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-03-04T05:40:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 13225204, \"duration_s\": 612, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 114214, \"run_id\": \"r005\", \"start_ts\": \"2026-03-04T05:40:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-03-05T05:40:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 13225204, \"duration_s\": 586, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 112937, \"run_id\": \"r004\", \"start_ts\": \"2026-03-05T05:40:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-03-06T05:40:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 13225204, \"duration_s\": 600, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 114535, \"run_id\": \"r003\", \"start_ts\": \"2026-03-06T05:40:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-03-07T05:40:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 13225204, \"duration_s\": 636, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 109548, \"run_id\": \"r002\", \"start_ts\": \"2026-03-07T05:40:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-03-08T05:40:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 13225204, \"duration_s\": 602, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 110553, \"run_id\": \"r001\", \"start_ts\": \"2026-03-08T05:40:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-03-08T10:40:00Z",
+          "evidence_id": "E-0005",
+          "record": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_cf28eb»\", \"resource\": \"ds_millur_4y92.scratch\", \"ts\": \"2026-03-08T10:40:00Z\"}"
+        },
+        {
+          "ts": "2026-03-08T21:40:00Z",
+          "evidence_id": "E-0005",
+          "record": "{\"delta\": [], \"method\": \"google.iam.admin.v1.CreateServiceAccount\", \"principal\": \"user:platform-bot\", \"resource\": \"projects/p-3cym\", \"ts\": \"2026-03-08T21:40:00Z\"}"
+        },
+        {
+          "ts": "2026-03-09T00:40:00Z",
+          "evidence_id": "E-0006",
+          "record": "{\"author\": \"Dev «EMAIL_cf28eb»\", \"files\": [{\"path\": \"lib/parse_tortaymil_cvry.py\", \"status\": \"modified\"}], \"message\": \"Simplify date handling\", \"patch\": \"-    return datetime.fromisoformat(value)\\n+  …"
+        },
+        {
+          "ts": "2026-03-09T02:40:00Z",
+          "evidence_id": "E-0007",
+          "record": "{\"diff\": [{\"after\": \"loader:42\", \"before\": \"loader:41\", \"change\": \"changed\", \"path\": \"image\"}], \"kind\": \"config\", \"name\": \"pl_milgravan_wyt3\", \"previous_ts\": \"2026-02-17T06:40:00Z\", \"ts\": \"2026-03-09T…"
+        },
+        {
+          "ts": "2026-03-09T06:28:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 0, \"duration_s\": 300, \"error\": \"unhandled exception\", \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-03-09T06:28:00Z\", \"status\": \"FAILED\"}"
+        },
+        {
+          "ts": "2026-03-09T06:29:00Z",
+          "evidence_id": "E-0004",
+          "record": "{\"baseline_count\": 0, \"count\": 5, \"example\": \"ValueError in lib/parse_tortaymil_cvry.py line 41: time data '2026-03-09T00:00:00' does not match format '%d/%m/%Y'\", \"first_seen\": \"2026-03-09T06:29:00Z\"…"
+        },
+        {
+          "ts": "2026-03-09T06:40:00Z",
+          "evidence_id": "E-0000",
+          "record": "alert onset"
+        }
+      ]
+    },
+    "hypotheses_evaluated": [
+      {
+        "id": "H-1",
+        "failure_class": "framework_app_code_defect",
+        "benign": false,
+        "statement": "The pipeline failed due to a code defect introduced in the date parsing logic of lib/parse_tortaymil_cvry.py.",
+        "mechanism": "A recent commit modified date handling from fromisoformat to strptime with format %d/%m/%Y, which raises a ValueError when encountering ISO format dates like '2026-03-09T00:00:00', causing the pipeline execution to fail and write zero rows.",
+        "prior": 0.8,
+        "final_posterior": 0.95,
+        "rank": 1,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0004",
+          "E-0006"
+        ],
+        "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-2",
+        "failure_class": "infra_config_change",
+        "benign": false,
+        "statement": "The pipeline failure was triggered by an incompatible container image configuration update.",
+        "mechanism": "A configuration change updated the image from loader:41 to loader:42, which introduced a breaking environment or dependency change that causes the pipeline runner to crash during execution.",
+        "prior": 0.08,
+        "final_posterior": 0.02,
+        "rank": 2,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0004"
+        ],
+        "outcome": "ranked 2 of 5 by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-3",
+        "failure_class": "data_quality",
+        "benign": false,
+        "statement": "Upstream data quality anomaly supplied malformed date strings that broke parsing.",
+        "mechanism": "The upstream data source ds_millur_4y92.umbdremil_budg started emitting records with unexpected date formats, causing the downstream parser in pipeline pl_milgravan_wyt3 to raise an unhandled exception.",
+        "prior": 0.05,
+        "final_posterior": 0.01,
+        "rank": 3,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0006"
+        ],
+        "outcome": "ranked 3 of 5 by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-4",
+        "failure_class": "unknown",
+        "benign": true,
+        "statement": "The pipeline failure alert is a transient measurement artifact or self-recovering glitch.",
+        "mechanism": "A temporary resource contention or transient monitoring glitch falsely reported a failure while the pipeline subsequently retried and succeeded or will succeed normally.",
+        "prior": 0.02,
+        "final_posterior": 0.01,
+        "rank": 4,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0001"
+        ],
+        "outcome": "ranked 4 of 5 by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-5",
+        "failure_class": "unknown",
+        "benign": false,
+        "statement": "An undetermined systemic platform or environmental fault caused pipeline pl_milgravan_wyt3 to fail.",
+        "mechanism": "An unclassified environmental issue, intermittent storage timeout, or underlying infrastructure instability disrupted the pipeline execution.",
+        "prior": 0.05,
+        "final_posterior": 0.01,
+        "rank": 5,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0004"
+        ],
+        "outcome": "ranked 5 of 5 by final posterior; not formally confirmed or refuted"
+      }
+    ],
+    "investigation_activities": {
+      "tool_calls": 6,
+      "probes": [
+        {
+          "ts": "2026-12-25T10:34:10.138738+00:00",
+          "stage": "baseline",
+          "probe": "run_history",
+          "params": null,
+          "result": "ran",
+          "evidence_ids": [
+            "E-0001"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T10:34:10.143901+00:00",
+          "stage": "baseline",
+          "probe": "lineage",
+          "params": null,
+          "result": "ran",
+          "evidence_ids": [
+            "E-0002",
+            "E-0003"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T10:34:10.152937+00:00",
+          "stage": "baseline",
+          "probe": "error_cluster",
+          "params": null,
+          "result": "ran",
+          "evidence_ids": [
+            "E-0004"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T10:34:10.169791+00:00",
+          "stage": "baseline",
+          "probe": "change_timeline",
+          "params": {
+            "entity": "pl_milgravan_wyt3"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0005",
+            "E-0006",
+            "E-0007"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T10:34:10.173945+00:00",
+          "stage": "baseline",
+          "probe": "iam_change_events",
+          "params": {
+            "entity": "pl_milgravan_wyt3"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0008"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T10:34:10.178509+00:00",
+          "stage": "baseline",
+          "probe": "schema_diff",
+          "params": {
+            "entity": "pl_milgravan_wyt3"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0009"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T10:34:40.113551+00:00",
+          "stage": "verifier",
+          "probe": "change_timeline",
+          "params": {
+            "entity": "pl_milgravan_wyt3"
+          },
+          "result": "refused",
+          "evidence_ids": [],
+          "reason": "duplicate probe call (identical probe and params); its result is E-0005, E-0006, E-0007"
+        }
+      ],
+      "stages": [
+        {
+          "ts": "2026-12-25T10:34:10.130938+00:00",
+          "stage": "run_start",
+          "detail": ""
+        },
+        {
+          "ts": "2026-12-25T10:34:12.298298+00:00",
+          "stage": "triage",
+          "detail": "verdict incident, severity sev2"
+        },
+        {
+          "ts": "2026-12-25T10:34:18.998976+00:00",
+          "stage": "hypotheses",
+          "detail": "5 hypotheses generated"
+        },
+        {
+          "ts": "2026-12-25T10:34:20.686613+00:00",
+          "stage": "step",
+          "detail": "step 1: stop; 5 posterior updates accepted, 0 rejected"
+        },
+        {
+          "ts": "2026-12-25T10:34:30.449884+00:00",
+          "stage": "diagnosis",
+          "detail": "round 1: 5 claims"
+        },
+        {
+          "ts": "2026-12-25T10:34:40.116269+00:00",
+          "stage": "verifier",
+          "detail": "round 1: verdict weakened"
+        },
+        {
+          "ts": "2026-12-25T10:34:40.120228+00:00",
+          "stage": "calibration",
+          "detail": "confidence 0.6 (medium)"
+        },
+        {
+          "ts": "2026-12-25T10:34:53.403337+00:00",
+          "stage": "remediation",
+          "detail": ""
+        },
+        {
+          "ts": "2026-12-25T10:34:53.404518+00:00",
+          "stage": "run_end",
+          "detail": "outcome PENDING_APPROVAL"
+        }
+      ]
+    },
+    "diagnosis": {
+      "is_incident": "yes",
+      "severity": "sev2",
+      "failure_class": "framework_app_code_defect",
+      "root_cause": "A code defect in lib/parse_tortaymil_cvry.py introduced an incompatible date format string that caused pipeline pl_milgravan_wyt3 to fail with a ValueError",
+      "root_cause_claim_id": "C-005",
+      "causal_chain": [
+        "File lib/parse_tortaymil_cvry.py was modified in commit e973a2be0030 to change datetime parsing from fromisoformat to strptime",
+        "Error logs recorded ValueError in lib/parse_tortaymil_cvry.py line 41: time data '2026-03-09T00:00:00' does not match format '%d/%m/%Y'",
+        "The modified date parsing code raised a ValueError when encountering ISO format dates, causing the pipeline pl_milgravan_wyt3 to fail and write zero rows"
+      ],
+      "abstained": false,
+      "abstention_reason": null,
+      "caps_applied": [
+        "verifier_weakened"
+      ],
+      "verifier_verdict": "weakened"
+    },
+    "confidence": {
+      "score": 0.6,
+      "band": "medium",
+      "calibrated": false
+    },
+    "remediation": {
+      "summary": "Revert the date parsing change in lib/parse_tortaymil_cvry.py back to datetime.fromisoformat to match the ISO format dates emitted by the upstream source.",
+      "addresses_claim_id": "C-005",
+      "strategy": "fix",
+      "steps": [
+        {
+          "order": 1,
+          "phase": "immediate",
+          "component_kind": "file",
+          "component": "lib/parse_tortaymil_cvry.py",
+          "repository": null,
+          "action": "Revert datetime parsing from strptime back to fromisoformat in lib/parse_tortaymil_cvry.py",
+          "proposed_change": "-    return datetime.strptime(value, \"%d/%m/%Y\")\n+    return datetime.fromisoformat(value)",
+          "mutates": true,
+          "reversible": true,
+          "rollback": "-    return datetime.fromisoformat(value)\n+    return datetime.strptime(value, \"%d/%m/%Y\")",
+          "verification": "Confirm that the ValueError no longer appears in the logs for pipeline pl_milgravan_wyt3",
+          "justification": "The claims establish that a code defect in lib/parse_tortaymil_cvry.py introduced an incompatible date format string causing the pipeline to fail with a ValueError",
+          "claim_ids": [
+            "C-001",
+            "C-002",
+            "C-003",
+            "C-004",
+            "C-005"
+          ],
+          "evidence_ids": [
+            "E-0001",
+            "E-0004",
+            "E-0006"
+          ],
+          "notes": []
+        }
+      ],
+      "preconditions": [
+        "Confirm that upstream data continues to provide ISO format date strings such as '2026-03-09T00:00:00'."
+      ],
+      "risk": "medium",
+      "risks": [
+        "Reverting the change might re-introduce whatever use-case prompted the original modification if ISO dates are not always expected."
+      ],
+      "data_loss_possible": false,
+      "affected_components": [
+        {
+          "component": "lib/parse_tortaymil_cvry.py",
+          "relation": "would be changed by step 1"
+        },
+        {
+          "component": "pl_milgravan_wyt3",
+          "relation": "raised the alert"
+        },
+        {
+          "component": "ds_millur_4y92.phogra_7mgs",
+          "relation": "downstream of the alerting component; may see the effect"
+        },
+        {
+          "component": "dash_kinyxbex_emma",
+          "relation": "downstream of the alerting component; may see the effect"
+        }
+      ],
+      "alternatives_considered": [
+        "Modifying upstream data emitters to output '%d/%m/%Y' format dates, which is not preferred because fixing the consumer parser is faster and directly addresses the introduced code defect."
+      ],
+      "missing_information": [
+        "the repository that holds lib/parse_tortaymil_cvry.py is not recorded in the evidence"
+      ],
+      "generated_by": "model",
+      "notes": [
+        "risk raised from low to medium by code, from what the steps would do"
+      ],
+      "requires_human_approval": true,
+      "executed_by_veritas": false
+    },
+    "claims": [
+      {
+        "id": "C-001",
+        "type": "observation",
+        "validator_status": "valid",
+        "text": "Pipeline pl_milgravan_wyt3 failed with an unhandled exception at start_ts 2026-03-09T06:28:00Z and wrote zero rows",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0001",
+            "quote": "\"bytes\": 0…\"duration_s\": 300…\"error\": \"unhandled exception\"…\"pipeline\": \"pl_milgravan_wyt3\"…\"rows\": 0…\"run_id\": \"r000\"…\"start_ts\": \"2026-03-09T06:28:00Z\"…\"status\": \"FAILED\"",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-002",
+        "type": "observation",
+        "validator_status": "valid",
+        "text": "File lib/parse_tortaymil_cvry.py was modified in commit e973a2be0030 to change datetime parsing from fromisoformat to strptime",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0006",
+            "quote": "\"author\": \"Dev «EMAIL_cf28eb»\"…\"files\": [{\"path\": \"lib/parse_tortaymil_cvry.py\", \"status\": \"modified\"}]…\"message\": \"Simplify date handling\"…\"patch\": \"-    return datetime.fromisoformat(value)\\n+    return datetime.strptime(value, \\\"%d/%m/%Y\\\")\"…\"sha\": \"e973a2be0030\"…\"ts\": \"2026-03-09T00:40:00Z\"",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-003",
+        "type": "observation",
+        "validator_status": "valid",
+        "text": "Error logs recorded ValueError in lib/parse_tortaymil_cvry.py line 41: time data '2026-03-09T00:00:00' does not match format '%d/%m/%Y'",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0004",
+            "quote": "\"example\": \"ValueError in lib/parse_tortaymil_cvry.py line 41: time data '2026-03-09T00:00:00' does not match format '%d/%m/%Y'\"…\"first_seen\": \"2026-03-09T06:29:00Z\"…\"last_seen\": \"2026-03-09T06:31:48Z\"…\"resources\": [\"pl_milgravan_wyt3\"]…\"severity\": \"ERROR\"…\"template\": \"ValueError in lib/parse_tortaymil_cvry.py line <N>: time data <S> does not match format <S>\"",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-004",
+        "type": "causal_link",
+        "validator_status": "valid",
+        "text": "The modified date parsing code raised a ValueError when encountering ISO format dates, causing the pipeline pl_milgravan_wyt3 to fail and write zero rows",
+        "evidence_ids": [
+          "E-0001",
+          "E-0004",
+          "E-0006"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0006",
+            "quote": "\"patch\": \"-    return datetime.fromisoformat(value)\\n+    return datetime.strptime(value, \\\"%d/%m/%Y\\\")\"…\"ts\": \"2026-03-09T00:40:00Z\"",
+            "stance": "supports"
+          },
+          {
+            "evidence_id": "E-0004",
+            "quote": "\"example\": \"ValueError in lib/parse_tortaymil_cvry.py line 41: time data '2026-03-09T00:00:00' does not match format '%d/%m/%Y'\"…\"first_seen\": \"2026-03-09T06:29:00Z\"",
+            "stance": "supports"
+          },
+          {
+            "evidence_id": "E-0001",
+            "quote": "\"error\": \"unhandled exception\"…\"pipeline\": \"pl_milgravan_wyt3\"…\"rows\": 0…\"start_ts\": \"2026-03-09T06:28:00Z\"",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-005",
+        "type": "root_cause",
+        "validator_status": "valid",
+        "text": "A code defect in lib/parse_tortaymil_cvry.py introduced an incompatible date format string that caused pipeline pl_milgravan_wyt3 to fail with a ValueError",
+        "evidence_ids": [
+          "E-0004",
+          "E-0006"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0006",
+            "quote": "\"patch\": \"-    return datetime.fromisoformat(value)\\n+    return datetime.strptime(value, \\\"%d/%m/%Y\\\")\"…\"ts\": \"2026-03-09T00:40:00Z\"",
+            "stance": "supports"
+          },
+          {
+            "evidence_id": "E-0004",
+            "quote": "\"example\": \"ValueError in lib/parse_tortaymil_cvry.py line 41: time data '2026-03-09T00:00:00' does not match format '%d/%m/%Y'\"…\"first_seen\": \"2026-03-09T06:29:00Z\"",
+            "stance": "supports"
+          }
+        ]
+      }
+    ],
+    "evidence": {
+      "E-0001": {
+        "content": "{\"bytes\": 13225204, \"duration_s\": 586, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 113183, \"run_id\": \"r009\", \"start_ts\": \"2026-02-28T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 13225204, \"duration_s\": 595, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 113650, \"run_id\": \"r008\", \"start_ts\": \"2026-03-01T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 13225204, \"duration_s\": 612, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 112200, \"run_id\": \"r007\", \"start_ts\": \"2026-03-02T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 13225204, \"duration_s\": 600, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 112710, \"run_id\": \"r006\", \"start_ts\": \"2026-03-03T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 13225204, \"duration_s\": 612, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 114214, \"run_id\": \"r005\", \"start_ts\": \"2026-03-04T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 13225204, \"duration_s\": 586, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 112937, \"run_id\": \"r004\", \"start_ts\": \"2026-03-05T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 13225204, \"duration_s\": 600, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 114535, \"run_id\": \"r003\", \"start_ts\": \"2026-03-06T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 13225204, \"duration_s\": 636, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 109548, \"run_id\": \"r002\", \"start_ts\": \"2026-03-07T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 13225204, \"duration_s\": 602, \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 110553, \"run_id\": \"r001\", \"start_ts\": \"2026-03-08T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 0, \"duration_s\": 300, \"error\": \"unhandled exception\", \"pipeline\": \"pl_milgravan_wyt3\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-03-09T06:28:00Z\", \"status\": \"FAILED\"}\nsummary: {\"failed\": 1, \"first_failed_start_ts\": \"2026-03-09T06:28:00Z\", \"last_success_start_ts\": \"2026-03-08T05:40:00Z\", \"median_duration_s\": 600.0, \"runs\": 10}",
+        "content_sha256": "362efc0fd8ebbaf29029836a85dcec5175ca2c236e1e79ef251e01a0ed05cfe0",
+        "probe": "run_history@1",
+        "observability": "found"
+      },
+      "E-0004": {
+        "content": "log clusters 2026-03-08T06:40:00Z..2026-03-09T07:40:00Z severity>=WARNING\n{\"baseline_count\": 0, \"count\": 5, \"example\": \"ValueError in lib/parse_tortaymil_cvry.py line 41: time data '2026-03-09T00:00:00' does not match format '%d/%m/%Y'\", \"first_seen\": \"2026-03-09T06:29:00Z\", \"last_seen\": \"2026-03-09T06:31:48Z\", \"new_vs_baseline\": true, \"resources\": [\"pl_milgravan_wyt3\"], \"severity\": \"ERROR\", \"template\": \"ValueError in lib/parse_tortaymil_cvry.py line <N>: time data <S> does not match format <S>\"}",
+        "content_sha256": "943f71b7c982de3108e037c13b58204279b10c9952eff831be380a04de07acbe",
+        "probe": "error_cluster@2",
+        "observability": "found"
+      },
+      "E-0006": {
+        "content": "{\"author\": \"Dev «EMAIL_cf28eb»\", \"files\": [{\"path\": \"lib/parse_tortaymil_cvry.py\", \"status\": \"modified\"}], \"message\": \"Simplify date handling\", \"patch\": \"-    return datetime.fromisoformat(value)\\n+    return datetime.strptime(value, \\\"%d/%m/%Y\\\")\", \"sha\": \"e973a2be0030\", \"ts\": \"2026-03-09T00:40:00Z\"}",
+        "content_sha256": "d729100549f100e392280feaf6a9f4b72b8eb61b0410d3cf2ea4a6843a0df2f9",
+        "probe": "change_timeline@1",
+        "observability": "found"
+      }
+    },
+    "evidence_text_not_recorded": [],
+    "missing_evidence": [
+      "Comparison of environment variables or library versions between loader:41 and loader:42."
+    ],
+    "injection_flags_seen": [],
+    "content_sha256": "ec4684b93a4211c643fd757af74ce7904e250d85628fcb9fec4652e72a54f381"
+  }
+}

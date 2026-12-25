@@ -1,0 +1,601 @@
+{
+  "approval_status": "PENDING",
+  "approval_status_label": "pending, no decision yet",
+  "decision": null,
+  "note": "Derived from the unchanged package and the decision log. An approval is a recorded decision: Veritas applied nothing.",
+  "package": {
+    "package_version": 3,
+    "investigation_id": "inc_milvesk4tx",
+    "run_id": "inc_milvesk4tx-20261225T103453488Z-e915dc",
+    "revision": 1,
+    "previous_investigation": null,
+    "entity": "pl_milsal_767w",
+    "status": "PENDING_APPROVAL",
+    "status_label": "pending approval",
+    "notices": [
+      "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+      "A human decides. A decision is recorded separately and never changes this file."
+    ],
+    "incident_summary": "Alert on pl_milsal_767w (source: pipeline_failure, onset: 2026-04-21T06:10:00Z). Triage verdict: incident; severity: sev2. Asserted root cause: An infrastructure configuration change reduced worker.memory_mb on compute pool pool_graphotay_64eh, leading to out of memory failures in pipeline pl_milsal_767w Confidence 0.96 (high), not calibrated.",
+    "context_source": "recorded during the run",
+    "initial_signal": {
+      "alert_text": "pl_milsal_767w failed: nothing was loaded into ds_kigra_5q75.korvesro_d4cu",
+      "entity": "pl_milsal_767w",
+      "onset": "2026-04-21T06:10:00Z",
+      "severity": "HIGH",
+      "source": "pipeline_failure"
+    },
+    "affected_components": {
+      "alerting_entity": "pl_milsal_767w",
+      "upstream": {
+        "observability": "found",
+        "evidence_id": "E-0002",
+        "components": [
+          {
+            "entity": "ds_kigra_5q75.exumb_ufut",
+            "depth": 1,
+            "via": "pl_milsal_767w",
+            "kind": "reads"
+          },
+          {
+            "entity": "pool_graphotay_64eh",
+            "depth": 1,
+            "via": "pl_milsal_767w",
+            "kind": "runs"
+          }
+        ]
+      },
+      "downstream": {
+        "observability": "found",
+        "evidence_id": "E-0003",
+        "components": [
+          {
+            "entity": "ds_kigra_5q75.korvesro_d4cu",
+            "depth": 1,
+            "via": "pl_milsal_767w",
+            "kind": "writes"
+          },
+          {
+            "entity": "dash_zankorkor_8a6u",
+            "depth": 2,
+            "via": "ds_kigra_5q75.korvesro_d4cu",
+            "kind": "feeds"
+          }
+        ]
+      }
+    },
+    "timeline": {
+      "scope": "all evidence collected by the run",
+      "omitted": 0,
+      "events": [
+        {
+          "ts": "2026-04-12T05:10:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 27160768, \"duration_s\": 627, \"pipeline\": \"pl_milsal_767w\", \"rows\": 232177, \"run_id\": \"r009\", \"start_ts\": \"2026-04-12T05:10:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-04-13T05:10:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 27160768, \"duration_s\": 588, \"pipeline\": \"pl_milsal_767w\", \"rows\": 231267, \"run_id\": \"r008\", \"start_ts\": \"2026-04-13T05:10:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-04-14T05:10:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 27160768, \"duration_s\": 592, \"pipeline\": \"pl_milsal_767w\", \"rows\": 232311, \"run_id\": \"r007\", \"start_ts\": \"2026-04-14T05:10:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-04-15T05:10:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 27160768, \"duration_s\": 635, \"pipeline\": \"pl_milsal_767w\", \"rows\": 227250, \"run_id\": \"r006\", \"start_ts\": \"2026-04-15T05:10:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-04-16T05:10:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 27160768, \"duration_s\": 599, \"pipeline\": \"pl_milsal_767w\", \"rows\": 228419, \"run_id\": \"r005\", \"start_ts\": \"2026-04-16T05:10:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-04-17T05:10:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 27160768, \"duration_s\": 609, \"pipeline\": \"pl_milsal_767w\", \"rows\": 230635, \"run_id\": \"r004\", \"start_ts\": \"2026-04-17T05:10:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-04-18T05:10:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 27160768, \"duration_s\": 618, \"pipeline\": \"pl_milsal_767w\", \"rows\": 231597, \"run_id\": \"r003\", \"start_ts\": \"2026-04-18T05:10:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-04-19T05:10:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 27160768, \"duration_s\": 637, \"pipeline\": \"pl_milsal_767w\", \"rows\": 231085, \"run_id\": \"r002\", \"start_ts\": \"2026-04-19T05:10:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-04-20T05:10:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 27160768, \"duration_s\": 592, \"pipeline\": \"pl_milsal_767w\", \"rows\": 231091, \"run_id\": \"r001\", \"start_ts\": \"2026-04-20T05:10:00Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-04-20T10:10:00Z",
+          "evidence_id": "E-0005",
+          "record": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_656569»\", \"resource\": \"ds_kigra_5q75.scratch\", \"ts\": \"2026-04-20T10:10:00Z\"}"
+        },
+        {
+          "ts": "2026-04-20T21:10:00Z",
+          "evidence_id": "E-0005",
+          "record": "{\"delta\": [], \"method\": \"google.iam.admin.v1.CreateServiceAccount\", \"principal\": \"user:platform-bot\", \"resource\": \"projects/p-k4tx\", \"ts\": \"2026-04-20T21:10:00Z\"}"
+        },
+        {
+          "ts": "2026-04-21T01:10:00Z",
+          "evidence_id": "E-0005",
+          "record": "{\"delta\": [], \"method\": \"compute.pools.update\", \"principal\": \"user:platform-bot\", \"resource\": \"pool_graphotay_64eh\", \"ts\": \"2026-04-21T01:10:00Z\"}"
+        },
+        {
+          "ts": "2026-04-21T01:10:00Z",
+          "evidence_id": "E-0007",
+          "record": "{\"diff\": [{\"after\": 2048, \"before\": 8192, \"change\": \"changed\", \"path\": \"worker.memory_mb\"}], \"kind\": \"config\", \"name\": \"pool_graphotay_64eh\", \"previous_ts\": \"2026-04-01T06:10:00Z\", \"ts\": \"2026-04-21T0…"
+        },
+        {
+          "ts": "2026-04-21T05:58:00Z",
+          "evidence_id": "E-0001",
+          "record": "{\"bytes\": 0, \"duration_s\": 300, \"error\": \"worker lost\", \"pipeline\": \"pl_milsal_767w\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-04-21T05:58:00Z\", \"status\": \"FAILED\"}"
+        },
+        {
+          "ts": "2026-04-21T05:59:00Z",
+          "evidence_id": "E-0004",
+          "record": "{\"baseline_count\": 0, \"count\": 6, \"example\": \"worker 0 of pool_graphotay_64eh killed: out of memory, memory_mb limit 2048 reached (attempt 1)\", \"first_seen\": \"2026-04-21T05:59:00Z\", \"last_seen\": \"2026…"
+        },
+        {
+          "ts": "2026-04-21T06:10:00Z",
+          "evidence_id": "E-0000",
+          "record": "alert onset"
+        }
+      ]
+    },
+    "hypotheses_evaluated": [
+      {
+        "id": "H-1",
+        "failure_class": "infra_config_change",
+        "benign": false,
+        "statement": "An infrastructure configuration change reduced the worker memory limit of the compute pool, causing worker OOM crashes and job failure.",
+        "mechanism": "A change to compute pool pool_graphotay_64eh reduced worker.memory_mb from 8192 to 2048. When pipeline pl_milsal_767w executed, the reduced memory was insufficient, leading to worker OOM termination and job failure.",
+        "prior": 0.551,
+        "final_posterior": 0.95,
+        "rank": 1,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0004",
+          "E-0007"
+        ],
+        "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-2",
+        "failure_class": "pipeline",
+        "benign": false,
+        "statement": "Pipeline execution framework encountered an internal worker lost error unrelated to resource configuration limits.",
+        "mechanism": "The pipeline orchestration framework lost communication with worker nodes due to an internal network partition or heartbeat timeout, causing the job to fail.",
+        "prior": 0.1,
+        "final_posterior": 0.01,
+        "rank": 2,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0004"
+        ],
+        "outcome": "ranked 2 of 6 by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-3",
+        "failure_class": "data_quality",
+        "benign": false,
+        "statement": "An upstream volume spike or bloated data record in the source dataset caused excessive memory consumption during processing.",
+        "mechanism": "Upstream dataset ds_kigra_5q75.exumb_ufut delivered an unusually large or malformed batch of data that exceeded normal processing bounds, causing memory pressure and worker failure.",
+        "prior": 0.1,
+        "final_posterior": 0.01,
+        "rank": 3,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0004"
+        ],
+        "outcome": "ranked 3 of 6 by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-4",
+        "failure_class": "schema_contract",
+        "benign": false,
+        "statement": "An upstream schema modification introduced incompatible types or structures causing deserialization crashes.",
+        "mechanism": "A change in the schema of upstream dataset ds_kigra_5q75.exumb_ufut caused parser exceptions and abnormal memory allocation during deserialization in pipeline pl_milsal_767w.",
+        "prior": 0.1,
+        "final_posterior": 0.01,
+        "rank": 4,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0004"
+        ],
+        "outcome": "ranked 4 of 6 by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-5",
+        "failure_class": "unknown",
+        "benign": true,
+        "statement": "The pipeline failure alert was triggered by a transient hiccup, but subsequent automatic retries succeeded and fully loaded the data.",
+        "mechanism": "A temporary resource contention caused the initial run r000 to fail, but a subsequent automated retry succeeded and populated downstream tables normally.",
+        "prior": 0.05,
+        "final_posterior": 0.01,
+        "rank": 5,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0001"
+        ],
+        "outcome": "ranked 5 of 6 by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-6",
+        "failure_class": "unknown",
+        "benign": false,
+        "statement": "An undetermined systemic failure mode caused pipeline execution to halt.",
+        "mechanism": "An unknown platform or environmental condition disrupted execution outside of known configuration, code, or data defect categories.",
+        "prior": 0.099,
+        "final_posterior": 0.01,
+        "rank": 6,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0004"
+        ],
+        "outcome": "ranked 6 of 6 by final posterior; not formally confirmed or refuted"
+      }
+    ],
+    "investigation_activities": {
+      "tool_calls": 6,
+      "probes": [
+        {
+          "ts": "2026-12-25T10:34:53.506401+00:00",
+          "stage": "baseline",
+          "probe": "run_history",
+          "params": null,
+          "result": "ran",
+          "evidence_ids": [
+            "E-0001"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T10:34:53.512034+00:00",
+          "stage": "baseline",
+          "probe": "lineage",
+          "params": null,
+          "result": "ran",
+          "evidence_ids": [
+            "E-0002",
+            "E-0003"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T10:34:53.518702+00:00",
+          "stage": "baseline",
+          "probe": "error_cluster",
+          "params": null,
+          "result": "ran",
+          "evidence_ids": [
+            "E-0004"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T10:34:53.532776+00:00",
+          "stage": "baseline",
+          "probe": "change_timeline",
+          "params": {
+            "entity": "pl_milsal_767w"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0005",
+            "E-0006",
+            "E-0007"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T10:34:53.535586+00:00",
+          "stage": "baseline",
+          "probe": "iam_change_events",
+          "params": {
+            "entity": "pl_milsal_767w"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0008"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-25T10:34:53.539293+00:00",
+          "stage": "baseline",
+          "probe": "schema_diff",
+          "params": {
+            "entity": "pool_graphotay_64eh"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0009"
+          ],
+          "reason": null
+        }
+      ],
+      "stages": [
+        {
+          "ts": "2026-12-25T10:34:53.500061+00:00",
+          "stage": "run_start",
+          "detail": ""
+        },
+        {
+          "ts": "2026-12-25T10:34:55.823981+00:00",
+          "stage": "triage",
+          "detail": "verdict incident, severity sev2"
+        },
+        {
+          "ts": "2026-12-25T10:35:27.728666+00:00",
+          "stage": "hypotheses",
+          "detail": "6 hypotheses generated"
+        },
+        {
+          "ts": "2026-12-25T10:35:40.416770+00:00",
+          "stage": "step",
+          "detail": "step 1: stop; 6 posterior updates accepted, 0 rejected"
+        },
+        {
+          "ts": "2026-12-25T10:35:53.386692+00:00",
+          "stage": "diagnosis",
+          "detail": "round 1: 6 claims"
+        },
+        {
+          "ts": "2026-12-25T10:36:00.274275+00:00",
+          "stage": "verifier",
+          "detail": "round 1: verdict upheld"
+        },
+        {
+          "ts": "2026-12-25T10:36:00.278470+00:00",
+          "stage": "calibration",
+          "detail": "confidence 0.9602 (high)"
+        },
+        {
+          "ts": "2026-12-25T10:36:02.320937+00:00",
+          "stage": "remediation",
+          "detail": ""
+        },
+        {
+          "ts": "2026-12-25T10:36:02.322422+00:00",
+          "stage": "run_end",
+          "detail": "outcome PENDING_APPROVAL"
+        }
+      ]
+    },
+    "diagnosis": {
+      "is_incident": "yes",
+      "severity": "sev2",
+      "failure_class": "infra_config_change",
+      "root_cause": "An infrastructure configuration change reduced worker.memory_mb on compute pool pool_graphotay_64eh, leading to out of memory failures in pipeline pl_milsal_767w",
+      "root_cause_claim_id": "C-006",
+      "causal_chain": [
+        "The worker.memory_mb setting of pool_graphotay_64eh changed from 8192 to 2048",
+        "worker 0 of pool_graphotay_64eh killed: out of memory, memory_mb limit 2048 reached (attempt 1)",
+        "Reducing worker.memory_mb of pool_graphotay_64eh caused worker 0 to reach out of memory limits and fail pipeline pl_milsal_767w"
+      ],
+      "abstained": false,
+      "abstention_reason": null,
+      "caps_applied": [],
+      "verifier_verdict": "upheld"
+    },
+    "confidence": {
+      "score": 0.9602,
+      "band": "high",
+      "calibrated": false
+    },
+    "remediation": {
+      "summary": "Roll back the worker memory limit on compute pool pool_graphotay_64eh to its previous value to resolve out-of-memory pipeline failures.",
+      "addresses_claim_id": "C-006",
+      "strategy": "rollback",
+      "steps": [
+        {
+          "order": 1,
+          "phase": "immediate",
+          "component_kind": "infrastructure",
+          "component": "pool_graphotay_64eh",
+          "repository": null,
+          "action": "Restore worker memory limit to 8192 MB",
+          "proposed_change": "worker.memory_mb: 2048 -> 8192",
+          "mutates": true,
+          "reversible": true,
+          "rollback": "worker.memory_mb: 8192 -> 2048",
+          "verification": "Check that subsequent pipeline runs of pl_milsal_767w succeed and no out-of-memory errors appear in the logs",
+          "justification": "Reducing worker.memory_mb on compute pool pool_graphotay_64eh caused out of memory errors in pipeline pl_milsal_767w",
+          "claim_ids": [
+            "C-001",
+            "C-002",
+            "C-003",
+            "C-004",
+            "C-005",
+            "C-006"
+          ],
+          "evidence_ids": [
+            "E-0001",
+            "E-0004",
+            "E-0005",
+            "E-0007"
+          ],
+          "notes": []
+        }
+      ],
+      "preconditions": [
+        "Confirm that compute pool pool_graphotay_64eh is available for configuration updates"
+      ],
+      "risk": "medium",
+      "risks": [
+        "Increased memory allocation will consume more cluster resources"
+      ],
+      "data_loss_possible": false,
+      "affected_components": [
+        {
+          "component": "pool_graphotay_64eh",
+          "relation": "would be changed by step 1"
+        },
+        {
+          "component": "pl_milsal_767w",
+          "relation": "raised the alert"
+        },
+        {
+          "component": "ds_kigra_5q75.korvesro_d4cu",
+          "relation": "downstream of the alerting component; may see the effect"
+        },
+        {
+          "component": "dash_zankorkor_8a6u",
+          "relation": "downstream of the alerting component; may see the effect"
+        }
+      ],
+      "alternatives_considered": [
+        "Optimizing pipeline memory consumption: requires code changes and more time to investigate"
+      ],
+      "missing_information": [],
+      "generated_by": "model",
+      "notes": [
+        "risk raised from low to medium by code, from what the steps would do"
+      ],
+      "requires_human_approval": true,
+      "executed_by_veritas": false
+    },
+    "claims": [
+      {
+        "id": "C-001",
+        "type": "observation",
+        "validator_status": "valid",
+        "text": "Compute pool pool_graphotay_64eh was updated at 2026-04-21T01:10:00Z by user:platform-bot",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0005",
+            "quote": "\"method\": \"compute.pools.update\"…\"principal\": \"user:platform-bot\"…\"resource\": \"pool_graphotay_64eh\"…\"ts\": \"2026-04-21T01:10:00Z\"",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-002",
+        "type": "observation",
+        "validator_status": "valid",
+        "text": "The worker.memory_mb setting of pool_graphotay_64eh changed from 8192 to 2048",
+        "evidence_ids": [
+          "E-0007"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0007",
+            "quote": "\"diff\": [{\"after\": 2048, \"before\": 8192, \"change\": \"changed\", \"path\": \"worker.memory_mb\"}]…\"kind\": \"config\"…\"name\": \"pool_graphotay_64eh\"…\"previous_ts\": \"2026-04-01T06:10:00Z\"…\"ts\": \"2026-04-21T01:10:00Z\"",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-003",
+        "type": "observation",
+        "validator_status": "valid",
+        "text": "Pipeline pl_milsal_767w run r000 failed with error worker lost at 2026-04-21T05:58:00Z",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0001",
+            "quote": "\"error\": \"worker lost\"…\"pipeline\": \"pl_milsal_767w\"…\"run_id\": \"r000\"…\"start_ts\": \"2026-04-21T05:58:00Z\"…\"status\": \"FAILED\"",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-004",
+        "type": "observation",
+        "validator_status": "valid",
+        "text": "worker 0 of pool_graphotay_64eh killed: out of memory, memory_mb limit 2048 reached (attempt 1)",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0004",
+            "quote": "\"example\": \"worker 0 of pool_graphotay_64eh killed: out of memory, memory_mb limit 2048 reached (attempt 1)\"…\"first_seen\": \"2026-04-21T05:59:00Z\"…\"severity\": \"ERROR\"",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-005",
+        "type": "causal_link",
+        "validator_status": "valid",
+        "text": "Reducing worker.memory_mb of pool_graphotay_64eh caused worker 0 to reach out of memory limits and fail pipeline pl_milsal_767w",
+        "evidence_ids": [
+          "E-0004",
+          "E-0007"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0007",
+            "quote": "\"diff\": [{\"after\": 2048, \"before\": 8192, \"change\": \"changed\", \"path\": \"worker.memory_mb\"}]…\"name\": \"pool_graphotay_64eh\"…\"ts\": \"2026-04-21T01:10:00Z\"",
+            "stance": "supports"
+          },
+          {
+            "evidence_id": "E-0004",
+            "quote": "\"example\": \"worker 0 of pool_graphotay_64eh killed: out of memory, memory_mb limit 2048 reached (attempt 1)\"…\"first_seen\": \"2026-04-21T05:59:00Z\"…\"resources\": [\"pl_milsal_767w\"]",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-006",
+        "type": "root_cause",
+        "validator_status": "valid",
+        "text": "An infrastructure configuration change reduced worker.memory_mb on compute pool pool_graphotay_64eh, leading to out of memory failures in pipeline pl_milsal_767w",
+        "evidence_ids": [
+          "E-0007"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0007",
+            "quote": "\"diff\": [{\"after\": 2048, \"before\": 8192, \"change\": \"changed\", \"path\": \"worker.memory_mb\"}]…\"name\": \"pool_graphotay_64eh\"…\"ts\": \"2026-04-21T01:10:00Z\"",
+            "stance": "supports"
+          }
+        ]
+      }
+    ],
+    "evidence": {
+      "E-0001": {
+        "content": "{\"bytes\": 27160768, \"duration_s\": 627, \"pipeline\": \"pl_milsal_767w\", \"rows\": 232177, \"run_id\": \"r009\", \"start_ts\": \"2026-04-12T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 27160768, \"duration_s\": 588, \"pipeline\": \"pl_milsal_767w\", \"rows\": 231267, \"run_id\": \"r008\", \"start_ts\": \"2026-04-13T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 27160768, \"duration_s\": 592, \"pipeline\": \"pl_milsal_767w\", \"rows\": 232311, \"run_id\": \"r007\", \"start_ts\": \"2026-04-14T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 27160768, \"duration_s\": 635, \"pipeline\": \"pl_milsal_767w\", \"rows\": 227250, \"run_id\": \"r006\", \"start_ts\": \"2026-04-15T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 27160768, \"duration_s\": 599, \"pipeline\": \"pl_milsal_767w\", \"rows\": 228419, \"run_id\": \"r005\", \"start_ts\": \"2026-04-16T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 27160768, \"duration_s\": 609, \"pipeline\": \"pl_milsal_767w\", \"rows\": 230635, \"run_id\": \"r004\", \"start_ts\": \"2026-04-17T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 27160768, \"duration_s\": 618, \"pipeline\": \"pl_milsal_767w\", \"rows\": 231597, \"run_id\": \"r003\", \"start_ts\": \"2026-04-18T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 27160768, \"duration_s\": 637, \"pipeline\": \"pl_milsal_767w\", \"rows\": 231085, \"run_id\": \"r002\", \"start_ts\": \"2026-04-19T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 27160768, \"duration_s\": 592, \"pipeline\": \"pl_milsal_767w\", \"rows\": 231091, \"run_id\": \"r001\", \"start_ts\": \"2026-04-20T05:10:00Z\", \"status\": \"success\"}\n{\"bytes\": 0, \"duration_s\": 300, \"error\": \"worker lost\", \"pipeline\": \"pl_milsal_767w\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-04-21T05:58:00Z\", \"status\": \"FAILED\"}\nsummary: {\"failed\": 1, \"first_failed_start_ts\": \"2026-04-21T05:58:00Z\", \"last_success_start_ts\": \"2026-04-20T05:10:00Z\", \"median_duration_s\": 604.0, \"runs\": 10}",
+        "content_sha256": "94dfbb9d4521fac3a80734770946bfddde86532987aed2f2f3e093054ca1f1f1",
+        "probe": "run_history@1",
+        "observability": "found"
+      },
+      "E-0004": {
+        "content": "log clusters 2026-04-20T06:10:00Z..2026-04-21T07:10:00Z severity>=WARNING\n{\"baseline_count\": 0, \"count\": 6, \"example\": \"worker 0 of pool_graphotay_64eh killed: out of memory, memory_mb limit 2048 reached (attempt 1)\", \"first_seen\": \"2026-04-21T05:59:00Z\", \"last_seen\": \"2026-04-21T06:02:00Z\", \"new_vs_baseline\": true, \"resources\": [\"pl_milsal_767w\"], \"severity\": \"ERROR\", \"template\": \"worker <N> of pool_graphotay_64eh killed: out of memory, memory_mb limit <N> reached (attempt <N>)\"}",
+        "content_sha256": "c763dcf39881b98fcc6463bf956ab906090cd3662090ee0e51c0b3a9555a73f6",
+        "probe": "error_cluster@2",
+        "observability": "found"
+      },
+      "E-0005": {
+        "content": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_656569»\", \"resource\": \"ds_kigra_5q75.scratch\", \"ts\": \"2026-04-20T10:10:00Z\"}\n{\"delta\": [], \"method\": \"google.iam.admin.v1.CreateServiceAccount\", \"principal\": \"user:platform-bot\", \"resource\": \"projects/p-k4tx\", \"ts\": \"2026-04-20T21:10:00Z\"}\n{\"delta\": [], \"method\": \"compute.pools.update\", \"principal\": \"user:platform-bot\", \"resource\": \"pool_graphotay_64eh\", \"ts\": \"2026-04-21T01:10:00Z\"}",
+        "content_sha256": "b498c5eeea2933dd9e437f6eb09d7bdc5a7908d30539cf42f1337c2cba2ef622",
+        "probe": "change_timeline@1",
+        "observability": "found"
+      },
+      "E-0007": {
+        "content": "{\"diff\": [{\"after\": 2048, \"before\": 8192, \"change\": \"changed\", \"path\": \"worker.memory_mb\"}], \"kind\": \"config\", \"name\": \"pool_graphotay_64eh\", \"previous_ts\": \"2026-04-01T06:10:00Z\", \"ts\": \"2026-04-21T01:10:00Z\"}",
+        "content_sha256": "a80f7a161be04d46656c30401eb65b00c46a2251a7f9d7acf455ebde9ca00559",
+        "probe": "change_timeline@1",
+        "observability": "found"
+      }
+    },
+    "evidence_text_not_recorded": [],
+    "missing_evidence": [],
+    "injection_flags_seen": [],
+    "content_sha256": "6edd79e8ed4d380e635c793877bba001e9c8b9145a6b610da059302159422199"
+  }
+}

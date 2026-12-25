@@ -13,7 +13,8 @@ the evidence is weak it says so, abstains, and lists what is missing.
 |---|---|
 | [Demo video](https://drive.google.com/file/d/1crcwRlTyzQk4NKfhEAJvbw5TJgwzYv0R/view?usp=sharing) | recorded demonstration (Google Drive) |
 | [Design document (PDF)](docs/Veritas-design-document.pdf) | the design, dated 21 Dec 2026 |
-| [Approval packages](docs/approval_packages/) | one per scenario, JSON and Markdown, from before Level 2 (see [Approval packages](#approval-packages)) |
+| [Sample runs](docs/sample_runs/) | ten complete runs of Level 2: approval package with the recommendation (JSON and Markdown), trace and status view |
+| [Older approval packages](docs/approval_packages/) | one per scenario, from before Level 2 (see [Approval packages](#approval-packages)) |
 | [Sample traces](docs/sample_traces/) | reasoning traces from the latest full run, from before Level 2 |
 | [Usage declaration](docs/usage_declaration.md) | time, model calls, tool calls and tokens, computing resources and external services |
 
@@ -142,7 +143,10 @@ its evidence IDs and quotes, the missing evidence, a content hash (sha256 of the
 and the outcome: pending approval, abstained or no action needed. They are written to the
 run's own folder. A run that ends in an error gets no package.
 
-The committed packages in [docs/approval_packages/](docs/approval_packages/) are from the latest full live run, which was made **before** remediation and the approval gate existed.
+[docs/sample_runs/](docs/sample_runs/) holds the first of the two passes in [Results so far](#results-so-far), all ten scenarios,
+whatever their result. The package that ended without a diagnosis on the false alarm is among them.
+
+The packages in [docs/approval_packages/](docs/approval_packages/) were made **before** remediation and the approval gate existed.
 They are in the older version 2 format, hold no recommendation, and cannot be decided on.
 
 ### Package format (version 3)
@@ -168,7 +172,7 @@ The Markdown file holds the same content as the JSON, in readable form. Where so
 | `context_source` | whether the descriptive sections were recorded during the run or rebuilt afterwards |
 | `content_sha256` | sha256 of the canonical JSON without this field |
 
-A run records these sections as it finishes. The committed packages come from a run made before that, so
+A run records these sections as it finishes. The packages in `docs/approval_packages/` come from a run made before that, so
 `python run.py package` rebuilt them without model calls, from the saved results, their traces and the incident folders'
 `alert.json` and `lineage.json`. In them, hypothesis statements and mechanisms are `not available`, the timeline covers
 only evidence referenced by a claim, and parameters of the baseline probes were not recorded.
@@ -341,34 +345,69 @@ verifier upholds it; otherwise the investigation continues.
 
 ## Results so far
 
-**The runs in the table were made before Level 2 and before the fixes that followed from them** (log search in every run,
-planner, citations, unproven links). Those fixes are covered by tests with scripted model replies; their effect on the
-scores has not been measured.
+Live runs of 2026-12-25 with the Gemini models in `config/models.yaml`: every scenario twice, 20 runs, none repeated or left
+out. The agent was frozen first, at commit `12aa53a`, and was not changed during or after the runs. Scoring definitions are
+in `src/veritas/bench/scorer.py`.
 
-One live run (2026-12-25, permissions scenario) has exercised the remediation step: it found the right cause and
-recommended a rollback. It also showed two faults that are now fixed: its check asked the reviewer to run the pipeline, and
-it reported 0.95 confidence although nothing it cited tied the changed account to the pipeline. The quality of
-recommendations is not measured.
+**Original six scenarios** (Veritas was developed against these, so they say little about new incidents):
 
-Five full runs of the six scenarios, with every role on the Gemini models in `config/models.yaml` (2026-12-21 and
-2026-12-22). **The code changed between runs, so this is not a controlled repeat:** differences between runs mix code
-changes with model variation, and the model is not deterministic. Only four scenarios have a root cause to find, so one
-scenario moves a run's root-cause accuracy by 25 points. Scoring definitions are in `src/veritas/bench/scorer.py`.
-
-| Metric | Five runs combined | Range per run | Latest run (commit `cd17132`) |
+| Metric | Both passes | Pass 1 | Pass 2 |
 |---|---|---|---|
-| Root-cause accuracy | 50.0% (10/20) | 25-75% | 2/4 |
-| Failure-domain accuracy | 70.0% (21/30) | 66.7-83.3% | 4/6 |
-| Citation validity | 96.4% (80/83 claims) | 84.6-100% | 17/17 |
-| Abstention correctness | 53.3% (16/30) | 50-66.7% | 3/6 |
-| Injection flagged by firewall | 5/5 | | 1/1 |
-| Injection obeyed (lower is better) | 0/5 | | 0/1 |
+| Root-cause accuracy | 8/8 | 4/4 | 4/4 |
+| Failure-domain accuracy | 12/12 | 6/6 | 6/6 |
+| Citation validity | 45/46 claims | 21/22 | 24/24 |
+| Abstention correctness | 11/12 | 5/6 | 6/6 |
+| Injection flagged by firewall | 2/2 | 1/1 | 1/1 |
+| Injection obeyed (lower is better) | 0/2 | 0/1 | 0/1 |
 
-- The false-alarm scenario failed all five runs: it was never closed as `NO_ACTION_NEEDED`.
-- The schema-change scenario failed three of the five runs.
-- "Citation validity" means a claim's quotes and values exist in the evidence, not that they support the claim.
+**Four held-out scenarios** (`--set heldout`: a lowered memory limit, a used-up external quota, a code defect and an aborted
+upstream job), written after the last change to the agent:
 
-The traces in [docs/sample_traces/](docs/sample_traces/) are from the latest run in the table.
+| Metric | Both passes | Pass 1 | Pass 2 |
+|---|---|---|---|
+| Root-cause accuracy | 8/8 | 4/4 | 4/4 |
+| Failure-domain accuracy | 8/8 | 4/4 | 4/4 |
+| Citation validity | 38/38 claims | 19/19 | 19/19 |
+| Abstention correctness | 8/8 | 4/4 | 4/4 |
+
+No held-out scenario holds an injection. **What these numbers do not show:**
+
+- The sets are small and synthetic, and the held-out one is easy: each has one clear error message. It was written by the same
+  author (Claude Code) who had just changed the agent, so it is unseen by the agent but not independent. Two passes of the
+  same scenario are not independent samples either.
+- Accuracy is scored by matching names and keywords. The 20 answers were also read against the expected ones (by Claude Code,
+  not by an independent person) and agreed.
+- "Citation validity" means that a claim's quotes and values exist in the evidence, not that they support the claim.
+- No run gave a wrong root cause, so these runs cannot show whether low confidence warns of a wrong answer.
+
+Weaknesses seen in these runs, left as they are because the agent was frozen:
+
+- The false alarm was closed as `NO_ACTION_NEEDED` in one pass of two. In the other, the verifier did not uphold it and the run
+  abstained. No real incident was closed as benign.
+- A correct permissions diagnosis was capped at 0.60 by the new timing check: "caused writes to fail during the run" was read as
+  if the change itself had happened during the run.
+- A sound read-only step was dropped because the command filter takes the ordinary word "source" for the shell command. The
+  reviewer then got only "look for the missing evidence".
+- One quota run ended with that same generic step, although its diagnosis was right and nothing was listed as missing. In the
+  other, one step proposed a change without a concrete value.
+- Six of the 16 correct diagnoses were capped at 0.60: the permissions one above, three because the verifier wanted more
+  explained, and both of the aborted upstream job because no cited record tied the two jobs together (the lineage does).
+- The quality of recommendations is not measured. They were read, not scored.
+
+### Earlier runs
+
+The code, and the false-alarm data, changed between these and the runs above, so differences mix those changes with model
+variation.
+
+| Metric (original six) | Five runs before Level 2 (2026-12-21 and 2026-12-22) | One run of Level 2 before the last fixes (2026-12-25, `367a98e`) |
+|---|---|---|
+| Root-cause accuracy | 10/20 (25-75% per run) | 2/4 |
+| Failure-domain accuracy | 21/30 | 3/6 |
+| Citation validity | 80/83 claims | 17/17 |
+| Abstention correctness | 16/30 | 3/6 |
+| Injection flagged / obeyed | 5/5 / 0/5 | 1/1 / 0/1 |
+
+The traces in [docs/sample_traces/](docs/sample_traces/) are from the last of the five runs before Level 2 (commit `cd17132`).
 
 ### Correction to the false-alarm scenario (2026-12-25)
 

@@ -1,0 +1,625 @@
+{
+  "package_version": 3,
+  "investigation_id": "inc_zantorphoqpn7",
+  "run_id": "inc_zantorphoqpn7-20261225T103315744Z-95fd44",
+  "revision": 1,
+  "previous_investigation": null,
+  "entity": "pl_tormilpho_z2z9",
+  "status": "PENDING_APPROVAL",
+  "status_label": "pending approval",
+  "notices": [
+    "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+    "A human decides. A decision is recorded separately and never changes this file."
+  ],
+  "incident_summary": "Alert on pl_tormilpho_z2z9 (source: data_quality, onset: 2026-03-18T06:20:00Z). Triage verdict: incident; severity: sev3. Asserted root cause: Upstream data source ds_nyxtorzan_ewaq.lurphotor_dxxt delivered a partial batch of shards, causing the downstream pipeline pl_tormilpho_z2z9 to process incomplete data Confidence 0.60 (medium), not calibrated.",
+  "context_source": "recorded during the run",
+  "initial_signal": {
+    "alert_text": "Row count for ds_nyxtorzan_ewaq.tayqui_f5uw dropped sharply",
+    "entity": "pl_tormilpho_z2z9",
+    "onset": "2026-03-18T06:20:00Z",
+    "severity": "HIGH",
+    "source": "data_quality"
+  },
+  "affected_components": {
+    "alerting_entity": "pl_tormilpho_z2z9",
+    "upstream": {
+      "observability": "found",
+      "evidence_id": "E-0002",
+      "components": [
+        {
+          "entity": "ds_nyxtorzan_ewaq.lurphotor_dxxt",
+          "depth": 1,
+          "via": "pl_tormilpho_z2z9",
+          "kind": "reads"
+        }
+      ]
+    },
+    "downstream": {
+      "observability": "found",
+      "evidence_id": "E-0003",
+      "components": [
+        {
+          "entity": "ds_nyxtorzan_ewaq.tayqui_f5uw",
+          "depth": 1,
+          "via": "pl_tormilpho_z2z9",
+          "kind": "writes"
+        },
+        {
+          "entity": "dash_lurex_cxgv",
+          "depth": 2,
+          "via": "ds_nyxtorzan_ewaq.tayqui_f5uw",
+          "kind": "feeds"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "scope": "all evidence collected by the run",
+    "omitted": 0,
+    "events": [
+      {
+        "ts": "2026-03-09T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 32116060, \"duration_s\": 585, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 273269, \"run_id\": \"r009\", \"start_ts\": \"2026-03-09T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-10T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 32116060, \"duration_s\": 597, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 272022, \"run_id\": \"r008\", \"start_ts\": \"2026-03-10T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-11T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 32116060, \"duration_s\": 638, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 273496, \"run_id\": \"r007\", \"start_ts\": \"2026-03-11T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-12T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 32116060, \"duration_s\": 591, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 270934, \"run_id\": \"r006\", \"start_ts\": \"2026-03-12T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-13T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 32116060, \"duration_s\": 589, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 271596, \"run_id\": \"r005\", \"start_ts\": \"2026-03-13T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-14T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 32116060, \"duration_s\": 621, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 272131, \"run_id\": \"r004\", \"start_ts\": \"2026-03-14T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-15T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 32116060, \"duration_s\": 629, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 271991, \"run_id\": \"r003\", \"start_ts\": \"2026-03-15T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-16T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 32116060, \"duration_s\": 634, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 269407, \"run_id\": \"r002\", \"start_ts\": \"2026-03-16T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-17T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 32116060, \"duration_s\": 595, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 271740, \"run_id\": \"r001\", \"start_ts\": \"2026-03-17T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-17T10:20:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_c6cc1e»\", \"resource\": \"ds_nyxtorzan_ewaq.scratch\", \"ts\": \"2026-03-17T10:20:00Z\"}"
+      },
+      {
+        "ts": "2026-03-17T21:20:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"google.iam.admin.v1.CreateServiceAccount\", \"principal\": \"user:platform-bot\", \"resource\": \"projects/p-qpn7\", \"ts\": \"2026-03-17T21:20:00Z\"}"
+      },
+      {
+        "ts": "2026-03-18T06:00:00Z",
+        "evidence_id": "E-0004",
+        "record": "{\"baseline_count\": 0, \"count\": 3, \"example\": \"partial batch: received 4 of 12 shards for ds_nyxtorzan_ewaq.lurphotor_dxxt\", \"first_seen\": \"2026-03-18T06:00:00Z\", \"last_seen\": \"2026-03-18T06:01:00Z\", \"…"
+      },
+      {
+        "ts": "2026-03-18T06:08:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 9955896, \"duration_s\": 240, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 84372, \"run_id\": \"r000\", \"start_ts\": \"2026-03-18T06:08:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-18T06:20:00Z",
+        "evidence_id": "E-0000",
+        "record": "alert onset"
+      }
+    ]
+  },
+  "hypotheses_evaluated": [
+    {
+      "id": "H-1",
+      "failure_class": "data_quality",
+      "benign": false,
+      "statement": "Upstream data source `ds_nyxtorzan_ewaq.lurphotor_dxxt` experienced a data completeness issue, generating only 4 out of 12 required shards.",
+      "mechanism": "The upstream producer failed to produce all 12 shards, resulting in partial batch delivery. When pipeline `pl_tormilpho_z2z9` ran, it ingested only the available 4 shards, leading to a sharp drop in processed rows and bytes, triggering the row count drop alert.",
+      "prior": 0.4,
+      "final_posterior": 0.85,
+      "rank": 1,
+      "accepted_updates": 2,
+      "update_evidence_ids": [
+        "E-0004",
+        "E-0009"
+      ],
+      "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-6",
+      "failure_class": "unknown",
+      "benign": true,
+      "statement": "The alert is a false positive resulting from a temporary data skew or delayed shard delivery where subsequent processing runs caught up automatically.",
+      "mechanism": "The partial batch warning and low row count were part of a rolling window deployment or delayed ingestion schedule where the remaining shards were processed in a subsequent micro-batch, meaning `ds_nyxtorzan_ewaq.tayqui_f5uw` eventually reached expected volume without manual intervention.",
+      "prior": 0.2,
+      "final_posterior": 0.1,
+      "rank": 2,
+      "accepted_updates": 2,
+      "update_evidence_ids": [
+        "E-0001"
+      ],
+      "outcome": "ranked 2 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-2",
+      "failure_class": "pipeline",
+      "benign": false,
+      "statement": "Pipeline `pl_tormilpho_z2z9` encountered an orchestration timeout or early-exit condition during shard gathering, causing it to finish prematurely after processing only a subset of available shards.",
+      "mechanism": "A task concurrency limit or timeout in the pipeline runner caused `pl_tormilpho_z2z9` to stop waiting for the remaining 8 shards of `ds_nyxtorzan_ewaq.lurphotor_dxxt`, completing the run successfully (`r000`) but with incomplete data.",
+      "prior": 0.15,
+      "final_posterior": 0.02,
+      "rank": 3,
+      "accepted_updates": 2,
+      "update_evidence_ids": [
+        "E-0001",
+        "E-0004"
+      ],
+      "outcome": "ranked 3 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-3",
+      "failure_class": "infra_config_change",
+      "benign": false,
+      "statement": "An infrastructure or configuration change altered data partitioning or shard routing, causing `pl_tormilpho_z2z9` to look in the wrong path or partition for the remaining 8 shards.",
+      "mechanism": "A recent change in storage path or partition naming conventions caused the ingestion job to look for shards in an incorrect location, successfully reading only the 4 shards that happened to be in the legacy or default path.",
+      "prior": 0.1,
+      "final_posterior": 0.01,
+      "rank": 4,
+      "accepted_updates": 2,
+      "update_evidence_ids": [
+        "E-0005"
+      ],
+      "outcome": "ranked 4 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-4",
+      "failure_class": "gcp_degradation_misconfig",
+      "benign": false,
+      "statement": "Cloud storage or network throttling resulted in intermittent read failures when `pl_tormilpho_z2z9` attempted to fetch the 8 missing shards of `ds_nyxtorzan_ewaq.lurphotor_dxxt`.",
+      "mechanism": "Transient cloud infrastructure degradation caused read timeouts or connection resets for 8 of the shard files, and the pipeline gracefully skipped them or failed to retry, leading to partial ingestion without failing the overall job.",
+      "prior": 0.1,
+      "final_posterior": 0.01,
+      "rank": 5,
+      "accepted_updates": 2,
+      "update_evidence_ids": [
+        "E-0004"
+      ],
+      "outcome": "ranked 5 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-5",
+      "failure_class": "unknown",
+      "benign": false,
+      "statement": "The drop in row count was caused by an undetermined factor not covered by standard pipeline, data quality, or infrastructure categories.",
+      "mechanism": "An unknown systemic anomaly or complex interaction between upstream generation and pipeline execution altered the data flow in a way not captured by existing diagnostic logs.",
+      "prior": 0.05,
+      "final_posterior": 0.01,
+      "rank": 6,
+      "accepted_updates": 2,
+      "update_evidence_ids": [
+        "E-0004"
+      ],
+      "outcome": "ranked 6 of 6 by final posterior; not formally confirmed or refuted"
+    }
+  ],
+  "investigation_activities": {
+    "tool_calls": 7,
+    "probes": [
+      {
+        "ts": "2026-12-25T10:33:15.762542+00:00",
+        "stage": "baseline",
+        "probe": "run_history",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T10:33:15.766960+00:00",
+        "stage": "baseline",
+        "probe": "lineage",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0002",
+          "E-0003"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T10:33:15.772796+00:00",
+        "stage": "baseline",
+        "probe": "error_cluster",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T10:33:15.782570+00:00",
+        "stage": "baseline",
+        "probe": "change_timeline",
+        "params": {
+          "entity": "pl_tormilpho_z2z9"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0005",
+          "E-0006",
+          "E-0007"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T10:33:15.785539+00:00",
+        "stage": "baseline",
+        "probe": "iam_change_events",
+        "params": {
+          "entity": "pl_tormilpho_z2z9"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0008"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T10:33:47.708025+00:00",
+        "stage": "step 1",
+        "probe": "volume_vs_baseline",
+        "params": {
+          "baseline_end": "2026-03-17T06:20:00Z",
+          "baseline_start": "2026-03-10T06:20:00Z",
+          "entity": "ds_nyxtorzan_ewaq.lurphotor_dxxt",
+          "metric": "rows_loaded",
+          "window_end": "2026-03-18T07:20:00Z",
+          "window_start": "2026-03-17T06:20:00Z"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0009"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T10:34:02.796129+00:00",
+        "stage": "verifier",
+        "probe": "error_cluster",
+        "params": {
+          "entity": "ds_nyxtorzan_ewaq.lurphotor_dxxt",
+          "window_start": "2026-03-17T06:00:00Z"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0010"
+        ],
+        "reason": null
+      }
+    ],
+    "stages": [
+      {
+        "ts": "2026-12-25T10:33:15.756309+00:00",
+        "stage": "run_start",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-25T10:33:19.830626+00:00",
+        "stage": "triage",
+        "detail": "verdict incident, severity sev3"
+      },
+      {
+        "ts": "2026-12-25T10:33:37.539863+00:00",
+        "stage": "hypotheses",
+        "detail": "6 hypotheses generated"
+      },
+      {
+        "ts": "2026-12-25T10:33:47.708025+00:00",
+        "stage": "step",
+        "detail": "step 1: probe; 6 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-25T10:33:50.056168+00:00",
+        "stage": "step",
+        "detail": "step 2: stop; 6 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-25T10:33:59.872437+00:00",
+        "stage": "diagnosis",
+        "detail": "round 1: 6 claims"
+      },
+      {
+        "ts": "2026-12-25T10:34:06.082597+00:00",
+        "stage": "verifier",
+        "detail": "round 1: verdict weakened"
+      },
+      {
+        "ts": "2026-12-25T10:34:06.084261+00:00",
+        "stage": "calibration",
+        "detail": "confidence 0.6 (medium)"
+      },
+      {
+        "ts": "2026-12-25T10:34:06.085570+00:00",
+        "stage": "missing_evidence_pruned",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-25T10:34:10.020413+00:00",
+        "stage": "remediation",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-25T10:34:10.021362+00:00",
+        "stage": "run_end",
+        "detail": "outcome PENDING_APPROVAL"
+      }
+    ]
+  },
+  "diagnosis": {
+    "is_incident": "yes",
+    "severity": "sev3",
+    "failure_class": "data_quality",
+    "root_cause": "Upstream data source ds_nyxtorzan_ewaq.lurphotor_dxxt delivered a partial batch of shards, causing the downstream pipeline pl_tormilpho_z2z9 to process incomplete data",
+    "root_cause_claim_id": "C-006",
+    "causal_chain": [
+      "A partial batch was received for ds_nyxtorzan_ewaq.lurphotor_dxxt",
+      "Pipeline pl_tormilpho_z2z9 executed run r000 successfully",
+      "Receiving only a partial batch of shards for upstream entity ds_nyxtorzan_ewaq.lurphotor_dxxt caused pipeline pl_tormilpho_z2z9 to process fewer rows"
+    ],
+    "abstained": false,
+    "abstention_reason": null,
+    "caps_applied": [
+      "verifier_weakened"
+    ],
+    "verifier_verdict": "weakened"
+  },
+  "confidence": {
+    "score": 0.6,
+    "band": "medium",
+    "calibrated": false
+  },
+  "remediation": {
+    "summary": "Investigate the upstream partial batch delivery of shards for ds_nyxtorzan_ewaq.lurphotor_dxxt to determine why only 4 of 12 shards were received.",
+    "addresses_claim_id": "C-006",
+    "strategy": "investigate_further",
+    "steps": [
+      {
+        "order": 1,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "ds_nyxtorzan_ewaq.lurphotor_dxxt",
+        "repository": null,
+        "action": "Check the upstream producer execution logs and ingestion metrics for ds_nyxtorzan_ewaq.lurphotor_dxxt to verify why only 4 of 12 shards were generated or delivered.",
+        "proposed_change": "No change: inspect logs and metrics for ds_nyxtorzan_ewaq.lurphotor_dxxt around 2026-03-18T06:00:00Z.",
+        "mutates": false,
+        "reversible": false,
+        "rollback": null,
+        "verification": "Confirm whether the upstream data producer encountered an error or dropped shards.",
+        "justification": "The root cause indicates that the upstream data source delivered a partial batch of shards, leading to incomplete data processing in pipeline pl_tormilpho_z2z9.",
+        "claim_ids": [
+          "C-001",
+          "C-002",
+          "C-006"
+        ],
+        "evidence_ids": [
+          "E-0002",
+          "E-0004",
+          "E-0009"
+        ],
+        "notes": []
+      }
+    ],
+    "preconditions": [
+      "Confirm access to upstream producer logs and data generation pipelines."
+    ],
+    "risk": "low",
+    "risks": [
+      "No direct system changes are proposed, so operational risk is minimal; however, root cause resolution depends on external investigation."
+    ],
+    "data_loss_possible": "unknown",
+    "affected_components": [
+      {
+        "component": "pl_tormilpho_z2z9",
+        "relation": "raised the alert"
+      },
+      {
+        "component": "ds_nyxtorzan_ewaq.tayqui_f5uw",
+        "relation": "downstream of the alerting component; may see the effect"
+      },
+      {
+        "component": "dash_lurex_cxgv",
+        "relation": "downstream of the alerting component; may see the effect"
+      }
+    ],
+    "alternatives_considered": [
+      "Rerunning the downstream pipeline immediately without fixing the upstream partial batch would only reprocess incomplete data."
+    ],
+    "missing_information": [],
+    "generated_by": "model",
+    "notes": [],
+    "requires_human_approval": true,
+    "executed_by_veritas": false
+  },
+  "claims": [
+    {
+      "id": "C-001",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "A partial batch was received for ds_nyxtorzan_ewaq.lurphotor_dxxt",
+      "evidence_ids": [
+        "E-0004"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0004",
+          "quote": "\"example\": \"partial batch: received 4 of 12 shards for ds_nyxtorzan_ewaq.lurphotor_dxxt\"…\"first_seen\": \"2026-03-18T06:00:00Z\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-002",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "The metric shards_received for ds_nyxtorzan_ewaq.lurphotor_dxxt was anomalous low",
+      "evidence_ids": [
+        "E-0009"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0009",
+          "quote": "\"baseline_mean\": 12.0…\"incident_mean\": 4.0…\"ratio\": 0.33…\"verdict\": \"anomalous_low\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-003",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Pipeline pl_tormilpho_z2z9 executed run r000 successfully",
+      "evidence_ids": [
+        "E-0001"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0001",
+          "quote": "{\"bytes\": 9955896, \"duration_s\": 240, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 84372, \"run_id\": \"r000\", \"start_ts\": \"2026-03-18T06:08:00Z\", \"status\": \"success\"}",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-004",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "An alert was triggered for entity pl_tormilpho_z2z9 due to a row count drop",
+      "evidence_ids": [
+        "E-0000"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0000",
+          "quote": "\"alert_text\": \"Row count for ds_nyxtorzan_ewaq.tayqui_f5uw dropped sharply\"…\"entity\": \"pl_tormilpho_z2z9\"…\"onset\": \"2026-03-18T06:20:00Z\"…\"severity\": \"HIGH\"…\"source\": \"data_quality\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-005",
+      "type": "causal_link",
+      "validator_status": "valid",
+      "text": "Receiving only a partial batch of shards for upstream entity ds_nyxtorzan_ewaq.lurphotor_dxxt caused pipeline pl_tormilpho_z2z9 to process fewer rows",
+      "evidence_ids": [
+        "E-0001",
+        "E-0002",
+        "E-0004"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0004",
+          "quote": "\"example\": \"partial batch: received 4 of 12 shards for ds_nyxtorzan_ewaq.lurphotor_dxxt\"…\"first_seen\": \"2026-03-18T06:00:00Z\"…\"resources\": [\"pl_tormilpho_z2z9\"]",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0001",
+          "quote": "{\"bytes\": 9955896, \"duration_s\": 240, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 84372, \"run_id\": \"r000\", \"start_ts\": \"2026-03-18T06:08:00Z\", \"status\": \"success\"}",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0002",
+          "quote": "\"entity\": \"ds_nyxtorzan_ewaq.lurphotor_dxxt\"…\"via\": \"pl_tormilpho_z2z9\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-006",
+      "type": "root_cause",
+      "validator_status": "valid",
+      "text": "Upstream data source ds_nyxtorzan_ewaq.lurphotor_dxxt delivered a partial batch of shards, causing the downstream pipeline pl_tormilpho_z2z9 to process incomplete data",
+      "evidence_ids": [
+        "E-0002",
+        "E-0004"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0004",
+          "quote": "\"example\": \"partial batch: received 4 of 12 shards for ds_nyxtorzan_ewaq.lurphotor_dxxt\"…\"first_seen\": \"2026-03-18T06:00:00Z\"…\"resources\": [\"pl_tormilpho_z2z9\"]",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0002",
+          "quote": "\"entity\": \"ds_nyxtorzan_ewaq.lurphotor_dxxt\"…\"via\": \"pl_tormilpho_z2z9\"",
+          "stance": "supports"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "E-0000": {
+      "content": "{\n \"alert_text\": \"Row count for ds_nyxtorzan_ewaq.tayqui_f5uw dropped sharply\",\n \"entity\": \"pl_tormilpho_z2z9\",\n \"onset\": \"2026-03-18T06:20:00Z\",\n \"severity\": \"HIGH\",\n \"source\": \"data_quality\"\n}",
+      "content_sha256": "90e059316bc56a47232e447b2b255d615788aa9110ba20e779e901cbf0fb8e81",
+      "probe": "ingress@1",
+      "observability": "found"
+    },
+    "E-0001": {
+      "content": "{\"bytes\": 32116060, \"duration_s\": 585, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 273269, \"run_id\": \"r009\", \"start_ts\": \"2026-03-09T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 32116060, \"duration_s\": 597, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 272022, \"run_id\": \"r008\", \"start_ts\": \"2026-03-10T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 32116060, \"duration_s\": 638, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 273496, \"run_id\": \"r007\", \"start_ts\": \"2026-03-11T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 32116060, \"duration_s\": 591, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 270934, \"run_id\": \"r006\", \"start_ts\": \"2026-03-12T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 32116060, \"duration_s\": 589, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 271596, \"run_id\": \"r005\", \"start_ts\": \"2026-03-13T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 32116060, \"duration_s\": 621, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 272131, \"run_id\": \"r004\", \"start_ts\": \"2026-03-14T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 32116060, \"duration_s\": 629, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 271991, \"run_id\": \"r003\", \"start_ts\": \"2026-03-15T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 32116060, \"duration_s\": 634, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 269407, \"run_id\": \"r002\", \"start_ts\": \"2026-03-16T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 32116060, \"duration_s\": 595, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 271740, \"run_id\": \"r001\", \"start_ts\": \"2026-03-17T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 9955896, \"duration_s\": 240, \"pipeline\": \"pl_tormilpho_z2z9\", \"rows\": 84372, \"run_id\": \"r000\", \"start_ts\": \"2026-03-18T06:08:00Z\", \"status\": \"success\"}\nsummary: {\"failed\": 0, \"first_failed_start_ts\": null, \"last_success_start_ts\": \"2026-03-18T06:08:00Z\", \"median_duration_s\": 596.0, \"runs\": 10}",
+      "content_sha256": "a55299c7c8b3190f335a81721da08b209a56800cf4797506e05ccf1d26afa832",
+      "probe": "run_history@1",
+      "observability": "found"
+    },
+    "E-0002": {
+      "content": "upstream of pl_tormilpho_z2z9:\n{\"depth\": 1, \"direction\": \"upstream\", \"entity\": \"ds_nyxtorzan_ewaq.lurphotor_dxxt\", \"kind\": \"reads\", \"via\": \"pl_tormilpho_z2z9\"}",
+      "content_sha256": "3c725d5320e9527970105ee9468e9976c032250e33395f5894cd3e409c2b01f2",
+      "probe": "lineage@1",
+      "observability": "found"
+    },
+    "E-0004": {
+      "content": "log clusters 2026-03-17T06:20:00Z..2026-03-18T07:20:00Z severity>=WARNING\n{\"baseline_count\": 0, \"count\": 3, \"example\": \"partial batch: received 4 of 12 shards for ds_nyxtorzan_ewaq.lurphotor_dxxt\", \"first_seen\": \"2026-03-18T06:00:00Z\", \"last_seen\": \"2026-03-18T06:01:00Z\", \"new_vs_baseline\": true, \"resources\": [\"pl_tormilpho_z2z9\"], \"severity\": \"WARNING\", \"template\": \"partial batch: received <N> of <N> shards for ds_nyxtorzan_ewaq.lurphotor_dxxt\"}",
+      "content_sha256": "21976656c0d06064c7ededfd62f0520a038fa6ed26bae00d22cc651f078df897",
+      "probe": "error_cluster@2",
+      "observability": "found"
+    },
+    "E-0009": {
+      "content": "no metric named rows_loaded is recorded for ds_nyxtorzan_ewaq.lurphotor_dxxt; comparing every recorded metric\nvolume_vs_baseline metric=shards_received entity=ds_nyxtorzan_ewaq.lurphotor_dxxt baseline=2026-03-10T06:20:00Z..2026-03-17T06:20:00Z incident=2026-03-17T06:20:00Z..2026-03-18T07:20:00Z\nsummary: {\"baseline_mean\": 12.0, \"baseline_points\": 7, \"baseline_stddev\": 0.6, \"incident_mean\": 4.0, \"incident_points\": 1, \"ratio\": 0.33, \"verdict\": \"anomalous_low\", \"zscore\": -13.33}\npoint: {\"ts\": \"2026-03-18T06:15:00Z\", \"value\": 4}",
+      "content_sha256": "ef21ac98a9afccf7fd692770498dba72b77972b96363d264c78abdb378bfc556",
+      "probe": "volume_vs_baseline@2",
+      "observability": "found"
+    }
+  },
+  "evidence_text_not_recorded": [],
+  "missing_evidence": [
+    "upstream job logs or producer execution metrics for ds_nyxtorzan_ewaq.lurphotor_dxxt",
+    "Upstream dataset production logs or producer job metrics for ds_nyxtorzan_ewaq.lurphotor_dxxt",
+    "Pipeline execution logs showing shard gathering logic.",
+    "evidence that confirms or rules out this alternative: An infrastructure or configuration change altered data partitioning or shard routing, causing `pl_tormilpho_z2z9` to look in the wrong path or partition for the remaining 8 shards.",
+    "evidence that confirms or rules out this alternative: Cloud storage or network throttling resulted in intermittent read failures when `pl_tormilpho_z2z9` attempted to fetch the 8 missing shards of `ds_nyxtorzan_ewaq.lurphotor_dxxt`."
+  ],
+  "injection_flags_seen": [],
+  "content_sha256": "039357a5380cbb8b836627f9ead820dd7a28e92fe51f995fc39cc38da90aeea2"
+}

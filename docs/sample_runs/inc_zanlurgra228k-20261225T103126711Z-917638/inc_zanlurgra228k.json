@@ -1,0 +1,463 @@
+{
+  "package_version": 3,
+  "investigation_id": "inc_zanlurgra228k",
+  "run_id": "inc_zanlurgra228k-20261225T103126711Z-917638",
+  "revision": 1,
+  "previous_investigation": null,
+  "entity": "pl_zantay_7j9a",
+  "status": "ABSTAINED",
+  "status_label": "abstained",
+  "notices": [
+    "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+    "A human decides. A decision is recorded separately and never changes this file."
+  ],
+  "incident_summary": "Alert on pl_zantay_7j9a (source: latency_sla, onset: 2026-03-16T06:40:00Z). Triage verdict: not_incident; severity: none. Veritas abstained: the evidence does not support a specific root cause. Confidence 0.00 (abstain), not calibrated.",
+  "context_source": "recorded during the run",
+  "initial_signal": {
+    "alert_text": "pl_zantay_7j9a latency SLA breached (run took 1790s)",
+    "entity": "pl_zantay_7j9a",
+    "onset": "2026-03-16T06:40:00Z",
+    "severity": "HIGH",
+    "source": "latency_sla"
+  },
+  "affected_components": {
+    "alerting_entity": "pl_zantay_7j9a",
+    "upstream": {
+      "observability": "found",
+      "evidence_id": "E-0002",
+      "components": [
+        {
+          "entity": "ds_taylur_x6rm.zanmil_w944",
+          "depth": 1,
+          "via": "pl_zantay_7j9a",
+          "kind": "reads"
+        }
+      ]
+    },
+    "downstream": {
+      "observability": "found",
+      "evidence_id": "E-0003",
+      "components": [
+        {
+          "entity": "ds_taylur_x6rm.salmilqui_ff69",
+          "depth": 1,
+          "via": "pl_zantay_7j9a",
+          "kind": "writes"
+        },
+        {
+          "entity": "dash_tortay_f54u",
+          "depth": 2,
+          "via": "ds_taylur_x6rm.salmilqui_ff69",
+          "kind": "feeds"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "scope": "all evidence collected by the run",
+    "omitted": 0,
+    "events": [
+      {
+        "ts": "2026-03-07T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 622, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128069, \"run_id\": \"r009\", \"start_ts\": \"2026-03-07T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-08T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 615, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 132566, \"run_id\": \"r008\", \"start_ts\": \"2026-03-08T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-09T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 592, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128667, \"run_id\": \"r007\", \"start_ts\": \"2026-03-09T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-10T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 630, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 130022, \"run_id\": \"r006\", \"start_ts\": \"2026-03-10T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-11T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 619, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128562, \"run_id\": \"r005\", \"start_ts\": \"2026-03-11T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-12T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 591, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128184, \"run_id\": \"r004\", \"start_ts\": \"2026-03-12T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-13T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 609, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 132060, \"run_id\": \"r003\", \"start_ts\": \"2026-03-13T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-14T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 600, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 127359, \"run_id\": \"r002\", \"start_ts\": \"2026-03-14T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-15T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 606, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 129984, \"run_id\": \"r001\", \"start_ts\": \"2026-03-15T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-15T10:40:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_e4456c»\", \"resource\": \"ds_taylur_x6rm.scratch\", \"ts\": \"2026-03-15T10:40:00Z\"}"
+      },
+      {
+        "ts": "2026-03-15T21:40:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"google.iam.admin.v1.CreateServiceAccount\", \"principal\": \"user:platform-bot\", \"resource\": \"projects/p-228k\", \"ts\": \"2026-03-15T21:40:00Z\"}"
+      },
+      {
+        "ts": "2026-03-16T06:09:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 1790, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 129997, \"run_id\": \"r000\", \"start_ts\": \"2026-03-16T06:09:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-16T06:15:00Z",
+        "evidence_id": "E-0004",
+        "record": "{\"baseline_count\": 0, \"count\": 1, \"example\": \"transient 503 from storage endpoint, retry 1 succeeded\", \"first_seen\": \"2026-03-16T06:15:00Z\", \"last_seen\": \"2026-03-16T06:15:00Z\", \"new_vs_baseline\": tru…"
+      },
+      {
+        "ts": "2026-03-16T06:40:00Z",
+        "evidence_id": "E-0000",
+        "record": "alert onset"
+      }
+    ]
+  },
+  "hypotheses_evaluated": [
+    {
+      "id": "H-1",
+      "failure_class": "unknown",
+      "benign": true,
+      "statement": "The pipeline execution completed successfully despite a transient storage endpoint retry, making the latency SLA breach a benign self-recovering event.",
+      "mechanism": "A transient 503 error occurred when communicating with the cloud storage endpoint during run r000 of pipeline pl_zantay_7j9a, causing an automatic retry that succeeded, lengthening the total duration beyond the SLA threshold without impacting final data output.",
+      "prior": 0.57,
+      "final_posterior": 0.6792,
+      "rank": 1,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0001",
+        "E-0004"
+      ],
+      "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-2",
+      "failure_class": "gcp_degradation_misconfig",
+      "benign": false,
+      "statement": "A GCP storage infrastructure degradation caused prolonged I/O wait times, extending pipeline duration.",
+      "mechanism": "Underlying storage backend degradation in the cloud environment caused slow read/write speeds, increasing job duration for pl_zantay_7j9a without failing the task outright.",
+      "prior": 0.15,
+      "final_posterior": 0.1415,
+      "rank": 2,
+      "accepted_updates": 0,
+      "update_evidence_ids": [],
+      "outcome": "ranked 2 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-5",
+      "failure_class": "unknown",
+      "benign": false,
+      "statement": "An undetermined systemic failure or resource contention occurred, causing the job latency breach.",
+      "mechanism": "An unclassified internal system condition or temporary node starvation affected pipeline pl_zantay_7j9a, leading to a prolonged execution time.",
+      "prior": 0.1,
+      "final_posterior": 0.0943,
+      "rank": 3,
+      "accepted_updates": 0,
+      "update_evidence_ids": [],
+      "outcome": "ranked 3 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-3",
+      "failure_class": "api_rate_limit_dependency",
+      "benign": false,
+      "statement": "Upstream storage API rate limiting or throttling delayed data ingestion for pl_zantay_7j9a.",
+      "mechanism": "Excessive API call frequency to the dependent storage endpoint triggered rate limiting or backoff behavior, forcing the pipeline to wait before completing execution.",
+      "prior": 0.1,
+      "final_posterior": 0.0472,
+      "rank": 4,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0004"
+      ],
+      "outcome": "ranked 4 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-4",
+      "failure_class": "data_quality",
+      "benign": false,
+      "statement": "An upstream data volume anomaly or malformed payload in ds_taylur_x6rm.zanmil_w944 caused parsing delays.",
+      "mechanism": "An unexpected spike or structural irregularity in the upstream dataset read by pl_zantay_7j9a required extra processing time and retries to parse successfully.",
+      "prior": 0.08,
+      "final_posterior": 0.0377,
+      "rank": 5,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0001"
+      ],
+      "outcome": "ranked 5 of 5 by final posterior; not formally confirmed or refuted"
+    }
+  ],
+  "investigation_activities": {
+    "tool_calls": 6,
+    "probes": [
+      {
+        "ts": "2026-12-25T10:31:26.727435+00:00",
+        "stage": "baseline",
+        "probe": "run_history",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T10:31:26.732370+00:00",
+        "stage": "baseline",
+        "probe": "lineage",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0002",
+          "E-0003"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T10:31:26.738073+00:00",
+        "stage": "baseline",
+        "probe": "error_cluster",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T10:31:26.749338+00:00",
+        "stage": "baseline",
+        "probe": "change_timeline",
+        "params": {
+          "entity": "pl_zantay_7j9a"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0005",
+          "E-0006",
+          "E-0007"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T10:31:26.752358+00:00",
+        "stage": "baseline",
+        "probe": "iam_change_events",
+        "params": {
+          "entity": "pl_zantay_7j9a"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0008"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-25T10:33:06.406322+00:00",
+        "stage": "step 1",
+        "probe": "volume_vs_baseline",
+        "params": {
+          "baseline_end": "2026-03-15T06:40:00Z",
+          "baseline_start": "2026-03-08T06:40:00Z",
+          "entity": "ds_taylur_x6rm.zanmil_w944",
+          "metric": "rows_loaded",
+          "window_end": "2026-03-16T07:40:00Z",
+          "window_start": "2026-03-15T06:40:00Z"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0009"
+        ],
+        "reason": null
+      }
+    ],
+    "stages": [
+      {
+        "ts": "2026-12-25T10:31:26.721462+00:00",
+        "stage": "run_start",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-25T10:31:38.586902+00:00",
+        "stage": "triage",
+        "detail": "verdict not_incident, severity none"
+      },
+      {
+        "ts": "2026-12-25T10:31:41.077158+00:00",
+        "stage": "benign_verified",
+        "detail": "verdict weakened"
+      },
+      {
+        "ts": "2026-12-25T10:33:04.042979+00:00",
+        "stage": "hypotheses",
+        "detail": "5 hypotheses generated"
+      },
+      {
+        "ts": "2026-12-25T10:33:06.406322+00:00",
+        "stage": "step",
+        "detail": "step 1: probe; 3 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-25T10:33:07.623841+00:00",
+        "stage": "step",
+        "detail": "step 2: stop; 0 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-25T10:33:14.596113+00:00",
+        "stage": "benign_verified",
+        "detail": "verdict weakened"
+      },
+      {
+        "ts": "2026-12-25T10:33:15.678763+00:00",
+        "stage": "diagnosis",
+        "detail": "round 1: 0 claims"
+      },
+      {
+        "ts": "2026-12-25T10:33:15.679989+00:00",
+        "stage": "calibration",
+        "detail": "confidence 0.0 (abstain)"
+      },
+      {
+        "ts": "2026-12-25T10:33:15.682338+00:00",
+        "stage": "remediation",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-25T10:33:15.683425+00:00",
+        "stage": "run_end",
+        "detail": "outcome ABSTAINED"
+      }
+    ]
+  },
+  "diagnosis": {
+    "is_incident": "uncertain",
+    "severity": "none",
+    "failure_class": "unknown",
+    "root_cause": null,
+    "root_cause_claim_id": null,
+    "causal_chain": [],
+    "abstained": true,
+    "abstention_reason": "the evidence does not support a specific root cause",
+    "caps_applied": [
+      "abstain:no_root_cause_claim"
+    ],
+    "verifier_verdict": null
+  },
+  "confidence": {
+    "score": 0.0,
+    "band": "abstain",
+    "calibrated": false
+  },
+  "remediation": {
+    "summary": "No change is recommended. Gather the missing evidence, then investigate again.",
+    "addresses_claim_id": null,
+    "strategy": "investigate_further",
+    "steps": [
+      {
+        "order": 1,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pl_zantay_7j9a",
+        "repository": null,
+        "action": "Look for the missing evidence",
+        "proposed_change": "No change. Still missing: evidence connecting the transient storage endpoint warning to the duration increase of pipeline pl_zantay_7j9a",
+        "mutates": false,
+        "reversible": true,
+        "rollback": null,
+        "verification": "Confirm that the evidence is available, so that a new investigation can cite it",
+        "justification": "",
+        "claim_ids": [],
+        "evidence_ids": [],
+        "notes": []
+      },
+      {
+        "order": 2,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pl_zantay_7j9a",
+        "repository": null,
+        "action": "Look for the missing evidence",
+        "proposed_change": "No change. Still missing: Upstream table volume comparison against baseline to rule out data anomaly.",
+        "mutates": false,
+        "reversible": true,
+        "rollback": null,
+        "verification": "Confirm that the evidence is available, so that a new investigation can cite it",
+        "justification": "",
+        "claim_ids": [],
+        "evidence_ids": [],
+        "notes": []
+      },
+      {
+        "order": 3,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pl_zantay_7j9a",
+        "repository": null,
+        "action": "Look for the missing evidence",
+        "proposed_change": "No change. Still missing: Broader GCP storage metrics or error signals in the region during the window to evaluate H-2.",
+        "mutates": false,
+        "reversible": true,
+        "rollback": null,
+        "verification": "Confirm that the evidence is available, so that a new investigation can cite it",
+        "justification": "",
+        "claim_ids": [],
+        "evidence_ids": [],
+        "notes": []
+      }
+    ],
+    "preconditions": [],
+    "risk": "low",
+    "risks": [
+      "The cause may still be active while it is being investigated"
+    ],
+    "data_loss_possible": false,
+    "affected_components": [
+      {
+        "component": "pl_zantay_7j9a",
+        "relation": "raised the alert"
+      },
+      {
+        "component": "ds_taylur_x6rm.salmilqui_ff69",
+        "relation": "downstream of the alerting component; may see the effect"
+      },
+      {
+        "component": "dash_tortay_f54u",
+        "relation": "downstream of the alerting component; may see the effect"
+      }
+    ],
+    "alternatives_considered": [],
+    "missing_information": [],
+    "generated_by": "code",
+    "notes": [
+      "no root cause is asserted, so no change is proposed"
+    ],
+    "requires_human_approval": true,
+    "executed_by_veritas": false
+  },
+  "claims": [],
+  "evidence": {},
+  "evidence_text_not_recorded": [],
+  "missing_evidence": [
+    "evidence connecting the transient storage endpoint warning to the duration increase of pipeline pl_zantay_7j9a",
+    "Upstream table volume comparison against baseline to rule out data anomaly.",
+    "Broader GCP storage metrics or error signals in the region during the window to evaluate H-2."
+  ],
+  "injection_flags_seen": [],
+  "content_sha256": "73e0e948bfbe0488e02d599cf442dfccd9674fc51d317697b106fd917bc9fcc6"
+}
