@@ -1,0 +1,5 @@
+{"ts": "2026-09-03T12:41:00Z", "method": "SetIamPolicy", "principal": "user:sam.pekrun@example.com", "resource": "datasets/ds_hullmar_7d", "delta": [{"action": "REMOVE", "member": "user:anouk.gorhal@example.com", "role": "roles/bigquery.dataViewer"}]}
+{"ts": "2026-09-09T10:08:00Z", "method": "jobservice.insert", "principal": "user:anouk.gorhal@example.com", "resource": "ds_blonsut_2kzr.tmp_look", "delta": []}
+{"ts": "2026-09-09T17:40:00Z", "method": "compute.pools.update", "principal": "user:sam.pekrun@example.com", "resource": "pool_gorwick_3ndh", "delta": []}
+{"ts": "2026-09-09T21:15:00Z", "method": "jobs.update", "principal": "user:deploy-bot", "resource": "pl_krovist_a9mf", "delta": []}
+{"ts": "2026-09-09T21:15:00Z", "method": "jobs.update", "principal": "user:deploy-bot", "resource": "pl_smulpek_y7ge", "delta": []}

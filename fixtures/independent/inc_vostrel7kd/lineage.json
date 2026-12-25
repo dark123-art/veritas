@@ -1,0 +1,29 @@
+{
+ "edges": [
+  {
+   "src": "ds_frelgat_5ymc.mopstrig_h7ne",
+   "dst": "pl_chubdorn_w2xs",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_chubdorn_w2xs",
+   "dst": "ds_frelgat_5ymc.lindwex_t4ka",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_frelgat_5ymc.lindwex_t4ka",
+   "dst": "dash_borsquel_8ugp",
+   "kind": "feeds"
+  },
+  {
+   "src": "ref_trunvel_6rjd",
+   "dst": "ds_frelgat_5ymc.mopstrig_h7ne",
+   "kind": "describes"
+  },
+  {
+   "src": "chk_snarpick_e9hb",
+   "dst": "ds_frelgat_5ymc.lindwex_t4ka",
+   "kind": "checks"
+  }
+ ]
+}

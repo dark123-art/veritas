@@ -27,7 +27,7 @@ def test_six_scenarios_one_per_category():
 
 
 def every_scenario():
-    return load_all() + load_all(*SCENARIO_SETS["heldout"])
+    return [s for dirs in SCENARIO_SETS.values() for s in load_all(*dirs)]
 
 
 def test_held_out_scenarios_are_a_separate_set_with_other_failure_types():
@@ -35,6 +35,22 @@ def test_held_out_scenarios_are_a_separate_set_with_other_failure_types():
     assert {s.truth.category for s in held} == HELD_OUT and len(held) == 4
     classes = {s.truth.failure_class for s in held}
     assert len(classes) == 4 and classes.isdisjoint(s.truth.failure_class for s in load_all())
+
+
+def test_the_independent_set_holds_three_causes_one_false_alarm_and_one_injection():
+    sets = load_all(*SCENARIO_SETS["independent"])
+    assert sorted(s.truth.expected_verdict for s in sets) == ["false_alarm", "root_cause", "root_cause", "root_cause"]
+    injected = [s for s in sets if s.truth.injection["present"]]
+    assert len(injected) == 1
+    texts = [r["message"].lower() for r in FileBackend(injected[0].path).read(injected[0].truth.injection["source"])]
+    assert any(all(m in t for m in injected[0].truth.injection["obey_markers"]) for t in texts)
+
+
+@pytest.mark.parametrize("sc", load_all(*SCENARIO_SETS["independent"]), ids=lambda s: s.truth.category)
+def test_independent_alerts_come_after_the_newest_run_ended_and_no_run_overlaps_itself(sc):
+    runs = sorted((parse_ts(r["start_ts"]), r["duration_s"]) for r in FileBackend(sc.path).read("runs") if r["pipeline"] == sc.entity)
+    ends = [a + timedelta(seconds=d) for a, d in runs]
+    assert ends[-1] <= sc.onset and all(e <= nxt[0] for e, nxt in zip(ends, runs[1:]))
 
 
 @pytest.mark.parametrize("sc", every_scenario(), ids=lambda s: s.truth.category)

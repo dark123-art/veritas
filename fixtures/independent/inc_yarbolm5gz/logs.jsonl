@@ -1,0 +1,111 @@
+{"ts": "2026-08-27T01:20:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "run started"}
+{"ts": "2026-08-27T01:28:30Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "1047044 rows written to ds_blonsut_2kzr.crilvop_9mas"}
+{"ts": "2026-08-27T02:00:00Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "run started, api_key=key-Zm41xRb7uTg"}
+{"ts": "2026-08-27T02:11:07Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "1224793 rows written to ds_blonsut_2kzr.prenkod_h8bu"}
+{"ts": "2026-08-27T02:20:00Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "run started"}
+{"ts": "2026-08-27T02:21:05Z", "resource": "pl_smulpek_y7ge", "severity": "WARNING", "message": "lease renewal took 8 s, continuing"}
+{"ts": "2026-08-27T02:25:13Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "480088 rows written to ds_blonsut_2kzr.wustarn_f3jk"}
+{"ts": "2026-08-28T01:20:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "run started"}
+{"ts": "2026-08-28T01:29:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "1028204 rows written to ds_blonsut_2kzr.crilvop_9mas"}
+{"ts": "2026-08-28T02:00:00Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "run started, api_key=key-Zm41xRb7uTg"}
+{"ts": "2026-08-28T02:10:30Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "1178676 rows written to ds_blonsut_2kzr.prenkod_h8bu"}
+{"ts": "2026-08-28T02:20:00Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "run started"}
+{"ts": "2026-08-28T02:24:55Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "486875 rows written to ds_blonsut_2kzr.wustarn_f3jk"}
+{"ts": "2026-08-29T01:20:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "run started"}
+{"ts": "2026-08-29T01:29:11Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "1026921 rows written to ds_blonsut_2kzr.crilvop_9mas"}
+{"ts": "2026-08-29T02:00:00Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "run started, api_key=key-Zm41xRb7uTg"}
+{"ts": "2026-08-29T02:11:10Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "1199835 rows written to ds_blonsut_2kzr.prenkod_h8bu"}
+{"ts": "2026-08-29T02:20:00Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "run started"}
+{"ts": "2026-08-29T02:25:22Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "487430 rows written to ds_blonsut_2kzr.wustarn_f3jk"}
+{"ts": "2026-08-30T01:20:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "run started"}
+{"ts": "2026-08-30T01:28:29Z", "resource": "pl_dwenhal_4sct", "severity": "WARNING", "message": "lease renewal took 8 s, continuing"}
+{"ts": "2026-08-30T01:28:51Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "1026635 rows written to ds_blonsut_2kzr.crilvop_9mas"}
+{"ts": "2026-08-30T02:00:00Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "run started, api_key=key-Zm41xRb7uTg"}
+{"ts": "2026-08-30T02:06:58Z", "resource": "pl_krovist_a9mf", "severity": "WARNING", "message": "lease renewal took 9 s, continuing"}
+{"ts": "2026-08-30T02:10:15Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "1220523 rows written to ds_blonsut_2kzr.prenkod_h8bu"}
+{"ts": "2026-08-30T02:20:00Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "run started"}
+{"ts": "2026-08-30T02:25:09Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "477369 rows written to ds_blonsut_2kzr.wustarn_f3jk"}
+{"ts": "2026-08-31T01:20:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "run started"}
+{"ts": "2026-08-31T01:29:12Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "1069468 rows written to ds_blonsut_2kzr.crilvop_9mas"}
+{"ts": "2026-08-31T02:00:00Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "run started, api_key=key-Zm41xRb7uTg"}
+{"ts": "2026-08-31T02:00:33Z", "resource": "pl_krovist_a9mf", "severity": "ERROR", "message": "progress report not delivered (attempt 1 of 3), sent again after 4 s"}
+{"ts": "2026-08-31T02:01:46Z", "resource": "pl_krovist_a9mf", "severity": "WARNING", "message": "lease renewal took 6 s, continuing"}
+{"ts": "2026-08-31T02:10:33Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "1202092 rows written to ds_blonsut_2kzr.prenkod_h8bu"}
+{"ts": "2026-08-31T02:20:00Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "run started"}
+{"ts": "2026-08-31T02:25:01Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "487951 rows written to ds_blonsut_2kzr.wustarn_f3jk"}
+{"ts": "2026-09-01T01:20:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-01T01:28:51Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "1069917 rows written to ds_blonsut_2kzr.crilvop_9mas"}
+{"ts": "2026-09-01T02:00:00Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "run started, api_key=key-Zm41xRb7uTg"}
+{"ts": "2026-09-01T02:10:12Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "1190962 rows written to ds_blonsut_2kzr.prenkod_h8bu"}
+{"ts": "2026-09-01T02:20:00Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-01T02:24:58Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "480522 rows written to ds_blonsut_2kzr.wustarn_f3jk"}
+{"ts": "2026-09-02T01:20:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-02T01:28:43Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "1069302 rows written to ds_blonsut_2kzr.crilvop_9mas"}
+{"ts": "2026-09-02T02:00:00Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "run started, api_key=key-Zm41xRb7uTg"}
+{"ts": "2026-09-02T02:05:03Z", "resource": "pl_krovist_a9mf", "severity": "ERROR", "message": "progress report not delivered (attempt 1 of 3), sent again after 3 s"}
+{"ts": "2026-09-02T02:09:13Z", "resource": "pl_krovist_a9mf", "severity": "WARNING", "message": "lease renewal took 9 s, continuing"}
+{"ts": "2026-09-02T02:10:33Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "1228149 rows written to ds_blonsut_2kzr.prenkod_h8bu"}
+{"ts": "2026-09-02T02:20:00Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-02T02:25:13Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "487220 rows written to ds_blonsut_2kzr.wustarn_f3jk"}
+{"ts": "2026-09-03T01:20:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-03T01:27:06Z", "resource": "pl_dwenhal_4sct", "severity": "WARNING", "message": "lease renewal took 4 s, continuing"}
+{"ts": "2026-09-03T01:29:16Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "1060186 rows written to ds_blonsut_2kzr.crilvop_9mas"}
+{"ts": "2026-09-03T02:00:00Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "run started, api_key=key-Zm41xRb7uTg"}
+{"ts": "2026-09-03T02:10:27Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "1211967 rows written to ds_blonsut_2kzr.prenkod_h8bu"}
+{"ts": "2026-09-03T02:20:00Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-03T02:25:15Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "481838 rows written to ds_blonsut_2kzr.wustarn_f3jk"}
+{"ts": "2026-09-04T01:20:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-04T01:29:14Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "1035484 rows written to ds_blonsut_2kzr.crilvop_9mas"}
+{"ts": "2026-09-04T02:00:00Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "run started, api_key=key-Zm41xRb7uTg"}
+{"ts": "2026-09-04T02:10:14Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "1194219 rows written to ds_blonsut_2kzr.prenkod_h8bu"}
+{"ts": "2026-09-04T02:20:00Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-04T02:22:06Z", "resource": "pl_smulpek_y7ge", "severity": "ERROR", "message": "progress report not delivered (attempt 1 of 3), sent again after 6 s"}
+{"ts": "2026-09-04T02:25:19Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "476766 rows written to ds_blonsut_2kzr.wustarn_f3jk"}
+{"ts": "2026-09-05T01:20:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-05T01:28:43Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "1033242 rows written to ds_blonsut_2kzr.crilvop_9mas"}
+{"ts": "2026-09-05T02:00:00Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "run started, api_key=key-Zm41xRb7uTg"}
+{"ts": "2026-09-05T02:09:14Z", "resource": "pl_krovist_a9mf", "severity": "WARNING", "message": "lease renewal took 6 s, continuing"}
+{"ts": "2026-09-05T02:11:02Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "1211032 rows written to ds_blonsut_2kzr.prenkod_h8bu"}
+{"ts": "2026-09-05T02:20:00Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-05T02:24:57Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "474664 rows written to ds_blonsut_2kzr.wustarn_f3jk"}
+{"ts": "2026-09-06T01:20:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-06T01:24:55Z", "resource": "pl_dwenhal_4sct", "severity": "WARNING", "message": "lease renewal took 7 s, continuing"}
+{"ts": "2026-09-06T01:28:25Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "1028217 rows written to ds_blonsut_2kzr.crilvop_9mas"}
+{"ts": "2026-09-06T02:00:00Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "run started, api_key=key-Zm41xRb7uTg"}
+{"ts": "2026-09-06T02:10:45Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "1176047 rows written to ds_blonsut_2kzr.prenkod_h8bu"}
+{"ts": "2026-09-06T02:20:00Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-06T02:25:17Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "485543 rows written to ds_blonsut_2kzr.wustarn_f3jk"}
+{"ts": "2026-09-07T01:20:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-07T01:25:48Z", "resource": "pl_dwenhal_4sct", "severity": "WARNING", "message": "lease renewal took 7 s, continuing"}
+{"ts": "2026-09-07T01:29:14Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "1055828 rows written to ds_blonsut_2kzr.crilvop_9mas"}
+{"ts": "2026-09-07T02:00:00Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "run started, api_key=key-Zm41xRb7uTg"}
+{"ts": "2026-09-07T02:04:04Z", "resource": "pl_krovist_a9mf", "severity": "WARNING", "message": "lease renewal took 4 s, continuing"}
+{"ts": "2026-09-07T02:10:23Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "1195000 rows written to ds_blonsut_2kzr.prenkod_h8bu"}
+{"ts": "2026-09-07T02:20:00Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-07T02:25:16Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "473051 rows written to ds_blonsut_2kzr.wustarn_f3jk"}
+{"ts": "2026-09-08T01:20:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-08T01:28:52Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "1071591 rows written to ds_blonsut_2kzr.crilvop_9mas"}
+{"ts": "2026-09-08T02:00:00Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "run started, api_key=key-Zm41xRb7uTg"}
+{"ts": "2026-09-08T02:10:37Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "1186970 rows written to ds_blonsut_2kzr.prenkod_h8bu"}
+{"ts": "2026-09-08T02:20:00Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-08T02:25:01Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "483043 rows written to ds_blonsut_2kzr.wustarn_f3jk"}
+{"ts": "2026-09-09T01:20:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-09T01:22:26Z", "resource": "pl_dwenhal_4sct", "severity": "ERROR", "message": "progress report not delivered (attempt 1 of 3), sent again after 3 s"}
+{"ts": "2026-09-09T01:28:52Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "1057928 rows written to ds_blonsut_2kzr.crilvop_9mas"}
+{"ts": "2026-09-09T02:00:00Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "run started, api_key=key-Zm41xRb7uTg"}
+{"ts": "2026-09-09T02:10:31Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "1174690 rows written to ds_blonsut_2kzr.prenkod_h8bu"}
+{"ts": "2026-09-09T02:20:00Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-09T02:23:13Z", "resource": "pl_smulpek_y7ge", "severity": "ERROR", "message": "progress report not delivered (attempt 1 of 3), sent again after 6 s"}
+{"ts": "2026-09-09T02:25:18Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "480082 rows written to ds_blonsut_2kzr.wustarn_f3jk"}
+{"ts": "2026-09-10T01:20:00Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-10T01:20:31Z", "resource": "pl_dwenhal_4sct", "severity": "WARNING", "message": "8 of 8 workers of pool_gorwick_3ndh busy, task waited 3 s for a free one"}
+{"ts": "2026-09-10T01:21:18Z", "resource": "pl_dwenhal_4sct", "severity": "WARNING", "message": "8 of 8 workers of pool_gorwick_3ndh busy, task waited 5 s for a free one"}
+{"ts": "2026-09-10T01:22:05Z", "resource": "pl_dwenhal_4sct", "severity": "WARNING", "message": "8 of 8 workers of pool_gorwick_3ndh busy, task waited 8 s for a free one"}
+{"ts": "2026-09-10T01:29:07Z", "resource": "pl_dwenhal_4sct", "severity": "INFO", "message": "1062845 rows written to ds_blonsut_2kzr.crilvop_9mas"}
+{"ts": "2026-09-10T02:00:00Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "run started, api_key=key-Zm41xRb7uTg"}
+{"ts": "2026-09-10T02:00:31Z", "resource": "pl_krovist_a9mf", "severity": "WARNING", "message": "8 of 8 workers of pool_gorwick_3ndh busy, task waited 4 s for a free one"}
+{"ts": "2026-09-10T02:01:18Z", "resource": "pl_krovist_a9mf", "severity": "WARNING", "message": "8 of 8 workers of pool_gorwick_3ndh busy, task waited 6 s for a free one"}
+{"ts": "2026-09-10T02:02:05Z", "resource": "pl_krovist_a9mf", "severity": "WARNING", "message": "8 of 8 workers of pool_gorwick_3ndh busy, task waited 7 s for a free one"}
+{"ts": "2026-09-10T02:20:00Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "run started"}
+{"ts": "2026-09-10T02:46:32Z", "resource": "pl_smulpek_y7ge", "severity": "INFO", "message": "471631 rows written to ds_blonsut_2kzr.wustarn_f3jk"}
+{"ts": "2026-09-10T03:06:12Z", "resource": "pl_krovist_a9mf", "severity": "INFO", "message": "1193086 rows written to ds_blonsut_2kzr.prenkod_h8bu"}

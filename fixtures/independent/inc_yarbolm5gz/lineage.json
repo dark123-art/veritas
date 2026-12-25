@@ -1,0 +1,54 @@
+{
+ "edges": [
+  {
+   "src": "ds_blonsut_2kzr.jastim_w5xc",
+   "dst": "pl_krovist_a9mf",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_krovist_a9mf",
+   "dst": "ds_blonsut_2kzr.prenkod_h8bu",
+   "kind": "writes"
+  },
+  {
+   "src": "pool_gorwick_3ndh",
+   "dst": "pl_krovist_a9mf",
+   "kind": "runs"
+  },
+  {
+   "src": "ds_blonsut_2kzr.nubrelk_6ved",
+   "dst": "pl_dwenhal_4sct",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_dwenhal_4sct",
+   "dst": "ds_blonsut_2kzr.crilvop_9mas",
+   "kind": "writes"
+  },
+  {
+   "src": "pool_gorwick_3ndh",
+   "dst": "pl_dwenhal_4sct",
+   "kind": "runs"
+  },
+  {
+   "src": "ds_blonsut_2kzr.ovdrasp_g4ty",
+   "dst": "pl_smulpek_y7ge",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_smulpek_y7ge",
+   "dst": "ds_blonsut_2kzr.wustarn_f3jk",
+   "kind": "writes"
+  },
+  {
+   "src": "pool_haftrun_v8qp",
+   "dst": "pl_smulpek_y7ge",
+   "kind": "runs"
+  },
+  {
+   "src": "ds_blonsut_2kzr.prenkod_h8bu",
+   "dst": "dash_velkrin_9ptd",
+   "kind": "feeds"
+  }
+ ]
+}

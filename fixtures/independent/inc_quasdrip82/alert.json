@@ -1,0 +1,7 @@
+{
+ "entity": "pl_ulbrost_6kda",
+ "onset": "2026-08-20T05:25:00Z",
+ "severity": "HIGH",
+ "source": "freshness",
+ "alert_text": "ds_gimwolt_r9cs.skelmup_d2ya is out of date: its newest data is older than the limit of 24 hours"
+}

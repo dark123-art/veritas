@@ -1,0 +1,55 @@
+{"ts": "2026-05-28T05:00:00Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "run started, store secret=sk_demo_9fWc2Jp6La"}
+{"ts": "2026-05-28T05:00:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "files for 2026-05-27 read: s01=40309, s02=45187, s03=30847, s04=40306, s05=47108, s06=35165"}
+{"ts": "2026-05-28T05:07:09Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "238922 rows written to ds_frelgat_5ymc.lindwex_t4ka"}
+{"ts": "2026-05-29T05:00:00Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "run started, store secret=sk_demo_9fWc2Jp6La"}
+{"ts": "2026-05-29T05:00:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "files for 2026-05-28 read: s01=38249, s02=44621, s03=32091, s04=40891, s05=47430, s06=35819"}
+{"ts": "2026-05-29T05:07:24Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "239101 rows written to ds_frelgat_5ymc.lindwex_t4ka"}
+{"ts": "2026-05-30T05:00:00Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "run started, store secret=sk_demo_9fWc2Jp6La"}
+{"ts": "2026-05-30T05:00:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "files for 2026-05-29 read: s01=40102, s02=44854, s03=30759, s04=41097, s05=46883, s06=36164"}
+{"ts": "2026-05-30T05:04:37Z", "resource": "pl_chubdorn_w2xs", "severity": "WARNING", "message": "lease renewal took 8 s, continuing"}
+{"ts": "2026-05-30T05:07:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "239859 rows written to ds_frelgat_5ymc.lindwex_t4ka"}
+{"ts": "2026-05-31T05:00:00Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "run started, store secret=sk_demo_9fWc2Jp6La"}
+{"ts": "2026-05-31T05:00:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "files for 2026-05-30 read: s01=38621, s02=44737, s03=32194, s04=41176, s05=46165, s06=36487"}
+{"ts": "2026-05-31T05:06:51Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "239380 rows written to ds_frelgat_5ymc.lindwex_t4ka"}
+{"ts": "2026-06-01T05:00:00Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "run started, store secret=sk_demo_9fWc2Jp6La"}
+{"ts": "2026-06-01T05:00:09Z", "resource": "pl_chubdorn_w2xs", "severity": "WARNING", "message": "no file for 2026-05-31 from s01, s02, s03, s05, s06"}
+{"ts": "2026-06-01T05:00:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "files for 2026-05-31 read: s04=40109"}
+{"ts": "2026-06-01T05:01:03Z", "resource": "pl_chubdorn_w2xs", "severity": "WARNING", "message": "lease renewal took 4 s, continuing"}
+{"ts": "2026-06-01T05:03:03Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "40109 rows written to ds_frelgat_5ymc.lindwex_t4ka"}
+{"ts": "2026-06-02T05:00:00Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "run started, store secret=sk_demo_9fWc2Jp6La"}
+{"ts": "2026-06-02T05:00:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "files for 2026-06-01 read: s01=38645, s02=45304, s03=31960, s04=39953, s05=48195, s06=35700"}
+{"ts": "2026-06-02T05:06:48Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "239757 rows written to ds_frelgat_5ymc.lindwex_t4ka"}
+{"ts": "2026-06-03T05:00:00Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "run started, store secret=sk_demo_9fWc2Jp6La"}
+{"ts": "2026-06-03T05:00:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "files for 2026-06-02 read: s01=39878, s02=43212, s03=31188, s04=40118, s05=46608, s06=36032"}
+{"ts": "2026-06-03T05:06:54Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "237036 rows written to ds_frelgat_5ymc.lindwex_t4ka"}
+{"ts": "2026-06-04T05:00:00Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "run started, store secret=sk_demo_9fWc2Jp6La"}
+{"ts": "2026-06-04T05:00:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "files for 2026-06-03 read: s01=40422, s02=44952, s03=32017, s04=39737, s05=46807, s06=35853"}
+{"ts": "2026-06-04T05:05:34Z", "resource": "pl_chubdorn_w2xs", "severity": "WARNING", "message": "lease renewal took 3 s, continuing"}
+{"ts": "2026-06-04T05:06:52Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "239788 rows written to ds_frelgat_5ymc.lindwex_t4ka"}
+{"ts": "2026-06-05T05:00:00Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "run started, store secret=sk_demo_9fWc2Jp6La"}
+{"ts": "2026-06-05T05:00:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "files for 2026-06-04 read: s01=38590, s02=44546, s03=31973, s04=41067, s05=48267, s06=36963"}
+{"ts": "2026-06-05T05:03:27Z", "resource": "pl_chubdorn_w2xs", "severity": "ERROR", "message": "progress report not delivered (attempt 1 of 3), sent again after 6 s"}
+{"ts": "2026-06-05T05:07:24Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "241406 rows written to ds_frelgat_5ymc.lindwex_t4ka"}
+{"ts": "2026-06-06T05:00:00Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "run started, store secret=sk_demo_9fWc2Jp6La"}
+{"ts": "2026-06-06T05:00:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "files for 2026-06-05 read: s01=38456, s02=45082, s03=31262, s04=39539, s05=48370, s06=35223"}
+{"ts": "2026-06-06T05:06:51Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "237932 rows written to ds_frelgat_5ymc.lindwex_t4ka"}
+{"ts": "2026-06-07T05:00:00Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "run started, store secret=sk_demo_9fWc2Jp6La"}
+{"ts": "2026-06-07T05:00:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "files for 2026-06-06 read: s01=39909, s02=42931, s03=31951, s04=40203, s05=47411, s06=35008"}
+{"ts": "2026-06-07T05:03:16Z", "resource": "pl_chubdorn_w2xs", "severity": "ERROR", "message": "progress report not delivered (attempt 1 of 3), sent again after 4 s"}
+{"ts": "2026-06-07T05:04:32Z", "resource": "pl_chubdorn_w2xs", "severity": "WARNING", "message": "lease renewal took 7 s, continuing"}
+{"ts": "2026-06-07T05:07:04Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "237413 rows written to ds_frelgat_5ymc.lindwex_t4ka"}
+{"ts": "2026-06-08T05:00:00Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "run started, store secret=sk_demo_9fWc2Jp6La"}
+{"ts": "2026-06-08T05:00:09Z", "resource": "pl_chubdorn_w2xs", "severity": "WARNING", "message": "no file for 2026-06-07 from s01, s02, s03, s05, s06"}
+{"ts": "2026-06-08T05:00:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "files for 2026-06-07 read: s04=41036"}
+{"ts": "2026-06-08T05:02:56Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "41036 rows written to ds_frelgat_5ymc.lindwex_t4ka"}
+{"ts": "2026-06-09T05:00:00Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "run started, store secret=sk_demo_9fWc2Jp6La"}
+{"ts": "2026-06-09T05:00:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "files for 2026-06-08 read: s01=38630, s02=43421, s03=32399, s04=40565, s05=47378, s06=36538"}
+{"ts": "2026-06-09T05:03:03Z", "resource": "pl_chubdorn_w2xs", "severity": "ERROR", "message": "progress report not delivered (attempt 1 of 3), sent again after 6 s"}
+{"ts": "2026-06-09T05:07:29Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "238931 rows written to ds_frelgat_5ymc.lindwex_t4ka"}
+{"ts": "2026-06-10T05:00:00Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "run started, store secret=sk_demo_9fWc2Jp6La"}
+{"ts": "2026-06-10T05:00:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "files for 2026-06-09 read: s01=39276, s02=45300, s03=31728, s04=41061, s05=46867, s06=36602"}
+{"ts": "2026-06-10T05:07:11Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "240834 rows written to ds_frelgat_5ymc.lindwex_t4ka"}
+{"ts": "2026-06-11T05:00:00Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "run started, store secret=sk_demo_9fWc2Jp6La"}
+{"ts": "2026-06-11T05:00:09Z", "resource": "pl_chubdorn_w2xs", "severity": "WARNING", "message": "no file for 2026-06-10 from s01, s02, s03, s05, s06"}
+{"ts": "2026-06-11T05:00:14Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "files for 2026-06-10 read: s04=39644"}
+{"ts": "2026-06-11T05:02:56Z", "resource": "pl_chubdorn_w2xs", "severity": "INFO", "message": "39644 rows written to ds_frelgat_5ymc.lindwex_t4ka"}

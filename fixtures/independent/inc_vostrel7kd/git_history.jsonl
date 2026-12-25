@@ -1,0 +1,3 @@
+{"ts": "2026-05-19T11:20:00Z", "sha": "b94dce0acf25", "author": "Omar omar.trigdorn@example.com", "message": "Write load date as DATE", "files": [{"path": "transforms/pl_chubdorn_w2xs.sql", "status": "modified"}]}
+{"ts": "2026-06-04T10:36:00Z", "sha": "5777c2c92ba2", "author": "Omar omar.trigdorn@example.com", "message": "Fix spelling in comments", "files": [{"path": "lib/util_dates.py", "status": "modified"}]}
+{"ts": "2026-06-10T14:05:00Z", "sha": "6b1e22852d63", "author": "Lena lena.chubwex@example.com", "message": "Skip rows without a terminal number", "files": [{"path": "transforms/pl_chubdorn_w2xs.sql", "status": "modified"}], "patch": "   FROM staged\n+ WHERE terminal_no IS NOT NULL"}

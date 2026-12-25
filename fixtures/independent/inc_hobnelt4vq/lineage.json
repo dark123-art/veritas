@@ -1,0 +1,39 @@
+{
+ "edges": [
+  {
+   "src": "ds_jeckrin_m6tw.nelzuf_3pdh",
+   "dst": "pl_tibwem_c8rn",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_tibwem_c8rn",
+   "dst": "ds_jeckrin_m6tw.wemhob_k9sy",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_jeckrin_m6tw.nelzuf_3pdh",
+   "dst": "pl_druosk_5hxa",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_druosk_5hxa",
+   "dst": "ds_jeckrin_m6tw.oskdru_7bqe",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_jeckrin_m6tw.nelzuf_3pdh",
+   "dst": "pl_pavlorn_z2gk",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_pavlorn_z2gk",
+   "dst": "ds_jeckrin_m6tw.rintib_u4fc",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_jeckrin_m6tw.wemhob_k9sy",
+   "dst": "dash_lornpav_2xvj",
+   "kind": "feeds"
+  }
+ ]
+}

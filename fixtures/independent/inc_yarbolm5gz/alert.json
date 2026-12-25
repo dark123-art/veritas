@@ -1,0 +1,7 @@
+{
+ "entity": "pl_krovist_a9mf",
+ "onset": "2026-09-10T03:10:00Z",
+ "severity": "MEDIUM",
+ "source": "run_time",
+ "alert_text": "pl_krovist_a9mf took 6.2 times as long as usual and delivered ds_blonsut_2kzr.prenkod_h8bu after its deadline"
+}

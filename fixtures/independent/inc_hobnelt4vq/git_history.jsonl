@@ -1,0 +1,4 @@
+{"ts": "2026-06-28T10:31:00Z", "sha": "90fa1fcdea95", "author": "Ivo ivo.lorntib@example.com", "message": "Sort output columns", "files": [{"path": "transforms/pl_tibwem_c8rn.sql", "status": "modified"}]}
+{"ts": "2026-07-09T12:04:00Z", "sha": "2db6dede5391", "author": "Ivo ivo.lorntib@example.com", "message": "Correct a link in the handbook", "files": [{"path": "docs/handbook.md", "status": "modified"}]}
+{"ts": "2026-07-14T08:47:00Z", "sha": "a45044845c51", "author": "Ruth ruth.oskwem@example.com", "message": "Raise lint line length", "files": [{"path": "pyproject.toml", "status": "modified"}], "patch": "-line-length = 100\n+line-length = 110"}
+{"ts": "2026-07-15T15:40:00Z", "sha": "91dbae7d0b21", "author": "Ruth ruth.oskwem@example.com", "message": "Leave test accounts out of the activity count", "files": [{"path": "transforms/pl_tibwem_c8rn.sql", "status": "modified"}], "patch": " WHERE a.event_date >= @window_start\n+  AND a.account_type <> 'TEST'"}

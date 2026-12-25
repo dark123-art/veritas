@@ -1,0 +1,4 @@
+{"ts": "2026-01-12T09:00:00Z", "name": "ref_trunvel_6rjd", "kind": "config", "data": {"sites": ["s01", "s02", "s03", "s04", "s05", "s06"], "closed_weekdays": ["SUN"], "closed_dates": ["2026-06-10", "2026-10-07"], "always_open": ["s04"]}}
+{"ts": "2026-03-03T09:30:00Z", "name": "chk_snarpick_e9hb", "kind": "config", "data": {"table": "ds_frelgat_5ymc.lindwex_t4ka", "metric": "rows_loaded", "baseline": "median of 7 runs", "min_ratio": 0.5, "skip_run_weekdays": ["MON"]}}
+{"ts": "2026-05-19T13:00:00Z", "name": "pl_chubdorn_w2xs", "kind": "config", "data": {"schedule": "0 5 * * *", "loads": "files of the previous day", "workers": 3, "source_revision": "b94dce0acf25"}}
+{"ts": "2026-06-10T16:20:00Z", "name": "pl_chubdorn_w2xs", "kind": "config", "data": {"schedule": "0 5 * * *", "loads": "files of the previous day", "workers": 3, "source_revision": "6b1e22852d63"}}

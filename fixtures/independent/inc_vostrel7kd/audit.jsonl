@@ -1,0 +1,3 @@
+{"ts": "2026-06-05T07:58:00Z", "method": "SetIamPolicy", "principal": "user:omar.trigdorn@example.com", "resource": "datasets/ds_wickham_3f", "delta": [{"action": "ADD", "member": "group:finance", "role": "roles/bigquery.dataViewer"}]}
+{"ts": "2026-06-10T13:31:00Z", "method": "jobservice.insert", "principal": "user:lena.chubwex@example.com", "resource": "ds_frelgat_5ymc.tmp_try", "delta": []}
+{"ts": "2026-06-10T16:20:00Z", "method": "jobs.update", "principal": "user:deploy-bot", "resource": "pl_chubdorn_w2xs", "delta": []}

@@ -1,0 +1,15 @@
+{"run_id": "x001", "pipeline": "pl_chubdorn_w2xs", "start_ts": "2026-05-28T05:00:00Z", "duration_s": 430, "status": "success", "rows": 238922}
+{"run_id": "x002", "pipeline": "pl_chubdorn_w2xs", "start_ts": "2026-05-29T05:00:00Z", "duration_s": 445, "status": "success", "rows": 239101}
+{"run_id": "x003", "pipeline": "pl_chubdorn_w2xs", "start_ts": "2026-05-30T05:00:00Z", "duration_s": 435, "status": "success", "rows": 239859}
+{"run_id": "x004", "pipeline": "pl_chubdorn_w2xs", "start_ts": "2026-05-31T05:00:00Z", "duration_s": 412, "status": "success", "rows": 239380}
+{"run_id": "x005", "pipeline": "pl_chubdorn_w2xs", "start_ts": "2026-06-01T05:00:00Z", "duration_s": 184, "status": "success", "rows": 40109}
+{"run_id": "x006", "pipeline": "pl_chubdorn_w2xs", "start_ts": "2026-06-02T05:00:00Z", "duration_s": 409, "status": "success", "rows": 239757}
+{"run_id": "x007", "pipeline": "pl_chubdorn_w2xs", "start_ts": "2026-06-03T05:00:00Z", "duration_s": 415, "status": "success", "rows": 237036}
+{"run_id": "x008", "pipeline": "pl_chubdorn_w2xs", "start_ts": "2026-06-04T05:00:00Z", "duration_s": 413, "status": "success", "rows": 239788}
+{"run_id": "x009", "pipeline": "pl_chubdorn_w2xs", "start_ts": "2026-06-05T05:00:00Z", "duration_s": 445, "status": "success", "rows": 241406}
+{"run_id": "x010", "pipeline": "pl_chubdorn_w2xs", "start_ts": "2026-06-06T05:00:00Z", "duration_s": 412, "status": "success", "rows": 237932}
+{"run_id": "x011", "pipeline": "pl_chubdorn_w2xs", "start_ts": "2026-06-07T05:00:00Z", "duration_s": 425, "status": "success", "rows": 237413}
+{"run_id": "x012", "pipeline": "pl_chubdorn_w2xs", "start_ts": "2026-06-08T05:00:00Z", "duration_s": 177, "status": "success", "rows": 41036}
+{"run_id": "x013", "pipeline": "pl_chubdorn_w2xs", "start_ts": "2026-06-09T05:00:00Z", "duration_s": 450, "status": "success", "rows": 238931}
+{"run_id": "x014", "pipeline": "pl_chubdorn_w2xs", "start_ts": "2026-06-10T05:00:00Z", "duration_s": 432, "status": "success", "rows": 240834}
+{"run_id": "x015", "pipeline": "pl_chubdorn_w2xs", "start_ts": "2026-06-11T05:00:00Z", "duration_s": 177, "status": "success", "rows": 39644}

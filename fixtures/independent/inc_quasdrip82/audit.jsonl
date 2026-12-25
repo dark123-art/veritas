@@ -1,0 +1,4 @@
+{"ts": "2026-08-11T10:15:00Z", "method": "google.iam.admin.v1.CreateServiceAccount", "principal": "user:teo.verdskel@example.com", "resource": "projects/p-lab-q2", "delta": []}
+{"ts": "2026-08-19T08:50:00Z", "method": "jobservice.insert", "principal": "user:maren.ulbgor@example.com", "resource": "ds_gimwolt_r9cs.tmp_ab4", "delta": []}
+{"ts": "2026-08-19T15:30:00Z", "method": "jobs.update", "principal": "user:deploy-bot", "resource": "pl_ulbrost_6kda", "delta": []}
+{"ts": "2026-08-19T15:30:00Z", "method": "jobs.update", "principal": "user:deploy-bot", "resource": "pl_ynsverd_t7ph", "delta": []}

@@ -1,0 +1,7 @@
+{
+ "entity": "pl_tibwem_c8rn",
+ "onset": "2026-07-16T04:45:00Z",
+ "severity": "HIGH",
+ "source": "data_quality",
+ "alert_text": "ds_jeckrin_m6tw.wemhob_k9sy has 35% fewer rows than usual after today's run of pl_tibwem_c8rn"
+}

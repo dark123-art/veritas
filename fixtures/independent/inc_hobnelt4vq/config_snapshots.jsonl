@@ -1,0 +1,5 @@
+{"ts": "2026-06-02T08:00:00Z", "name": "ds_jeckrin_m6tw.nelzuf_3pdh", "kind": "config", "data": {"partition_field": "event_date", "require_partition_filter": true, "labels": {"tier": "b"}, "partition_expiration_days": 45}}
+{"ts": "2026-06-29T09:12:00Z", "name": "pl_tibwem_c8rn", "kind": "config", "data": {"schedule": "30 4 * * *", "lookback_days": 28, "workers": 4, "write_mode": "replace"}}
+{"ts": "2026-06-29T09:12:00Z", "name": "pl_druosk_5hxa", "kind": "config", "data": {"schedule": "10 4 * * *", "lookback_days": 28, "workers": 4, "write_mode": "replace"}}
+{"ts": "2026-06-29T09:12:00Z", "name": "pl_pavlorn_z2gk", "kind": "config", "data": {"schedule": "20 4 * * *", "lookback_days": 3, "workers": 4, "write_mode": "replace"}}
+{"ts": "2026-07-15T14:20:00Z", "name": "ds_jeckrin_m6tw.nelzuf_3pdh", "kind": "config", "data": {"partition_field": "event_date", "require_partition_filter": true, "labels": {"tier": "b"}, "partition_expiration_days": 14}}

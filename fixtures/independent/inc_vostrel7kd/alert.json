@@ -1,0 +1,7 @@
+{
+ "entity": "pl_chubdorn_w2xs",
+ "onset": "2026-06-11T05:10:00Z",
+ "severity": "HIGH",
+ "source": "data_quality",
+ "alert_text": "ds_frelgat_5ymc.lindwex_t4ka received only 17% of its usual number of rows"
+}

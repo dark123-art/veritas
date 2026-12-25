@@ -1,0 +1,8 @@
+{"ts": "2026-08-20T10:00:00Z", "name": "pool_gorwick_3ndh", "kind": "config", "data": {"machine": "std-4", "min_workers": 2, "max_workers": 16}}
+{"ts": "2026-08-20T10:00:00Z", "name": "pool_haftrun_v8qp", "kind": "config", "data": {"machine": "std-4", "min_workers": 2, "max_workers": 16}}
+{"ts": "2026-08-24T10:00:00Z", "name": "pl_krovist_a9mf", "kind": "config", "data": {"image": "loader:204", "source_revision": "9d6a1701ff41", "schedule": "0 2 * * *", "max_parallel": 12, "sink": {"batch_size": 5000}}}
+{"ts": "2026-08-24T10:00:00Z", "name": "pl_dwenhal_4sct", "kind": "config", "data": {"image": "loader:204", "source_revision": "9d6a1701ff41", "schedule": "20 1 * * *", "max_parallel": 12, "sink": {"batch_size": 5000}}}
+{"ts": "2026-08-24T10:00:00Z", "name": "pl_smulpek_y7ge", "kind": "config", "data": {"image": "loader:204", "source_revision": "9d6a1701ff41", "schedule": "20 2 * * *", "max_parallel": 12, "sink": {"batch_size": 5000}}}
+{"ts": "2026-09-09T17:40:00Z", "name": "pool_gorwick_3ndh", "kind": "config", "data": {"machine": "std-4", "min_workers": 2, "max_workers": 8}}
+{"ts": "2026-09-09T21:15:00Z", "name": "pl_krovist_a9mf", "kind": "config", "data": {"image": "loader:205", "source_revision": "c0c28f0f6fcb", "schedule": "0 2 * * *", "max_parallel": 12, "sink": {"batch_size": 5000}}}
+{"ts": "2026-09-09T21:15:00Z", "name": "pl_smulpek_y7ge", "kind": "config", "data": {"image": "loader:205", "source_revision": "c0c28f0f6fcb", "schedule": "20 2 * * *", "max_parallel": 12, "sink": {"batch_size": 5000}}}

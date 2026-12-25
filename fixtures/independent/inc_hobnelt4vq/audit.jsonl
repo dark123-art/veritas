@@ -1,0 +1,4 @@
+{"ts": "2026-07-08T13:22:00Z", "method": "SetIamPolicy", "principal": "user:ivo.lorntib@example.com", "resource": "datasets/ds_quennish_1c", "delta": [{"action": "ADD", "member": "group:reporting", "role": "roles/bigquery.dataViewer"}]}
+{"ts": "2026-07-15T09:05:00Z", "method": "jobservice.insert", "principal": "user:ruth.oskwem@example.com", "resource": "ds_jeckrin_m6tw.tmp_check", "delta": []}
+{"ts": "2026-07-15T14:20:00Z", "method": "tableservice.PatchTable", "principal": "user:storage-admin-bot", "resource": "ds_jeckrin_m6tw.nelzuf_3pdh", "delta": []}
+{"ts": "2026-07-15T16:02:00Z", "method": "jobservice.insert", "principal": "user:ruth.oskwem@example.com", "resource": "ds_jeckrin_m6tw.tmp_check", "delta": []}

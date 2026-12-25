@@ -1,0 +1,6 @@
+{"ts": "2026-07-30T11:00:00Z", "name": "pl_zufjeck_n3we", "kind": "config", "data": {"image": "worker:311", "workers": 6, "trigger": {"cron": "45 3 * * *"}, "depends_on": []}}
+{"ts": "2026-07-30T11:00:00Z", "name": "pl_ulbrost_6kda", "kind": "config", "data": {"image": "reader:118", "workers": 4, "trigger": {"cron": "55 4 * * *"}, "depends_on": [], "freshness_limit_hours": 24}}
+{"ts": "2026-07-30T11:00:00Z", "name": "pl_ynsverd_t7ph", "kind": "config", "data": {"image": "reader:118", "workers": 4, "trigger": {"cron": "15 5 * * *"}, "depends_on": [], "freshness_limit_hours": 24}}
+{"ts": "2026-07-30T11:00:00Z", "name": "pl_cogmast_b4zu", "kind": "config", "data": {"image": "reader:118", "workers": 4, "trigger": {"cron": "57 4 * * *"}, "depends_on": [], "freshness_limit_hours": 48}}
+{"ts": "2026-08-19T15:30:00Z", "name": "pl_ulbrost_6kda", "kind": "config", "data": {"image": "reader:119", "workers": 4, "trigger": {"cron": "55 4 * * *"}, "depends_on": [], "freshness_limit_hours": 24}}
+{"ts": "2026-08-19T15:30:00Z", "name": "pl_ynsverd_t7ph", "kind": "config", "data": {"image": "reader:119", "workers": 4, "trigger": {"cron": "15 5 * * *"}, "depends_on": [], "freshness_limit_hours": 24}}

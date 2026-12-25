@@ -1,0 +1,3 @@
+{"ts": "2026-08-12T09:44:00Z", "sha": "1b16612083df", "author": "Maren maren.ulbgor@example.com", "message": "Remove unused chart", "files": [{"path": "dashboards/weekly.json", "status": "modified"}]}
+{"ts": "2026-08-18T14:25:00Z", "sha": "abfb120614cd", "author": "Maren maren.ulbgor@example.com", "message": "Update test fixtures", "files": [{"path": "tests/data/sample.csv", "status": "modified"}]}
+{"ts": "2026-08-19T13:10:00Z", "sha": "65512de1c310", "author": "Teo teo.verdskel@example.com", "message": "Look up the newest input partition through the catalog client", "files": [{"path": "lib/partition_reader.py", "status": "modified"}], "patch": "-    part = newest_partition(table)\n+    part = catalog.newest_partition(table)"}

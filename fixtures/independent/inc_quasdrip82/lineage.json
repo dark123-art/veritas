@@ -1,0 +1,49 @@
+{
+ "edges": [
+  {
+   "src": "ds_gimwolt_r9cs.hesplin_q5vt",
+   "dst": "pl_zufjeck_n3we",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_zufjeck_n3we",
+   "dst": "ds_gimwolt_r9cs.brodnik_8wfe",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_gimwolt_r9cs.brodnik_8wfe",
+   "dst": "pl_ulbrost_6kda",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_ulbrost_6kda",
+   "dst": "ds_gimwolt_r9cs.skelmup_d2ya",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_gimwolt_r9cs.brodnik_8wfe",
+   "dst": "pl_ynsverd_t7ph",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_ynsverd_t7ph",
+   "dst": "ds_gimwolt_r9cs.turvask_j6nx",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_gimwolt_r9cs.brodnik_8wfe",
+   "dst": "pl_cogmast_b4zu",
+   "kind": "reads"
+  },
+  {
+   "src": "pl_cogmast_b4zu",
+   "dst": "ds_gimwolt_r9cs.plimgor_e3rb",
+   "kind": "writes"
+  },
+  {
+   "src": "ds_gimwolt_r9cs.skelmup_d2ya",
+   "dst": "dash_mastplim_5vhc",
+   "kind": "feeds"
+  }
+ ]
+}
