@@ -1,6 +1,8 @@
 """Probe protocol, context, evidence-draft helper and the probe runner (design §1.2)."""
 from __future__ import annotations
 
+import json
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, ClassVar, Protocol, runtime_checkable
@@ -169,9 +171,15 @@ def merge_fetched(parts: list[Fetched], request: dict[str, Any], records: list[d
         author_asserted=any(p.author_asserted for p in parts), truncated=any(p.truncated for p in parts))
 
 
+def one_line(value: object) -> str:
+    """A source value inside a text line. A line break in it must not start a line of its own: every line is a record."""
+    text = value if isinstance(value, str) else canonical(value) if isinstance(value, (dict, list)) else str(value)
+    return re.sub(r"[\x00-\x1f\x85\u2028\u2029]", lambda m: json.dumps(m.group())[1:-1], text)
+
+
 def lines(*parts: str) -> str:
     return "\n".join(p for p in parts if p)
 
 
 __all__ = ["InvestigationContext", "ProbeParams", "Probe", "ProbeError", "REGISTRY", "register",
-           "draft_from", "merge_fetched", "run_probe", "default_window", "lines", "canonical", "iso"]
+           "draft_from", "merge_fetched", "run_probe", "default_window", "lines", "one_line", "canonical", "iso"]

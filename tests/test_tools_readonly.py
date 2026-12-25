@@ -137,7 +137,7 @@ def test_harmless_op_names_pass_deny_check(op):
 )
 def test_write_op_names_rejected_by_token(op):
     assert is_write_op_name(op)
-    with pytest.raises(ReadOnlyViolation, match="write verb"):
+    with pytest.raises(ReadOnlyViolation, match="not a known read operation"):
         assert_read_only(op, {})
 
 

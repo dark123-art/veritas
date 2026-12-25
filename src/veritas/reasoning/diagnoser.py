@@ -22,7 +22,7 @@ def build_timeline(evidence: list[Evidence], limit: int = 60) -> list[str]:
     rows = []
     for ev in evidence:
         for n, record in enumerate(split_records(ev.content), 1):
-            for line in record.splitlines():
+            for line in record.split("\n"):
                 for ts in timestamps_in(line)[:1]:
                     rows.append((ts, f"{ts.isoformat()} {ev.id} [R{n}] {line.strip()[:160]}"))
     rows.sort(key=lambda r: r[0])

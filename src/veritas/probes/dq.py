@@ -6,7 +6,7 @@ import statistics
 from ..models import EvidenceDraft, EvidenceKind, FailureClass, Observability
 from ..tools.adapters._base import Fetched, canonical, iso, parse_ts
 from ..tools.readonly import ReadOnlyTools
-from .base import BaselineParams, draft_from, merge_fetched, register
+from .base import BaselineParams, draft_from, merge_fetched, one_line, register
 
 Z_THRESHOLD = 3.0
 MAX_NAMES = 20  # metric names listed when the requested metric has no points
@@ -22,7 +22,7 @@ class VolumeVsBaselineParams(BaselineParams):
 
 def _recorded(f: Fetched) -> str:
     """The metric names that do exist for the entity (masked records in, so masked names out)."""
-    names = sorted({str(r.get("metric")) for r in f.records})
+    names = sorted({one_line(r.get("metric")) for r in f.records})
     if not names:
         return "no metrics are recorded for this entity in either window"
     more = f" and {len(names) - MAX_NAMES} more" if len(names) > MAX_NAMES else ""
@@ -39,7 +39,7 @@ def _compare(params: VolumeVsBaselineParams, metric: str, base: list[dict], cur:
     summary = {"baseline_points": len(bv), "baseline_mean": round(mean, 2), "baseline_stddev": round(std, 2),
                "incident_points": len(cv), "incident_mean": round(cmean, 2),
                "ratio": round(cmean / mean, 2) if mean else None, "zscore": round(z, 2), "verdict": verdict}
-    return [f"volume_vs_baseline metric={metric} entity={params.entity} "
+    return [f"volume_vs_baseline metric={one_line(metric)} entity={params.entity} "
             f"baseline={iso(params.baseline_start)}..{iso(params.baseline_end)} "
             f"incident={iso(params.window_start)}..{iso(params.window_end)}",
             f"summary: {canonical(summary)}",
@@ -63,7 +63,7 @@ class VolumeVsBaseline:
 
         base, cur = series(params.metric)
         merged = merge_fetched([base, cur], {"baseline": base.request, "incident": cur.request})
-        head = f"volume_vs_baseline metric={params.metric} entity={params.entity}"
+        head = f"volume_vs_baseline metric={one_line(params.metric)} entity={params.entity}"
         if Observability.NOT_OBSERVABLE in (base.observability, cur.observability):
             return [draft_from(self, params, merged, EvidenceKind.METRIC,
                                content=f"NOT OBSERVABLE: {head}: {merged.reason}")]
@@ -71,7 +71,7 @@ class VolumeVsBaseline:
         if not base.records and not cur.records:  # metric names differ between systems: compare the ones that exist
             base, cur = series(None)
             merged = merge_fetched([base, cur], {"baseline": base.request, "incident": cur.request})
-            note = [f"no metric named {params.metric} is recorded for {params.entity}; comparing every recorded metric"]
+            note = [f"no metric named {one_line(params.metric)} is recorded for {params.entity}; comparing every recorded metric"]
         both = sorted({str(r.get("metric")) for r in base.records} & {str(r.get("metric")) for r in cur.records})
         if not both:
             seen = tools.call("metrics", "series", metric=None, entity=params.entity,
@@ -87,7 +87,7 @@ class VolumeVsBaseline:
             rows = [r for r in cur.records if str(r.get("metric")) == name]
             body += _compare(params, name, [r for r in base.records if str(r.get("metric")) == name], rows)
         if len(both) > MAX_COMPARED:
-            body.append(f"not compared: {', '.join(n[:80] for n in both[MAX_COMPARED:MAX_COMPARED + MAX_NAMES])}")
+            body.append(f"not compared: {', '.join(one_line(n)[:80] for n in both[MAX_COMPARED:MAX_COMPARED + MAX_NAMES])}")
         return [draft_from(self, params, merged, EvidenceKind.METRIC, content="\n".join(body),
                            event_times=[parse_ts(r["ts"]) for r in cur.records])]
 

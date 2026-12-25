@@ -9,7 +9,7 @@ from ..models import EvidenceDraft, EvidenceKind, FailureClass, Observability
 from ..tools.adapters._base import iso, parse_ts
 from ..tools.adapters.config_snapshot import diff_data
 from ..tools.readonly import ReadOnlyTools
-from .base import ProbeParams, draft_from, merge_fetched, register
+from .base import ProbeParams, draft_from, merge_fetched, one_line, register
 
 
 class SchemaDiffParams(ProbeParams):
@@ -56,7 +56,7 @@ class SchemaDiff:
                                event_times=[])]
         body = [head, f"snapshots: before={b['ts']} after={a['ts']}"]
         for x in d:
-            body.append(f"{x['path']}: {x['before']} -> {x['after']} ({x['change']})")
+            body.append(f"{one_line(x['path'])}: {one_line(x['before'])} -> {one_line(x['after'])} ({x['change']})")
         return [draft_from(self, params, merged, EvidenceKind.SCHEMA, content="\n".join(body),
                            event_times=[parse_ts(a["ts"])])]
 

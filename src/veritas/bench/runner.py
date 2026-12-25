@@ -5,6 +5,7 @@ without calling a model again.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -53,12 +54,12 @@ def apply_model_override(model: str | None) -> None:
 def read_usage(path: Path, offset: int = 0) -> list[dict]:
     if not path.exists():
         return []
-    lines = path.read_text(encoding="utf-8").splitlines()[offset:]
+    lines = path.read_text(encoding="utf-8").split("\n")[offset:]
     return [json.loads(l) for l in lines if l.strip()]
 
 
 def usage_len(path: Path) -> int:
-    return len(path.read_text(encoding="utf-8").splitlines()) if path.exists() else 0
+    return path.read_text(encoding="utf-8").count("\n") if path.exists() else 0
 
 
 def usage_totals(rows: list[dict]) -> dict:
@@ -112,6 +113,16 @@ def summarize(sc: Scenario, res, orch: Orchestrator, usage: dict, seconds: float
     }
 
 
+def agent_version(root: Path = REPO_ROOT) -> str:
+    """A hash over the agent's code, prompts and model settings, so that a result says which version produced it.
+    Line ends do not count: a checkout on another system has the same version."""
+    h = hashlib.sha256()
+    for folder, pattern in (("src", "*.py"), ("prompts", "*.md"), ("config", "*.yaml")):
+        for f in sorted((root / folder).rglob(pattern), key=lambda f: f.relative_to(root).as_posix()):
+            h.update(f.relative_to(root).as_posix().encode() + b"\0" + f.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+    return h.hexdigest()[:16]
+
+
 def error_summary(sc: Scenario, exc: BaseException, usage: dict, seconds: float) -> dict:
     return {"scenario_id": sc.id, "category": _category(sc), "entity": sc.entity,
             "error": f"{type(exc).__name__}: {str(exc)[:300]}", "usage": usage, "seconds": round(seconds, 1)}
@@ -126,7 +137,7 @@ def run_scenario(sc: Scenario, *, client: LLMClient | None = None, budget: Budge
     name = package_stem(sc.id, revision)
     run_id, run_dir = runs.new_run(name, root or runs_dir())
     record = {"run_id": run_id, "run_dir": str(run_dir), "started_at": datetime.now(timezone.utc).isoformat(),
-              "command": command, "model_tag": tag, "revision": revision,
+              "command": command, "model_tag": tag, "agent_version": agent_version(), "revision": revision,
               "previous": follow_up["previous"] if follow_up else None}
     usage_path = usage_path or (client.trace_path if client else DEFAULT_TRACE_PATH)
     client = client or PacedClient(mode="live", trace_path=usage_path)
@@ -188,6 +199,11 @@ def remediation_lines(r: dict | None) -> list[str]:
 
 
 def format_summary(s: dict) -> str:
+    """The run in brief for a terminal. Control characters are removed: names and texts come from the incident folder."""
+    return "\n".join("".join(ch if ch.isprintable() else " " for ch in line) for line in _summary(s).split("\n"))
+
+
+def _summary(s: dict) -> str:
     if s.get("error"):
         u = s.get("usage") or {}
         return f"[{s['scenario_id']}] ERROR {s['error']}" + (f" ({u['requests']} requests)" if u else "")

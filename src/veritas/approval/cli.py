@@ -68,12 +68,11 @@ def main(argv: list[str]) -> int:
                        ("reject", "turn it down"), ("investigate-further", "send it back with a lead")):
         s = sub.add_parser(name, help=text)
         s.add_argument("package", help="the package's .json or .md file")
-        s.add_argument("--log", type=Path, default=DEFAULT_LOG, help="decision log (default: decisions/decisions.jsonl)")
         if name != "show":
             s.add_argument("--by", help="your name (asked for if left out)")
             s.add_argument("--reason", help="why (asked for if left out)")
     a = p.parse_args(argv)
-    a.log = _path(a.log)
+    a.log = DEFAULT_LOG  # one log for all decisions: with a second one, a package could be decided twice
     try:
         package, entries = gate.load_package(_path(a.package)), gate.read_log(a.log)
         print(render_review(package))

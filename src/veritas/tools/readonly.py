@@ -105,6 +105,11 @@ _WRITE_OP_TOKENS = frozenset(
     "request raw send publish submit add clear purge git kubectl gcloud gsutil bq shell sh bash".split()
 )
 
+# An operation is allowed only if its name starts with a word that reads. Any other name is refused, known or not.
+_READ_VERBS = frozenset("get list query read search find fetch lookup show describe inspect count history log logs series "
+                        "changes diff compare upstream downstream status view peek".split())
+MAX_ARGUMENT = 4_000  # characters; names, times and filters are far shorter
+
 # Words inside a name: acronym runs (DROP), Capitalised/lowercase words, digit runs.
 _OP_WORD = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|[0-9]+")
 
@@ -163,7 +168,9 @@ def find_commands_in_prose(text: str) -> list[str]:
 
 
 def is_write_op_name(op: str) -> bool:
-    return any(tok in _WRITE_OP_TOKENS for tok in tokenize_op(op))
+    """True unless the name starts with a known read verb and holds no write verb."""
+    words = tokenize_op(op)
+    return not words or words[0] not in _READ_VERBS or any(w in _WRITE_OP_TOKENS for w in words)
 
 
 def _walk_strings(value: Any) -> Iterable[str]:
@@ -180,8 +187,10 @@ def _walk_strings(value: Any) -> Iterable[str]:
 def assert_read_only(op: str, params: dict[str, Any]) -> None:
     """Raise ReadOnlyViolation if the op name or any string argument carries a write/exec verb."""
     if is_write_op_name(op):
-        raise ReadOnlyViolation(f"operation name {op!r} is a write verb")
+        raise ReadOnlyViolation(f"operation name {op!r} is not a known read operation")
     for s in _walk_strings(params):
+        if len(s) > MAX_ARGUMENT:
+            raise ReadOnlyViolation(f"argument of {len(s)} characters is too long")
         hits = find_write_verbs(s)
         if hits:
             raise ReadOnlyViolation(f"argument rejected as non-read-only ({', '.join(hits)}): {s[:80]!r}")

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from ..firewall import Firewall
-from ..firewall.redact import PLACEHOLDER_RE
+from ..firewall.redact import PLACEHOLDER_RE, fit
 from ..models import EvidenceDraft, EvidenceKind, Observability
 from ..tools.adapters._base import parse_ts
 
@@ -30,7 +30,7 @@ def normalize_signal(alert: dict, run_id: str, fw: Firewall, now: datetime | Non
     onset = parse_ts(alert["onset"])
     text = json.dumps(alert, sort_keys=True, ensure_ascii=False, default=str, indent=1)
     # mask by field name first, then as text
-    ing = fw.ingest(json.dumps(fw.masker.mask_obj(alert), sort_keys=True, ensure_ascii=False, default=str, indent=1),
+    ing = fw.ingest(json.dumps(fit(fw.masker.mask_obj(alert)), sort_keys=True, ensure_ascii=False, default=str, indent=1),
                     "signal")
     raw_masked = json.loads(ing.masked)
     draft = EvidenceDraft(

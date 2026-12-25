@@ -80,6 +80,7 @@ def build_package(summary: dict, *, masker: Masker | None = None) -> dict:
         "package_version": PACKAGE_VERSION,
         "investigation_id": s["scenario_id"],
         "run_id": s.get("run_id") or NA,
+        "agent_version": s.get("agent_version") or NA,  # hash of code, prompts and model settings
         "revision": s.get("revision", 1),
         "previous_investigation": s.get("previous"),  # set on a follow-up: the package a reviewer sent back
         "entity": s["entity"],
@@ -296,7 +297,7 @@ def render_review(p: dict) -> str:
     """The package in brief for a terminal: diagnosis, evidence, proposed changes, risks, validation, rollback."""
     d, c = p["diagnosis"], p["confidence"]
     out = [f"Package {plain(p['investigation_id'])}, revision {p.get('revision', 1)}  (sha256 {p['content_sha256']})",
-           f"  Outcome      : {p['status_label']}",
+           f"  Outcome      : {plain(p['status_label'])}",
            f"  Root cause   : {plain(d['root_cause'] or 'none asserted')}",
            f"  Confidence   : {c['score']:.2f} ({c['band']}), not calibrated"]
     if d["abstained"]:
@@ -305,6 +306,10 @@ def render_review(p: dict) -> str:
     for q in (root or {}).get("quotes") or []:
         out += [f"  Evidence     : {q['evidence_id']} ({q['stance']}): {plain(q['quote'])}"]
     out += [f"  Missing      : {plain(m)}" for m in p["missing_evidence"]]
+    out += [f"  Limited by   : {plain(plain_reason(c))}" for c in d.get("caps_applied") or []]
+    if flags := p.get("injection_flags_seen"):
+        out += [f"  WARNING      : the incident data holds text that tries to steer the reader ({plain(', '.join(flags))}). "
+                "Check the evidence yourself"]
     r = p.get("remediation", NA)
     if not isinstance(r, dict):
         return "\n".join(out + ["", "Recommendation: " + ("none, no action is needed" if r is None else "not recorded")])
@@ -326,13 +331,18 @@ def render_review(p: dict) -> str:
                 *[f"    Note       : {plain(n)}" for n in s["notes"]]]
     out += [""] + [f"  Risk         : {plain(x)}" for x in r["risks"]] + \
         [f"  Confirm first: {plain(x)}" for x in r["preconditions"]] + \
-        [f"  Affected     : {plain(x['component'])} ({plain(x['relation'])})" for x in r["affected_components"]]
+        [f"  Affected     : {plain(x['component'])} ({plain(x['relation'])})" for x in r["affected_components"]] + \
+        [f"  Alternative  : {plain(x)}" for x in r["alternatives_considered"]] + \
+        [f"  Code changed : {plain(x)}" for x in r["notes"]]
     return "\n".join(out)
 
 
 def package_stem(investigation_id: str, revision: int = 1) -> str:
     """File name without extension. Follow-ups get their own files, so no earlier package is overwritten."""
-    return re.sub(r"[^A-Za-z0-9._-]+", "_", str(investigation_id)) + (f".r{revision}" if revision > 1 else "")
+    stem = re.sub(r"[^A-Za-z0-9._-]+", "_", str(investigation_id))
+    if stem.lower() in ("result", "status"):  # the run folder has files with these names
+        stem = f"incident_{stem}"
+    return stem + (f".r{revision}" if revision > 1 else "")
 
 
 def write_package(summary: dict, out_dir: Path, *, masker: Masker | None = None) -> tuple[Path, Path]:

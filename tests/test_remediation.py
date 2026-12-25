@@ -176,8 +176,8 @@ def test_abstention_gets_read_only_checks_without_a_model_call(tmp_path, script)
 
 
 def test_no_action_needed_recommends_nothing(tmp_path):
-    sc = by_category("permissions_failure")
-    res, prov, *_ = run_agent("permissions_failure", _benign_script(sc, "upheld"), tmp_path)
+    sc = by_category("false_alarm")
+    res, prov, *_ = run_agent("false_alarm", _benign_script(sc, "upheld"), tmp_path)
     assert res.remediation is None and "remediator" not in prov.counts
 
 

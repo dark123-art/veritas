@@ -15,8 +15,7 @@ Requirements:
 - Include >= 1 hypothesis whose cause is upstream of or external to the alerting
   component.
 - Include EXACTLY ONE hypothesis with "kind": "benign": the signal is wrong or benign (a monitor or
-  measurement fault, normal variation, a planned event, or a brief slowdown or retry that ended by itself with
-  normal output). Give it failure_class "unknown" and say what the
+  measurement fault, normal variation, a planned event, or a disturbance that is over and left no damage). Give it failure_class "unknown" and say what the
   entity's own history would show if it were true. Every other hypothesis has "kind": "fault", and exactly one of
   those is the catch-all with failure_class "unknown".
 - For each: observations that MUST appear if true (predicted_if_true), observations

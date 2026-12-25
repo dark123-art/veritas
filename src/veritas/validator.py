@@ -62,7 +62,7 @@ def quote_in(quote: str, content: str) -> bool:
 
 def cited_lines(quote: str, content: str) -> list[str]:
     """The lines of ``content`` that a verbatim quote covers; empty if it is not verbatim."""
-    lines = [n for l in content.splitlines() if (n := normalize(l))]
+    lines = [n for l in content.split("\n") if (n := normalize(l))]
     spans, pos = [], 0
     for l in lines:
         spans.append((pos, pos + len(l), l))
@@ -125,7 +125,7 @@ def record_span(line: str, certain: bool = True) -> Span | None:
 
 
 def ref_spans(ref: EvidenceRef, ev: Evidence) -> list[Span]:
-    only_one = sum(quote_in(ref.quote, l) for l in ev.content.splitlines() if l.strip()) <= 1
+    only_one = sum(quote_in(ref.quote, l) for l in ev.content.split("\n") if l.strip()) <= 1
     found = [s for l in cited_lines(ref.quote, ev.content) if (s := record_span(l, only_one))]
     if found:
         return found
@@ -427,7 +427,7 @@ def _outside_run(c: Claim, r: ClaimResult, by_id: dict[str, Claim], results: dic
     runs = [s for i in {c.id, *_closure(c, by_id)} if i in results for s in results[i].spans if s.is_run]
     if not runs:
         runs = [s for ev in store.list(run_id) if ev.kind is EvidenceKind.JOB_STATE
-                for l in ev.content.splitlines() if (s := record_span(l)) and s.is_run]
+                for l in ev.content.split("\n") if (s := record_span(l)) and s.is_run]
     out = [e for e in events if runs and not any(e.start <= x.end + skew and e.last >= x.start - skew for x in runs)]
     if not out:
         return None

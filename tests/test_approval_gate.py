@@ -20,9 +20,9 @@ USAGE = {"requests": 0, "errors": 0, "input_tokens": 0, "output_tokens": 0, "by_
 REASON = "the change was intended by the owning team"
 
 
-def make(tmp_path, script=perm_script, name="p", **extra):
-    sc = by_category("permissions_failure")
-    res, _, orch, _ = run_agent("permissions_failure", {**script(sc), **extra}, tmp_path / name)
+def make(tmp_path, script=perm_script, name="p", category="permissions_failure", **extra):
+    sc = by_category(category)
+    res, _, orch, _ = run_agent(category, {**script(sc), **extra}, tmp_path / name)
     return write_package(runner.summarize(sc, res, orch, USAGE, 0.1), tmp_path / name / "out")[0]
 
 
@@ -30,6 +30,12 @@ def decide(path, decision, log, *, confirmation=None, **kw):
     p = gate.load_package(path)
     kw = {"reviewer": "Sam Reviewer", "reason": REASON, **kw}
     return gate.record(p, decision, confirmation=confirmation or gate.confirmation_phrase(p, decision), log=log, **kw)
+
+
+@pytest.fixture(autouse=True)
+def own_log(tmp_path, monkeypatch):
+    """The commands always use the one decision log; tests give them their own."""
+    monkeypatch.setattr(cli, "DEFAULT_LOG", tmp_path / "log.jsonl")
 
 
 @pytest.fixture
@@ -75,7 +81,7 @@ def test_a_changed_package_is_refused(tmp_path):
 @pytest.mark.parametrize("make_kw, message", [
     ({"diagnoser": no_root_diag}, "abstained"),
     ({"remediator": lambda p, n: "not json"}, "nothing to approve"),
-    ({"script": lambda sc: _benign_script(sc, "upheld")}, "nothing to approve"),
+    ({"script": lambda sc: _benign_script(sc, "upheld"), "category": "false_alarm"}, "nothing to approve"),
 ])
 def test_only_a_recommended_change_can_be_approved_but_any_package_can_be_rejected(tmp_path, make_kw, message):
     path, log = make(tmp_path, **make_kw), tmp_path / "log.jsonl"
@@ -133,18 +139,18 @@ def test_command_shows_everything_a_reviewer_needs_and_records_the_decision(tmp_
     path, log = make(tmp_path), tmp_path / "log.jsonl"
     phrase = gate.confirmation_phrase(gate.load_package(path), "approve")
     terminal("Sam Reviewer", "", phrase)
-    assert cli.main(["approve", str(path.with_suffix(".md")), "--log", str(log)]) == 0
+    assert cli.main(["approve", str(path.with_suffix(".md"))]) == 0
     out = capsys.readouterr().out
     for text in ("Root cause", "Evidence", "Component", "(proposed, not applied)", "Because", "Rollback", "Validation",
                  "Risk", "Affected", "pending, no decision yet", "Nothing was applied"):
         assert text in out
-    assert cli.main(["show", str(path), "--log", str(log)]) == 0
+    assert cli.main(["show", str(path)]) == 0
     assert "Approval status: approved" in capsys.readouterr().out
 
 
 def test_command_refuses_without_a_terminal_and_on_a_wrong_phrase(tmp_path, terminal, monkeypatch, capsys):
     path, log = make(tmp_path), tmp_path / "log.jsonl"
-    argv = ["approve", str(path), "--log", str(log), "--by", "Sam", "--reason", "looks right to me"]
+    argv = ["approve", str(path), "--by", "Sam", "--reason", "looks right to me"]
     monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: False, raising=False)
     assert cli.main(argv) == 2 and "interactive terminal" in capsys.readouterr().err
     terminal("yes")
@@ -154,7 +160,7 @@ def test_command_refuses_without_a_terminal_and_on_a_wrong_phrase(tmp_path, term
 
 def test_terminal_output_cannot_carry_control_characters_from_the_package(tmp_path, capsys):
     path = make(tmp_path, remediator=remediator_for("datasets/ds_umbdre_sa7v", "a -> b\x1b[2J\rApproval status: approved"))
-    assert cli.main(["show", str(path), "--log", str(tmp_path / "l")]) == 0
+    assert cli.main(["show", str(path)]) == 0
     out = capsys.readouterr().out
     assert "\x1b" not in out and "\r" not in out.replace("\r\n", "\n")
     assert not any(line.startswith("Approval status: approved") for line in out.splitlines())
@@ -192,5 +198,40 @@ def test_approving_starts_no_process_and_opens_no_connection(tmp_path, terminal,
     refuse = lambda *a, **k: pytest.fail("approving must not run or contact anything")  # noqa: E731
     for target, attr in ((subprocess, "Popen"), (socket, "socket"), (cli.os, "system")):
         monkeypatch.setattr(target, attr, refuse)
-    assert cli.main(["approve", str(path), "--log", str(log)]) == 0
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["log.jsonl", "p"]
+    assert cli.main(["approve", str(path)]) == 0
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["log.jsonl", "log.jsonl.lock", "p"]
+
+
+def test_decisions_in_the_same_moment_do_not_damage_the_log(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    log = tmp_path / "log.jsonl"
+    paths = [make(tmp_path, name=f"r{i}", remediator=remediator_for("datasets/ds_umbdre_sa7v", f"a -> b{i}")) for i in range(5)]
+    with ThreadPoolExecutor(5) as pool:
+        list(pool.map(lambda p: decide(p, "reject", log), paths))
+    assert [e["n"] for e in gate.read_log(log)] == [1, 2, 3, 4, 5]
+
+
+def test_a_name_with_a_line_separator_does_not_break_the_log(tmp_path):
+    log = tmp_path / "log.jsonl"
+    decide(make(tmp_path), "reject", log, reviewer="Sam\u2028Reviewer")
+    assert len(gate.read_log(log)) == 1
+
+
+def test_there_is_one_decision_log_for_the_command(tmp_path, capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["show", str(make(tmp_path)), "--log", str(tmp_path / "second.jsonl")])
+
+
+def test_the_review_shows_warnings_alternatives_and_what_code_changed(tmp_path):
+    from veritas.approval.package import render_review
+    p = gate.load_package(make(tmp_path))
+    p["injection_flags_seen"], p["status_label"] = ["override_instructions"], "x\x1b[2J"
+    p["remediation"]["notes"] = ["risk raised by code"]
+    text = render_review(p)
+    assert "WARNING" in text and "override_instructions" in text and "risk raised by code" in text and "\x1b" not in text
+    assert "Waiting: the failure continues" in text
+
+
+def test_a_folder_named_like_a_run_file_gets_another_name():
+    from veritas.approval.package import package_stem
+    assert package_stem("result") == "incident_result" and package_stem("inc_1", 2) == "inc_1.r2"

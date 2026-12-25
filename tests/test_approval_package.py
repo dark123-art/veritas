@@ -18,9 +18,9 @@ from veritas.validator import quote_in
 USAGE = {"requests": 0, "errors": 0, "input_tokens": 0, "output_tokens": 0, "by_role": {}}
 
 
-def _run(script_fn, tmp_path):
-    sc = by_category("permissions_failure")
-    res, _, orch, _ = run_agent("permissions_failure", script_fn(sc), tmp_path)
+def _run(script_fn, tmp_path, category="permissions_failure"):
+    sc = by_category(category)
+    res, _, orch, _ = run_agent(category, script_fn(sc), tmp_path)
     return runner.summarize(sc, res, orch, USAGE, 0.1), orch
 
 
@@ -34,7 +34,7 @@ def _no_root(sc):
     (lambda sc: _benign_script(sc, "upheld"), "NO_ACTION_NEEDED", "no action needed"),
 ])
 def test_package_states_outcome_and_quotes_only_stored_evidence(tmp_path, script, status, label):
-    s, orch = _run(script, tmp_path)
+    s, orch = _run(script, tmp_path, "false_alarm" if status == "NO_ACTION_NEEDED" else "permissions_failure")
     p = build_package(s)
     assert p["status"] == status and p["status_label"] == label and p["notices"] == list(NOTICES)
     assert p["missing_evidence"] == s["missing_evidence"]

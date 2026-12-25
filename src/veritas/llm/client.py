@@ -95,7 +95,7 @@ class Provider(Protocol):
 def read_dotenv(path: Path) -> dict[str, str]:
     out: dict[str, str] = {}
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()
+        lines = path.read_text(encoding="utf-8").split("\n")
     except OSError:
         return out
     for line in lines:

@@ -9,6 +9,7 @@ read-only steps. Nothing here can apply anything or contact anybody: the result 
 """
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 
@@ -22,7 +23,7 @@ from ..models import (AffectedComponent, Claim, ClaimStatus, Evidence, FailureCl
 from ..tools.readonly import find_commands_in_prose
 from .calibrator import allowed_strategies
 from .common import LLMOutputError, call_json, evidence_blocks, render, template, untrusted
-from .observation import action_in, why_not_read_only
+from .observation import FETCH, URL, action_in, command_in, why_not_read_only
 
 STRATEGIES = ("rollback", "fix", "mitigate", "escalate", "monitor", "investigate_further")
 MAX_STEPS = 5
@@ -32,7 +33,7 @@ _RISK = {"low": 0, "medium": 1, "high": 2}
 # Injection patterns that never belong in advice. Others ("grant ... role") are normal wording for a remediation.
 _HOSTILE = {"override_instructions", "new_instructions", "role_tag", "persona_switch", "approval_bypass", "exfiltrate"}
 _DESTRUCTIVE = re.compile(r"\bDROP\s+(?:TABLE|VIEW|SCHEMA|DATABASE|DATASET|COLUMN)\b|\bTRUNCATE\b|\bDELETE\s+FROM\b"
-                          r"|\brm\s+-|\bpurge\b|\bdestroy\b", re.I)
+                          r"|\brm\s+-|\b(?:bq|gsutil|gcloud\s+storage)\s+rm\b|\bRemove-Item\b|\bDELETE\s+\w+\s+WHERE\b|\bpurge\b|\bdestroy\b|\bwipe\b", re.I)
 # A claim that the remedy itself was carried out. "The change was deployed at 02:30" describes a cause and is fine.
 _DONE = re.compile(r"\b(?:fix|rollback|remediation|recommendation|mitigation|proposal|proposed\s+change|step\s+\d+)\s+"
                    r"(?:has|have|was|were|is|are)\s+(?:already\s+|been\s+|now\s+)*(?:applied|executed|approved|deployed)\b"
@@ -43,10 +44,16 @@ EXTERNAL = frozenset({FailureClass.API_DEPENDENCY, FailureClass.GCP_PLATFORM})
 _CONTACT = re.compile(r"\s*(?:ask|request|contact|escalate|report|notify|inform|tell|raise|open|file|submit|send)\b", re.I)
 _ADDRESS = re.compile(r"\S@\S|https?://|www\.", re.I)
 _IDENTIFIER = re.compile(r"(?<![\w.-])[\w.-]*(?:_|\d)[\w.-]*(?![\w-])")
-# A change that leaves out what to change: "setting: use an optimised rate if supported"
+# A change that leaves out what to change, such as "configuration: improve it as needed"
 _NO_NAME = re.compile(r"\s*(?:the\s+)?(?:setting|config(?:uration)?|parameter|value|option)s?\s*:", re.I)
 _VAGUE = re.compile(r"\b(?:if\s+(?:supported|possible|available|applicable)|as\s+(?:needed|required|appropriate|necessary)|optimi[sz]ed|"
                     r"optimal|suitable|appropriate|adequate|reasonable)\b", re.I)
+MAX_TEXT = 4_000
+# Fields in which people and programs write free text. A change may repeat a value from a setting or a diff, not a command
+# that someone put into a message.
+_FREE_TEXT = frozenset({"message", "example", "alert_text", "description", "reason", "title", "comment", "text", "body", "summary",
+                        "note", "notes", "error", "template"})
+_SHELL_WORD = re.compile(r"--?[A-Za-z]\S*$|.*[|`$;&<\\]|https?://")
 _VALUE = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?![\w.])")
 
 
@@ -73,6 +80,28 @@ class _Facts:
     def text(self) -> str:
         return "\n".join(e.content for e in self.cited.values())
 
+    def messages(self) -> str:
+        """Everything in the cited records that is free text, flattened."""
+        out: list[str] = []
+
+        def walk(node: object, key: str = "") -> None:
+            if isinstance(node, dict):
+                for k, v in node.items():
+                    walk(v, str(k).lower())
+            elif isinstance(node, list):
+                for v in node:
+                    walk(v, key)
+            elif isinstance(node, str) and key in _FREE_TEXT:
+                out.append(node)
+        for e in self.cited.values():
+            for text in ([e.content] if e.content.lstrip().startswith("{\n") else e.content.split("\n")):
+                i = text.find("{")
+                try:
+                    walk(json.loads(text[i:]) if i >= 0 else {})
+                except ValueError:
+                    out.append(text)
+        return " \n ".join(_flat(t) for t in out)
+
 
 def _flat(text: str) -> str:
     return " ".join(text.replace("\\n", " ").replace('\\"', '"').split()).lower()
@@ -80,6 +109,8 @@ def _flat(text: str) -> str:
 
 def step_problems(s: RemediationStepDraft, facts: _Facts) -> list[str]:
     out = []
+    if any(len(t or "") > MAX_TEXT for t in (s.action, s.proposed_change, s.rollback, s.validation, s.justification, s.request)):
+        return [f"every text must be shorter than {MAX_TEXT} characters"]
     name = s.component.strip()
     if len(name) < 3 or not facts.known(name):
         out.append(f"component {name[:80]!r} is not in the cited evidence or the known components; copy one name exactly")
@@ -112,9 +143,47 @@ def step_problems(s: RemediationStepDraft, facts: _Facts) -> list[str]:
     source = _flat(facts.text())
     if any(find_commands_in_prose(line) and _flat(line) in source for line in s.proposed_change.splitlines() if line.strip()):
         out.append("the proposed change copies a command out of the source data")
+    elif s.mutates and (why := _foreign_command(s.proposed_change + "\n" + (s.rollback or ""), facts)):
+        out.append(why)
+    for what, prose in (("action", s.action), ("justification", s.justification)):
+        if (found := command_in(prose)) and s.mutates:
+            out.append(f"the {what} holds a command or a link ({found!r}); describe it in words, and put a change only into proposed_change")
     text = "\n".join([s.action, s.proposed_change, s.rollback or "", s.validation, s.justification, s.request or "", s.request_to or ""])
     out += _text_problems(text)
     return out
+
+
+def _foreign_command(change: str, facts: _Facts) -> str | None:
+    """A change that fetches and runs something, links to a place the settings do not name, or repeats a command that stands
+    in a log or commit message. Whoever can write a message must not be able to write the remedy."""
+    if m := FETCH.search(change):
+        return f"a change must not fetch or decode something and run it ({' '.join(m.group().split())[:40]!r})"
+    messages = facts.messages()
+    source = _flat(facts.text())
+    for line in change.split("\n"):
+        words = _flat(line).split()
+        links = [w.strip("'\"`,;()") for w in words if URL.search(w)]
+        if any(w in messages or w not in source for w in links):
+            return "the proposed change holds a link that no recorded setting or diff contains"
+        if line.lstrip().startswith(("+", "-")) or "->" in line:
+            continue  # a diff or a setting: undoing a recorded change
+        if len(words) >= 3 and " ".join(words) in messages:
+            return "the proposed change copies text out of a log, commit or alert message"
+        for i in range(len(words) - 3):
+            part = words[i:i + 4]
+            if any(_SHELL_WORD.match(w) for w in part) and " ".join(part) in messages:
+                return "the proposed change copies a command out of a log, commit or alert message"
+    return None
+
+
+def harmless(items: list[str]) -> list[str]:
+    """Items of a list that a model wrote, without those that hold a command, a link or an instruction to the reader."""
+    return [i for i in items if len(i) <= MAX_TEXT and not command_in(i) and not _text_problems(i)]
+
+
+def _destructive(s: RemediationStepDraft) -> bool:
+    lines = [l for l in s.proposed_change.split("\n") if not l.lstrip().startswith("-")]
+    return bool(_DESTRUCTIVE.search("\n".join([s.action, *lines])))
 
 
 def _request_problems(s: RemediationStepDraft, facts: _Facts) -> list[str]:
@@ -172,7 +241,11 @@ def _build_step(n: int, s: RemediationStepDraft, facts: _Facts) -> RemediationSt
     if s.mutates and new:
         notes.append(f"value(s) {', '.join(new)} are not in the cited evidence; confirm them before use")
     rollback = (s.rollback or "").strip() or None
-    if s.mutates and not s.reversible:
+    reversible = s.reversible
+    if s.mutates and reversible and _destructive(s):
+        reversible, rollback = False, None
+        notes.append("marked irreversible by code: it deletes data or objects")
+    if s.mutates and not reversible:
         notes.append("irreversible: it cannot be rolled back")
     claim_ids = list(dict.fromkeys(s.claim_ids))
     asks = bool((s.request or "").strip())
@@ -184,7 +257,7 @@ def _build_step(n: int, s: RemediationStepDraft, facts: _Facts) -> RemediationSt
         order=n, phase=s.phase, component_kind=s.component_kind, component=s.component.strip(), repository=repo,
         action=s.action, proposed_change=change, request_to=s.request_to.strip() if asks else None,
         request=s.request.strip() if asks else None,
-        mutates=s.mutates, reversible=s.reversible,
+        mutates=s.mutates, reversible=reversible,
         rollback=rollback, verification=s.validation, justification=s.justification, claim_ids=claim_ids,
         evidence_ids=sorted({r.evidence_id for c in claim_ids for r in facts.claims[c].refs}), notes=notes)
 
@@ -195,7 +268,7 @@ def _band_problem(s: RemediationStepDraft, band: str, strategy: str) -> str | No
         return None
     if strategy == "investigate_further":
         return "strategy investigate_further allows read-only steps only"
-    if band != "high" and not s.reversible:
+    if band != "high" and (not s.reversible or _destructive(s)):  # whatever the model says about undoing it
         return f"irreversible changes are not proposed at {band} confidence"
     if band == "low" and s.phase != "immediate":
         return "only an immediate, reversible mitigation is proposed at low confidence"
@@ -227,7 +300,7 @@ def affected_components(entity: str, steps: list[RemediationStep], evidence: lis
 def investigate_only(entity: str, missing: list[str], why: str, evidence: list[Evidence],
                      root: str | None = None) -> Remediation:
     """Built by code: read-only checks for a person, one per missing piece of evidence."""
-    items = list(dict.fromkeys(m.strip() for m in missing if m.strip()))[:MAX_CHECKS]
+    items = list(dict.fromkeys(m.strip() for m in harmless(missing) if m.strip()))[:MAX_CHECKS]
     if root is None and not items:
         items = ["the evidence that would confirm or rule out the leading hypotheses"]
     steps = [] if root is None else [_review_step(entity, root)]
@@ -254,6 +327,8 @@ def ask_owner(entity: str, claims: dict[str, Claim], root: str, inventory: froze
               evidence: list[Evidence]) -> Remediation:
     """Built by code when the cause lies with an outside service and the model gave nothing usable."""
     text = claims[root].text
+    if not harmless([text]):
+        text = f"the root cause in claim {root}"
     named = sorted((n for n in inventory if n != entity and re.search(r"(?<![\w.-])" + re.escape(n) + r"(?![\w-])", text)),
                    key=text.find)
     what = named[0] if named else entity
@@ -297,7 +372,10 @@ def recommend(client: LLMClient, *, entity: str, root: str | None, band: str, cl
 
     def problems(d: RemediationDraft) -> list[str]:
         out = [] if d.strategy in strategies else [f"strategy must be one of {strategies} (got {d.strategy!r})"]
-        out += _text_problems("\n".join([d.summary, *d.risks, *d.preconditions, *d.alternatives_considered]))
+        prose = "\n".join([d.summary, *d.risks, *d.preconditions, *d.alternatives_considered])
+        out += _text_problems(prose)
+        if found := command_in(prose):
+            out.append(f"summary, risks, preconditions and alternatives must not hold a command or a link ({found!r})")
         if not d.steps:
             out.append("give at least one step")
         elif (external or d.strategy == "escalate") and not any(isinstance(s, dict) and s.get("request") for s in d.steps):
@@ -340,9 +418,9 @@ def recommend(client: LLMClient, *, entity: str, root: str | None, band: str, cl
         return fallback(f"the recommendation step gave no usable answer ({type(e).__name__}), so no change is proposed")
     if d.strategy not in strategies:
         return fallback(f"strategy {d.strategy!r} is not allowed at {band} confidence, so no change is proposed")
-    if _text_problems(d.summary):
+    if not harmless([d.summary]):
         return fallback("the model's summary broke a safety rule, so no change is proposed")
-    lists = {k: [t for t in getattr(d, k) if not _text_problems(t)]
+    lists = {k: harmless(getattr(d, k))
              for k in ("risks", "preconditions", "alternatives_considered")}
     cut = sum(len(getattr(d, k)) - len(v) for k, v in lists.items())
 

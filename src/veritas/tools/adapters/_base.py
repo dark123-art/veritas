@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from typing import Any, Callable, Iterable
 
 from ...firewall import Firewall
+from ...firewall.redact import PLACEHOLDER_RE, fit
 from ...models import Observability
 from ..backend import Backend, SourceUnavailable
 from ..base import Tool
@@ -103,16 +104,20 @@ class BackedTool(Tool):
         count = 0
         flags: set[str] = set()
         for row in rows:
-            masked_rows.append(self.firewall.masker.mask_obj(row))
-            ing = self.firewall.ingest(canonical(row), self.source, author_asserted=asserted)
-            count += sum(ing.mask_counts.values())
+            ing = self.firewall.ingest(canonical(fit(self.firewall.masker.mask_obj(row))), self.source, author_asserted=asserted)
+            masked_rows.append(json.loads(ing.masked))
+            count += len(PLACEHOLDER_RE.findall(ing.masked))
             flags.update(f.pattern for f in ing.injection_flags)
+        bad = getattr(self.backend, "unreadable", {}).get(self.source, 0)
+        why = f"{bad} line(s) of this source could not be read" if bad else None
+        if bad and not masked_rows:  # what is missing may have been in those lines
+            return Fetched(tool, self.source, req, uri, [], Observability.NOT_OBSERVABLE, why)
         return Fetched(
-            tool=tool, source=self.source, request=req, source_uri=uri, records=masked_rows,
+            tool=tool, source=self.source, request=req, source_uri=uri, records=masked_rows, reason=why,
             observability=Observability.FOUND if masked_rows else Observability.NOT_FOUND,
             raw_sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
             redaction_count=count, injection_flags=sorted(flags),
-            author_asserted=asserted, truncated=truncated,
+            author_asserted=asserted, truncated=truncated or bool(bad),
         )
 
 

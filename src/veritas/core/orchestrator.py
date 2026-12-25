@@ -24,6 +24,7 @@ from ..models import (Claim, ClaimStatus, ClaimType, Diagnosis, EvidenceRef, Fai
 from ..probes import REGISTRY, InvestigationContext, ProbeError, run_probe
 from ..reasoning import calibrator, diagnoser, hypotheses as hyp_mod, step_selector, triage as triage_mod, verifier
 from ..reasoning import remediation as remediation_mod
+from ..reasoning.benign import why_not_benign
 from ..reasoning.common import LLMOutputError
 from ..reasoning.ingress import Signal, normalize_signal
 from ..tools.readonly import ReadOnlyTools
@@ -126,7 +127,7 @@ class Orchestrator:
         out: dict[str, None] = {}
         for ev in self.store.list(self.run_id):
             if ev.tool.startswith("lineage.") and ev.request.get("entity") == self.entity:
-                for line in ev.content.splitlines():
+                for line in ev.content.split("\n"):
                     try:
                         r = json.loads(line)
                     except ValueError:
@@ -473,7 +474,10 @@ class Orchestrator:
         return [f"Not proven, a record that shows it is needed: {t}" for t in texts[:3]]
 
     def _prune_missing(self, items: list[str]) -> list[str]:
-        kept, pruned = prune_satisfied(items, self.history, self.store, self.run_id, self.registry, self.inventory)
+        safe = remediation_mod.harmless(items)
+        if len(safe) < len(items):
+            self.tr.emit("missing_evidence_refused", items=[i for i in items if i not in safe])
+        kept, pruned = prune_satisfied(safe, self.history, self.store, self.run_id, self.registry, self.inventory)
         if pruned:
             self.tr.emit("missing_evidence_pruned", pruned=pruned)
         return kept
@@ -513,6 +517,10 @@ class Orchestrator:
         if rep.status("C-001") is ClaimStatus.INVALID:
             self.tr.emit("benign_rejected", errors=rep.errors())
             return None
+        evidence = self.store.list(self.run_id)
+        if why := why_not_benign(self.entity, rep.claims[0].refs, evidence):
+            self.tr.emit("benign_rejected", errors=[why])
+            return None
         try:
             vrep, _, _ = verifier.verify(self.client, claims=rep.claims, root=None, chain=["C-001"], report=rep,
                                          hyps=[], selected_hypothesis=None, evidence=self.store.list(self.run_id),
@@ -524,12 +532,19 @@ class Orchestrator:
         if vrep.verdict != "upheld":
             return None  # missing a real incident costs more than an extra investigation
         cv = 1.0 if rep.status("C-001") is ClaimStatus.VALID else 0.5
-        conf = (cv + 1.0) / 2
+        conf, caps = (cv + 1.0) / 2, []
+        cited = {r.evidence_id for r in rep.claims[0].refs}
+        if len(rep.results["C-001"].tools) <= 1:
+            caps.append(("single_tool_chain", calibrator.CAP_SINGLE_SOURCE))
+        if any(e.injection_flags for e in evidence if e.id in cited):
+            caps.append(("injection_flags_not_cleared", calibrator.CAP_INJECTION))
+        conf = min([conf, *(c for _, c in caps)])
         ranked = sorted(hyps, key=lambda h: -h.posterior)
         diag = Diagnosis(is_incident="no", severity="none", failure_class=FailureClass.UNKNOWN,
                          root_cause_claim_id=None, confidence=conf, confidence_band=calibrator.band_of(conf),
                          confidence_features={"citation_validity": cv, "verifier": 1.0}, abstained=False,
-                         missing_evidence=tri.missing_evidence, verifier=vrep,
+                         caps_applied=[n for n, _ in caps],
+                         missing_evidence=remediation_mod.harmless(tri.missing_evidence), verifier=vrep,
                          ranked_hypotheses=[(h.id, round(h.posterior, 4)) for h in ranked])
         self.tr.emit("run_end", status="NO_ACTION_NEEDED", outcome="NO_ACTION_NEEDED")
         return InvestigationResult(self.run_id, diag, rep.claims, hyps, None, tri, vrep,

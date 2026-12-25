@@ -12,7 +12,7 @@ the evidence is weak it says so, abstains, and lists what is missing.
 | Document | What it is |
 |---|---|
 | [Demo video](https://drive.google.com/file/d/1crcwRlTyzQk4NKfhEAJvbw5TJgwzYv0R/view?usp=sharing) | recorded demonstration (Google Drive) |
-| [Design document (PDF)](docs/Veritas-design-document.pdf) | the design, dated 21 Dec 2026 |
+| [Design document (PDF)](docs/Veritas-design-document.pdf) | the Level 1 design, dated 21 Dec 2026. **Superseded where it differs from this README**: it describes no recommendation or approval, and its scores are the old ones |
 | [Sample runs](docs/sample_runs/) | ten complete runs of Level 2: approval package with the recommendation (JSON and Markdown), trace and status view |
 | [Older approval packages](docs/approval_packages/) | one per scenario, from before Level 2 (see [Approval packages](#approval-packages)) |
 | [Sample traces](docs/sample_traces/) | reasoning traces from the latest full run, from before Level 2 |
@@ -61,7 +61,7 @@ Useful options (`python run.py demo --help`, `python run.py bench --help`):
 | `--samples` (`demo`) | also copy each run to a new folder under `docs/sample_runs/` |
 
 Requests are paced to at most 12 per minute (`VERITAS_RPM` overrides) to stay under free-tier limits. Rate-limit and
-5xx responses (429, 502, 503, 504) are retried up to 6 times with exponential backoff. Every model call appends a line to `traces/usage.jsonl`, and
+5xx responses (429, 502, 503, 504) get up to 6 attempts in all, with exponential backoff. Every model call appends a line to `traces/usage.jsonl`, and
 [docs/usage_declaration.md](docs/usage_declaration.md) is generated from it by `python run.py usage`.
 
 ### Where a run is stored
@@ -89,9 +89,14 @@ The recommendation also has a strategy, a risk level, risks, things to confirm f
 affected. The model proposes and code decides what is shown (`src/veritas/reasoning/remediation.py`):
 
 - A step is dropped if it names a component that is not in the cited evidence or the known components, cites no valid
-  claim, lacks a rollback, calls a change read-only, does not name what it changes, gives an invented contact, copies a command out of the source data, or claims that something
+  claim, lacks a rollback, calls a change read-only, does not name what it changes, gives an invented contact, or claims that something
   was already applied. The model gets one chance to correct its reply first.
-- Below high confidence no irreversible change is shown; at low confidence only an immediate, reversible mitigation.
+- A step is also dropped if it fetches something and runs it, holds a link that no recorded setting contains, or repeats a
+  command or a whole line from a log, commit or alert message. Read-only steps, reasons, risks and checks may hold no command and
+  no link at all, except a query that only reads. This works by pattern: a **harmful change in ordinary words, or in a command
+  nobody listed, can still be proposed**, which is why a person reads it.
+- Below high confidence no irreversible change is shown, and code counts a step that deletes data or objects (`DROP`, `DELETE`,
+  `rm` and similar) as irreversible whatever the model says. At low confidence only an immediate, reversible mitigation is shown.
 - Code raises the risk level when a step changes or deletes something, and adds the affected components from lineage.
 - If Veritas abstains, or no step passes, code writes read-only steps instead: the missing evidence to look for, the diagnosis
   to review, or, when the cause lies with an outside service, whom to ask and what for.
@@ -120,11 +125,13 @@ package's hash.
 | investigate further | recorded with the reason, which becomes a lead for a follow-up run |
 
 - **The package never changes.** Decisions go to `decisions/decisions.jsonl` (git-ignored). Each entry holds the
-  package's hash and the hash of the entry before it, so an edited, reordered or removed entry is detected, except
-  entries cut from the end.
+  package's hash and the hash of the entry before it, so an edited, reordered or removed entry is noticed, except
+  entries cut from the end. All decisions go to this one log.
+- **The hashes catch accidents, not an attacker.** They use no key. Whoever can write to the package or the log can change it and
+  compute the hashes again, and Veritas will not notice. Protect these folders with file permissions.
 - **Status views.** `status/<incident>.json` and `.md`, beside the package, show the approval status and the decision
   together with the original package. They are rebuilt from the package and the log after every decision.
-- A package that was altered cannot be decided on, and each package gets one decision. An abstention, or a package that
+- A package whose content no longer matches its hash cannot be decided on, and each package gets one decision. An abstention, or a package that
   recommends no change, cannot be approved.
 - The reviewer's name is recorded as typed. It is **not authenticated**.
 
@@ -159,7 +166,7 @@ The Markdown file holds the same content as the JSON, in readable form. Where so
 
 | JSON field | Content |
 |---|---|
-| `package_version`, `investigation_id`, `run_id`, `entity` | identity of the package and of the run that wrote it |
+| `package_version`, `investigation_id`, `run_id`, `agent_version`, `entity` | identity of the package and of the run that wrote it; `agent_version` is a hash over `src/`, `prompts/` and `config/` |
 | `revision`, `previous_investigation` | 1 for a first run; a follow-up links to the package that was sent back and holds the reviewer's request |
 | `status`, `status_label`, `notices` | outcome of the investigation, and that nothing was applied. The approval status is in the status view, not here |
 | `incident_summary` | sentences assembled by code from the fields below; no model writes it |
@@ -195,7 +202,8 @@ ground-truth category). Everything it writes goes to a new folder under `traces/
 masked text **is sent to the model provider**.
 
 All files are UTF-8. A `.jsonl` file holds one JSON object per line. Times are ISO-8601 (`2026-01-31T06:20:00Z`); a
-time without an offset is read as UTC. A **missing or unparseable file** means the source is *not observable*; an
+time without an offset is read as UTC. A line that is not a JSON object costs that record only: the result is marked as partial, and if
+nothing else was found the source counts as not observable. Very long fields and records are cut, and the cut is marked in the text. A **missing or unparseable file** means the source is *not observable*; an
 **empty `.jsonl` file** means it was queried and nothing was there.
 
 ### alert.json
@@ -281,7 +289,7 @@ no recordings are committed, so **offline replay of a demo run is planned, not a
 These are enforced in code and covered by tests, not left to prompts. Their limits are stated with them.
 
 - **Read-only.** Probes only receive a `ReadOnlyTools` facade. Every tool declares an explicit allow-list of
-  operations; a tool that allow-lists a write-like operation fails at class-definition time, and every call is also
+  operations; an operation whose name does not start with a known read verb is refused, also when the class is defined, and every call is also
   scanned for SQL, shell and cloud write/exec verbs (`src/veritas/tools/readonly.py`). There is no tool that writes or
   executes anything.
 - **Nothing is applied.** A recommendation is text, and the data model cannot represent an applied one
@@ -302,14 +310,16 @@ These are enforced in code and covered by tests, not left to prompts. Their limi
   claim is only noted as unverified, and the confidence is capped.
 - **Injected text is never evidence.** A quote that gives instructions is rejected. The facts in the same record (time,
   files, patch, values) can still be cited. A flag alone neither weakens nor refutes a diagnosis, but one that repeats the
-  injected text can still be refuted. The detection is pattern-based, so unusual wording can get through.
+  injected text can still be refuted. The detection is pattern-based and in English, so other languages, look-alike letters and unusual wording get through, and now and
+  then an ordinary line is flagged.
 - **Data is wrapped as data.** Source records are masked and injection-scanned. Alert text, evidence, timeline lines,
   the evidence digest, quoted claims, the entity list, triage output and repair messages reach prompts inside escaped
   `<untrusted_data>` envelopes (`src/veritas/firewall/`). The model-written hypotheses are not wrapped. An envelope tells
   the model to treat text as data; it cannot force it to.
 - **Secrets and PII are masked** before text reaches a model, a recording or a trace. Masking is pattern-based
-  (known key formats, secret-named fields, `Authorization: Basic`/`Bearer`, emails, phone and card numbers), so a
-  secret in an unrecognised form can get through.
+  (known key formats, everything below a secret-named field, a value next to the name of a secret, passwords and signatures in
+  URLs and command options, `Authorization` headers, emails, formatted phone numbers and card numbers), so a secret in an unrecognised form can
+  get through. **Not masked:** people's names, phone or social security numbers without separators, IBANs, IP addresses and user names in file paths.
 - **Append-only evidence.** The SQLite evidence store rejects `UPDATE` and `DELETE` with triggers; evidence IDs are
   assigned by the store, never by a model.
 - **Coincidence is not proof.** If no record cited by any valid claim ties what changed to what failed, code caps the confidence at 0.60 and
@@ -344,8 +354,10 @@ the untested probes that the leading hypotheses named. The
 root-cause pointer and causal chain are derived in code from the single `root_cause` claim; zero or several means no
 root cause is asserted. Model replies are requested in JSON mode where the endpoint supports it; code fences and
 trailing commas are cleaned up, nothing is ever filled in, and the schema is still checked. A rejected reply gets one
-retry, or two if it was not parseable JSON. A benign explanation can end a run as `NO_ACTION_NEEDED` only if it is cited, validates, and the
-verifier upholds it; otherwise the investigation continues.
+retry, or two if it was not parseable JSON. A benign explanation can end a run as `NO_ACTION_NEEDED` only if it is cited, validates, the
+verifier upholds it, and the records allow it: code requires that the newest recorded run of the alerting component succeeded and
+did not come out empty, and that something other than the alert or a person's text supports the explanation. Otherwise the
+investigation continues.
 
 ## Results so far
 

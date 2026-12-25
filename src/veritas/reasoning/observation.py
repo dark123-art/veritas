@@ -49,11 +49,41 @@ _ON_DEMAND = re.compile(r"\b(re-?run(?:s|ning)?|re-?execut\w+|backfill\w*|(?:man
                         r"[\s-]+(?:run|execution|write|insert|load|job|query|deploy\w*)s?)\b", re.I)
 
 
+URL = re.compile(r"\b(?:https?|ftp)://|\bwww\.", re.I)
+# Fetching something and running it. Never part of advice, not even as a change for a person to review.
+FETCH = re.compile(
+    r"\|\s*(?:sudo\s+)?(?:(?:ba|z|da|k)?sh|python\d?|perl|ruby|node|iex|pwsh|powershell|xargs)\b|\b(?:curl|wget|iwr|irm|iex)\s+\S|"
+    r"\bInvoke-(?:Expression|WebRequest|RestMethod|Command)\b|\bbase64\s+(?:-d|--decode|-D)\b|\bnc\s+(?:-|\S+\s+\d)|<\(|<<<", re.I)
+# Further commands, for text that should hold none. ``tools.readonly`` knows the cloud, database and git commands.
+_COMMAND = re.compile(
+    r"&&|\$\(|\b(?:Remove|Set|New|Stop|Start|Restart|Clear|Move|Copy|Rename|Out|Add)-[A-Z][A-Za-z]+\b|\bdel\s+/|"
+    r"\bfind\s+\S+\s[^\n]{0,80}-(?:delete|exec)\b|\bcrontab\s+-|"
+    r"\b(?:bash|sh|zsh|python\d?|perl|ruby|node|pwsh|powershell)\s+(?:-\w|\S+\.\w{1,4}\b|\S*/)|(?:^|[\s`'\"])\.{1,2}/\w|"
+    r"\bmake\s+(?:all|build|clean|deploy|install|release|run|start|up)\b|\bdbt\s+(?:run|build|seed|snapshot|retry|clone)\b|"
+    r"\bansible(?:-playbook)?\s+\S|\bssh\s+[\w.-]+@|\b(?:psql|mysql|sqlcmd|sqlite3)\s[^\n]{0,80}-[ceQ]\b")
+_CODE_SPAN = re.compile(r"`([^`\n]{1,400})`")
+_SHELL_LIKE = re.compile(r"\s-{1,2}[A-Za-z]|[|;&$]|(?<!-)>|<")
+_QUERY = re.compile(r"\s*(?:select|show|describe|explain|with)\b", re.I)
+
+
+def command_in(text: str) -> str | None:
+    """A command or a link in text that is meant to be read, or None. A query that only reads is fine."""
+    if URL.search(text):
+        return "a link"
+    for rx in (FETCH, _COMMAND):
+        if m := rx.search(text):
+            return " ".join(m.group().split())[:40]
+    for m in _CODE_SPAN.finditer(text):
+        if _SHELL_LIKE.search(m.group(1)) and not _QUERY.match(m.group(1)):
+            return m.group(1)[:40]
+    commands = find_commands_in_prose(text)
+    return commands[0] if commands else None
+
+
 def action_in(text: str) -> str | None:
     """The first thing the text asks someone to run or change, or None."""
-    commands = find_commands_in_prose(text)
-    if commands:
-        return commands[0]
+    if found := command_in(text):
+        return found
     for rx in (_INSTRUCTION, _SOURCING, _BY_DOING, _AFTER_RUNNING, _ON_DEMAND):
         m = rx.search(text)
         if m:

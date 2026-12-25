@@ -241,8 +241,8 @@ def _benign_script(sc, verdict):
 
 
 def test_cited_benign_hypothesis_can_end_in_no_action_needed(tmp_path):
-    sc = by_category("permissions_failure")
-    res, prov, *_ = run_agent("permissions_failure", _benign_script(sc, "upheld"), tmp_path)
+    sc = by_category("false_alarm")
+    res, prov, *_ = run_agent("false_alarm", _benign_script(sc, "upheld"), tmp_path)
     assert res.status == "NO_ACTION_NEEDED" and res.diagnosis.is_incident == "no" and res.remediation is None
     assert prov.counts.get("diagnoser", 0) == 0  # never needed a root cause
     assert res.claims[0].status.value in ("valid", "weak") and res.claims[0].refs

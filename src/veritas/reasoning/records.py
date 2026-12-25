@@ -35,7 +35,7 @@ def split_records(content: str) -> list[str]:
     """One record per line, or the whole text if it is one JSON document."""
     if _document(content) is not None:
         return [content]
-    return [l for l in content.splitlines() if l.strip()]
+    return [l for l in content.split("\n") if l.strip()]
 
 
 def number_records(content: str) -> str:

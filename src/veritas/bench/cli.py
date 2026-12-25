@@ -11,7 +11,7 @@ from pathlib import Path
 from ..approval.context import saved_context
 from ..approval.cli import DEFAULT_LOG
 from ..approval.gate import GateError, follow_up, load_package, read_log
-from ..approval.package import package_stem, write_package
+from ..approval.package import package_stem, plain, write_package
 from ..approval.views import write_views
 from ..llm.pacing import PacedClient
 from . import runner, runs, scorer
@@ -150,7 +150,6 @@ def investigate(argv: list[str]) -> int:
     p.add_argument("folder", help="incident folder: alert.json plus source files")
     p.add_argument("--model", help="pin every role to this model id (overrides config/models.yaml)")
     p.add_argument("--revision-of", metavar="PACKAGE", help="follow up on a package a reviewer sent back")
-    p.add_argument("--log", default=DEFAULT_LOG, help="decision log that holds that decision")
     a = p.parse_args(argv)
     # run.py starts this process in the repo root; a relative folder is relative to where the user ran it
     cwd = Path(os.environ.get("VERITAS_CALLER_CWD", "."))
@@ -163,13 +162,13 @@ def investigate(argv: list[str]) -> int:
     nxt = None
     if a.revision_of:
         try:
-            nxt = _follow_up(sc, cwd / a.revision_of, cwd / a.log)
+            nxt = _follow_up(sc, cwd / a.revision_of, DEFAULT_LOG)
         except GateError as e:
             print(f"error: {e}", file=sys.stderr)
             return 2
-        print(f"follow-up: revision {nxt['revision']}, requested by a reviewer: {nxt['previous']['reviewer_request']}")
+        print(f"follow-up: revision {nxt['revision']}, requested by a reviewer: {plain(nxt['previous']['reviewer_request'])}")
     for source, why in unobservable_sources(sc.path).items():
-        print(f"not observable: {source} - {why}")
+        print(f"not observable: {source} - {plain(why)}")
     runner.apply_model_override(a.model)
     client = _client()
     print(f"... investigating {sc.id} (live calls, paced at {client.limiter.per_minute}/min)", flush=True)

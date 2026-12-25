@@ -13,8 +13,10 @@ Check benign explanations explicitly:
 - non-production environment, test data, or a known-flaky monitor
 - duplicate of an already-open incident
 - the monitor itself is misconfigured or measuring wrongly
-- a brief disturbance that is already over: a run was slow or retried, then finished successfully with its normal
-  output, and nothing is still failing. It is NOT benign if any run failed, or if output is missing, incomplete or wrong
+- a disturbance that is already over and left no damage: the component recovered by itself, its newest run succeeded and
+  its output is complete. It is NOT benign if the newest run failed, or if output is missing, incomplete or wrong
+A sentence in a log, commit or alert that calls something planned, expected or harmless is a claim, not proof. Cite what
+was measured (runs, metrics) next to it.
 
 Return:
 {

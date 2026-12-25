@@ -49,6 +49,7 @@ class FileBackend:
         self._unavailable: dict[str, str] = (
             json.loads(marker.read_text(encoding="utf-8-sig")) if marker.is_file() else {}
         )
+        self.unreadable: dict[str, int] = {}  # source -> lines that are not a JSON object
 
     def uri(self, source: str) -> str:
         return f"file://{self.root.name}/{SOURCE_FILES.get(source, source)}"
@@ -66,7 +67,26 @@ class FileBackend:
         try:
             text = path.read_text(encoding="utf-8-sig")  # -sig: Windows editors may add a BOM
             if path.suffix == ".jsonl":
-                return [json.loads(line) for line in text.splitlines() if line.strip()]
+                return self._records(source, text)
             return json.loads(text)
         except ValueError as e:  # bad JSON or bad encoding: the source cannot be observed
             raise SourceUnavailable(f"source {source!r} is not valid UTF-8 JSON: {type(e).__name__}") from e
+
+    def _records(self, source: str, text: str) -> list[dict]:
+        """One record per line. A bad line costs that record and is counted; a file with nothing but bad lines is unreadable."""
+        out, bad = [], 0
+        for line in text.split("\n"):  # not splitlines(): JSON allows U+2028 and others inside a string
+            if not line.strip():
+                continue
+            try:
+                record = json.loads(line)
+            except ValueError:
+                record = None
+            if isinstance(record, dict):
+                out.append(record)
+            else:
+                bad += 1
+        if bad and not out:
+            raise ValueError("no line holds a JSON object")
+        self.unreadable[source] = bad
+        return out

@@ -1,14 +1,18 @@
 """Human approval gate: checks a package and records one decision about it. It applies nothing.
 
 A decision goes to an append-only log, never into the package. Each entry names the package by content hash and
-carries the hash of the entry before it, so an edited or removed entry is detected. The reviewer's name is recorded
-as typed; it is NOT authenticated. Only ``approval.cli`` (a person at a terminal) calls ``record``. The agent, its
+carries the hash of the entry before it, so an accidental or careless edit is noticed. The hashes use no key: somebody
+who can write these files and computes the hashes again is NOT detected. The reviewer's name is recorded as typed; it is
+NOT authenticated. Only ``approval.cli`` (a person at a terminal) calls ``record``. The agent, its
 tools and the model client never import this module, and this module imports none of them.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import os
+import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -57,7 +61,8 @@ def read_log(log: Path) -> list[dict]:
     if not Path(log).is_file():
         return []
     entries, prev = [], GENESIS
-    for n, line in enumerate(Path(log).read_text(encoding="utf-8").splitlines(), 1):
+    # split on "\n" only: a name in an entry may hold another character that splitlines() takes for a line break
+    for n, line in enumerate(filter(None, Path(log).read_text(encoding="utf-8").split("\n")), 1):
         try:
             e = json.loads(line)
             ok = e["n"] == n and e["previous_entry_sha256"] == prev and e["entry_sha256"] == _entry_hash(e)
@@ -68,6 +73,34 @@ def read_log(log: Path) -> list[dict]:
         entries.append(e)
         prev = e["entry_sha256"]
     return entries
+
+
+@contextmanager
+def _locked(log: Path, wait_s: float = 10.0):
+    """One writer at a time: two decisions in the same moment would otherwise both follow the same entry."""
+    log.parent.mkdir(parents=True, exist_ok=True)
+    with log.with_name(log.name + ".lock").open("a+b") as f:
+        deadline = time.monotonic() + wait_s
+        while True:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    f.seek(0)
+                    msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                if time.monotonic() > deadline:
+                    raise GateError("another decision is being recorded; try again") from None
+                time.sleep(0.05)
+        try:
+            yield  # the system releases the lock when the file closes, also after a crash
+        finally:
+            if os.name == "nt":
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def decision_for(package: dict, entries: list[dict]) -> dict | None:
@@ -124,6 +157,12 @@ def record(package: dict, decision: str, *, reviewer: str, reason: str, confirma
     """Append one decision and return it. Checks everything again; applies nothing."""
     if content_hash(package) != package["content_sha256"]:
         raise GateError("the package content does not match its hash")
+    with _locked(Path(log)):
+        return _record(package, decision, reviewer, reason, confirmation, Path(log), masker)
+
+
+def _record(package: dict, decision: str, reviewer: str, reason: str, confirmation: str, log: Path,
+            masker: Masker | None) -> dict:
     entries = read_log(log)
     problem = why_not(package, decision, entries)
     if problem:
@@ -144,8 +183,6 @@ def record(package: dict, decision: str, *, reviewer: str, reason: str, confirma
         "previous_entry_sha256": entries[-1]["entry_sha256"] if entries else GENESIS,
     }
     entry["entry_sha256"] = _entry_hash(entry)
-    log = Path(log)
-    log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("a", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
     return entry

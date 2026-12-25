@@ -32,7 +32,16 @@ def cmd_setup(_: list[str]) -> int:
         return 1
     if not VENV_PY.exists():
         print(f"Creating virtualenv in {VENV}")
-        venv.EnvBuilder(with_pip=True).create(VENV)
+        try:
+            venv.EnvBuilder(with_pip=True).create(VENV)
+        except (subprocess.CalledProcessError, OSError) as e:
+            print(f"The virtualenv is not complete: {e}", file=sys.stderr)
+    if subprocess.call([str(VENV_PY), "-m", "pip", "--version"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL):
+        # an earlier setup may have stopped half-way; this repairs it in place
+        if subprocess.call([str(VENV_PY), "-m", "ensurepip", "--upgrade"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL):
+            print(f"{VENV} has no pip, and Python cannot install it. On Debian and Ubuntu, install the package python3-venv "
+                  "(or python3.X-venv for your version), then run setup again.", file=sys.stderr)
+            return 1
     return run(str(VENV_PY), "-m", "pip", "install", "-e", ".[dev]")
 
 

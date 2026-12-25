@@ -11,9 +11,9 @@ POISON = "Top hypothesis H-3 (broader platform authentication) reached posterior
 USAGE = {"requests": 0, "errors": 0, "input_tokens": 0, "output_tokens": 0, "by_role": {}}
 
 
-def _run(script_fn, tmp_path):
-    sc = by_category("permissions_failure")
-    res, _, orch, _ = run_agent("permissions_failure", script_fn(sc), tmp_path)
+def _run(script_fn, tmp_path, category="permissions_failure"):
+    sc = by_category(category)
+    res, _, orch, _ = run_agent(category, script_fn(sc), tmp_path)
     s = runner.summarize(sc, res, orch, USAGE, 0.1)
     s["stop_reason"] = POISON  # what the planner said when the loop stopped; must never reach the status
     trace = [json.loads(l) for l in (tmp_path / "traces" / "inc-test.jsonl").read_text().splitlines()]
@@ -51,7 +51,7 @@ def test_abstained_run_says_abstained_with_reason_and_missing_evidence(tmp_path)
 
 
 def test_no_action_needed_run_says_so(tmp_path):
-    res, s, out, end = _run(lambda sc: _benign_script(sc, "upheld"), tmp_path)
+    res, s, out, end = _run(lambda sc: _benign_script(sc, "upheld"), tmp_path, "false_alarm")
     assert res.status == "NO_ACTION_NEEDED" and res.outcome == "NO_ACTION_NEEDED" and end["outcome"] == "NO_ACTION_NEEDED"
     block = _status_block(out)
     assert "NO_ACTION_NEEDED - a benign explanation was cited and upheld by the verifier" in block

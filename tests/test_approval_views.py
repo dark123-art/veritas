@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from test_approval_gate import REASON, decide, make, terminal  # noqa: F401  (fixture)
+from test_approval_gate import REASON, decide, make, own_log, terminal  # noqa: F401  (fixture)
 from test_investigate import _folder, scripted  # noqa: F401  (fixture)
 from veritas.approval import cli, gate
 from veritas.approval.package import content_hash
@@ -34,7 +34,7 @@ def test_review_command_refreshes_the_view(tmp_path, terminal, capsys):  # noqa:
     path, log = make(tmp_path), tmp_path / "log.jsonl"
     write_views(path, log)
     terminal(gate.confirmation_phrase(gate.load_package(path), "reject"))
-    assert cli.main(["reject", str(path), "--log", str(log), "--by", "Sam", "--reason", REASON]) == 0
+    assert cli.main(["reject", str(path), "--by", "Sam", "--reason", REASON]) == 0
     assert "Status view:" in capsys.readouterr().out
     view = json.loads((path.parent / "status" / path.name).read_text(encoding="utf-8"))
     assert view["approval_status"] == "REJECTED" and view["decision"]["reviewer"] == "Sam"

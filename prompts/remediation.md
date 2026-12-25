@@ -54,7 +54,7 @@ RULES
 4. Do not invent names, paths, owners or values. If a value is not in the evidence, say that a person must supply it.
 5. Never say that something was done, applied or approved.
 6. Can this team remove the cause itself? If it lies with an outside service, a provider, the cloud platform or another
-   team (a used-up quota, a refused or failing service, a delivery that did not come), then:
+   team (for example a limit, an outage, a certificate, a delivery or a contract that is theirs to change), then:
    a. The first step is a request: "mutates" false, an action that starts with Ask, Contact or Report, "request_to", and a
       "request" that states what to ask for and the facts they need from the evidence (component, error, first time seen,
       count or limit). For a limit, ask for the current limit, when it resets, and whether it can be raised.

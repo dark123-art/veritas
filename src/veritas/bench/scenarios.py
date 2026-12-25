@@ -105,6 +105,8 @@ def load_incident(folder: Path) -> Scenario:
     alert = _read_object(path / "alert.json")
     if not isinstance(alert.get("entity"), str) or not alert["entity"].strip():
         raise IncidentError('alert.json needs "entity": a non-empty string')
+    if not alert["entity"].isprintable() or len(alert["entity"]) > 300:
+        raise IncidentError('alert.json "entity" must be one line of at most 300 printable characters')
     if not alert.get("onset"):
         raise IncidentError('alert.json needs "onset": an ISO-8601 time such as "2026-01-31T06:20:00Z"')
     try:

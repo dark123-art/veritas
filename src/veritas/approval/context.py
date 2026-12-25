@@ -27,7 +27,7 @@ def read_trace(path: Path | str | None) -> list[dict]:
     p = Path(path) if path else None
     if not p or not p.is_file():
         return []
-    return [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [json.loads(line) for line in p.read_text(encoding="utf-8").split("\n") if line.strip()]
 
 
 def trace_matches(events: list[dict], s: dict) -> bool:
@@ -125,7 +125,7 @@ def hypotheses_evaluated(events: list[dict], objects: list | None = None) -> lis
 # ----------------------------------------------------------------------------- evidence-derived
 def _records(content: str) -> list[tuple[str, dict]]:
     out = []
-    for line in content.splitlines():
+    for line in content.split("\n"):
         if line.startswith("{"):
             try:
                 out.append((line, json.loads(line)))
