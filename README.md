@@ -3,7 +3,9 @@
 A **read-only, evidence-first incident investigation agent** for data pipelines. Given an alert, it gathers
 evidence through allow-listed read-only tools, ranks competing hypotheses, writes a root-cause diagnosis in which
 every claim cites evidence IDs and verbatim quotes, has an adversarial verifier challenge it, and reports a
-confidence score that code computes; the score is not yet calibrated against outcomes. When the evidence is weak it says so, abstains, and lists what is missing.
+confidence score that code computes; the score is not yet calibrated against outcomes. It then recommends a remediation
+as text, and a person approves it, rejects it or asks for further investigation. **Veritas never applies anything.** When
+the evidence is weak it says so, abstains, and lists what is missing.
 
 ## Submission documents
 
@@ -11,7 +13,7 @@ confidence score that code computes; the score is not yet calibrated against out
 |---|---|
 | [Demo video](https://drive.google.com/file/d/1crcwRlTyzQk4NKfhEAJvbw5TJgwzYv0R/view?usp=sharing) | recorded demonstration (Google Drive) |
 | [Design document (PDF)](docs/Veritas-design-document.pdf) | the design, dated 21 Dec 2026 |
-| [Approval packages](docs/approval_packages/) | one per scenario, JSON and Markdown (see [Approval packages](#approval-packages)) |
+| [Approval packages](docs/approval_packages/) | one per scenario, JSON and Markdown, from before Level 2 (see [Approval packages](#approval-packages)) |
 | [Sample traces](docs/sample_traces/) | reasoning traces from the latest run |
 | [Usage declaration](docs/usage_declaration.md) | time, model calls, tool calls and tokens, computing resources and external services |
 
@@ -35,6 +37,7 @@ python run.py demo     # all scenarios in fixtures/scenarios/ through the real a
 python run.py investigate <folder>   # one incident folder of your own, live model calls
 python run.py bench    # score runs against bench/ground_truth/ and print a markdown table
 python run.py package  # rebuild docs/approval_packages/ from saved results, no model calls
+python run.py review show <package>  # read a recommendation; approve, reject or send it back, no model calls
 python run.py usage    # regenerate docs/usage_declaration.md from traces/usage.jsonl
 ```
 
@@ -60,18 +63,81 @@ trace to `traces/<scenario>.jsonl` (git-ignored); `demo` also copies one per sce
 [docs/sample_traces/](docs/sample_traces/). Every model call appends a line to `traces/usage.jsonl`, and
 [docs/usage_declaration.md](docs/usage_declaration.md) is generated from it by `python run.py usage`.
 
+## Remediation recommendations
+
+After the diagnosis is final and its confidence is fixed, a separate step writes a recommendation **as text for a
+person**. It cannot change the diagnosis, and a bad reply costs only the recommendation. Each step gives:
+
+- the component it would touch and its kind (repository, file, configuration or infrastructure), and the repository name
+  if the evidence records one, otherwise "not recorded in the evidence"
+- the proposed change as text, whether it changes anything, and its rollback or that it is irreversible
+- the justification, with the claim and evidence IDs behind it
+- a read-only check that shows whether it worked
+
+The recommendation also has a strategy, a risk level, risks, things to confirm first, alternatives and the components
+affected. The model proposes and code decides what is shown (`src/veritas/reasoning/remediation.py`):
+
+- A step is dropped if it names a component that is not in the cited evidence or the known components, cites no valid
+  claim, lacks a rollback, calls a change read-only, copies a command out of the source data, or claims that something
+  was already applied. The model gets one chance to correct its reply first.
+- Below high confidence no irreversible change is shown; at low confidence only an immediate, reversible mitigation.
+- Code raises the risk level when a step changes or deletes something, and adds the affected components from lineage.
+- If Veritas abstains, or no step passes, code writes read-only checks for the missing evidence instead.
+
+These checks cover form and sources. They do **not** prove that a change is right: that is the reviewer's decision.
+
+## Approval gate
+
+Every package waits for a person. Reviewing makes no model call and applies nothing:
+
+```powershell
+python run.py review show traces\approval_packages\configured\<incident>.json
+python run.py review approve <package>
+python run.py review reject <package>
+python run.py review investigate-further <package>
+```
+
+Each command first shows the recommendation, its evidence and its status. A decision then needs an interactive
+terminal, the reviewer's name, a reason (optional when approving) and a typed phrase that contains part of the
+package's hash.
+
+| Decision | Effect |
+|---|---|
+| approve | recorded. A person still makes the change, outside Veritas |
+| reject | recorded with the reason |
+| investigate further | recorded with the reason, which becomes a lead for a follow-up run |
+
+- **The package never changes.** Decisions go to `decisions/decisions.jsonl` (git-ignored). Each entry holds the
+  package's hash and the hash of the entry before it, so an edited, reordered or removed entry is detected, except
+  entries cut from the end.
+- **Status views.** `status/<incident>.json` and `.md`, beside the package, show the approval status and the decision
+  together with the original package. They are rebuilt from the package and the log after every decision.
+- A package that was altered cannot be decided on, and each package gets one decision. An abstention, or a package that
+  recommends no change, cannot be approved.
+- The reviewer's name is recorded as typed. It is **not authenticated**.
+
+After an investigate-further decision, a person starts the follow-up, which makes live model calls:
+
+```powershell
+python run.py investigate <incident folder> --revision-of <package>
+```
+
+It writes a new package and trace (`<incident>.r2...`) linked to the first, which needs its own decision. The reviewer's
+note and the earlier result reach only the two planning steps, marked as a lead: they have no evidence ID, so no claim
+can cite them. An incident can be sent back three times.
+
 ## Approval packages
 
 Every finished investigation (`demo`, `bench`, `investigate`) gets a JSON and a Markdown package, built by code from the
-run result and the stored evidence: the diagnosis or abstention, confidence, each claim with its evidence IDs and
-quotes, the missing evidence, a content hash (sha256 of the canonical JSON without the hash field) and a status:
-pending approval, abstained or no action needed. They are written to `traces/approval_packages/`; `demo` also copies
-them to [docs/approval_packages/](docs/approval_packages/). No remediation is proposed or applied in Level 1, and there
-is **no approve command yet**. A run that ends in an error gets no package.
+run result and the stored evidence: the diagnosis or abstention, confidence, the recommended remediation, each claim with
+its evidence IDs and quotes, the missing evidence, a content hash (sha256 of the canonical JSON without the hash field)
+and the outcome: pending approval, abstained or no action needed. They are written to `traces/approval_packages/`;
+`demo` also copies them to [docs/approval_packages/](docs/approval_packages/). A run that ends in an error gets no package.
 
-The committed packages are from the latest run.
+The committed packages are from the latest live run, which was made **before** remediation and the approval gate existed.
+They are in the older version 2 format, hold no recommendation, and cannot be decided on.
 
-### Package format (version 2)
+### Package format (version 3)
 
 The Markdown file holds the same content as the JSON, in readable form. Where something was not recorded, both say
 `not available`; nothing is filled in.
@@ -79,7 +145,8 @@ The Markdown file holds the same content as the JSON, in readable form. Where so
 | JSON field | Content |
 |---|---|
 | `package_version`, `investigation_id`, `entity` | identity of the package |
-| `status`, `status_label`, `notices` | outcome, and that nothing is applied or approvable yet |
+| `revision`, `previous_investigation` | 1 for a first run; a follow-up links to the package that was sent back and holds the reviewer's request |
+| `status`, `status_label`, `notices` | outcome of the investigation, and that nothing was applied. The approval status is in the status view, not here |
 | `incident_summary` | sentences assembled by code from the fields below; no model writes it |
 | `initial_signal` | the alert as received, masked |
 | `affected_components` | `alerting_entity`, and `upstream` and `downstream` lineage with depth and edge kind. These are dependencies; impact on each is not assessed |
@@ -87,6 +154,7 @@ The Markdown file holds the same content as the JSON, in readable form. Where so
 | `hypotheses_evaluated` | per hypothesis: failure class, statement, mechanism, prior, final posterior, rank, accepted updates and their evidence IDs, outcome. Veritas does not formally confirm or refute a hypothesis |
 | `investigation_activities` | `probes` (time, stage, probe, parameters, result, evidence IDs), `stages` (the steps of the run) and `tool_calls` (probes executed) |
 | `diagnosis`, `confidence` | root cause or abstention, causal chain, caps, verifier verdict, score |
+| `remediation` | the recommendation: `summary`, `strategy`, `steps`, `risk`, `risks`, `data_loss_possible`, `preconditions`, `affected_components`, `alternatives_considered`, `missing_information`, and `notes` on what code changed. `null` if no action is needed |
 | `claims`, `evidence`, `evidence_text_not_recorded` | each claim with its evidence IDs and verbatim quotes, and the stored text |
 | `missing_evidence`, `injection_flags_seen` | what was lacking, and what the firewall flagged |
 | `context_source` | whether the descriptive sections were recorded during the run or rebuilt afterwards |
@@ -109,7 +177,7 @@ python run.py investigate C:\path\to\my_incident
 The folder needs `alert.json` plus whatever source files you have; no ground truth is needed. `--model M` pins every role
 to one model id. The command prints which sources are not observable, then the same summary as `demo` (without a
 ground-truth category). The reasoning trace goes to `traces/<folder name>.jsonl`, replacing any earlier trace of that
-name; nothing is written to `docs/sample_traces/`. Secrets and PII are masked before text reaches a model, but the
+name (follow-ups have their own); nothing is written to `docs/sample_traces/`. Secrets and PII are masked before text reaches a model, but the
 masked text **is sent to the model provider**.
 
 All files are UTF-8. A `.jsonl` file holds one JSON object per line. Times are ISO-8601 (`2026-01-31T06:20:00Z`); a
@@ -156,7 +224,7 @@ exists.
 ## Model configuration
 
 Models are configured **only** in [config/models.yaml](config/models.yaml), as pinned strings (aliases such as
-`latest` are rejected). Each role (`triage`, `hypothesis`, `step_selector`, `diagnoser`, `verifier`) sets its own
+`latest` are rejected). Each role (`triage`, `hypothesis`, `step_selector`, `diagnoser`, `verifier`, `remediator`) sets its own
 model, temperature, `top_p` and seed, and may choose its own provider.
 
 **Anthropic** (`ANTHROPIC_API_KEY` in the environment or `.env`):
@@ -202,9 +270,11 @@ These are enforced in code and covered by tests, not left to prompts. Their limi
   operations; a tool that allow-lists a write-like operation fails at class-definition time, and every call is also
   scanned for SQL, shell and cloud write/exec verbs (`src/veritas/tools/readonly.py`). There is no tool that writes or
   executes anything.
-- **Nothing is applied.** The Level 1 diagnoser does not produce remediation. The **human approval gate is not
-  implemented** (planned for Level 2): `PENDING_APPROVAL` is a status label and there is no command to approve or reject
-  a result. `src/veritas/approval/` builds the packages; its gate and CLI files are placeholders.
+- **Nothing is applied.** A recommendation is text, and the data model cannot represent an applied one
+  (`executed_by_veritas` can only be false). There is no executor and no write credential. Approving records a decision:
+  tests check that it starts no process and opens no connection.
+- **A person decides.** No agent module imports the approval gate, and only the `review` command records decisions, from
+  an interactive terminal (tested). This separates the agent from the gate; it does not prove who is at the keyboard.
 - **Claims cite evidence.** Claims carry evidence IDs and verbatim quotes. The deterministic validator
   (`src/veritas/validator.py`) rejects fabricated IDs, non-verbatim quotes, entities, numbers or timestamps that are not
   in the cited evidence, wrong observability, and causes dated after their effects. It checks that the quotes and values
@@ -230,18 +300,18 @@ These are enforced in code and covered by tests, not left to prompts. Their limi
 
 ### Planned, not built
 
-These appear in [docs/design.md](docs/design.md) but do not exist yet: the human approval gate and `veritas-approve`
-(Level 2), the SQL guard, a standalone anti-hard-coding check (only the test above), any CI pipeline, recording of the
+These appear in [docs/design.md](docs/design.md) but do not exist yet: authentication of the reviewer, the SQL guard, a standalone anti-hard-coding check (only the test above), any CI pipeline, recording of the
 run manifest (the builder exists but no run uses it), and offline replay of demo runs.
 
 ## How it works
 
 ```text
 alert -> baseline probes -> triage -> hypotheses (incl. a "signal is wrong or benign" one)
-      -> [select probes -> run -> update posteriors]* -> diagnose -> verify -> calibrate -> result (marked pending; no approval gate yet)
+      -> [select probes -> run -> update posteriors]* -> diagnose -> verify -> calibrate -> recommend
+      -> approval package -> a person: approve | reject | investigate further (-> linked follow-up run)
 ```
 
-Models propose; code decides. The orchestrator (`src/veritas/core/orchestrator.py`) is a deterministic state machine
+Models propose; code decides; a person approves. The orchestrator (`src/veritas/core/orchestrator.py`) is a deterministic state machine
 with a tool-call, step, time and token budget. Posterior updates are accepted only with verbatim citations. The
 root-cause pointer and causal chain are derived in code from the single `root_cause` claim; zero or several means no
 root cause is asserted. Model replies are requested in JSON mode where the endpoint supports it; code fences and
@@ -250,6 +320,9 @@ retry, or two if it was not parseable JSON. A benign explanation can end a run a
 verifier upholds it; otherwise the investigation continues.
 
 ## Results so far
+
+These runs were made before the remediation step existed. **No live run has exercised it yet:** it is covered by tests with
+scripted model replies, and the quality of its recommendations is not measured.
 
 Five full runs of the six scenarios, with every role on the Gemini models in `config/models.yaml` (2026-12-21 and
 2026-12-22). **The code changed between runs, so this is not a controlled repeat:** differences between runs mix code
@@ -275,7 +348,7 @@ The traces in [docs/sample_traces/](docs/sample_traces/) are from the latest run
 
 | Path | What |
 |---|---|
-| `src/veritas/` | `models`, `core` (orchestrator, evidence store, budget, config), `llm` (client, pacing), `tools` (adapters, read-only enforcement), `firewall`, `probes`, `reasoning` (triage, hypotheses, step selector, diagnoser, verifier, calibrator), `approval`, `bench` |
+| `src/veritas/` | `models`, `core` (orchestrator, evidence store, budget, config), `llm` (client, pacing), `tools` (adapters, read-only enforcement), `firewall`, `probes`, `reasoning` (triage, hypotheses, step selector, diagnoser, verifier, calibrator, remediation), `approval` (packages, gate, status views), `bench` |
 | `prompts/` | one template per reasoning role |
 | `config/models.yaml` | the only place model ids are set |
 | `fixtures/scenarios/` | six synthetic incidents (alert plus source data); `bench/ground_truth/` holds their answers |

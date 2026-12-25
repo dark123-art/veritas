@@ -71,7 +71,8 @@ def _incident_section(incidents: list[dict]) -> list[str]:
                 "Output tokens", "Total tokens"], body)
     return L + ["", "The latest saved run of each incident only, so these do not add up to the totals above. "
                 "Investigation time is wall-clock and includes request pacing and retry waits. A tool call is one "
-                "probe executed, counted from the run's trace; the read operations inside a probe were not recorded."]
+                "probe executed, counted from the run's trace; the read operations inside a probe were not recorded. "
+                "Runs started with `investigate`, follow-ups included, are in the totals but not in this table."]
 
 
 def _environment_section(rows: list[dict], cfg: dict) -> list[str]:
@@ -86,6 +87,8 @@ def _environment_section(rows: list[dict], cfg: dict) -> list[str]:
             f"endpoint host(s) in the current config: {', '.join(hosts) or NA}. The log does not record the "
             "endpoint of each call.",
             "- Data sources: the incident folders' local files. No cloud data service is called by the adapters.",
+            "- Commands that call a model: `demo`, `bench` and `investigate` (follow-up runs included). `review` (the "
+            "approval gate), `package`, `usage` and `test` call none.",
             f"- Cost and billing: {NA}; not recorded."]
 
 
@@ -135,6 +138,8 @@ def build(rows: list[dict], cfg: dict, incidents: list[dict] | None = None) -> s
     L += table(["Role", "Calls", "Failed", "Input tokens", "Output tokens"],
                [[role, a["calls"], a["errors"], f"{a['in']:,}", f"{a['out']:,}"]
                 for role, rs in sorted(by_role.items()) for a in [agg(rs)]])
+    idle = [r for r in cfg["roles"] if r not in by_role]
+    L += ["", "Configured roles with no logged call: " + (", ".join(f"`{r}`" for r in idle) or "none") + "."]
     L += ["", "## By mode", ""]
     L += table(["Mode", "Calls", "Failed"], [[m, a["calls"], a["errors"]] for m, rs in sorted(by_mode.items())
                                               for a in [agg(rs)]])

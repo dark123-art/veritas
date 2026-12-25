@@ -13,6 +13,7 @@ from ..approval.context import saved_context
 from ..approval.cli import DEFAULT_LOG
 from ..approval.gate import GateError, follow_up, load_package, read_log
 from ..approval.package import package_stem, write_package
+from ..approval.views import write_views
 from ..llm.pacing import PacedClient
 from . import runner, scorer
 from .scenarios import (REPO_ROOT, FIXTURES_DIR, GroundTruth, IncidentError, Scenario, load_all, load_incident,
@@ -37,12 +38,20 @@ def _select(args) -> list[Scenario]:
     return scs
 
 
+def _status_view(json_path: Path) -> None:
+    try:
+        print(f"  approval status: {write_views(json_path, DEFAULT_LOG)[1]}\n", flush=True)
+    except GateError as e:  # a damaged decision log must not lose the investigation
+        print(f"  approval status: not available - {e}\n", flush=True)
+
+
 def _package(summary: dict, tag: str, out: Path | None = None) -> None:
     """Every finished investigation gets an approval package next to its trace; errored runs have none."""
     if summary.get("error"):
         return
     json_path, md_path = write_package(summary, out or runner.TRACES / "approval_packages" / tag)
-    print(f"  package        : {md_path}\n                   {json_path}\n", flush=True)
+    print(f"  package        : {md_path}\n                   {json_path}", flush=True)
+    _status_view(json_path)
 
 
 def _with_context(s: dict) -> dict:
@@ -70,7 +79,7 @@ def _run_all(scs: list[Scenario], tag: str, *, resume: bool, samples: bool) -> d
         print(runner.format_summary(s) + "\n", flush=True)
         _package(s, tag)
         if samples and not s.get("error"):
-            write_package(s, PACKAGES_DIR)
+            _status_view(write_package(s, PACKAGES_DIR)[0])
         trace = s.get("trace_path")
         if samples and trace and Path(trace).exists():
             SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
@@ -180,8 +189,9 @@ def package(argv: list[str]) -> int:
         if s.get("error"):
             print(f"skipped {path.stem}: the run did not finish")
             continue
-        _, md_path = write_package(_with_context(s), a.out)
+        json_path, md_path = write_package(_with_context(s), a.out)
         print(f"wrote {md_path}")
+        _status_view(json_path)
     return 0
 
 

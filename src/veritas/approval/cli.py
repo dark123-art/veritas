@@ -16,10 +16,9 @@ from pathlib import Path
 
 from . import gate
 from .package import plain, render_review
+from .views import STATUS_TEXT, write_views
 
 DEFAULT_LOG = Path(__file__).resolve().parents[3] / "decisions" / "decisions.jsonl"
-STATUS_TEXT = {"PENDING": "pending, no decision yet", "APPROVED": "approved", "REJECTED": "rejected",
-               "INVESTIGATE_FURTHER": "sent back to investigate further"}
 
 
 def _ask(prompt: str) -> str:
@@ -55,6 +54,7 @@ def _decide(package: dict, decision: str, a: argparse.Namespace, entries: list[d
                         confirmation=_ask(f"Type '{phrase}' to confirm: "), log=a.log)
     print(f"\nRecorded as entry {entry['n']} in {a.log}: {gate.DECISIONS[decision]}. Nothing was applied, and the "
           "package file is unchanged.")
+    print(f"Status view: {write_views(_path(a.package), a.log)[1]}")
     if decision == "investigate_further":
         print("Next, start the follow-up (live model calls):\n"
               f'  python run.py investigate INCIDENT_FOLDER --revision-of "{a.package}"')

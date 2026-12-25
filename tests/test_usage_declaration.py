@@ -44,6 +44,14 @@ def test_per_incident_figures_come_from_the_saved_result_and_its_trace(tmp_path)
     assert "api.example.test" in md and "Hardware used for the logged runs (CPU, memory): not available" in md
 
 
+def test_roles_that_never_ran_and_commands_without_a_model_are_declared():
+    cfg = {**CFG, "roles": {**CFG["roles"], "remediator": CFG["roles"]["triage"]}}
+    md = ud.build([row("triage", 1, 1)], cfg)
+    assert "Configured roles with no logged call: `remediator`." in md
+    assert "`review` (the approval gate)" in md
+    assert "Configured roles with no logged call: none." in ud.build([row("triage", 1, 1)], CFG)
+
+
 def test_no_saved_results_is_stated():
     assert "Per-incident figures: not available" in ud.build([row("triage", 1, 1)], CFG)
 

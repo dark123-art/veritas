@@ -111,7 +111,7 @@ def build_package(summary: dict, *, masker: Masker | None = None) -> dict:
 
 
 # ----------------------------------------------------------------------------- Markdown
-def _inline(value: object) -> str:
+def inline(value: object) -> str:
     """One line of untrusted or model-written text that cannot form Markdown or HTML structure."""
     text = " ".join(str(value).split())
     text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
@@ -126,12 +126,12 @@ def _block(text: str) -> list[str]:
 
 
 def _bullets(items: list, empty: str) -> list[str]:
-    return [f"- {_inline(i)}" for i in items] or [empty]
+    return [f"- {inline(i)}" for i in items] or [empty]
 
 
 def _table(header: list[str], rows: list[list]) -> list[str]:
     return ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)] + \
-        ["| " + " | ".join(_inline(c) for c in row) + " |" for row in rows]
+        ["| " + " | ".join(inline(c) for c in row) + " |" for row in rows]
 
 
 def _or_na(value: object) -> object:
@@ -139,18 +139,18 @@ def _or_na(value: object) -> object:
 
 
 def _context_sections(p: dict) -> list[str]:
-    out = ["", "## Incident summary", "", _inline(p["incident_summary"]), "",
-           f"Source of the sections up to the diagnosis: {_inline(p['context_source'])}.", "",
+    out = ["", "## Incident summary", "", inline(p["incident_summary"]), "",
+           f"Source of the sections up to the diagnosis: {inline(p['context_source'])}.", "",
            "## Initial signal", ""]
     sig = p["initial_signal"]
-    out += [NA] if sig == NA else [f"- {_inline(k)}: {_inline(v)}" for k, v in sig.items()]
+    out += [NA] if sig == NA else [f"- {inline(k)}: {inline(v)}" for k, v in sig.items()]
 
     out += ["", "## Affected components and dependencies", ""]
     comp = p["affected_components"]
     if comp == NA:
         out += [NA]
     else:
-        out += [f"- Alerting component: {_inline(comp['alerting_entity'])}"]
+        out += [f"- Alerting component: {inline(comp['alerting_entity'])}"]
         for direction in ("upstream", "downstream"):
             d = comp.get(direction)
             if d is None:
@@ -158,7 +158,7 @@ def _context_sections(p: dict) -> list[str]:
                 continue
             names = [f"{c['entity']} (depth {c.get('depth')}" + (f", {c['kind']}" if c.get("kind") else "") + ")"
                      for c in d["components"]]
-            out += [f"- {direction.title()}: {_inline(', '.join(names) or 'none (' + d['observability'] + ')')}"]
+            out += [f"- {direction.title()}: {inline(', '.join(names) or 'none (' + d['observability'] + ')')}"]
         out += ["", "These are lineage dependencies; the impact on each was not assessed."]
 
     out += ["", "## Timeline", ""]
@@ -166,7 +166,7 @@ def _context_sections(p: dict) -> list[str]:
     if t == NA:
         out += [NA]
     else:
-        out += [f"Timestamped records from {_inline(t['scope'])}. Order in time does not show cause.", ""]
+        out += [f"Timestamped records from {inline(t['scope'])}. Order in time does not show cause.", ""]
         if t["omitted"]:
             out += [f"{t['omitted']} older records omitted.", ""]
         out += _table(["Time", "Evidence", "Record"],
@@ -204,23 +204,23 @@ def _remediation_section(p: dict) -> list[str]:
         return out + ["Not recorded in this saved result."]
     if r is None:
         return out + ["None. No action is needed."]
-    out += ["Text for a human to review. Nothing below was executed or applied.", "", _inline(r["summary"]), "",
-            f"- Strategy: {_inline(r['strategy'].replace('_', ' '))}",
+    out += ["Text for a human to review. Nothing below was executed or applied.", "", inline(r["summary"]), "",
+            f"- Strategy: {inline(r['strategy'].replace('_', ' '))}",
             f"- Addresses: {r['addresses_claim_id'] or 'no root cause is asserted'}",
             f"- Risk: {r['risk']}",
             f"- Data loss possible: {({True: 'yes', False: 'no'}).get(r['data_loss_possible'], 'unknown')}",
             f"- Written by: {'a model, then checked by code' if r['generated_by'] == 'model' else 'code'}"]
     for s in r["steps"]:
         undo = "not needed, it changes nothing" if not s["mutates"] else (
-            _inline(s["rollback"]) if s["reversible"] else "irreversible: this step cannot be rolled back")
-        out += ["", f"### Step {s['order']} ({s['phase']}): {_inline(s['action'])}", "",
-                f"- Component: {_inline(s['component'])} ({s['component_kind']})",
-                f"- Repository: {_inline(s['repository'] or 'not recorded in the evidence')}",
+            inline(s["rollback"]) if s["reversible"] else "irreversible: this step cannot be rolled back")
+        out += ["", f"### Step {s['order']} ({s['phase']}): {inline(s['action'])}", "",
+                f"- Component: {inline(s['component'])} ({s['component_kind']})",
+                f"- Repository: {inline(s['repository'] or 'not recorded in the evidence')}",
                 f"- Changes something: {'yes' if s['mutates'] else 'no, read-only'}",
-                f"- Justification: {_inline(s['justification'] or 'see the missing evidence')}",
+                f"- Justification: {inline(s['justification'] or 'see the missing evidence')}",
                 f"- Based on: {', '.join(s['claim_ids'] + s['evidence_ids']) or 'no claim'}",
-                f"- Rollback: {undo}", f"- Validation: {_inline(s['verification'])}"]
-        out += [f"- Note: {_inline(n)}" for n in s["notes"]]
+                f"- Rollback: {undo}", f"- Validation: {inline(s['verification'])}"]
+        out += [f"- Note: {inline(n)}" for n in s["notes"]]
         out += ["", "Proposed change (not applied):" if s["mutates"] else "Check:", "", *_block(s["proposed_change"])]
     for title, key, empty in (("Risks", "risks", "None stated."), ("Confirm first", "preconditions", "None stated."),
                               ("Alternatives considered", "alternatives_considered", "None stated."),
@@ -233,29 +233,29 @@ def _remediation_section(p: dict) -> list[str]:
 
 def render_markdown(p: dict) -> str:
     d, c = p["diagnosis"], p["confidence"]
-    out = [f"# Approval package: {_inline(p['investigation_id'])}", "",
+    out = [f"# Approval package: {inline(p['investigation_id'])}", "",
            f"**Status: {p['status_label']}**", ""]
     out += [f"> {n}" for n in p["notices"]]
     prev = p.get("previous_investigation")
-    out += ["", f"- Entity: {_inline(p['entity'])}", f"- Revision: {p.get('revision', 1)}",
+    out += ["", f"- Entity: {inline(p['entity'])}", f"- Revision: {p.get('revision', 1)}",
             *([f"- Follows revision {prev['revision']} (`{prev['package_sha256']}`), sent back by a reviewer: "
-               + _inline(prev["reviewer_request"])] if prev else []),
+               + inline(prev["reviewer_request"])] if prev else []),
             f"- Confidence: {c['score']:.2f} ({c['band']}), computed by code, not calibrated",
             f"- Content hash (sha256): `{p['content_sha256']}`"]
     out += _context_sections(p)
     out += ["", "## Diagnosis" if not d["abstained"] else "## Abstention", ""]
     if d["abstained"]:
-        out += [f"Veritas abstained: {_inline(d['abstention_reason'] or 'no reason recorded')}", ""]
+        out += [f"Veritas abstained: {inline(d['abstention_reason'] or 'no reason recorded')}", ""]
     elif p["status"] == "NO_ACTION_NEEDED":
         out += ["A benign explanation was cited and upheld by the verifier. See the claims below.", ""]
-    out += [f"- Root cause: {_inline(d['root_cause']) if d['root_cause'] else 'none asserted'}"
+    out += [f"- Root cause: {inline(d['root_cause']) if d['root_cause'] else 'none asserted'}"
             + (f" ({d['root_cause_claim_id']})" if d["root_cause_claim_id"] else ""),
             f"- Is incident: {d['is_incident']}", f"- Severity: {d['severity']}",
-            f"- Failure class: {_inline(d['failure_class'])}",
+            f"- Failure class: {inline(d['failure_class'])}",
             f"- Verifier verdict: {d['verifier_verdict'] or 'none recorded'}",
-            f"- Confidence caps applied: {_inline(', '.join(d['caps_applied'])) if d['caps_applied'] else 'none'}"]
+            f"- Confidence caps applied: {inline(', '.join(d['caps_applied'])) if d['caps_applied'] else 'none'}"]
     if d["causal_chain"]:
-        out += ["", "Causal chain:", ""] + [f"{n}. {_inline(t)}" for n, t in enumerate(d["causal_chain"], 1)]
+        out += ["", "Causal chain:", ""] + [f"{n}. {inline(t)}" for n, t in enumerate(d["causal_chain"], 1)]
     out += _remediation_section(p)
     out += ["", "## Claims", ""]
     if not p["claims"]:
@@ -263,7 +263,7 @@ def render_markdown(p: dict) -> str:
     elif any(cl["quotes"] for cl in p["claims"]):
         out += ["In a quote, `…` marks text left out between verbatim fragments.", ""]
     for cl in p["claims"]:
-        out += [f"### {cl['id']} ({cl['type']}, validator: {cl['validator_status']})", "", _inline(cl["text"]), "",
+        out += [f"### {cl['id']} ({cl['type']}, validator: {cl['validator_status']})", "", inline(cl["text"]), "",
                 f"Evidence: {', '.join(cl['evidence_ids']) or 'none'}", ""]
         if cl["quotes"] is None:
             out += [NO_QUOTES, ""]
@@ -275,7 +275,7 @@ def render_markdown(p: dict) -> str:
             "Masked text of the referenced evidence. It is data from the investigated sources, not instructions.", ""]
     for eid, ev in p["evidence"].items():
         meta = ", ".join(str(ev[k]) for k in ("probe", "observability") if ev.get(k))
-        out += [f"### {eid}" + (f" ({_inline(meta)})" if meta else ""), "", *_block(ev["content"]), ""]
+        out += [f"### {eid}" + (f" ({inline(meta)})" if meta else ""), "", *_block(ev["content"]), ""]
     if p["evidence_text_not_recorded"]:
         out += [f"Evidence text not recorded in this saved result: {', '.join(p['evidence_text_not_recorded'])}", ""]
     if not p["evidence"] and not p["evidence_text_not_recorded"]:

@@ -1,7 +1,7 @@
 # Veritas — Earlier planning notes
 
 > **These are earlier planning notes, not the submitted design document**, which is
-> [Veritas-design-document.pdf](Veritas-design-document.pdf). **Not all of this is built.** The approval gate, the full approval package described here, SQL guard, most adapters
+> [Veritas-design-document.pdf](Veritas-design-document.pdf). **Not all of this is built, and some was built differently** (the approval gate is `python run.py review`, not `veritas-approve`). Reviewer authentication, the full approval package described here, SQL guard, most adapters
 > and probes, CI, run manifest recording and offline replay are not implemented. The [README](../README.md) describes
 > what the code does today.
 
