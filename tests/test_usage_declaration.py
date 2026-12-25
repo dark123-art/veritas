@@ -27,13 +27,12 @@ CFG = {"provider": "p", "calibration_version": "c", "roles": {"triage": {
 
 
 def test_per_incident_figures_come_from_the_saved_result_and_its_trace(tmp_path):
-    results, traces = tmp_path / "results", tmp_path / "traces"
-    results.mkdir()
+    results, traces = [], tmp_path / "traces"
     traces.mkdir()
     usage = {"requests": 3, "errors": 1, "input_tokens": 1200, "output_tokens": 30}
     base = {"seconds": 4.5, "usage": usage, "claims": [], "outcome": "ABSTAINED", "error": None}
     for name in ("a", "b"):
-        (results / f"{name}.json").write_text(json.dumps({**base, "scenario_id": name}), encoding="utf-8")
+        results.append({**base, "scenario_id": name})
     events = [{"event": "baseline_probe", "ts": "t", "probe": "lineage", "ok": True},
               {"event": "run_end", "ts": "t", "outcome": "ABSTAINED"}]
     (traces / "a.jsonl").write_text("\n".join(map(json.dumps, events)), encoding="utf-8")

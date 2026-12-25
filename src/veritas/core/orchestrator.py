@@ -68,12 +68,12 @@ class InvestigationResult:
 
 
 class Tracer:
-    """Append-only JSONL reasoning trace, masked before it is written."""
+    """Append-only JSONL reasoning trace, masked before it is written. It never replaces an earlier trace."""
 
     def __init__(self, path: Path, fw: Firewall):
         self.path, self.fw, self.n = path, fw, 0
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("", encoding="utf-8")
+        path.open("x", encoding="utf-8").close()
 
     def emit(self, event: str, **data: Any) -> None:
         self.n += 1

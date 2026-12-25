@@ -40,6 +40,11 @@ def _go(path, log, sc):
     return cli.main(["investigate", str(sc.path), "--revision-of", str(path), "--log", str(log)])
 
 
+def _next(tmp_path, stem):
+    """The package of the newest run with this stem."""
+    return sorted((tmp_path / "traces" / "runs").glob(f"{stem}-*/{stem}.json"))[-1]
+
+
 def outside(prompt):
     return re.sub(r"<untrusted_data .*?</untrusted_data>", "", prompt, flags=re.S)
 
@@ -52,17 +57,17 @@ def test_sent_back_package_gets_a_linked_revision_and_stays_as_it_was(tmp_path, 
     before = path.read_bytes()
     prov = live(perm_script(sc))
     assert _go(path, log, sc) == 0
-    second_path = path.with_name(f"{sc.id}.r2.json")
+    second_path = _next(tmp_path, f"{sc.id}.r2")
     second = gate.load_package(second_path)
     assert path.read_bytes() == before
     assert (first["revision"], first["previous_investigation"], second["revision"]) == (1, None, 2)
     assert second["investigation_id"] == first["investigation_id"]
     assert second["previous_investigation"] == {
-        "revision": 1, "package_sha256": first["content_sha256"], "log_entry_sha256": entry["entry_sha256"],
+        "revision": 1, "run_id": "not available", "package_sha256": first["content_sha256"], "log_entry_sha256": entry["entry_sha256"],
         "reviewer_request": entry["reason"]}
     assert gate.approval_status(second, gate.read_log(log)) == "PENDING"  # a new package needs its own decision
     assert "Follows revision 1" in second_path.with_suffix(".md").read_text(encoding="utf-8")
-    assert (tmp_path / "traces" / f"{sc.id}.r2.jsonl").is_file()
+    assert second_path.with_suffix(".jsonl").is_file()
     # the note reaches only the planning roles, and only inside an envelope that carries no evidence id
     for c in prov.calls:
         leads = [e for e in envelopes(c["prompt"]) if e["attrs"].get("source") == "reviewer_lead"]
@@ -85,7 +90,7 @@ def test_a_claim_that_quotes_the_reviewer_is_rejected(tmp_path, live):
 
     live(perm_script(sc, quoting))
     assert _go(path, log, sc) == 0
-    second = gate.load_package(path.with_name(f"{sc.id}.r2.json"))
+    second = gate.load_package(_next(tmp_path, f"{sc.id}.r2"))
     assert second["status"] == "ABSTAINED" and second["diagnosis"]["root_cause"] is None
 
 
@@ -112,9 +117,11 @@ def test_follow_up_is_refused_without_a_matching_decision(tmp_path, live, capsys
     assert _go(path, log, sc) == 2 and "was not sent back" in capsys.readouterr().err
     decide(path, "investigate_further", log)
     assert _go(path, log, other) == 2 and "the package is about" in capsys.readouterr().err
-    path.with_name(f"{sc.id}.r2.json").write_text("{}", encoding="utf-8")
-    assert _go(path, log, sc) == 2 and "already exists" in capsys.readouterr().err
     assert prov.calls == []  # no model call was made
+    assert _go(path, log, sc) == 0
+    made = len(prov.calls)
+    capsys.readouterr()
+    assert _go(path, log, sc) == 2 and "already exists" in capsys.readouterr().err and len(prov.calls) == made
 
 
 def test_an_incident_can_be_sent_back_three_times(tmp_path, live):
@@ -124,7 +131,7 @@ def test_an_incident_can_be_sent_back_three_times(tmp_path, live):
         decide(path, "investigate_further", log)
         live(perm_script(sc))
         assert _go(path, log, sc) == 0
-        path = path.with_name(f"{sc.id}.r{revision}.json")
+        path = _next(tmp_path, f"{sc.id}.r{revision}")
     with pytest.raises(gate.GateError, match="investigated further 3 times"):
         decide(path, "investigate_further", log)
     decide(path, "reject", log, reason=REASON)

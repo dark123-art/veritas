@@ -2,8 +2,8 @@
 """Generate docs/usage_declaration.md from traces/usage.jsonl and config/models.yaml.
 
 Every number comes from those two files, or for the per-incident table from the saved results under
-traces/results/ and their traces: nothing is estimated and no price is assumed.
-    python scripts/usage_declaration.py [--usage traces/usage.jsonl] [--results DIR] [--out docs/usage_declaration.md]
+traces/runs/ (or, from earlier versions, traces/results/) and their traces: nothing is estimated and no price is assumed.
+    python scripts/usage_declaration.py [--usage traces/usage.jsonl] [--out docs/usage_declaration.md]
 """
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from urllib.parse import urlparse
 import yaml
 
 from veritas.approval.context import activities, read_trace, trace_matches
+from veritas.bench.runner import saved_results
 
 ROOT = Path(__file__).resolve().parents[1]
 NA = "not available"
@@ -41,11 +42,10 @@ def table(header: list[str], body: list[list]) -> list[str]:
     return out
 
 
-def load_incidents(results: Path, trace_dirs: list[Path]) -> list[dict]:
+def load_incidents(results: list[dict], trace_dirs: list[Path]) -> list[dict]:
     """One row per saved result; tool calls come from the first trace that matches the result."""
     out = []
-    for path in sorted(results.glob("*.json")):
-        s = json.loads(path.read_text(encoding="utf-8"))
+    for s in results:
         events = next((ev for ev in (read_trace(d / f"{s['scenario_id']}.jsonl") for d in trace_dirs)
                        if ev and not s.get("error") and trace_matches(ev, s)), [])
         acts = (s.get("context") or {}).get("activities") or activities(events)
@@ -161,11 +161,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--usage", default=str(ROOT / "traces" / "usage.jsonl"))
     ap.add_argument("--config", default=str(ROOT / "config" / "models.yaml"))
-    ap.add_argument("--results", default=str(ROOT / "traces" / "results" / "configured"))
     ap.add_argument("--out", default=str(ROOT / "docs" / "usage_declaration.md"))
     a = ap.parse_args()
     cfg = yaml.safe_load(Path(a.config).read_text(encoding="utf-8"))
-    incidents = load_incidents(Path(a.results), [ROOT / "docs" / "sample_traces", ROOT / "traces"])
+    incidents = load_incidents(list(saved_results("configured").values()),
+                               [ROOT / "docs" / "sample_traces", ROOT / "traces"])
     md = build(load_rows(Path(a.usage)), cfg, incidents)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)

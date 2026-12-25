@@ -78,6 +78,7 @@ def build_package(summary: dict, *, masker: Masker | None = None) -> dict:
     package = {
         "package_version": PACKAGE_VERSION,
         "investigation_id": s["scenario_id"],
+        "run_id": s.get("run_id") or NA,
         "revision": s.get("revision", 1),
         "previous_investigation": s.get("previous"),  # set on a follow-up: the package a reviewer sent back
         "entity": s["entity"],
@@ -237,7 +238,8 @@ def render_markdown(p: dict) -> str:
            f"**Status: {p['status_label']}**", ""]
     out += [f"> {n}" for n in p["notices"]]
     prev = p.get("previous_investigation")
-    out += ["", f"- Entity: {inline(p['entity'])}", f"- Revision: {p.get('revision', 1)}",
+    out += ["", f"- Entity: {inline(p['entity'])}", f"- Run: {inline(p.get('run_id', NA))}",
+            f"- Revision: {p.get('revision', 1)}",
             *([f"- Follows revision {prev['revision']} (`{prev['package_sha256']}`), sent back by a reviewer: "
                + inline(prev["reviewer_request"])] if prev else []),
             f"- Confidence: {c['score']:.2f} ({c['band']}), computed by code, not calibrated",
@@ -331,11 +333,14 @@ def package_stem(investigation_id: str, revision: int = 1) -> str:
 
 
 def write_package(summary: dict, out_dir: Path, *, masker: Masker | None = None) -> tuple[Path, Path]:
+    """Write both files. Raises FileExistsError rather than replacing an earlier package."""
     package = build_package(summary, masker=masker)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = package_stem(package["investigation_id"], package["revision"])
     json_path, md_path = out_dir / f"{stem}.json", out_dir / f"{stem}.md"
-    json_path.write_text(json.dumps(package, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-    md_path.write_text(render_markdown(package), encoding="utf-8", newline="\n")
+    for path, text in ((json_path, json.dumps(package, indent=2, ensure_ascii=False) + "\n"),
+                       (md_path, render_markdown(package))):
+        with path.open("x", encoding="utf-8", newline="\n") as f:
+            f.write(text)
     return json_path, md_path

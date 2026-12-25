@@ -95,20 +95,24 @@ def test_investigate_writes_both_files_beside_the_traces_not_into_docs_or_the_in
     folder = _folder(tmp_path)
     before = sorted(p.name for p in folder.iterdir())
     assert cli.main(["investigate", str(folder)]) == 0
-    out = tmp_path / "traces" / "approval_packages" / "investigate"
+    [out] = (tmp_path / "traces" / "runs").iterdir()
     package = json.loads((out / f"{folder.name}.json").read_text(encoding="utf-8"))
     assert package["status"] == "ABSTAINED" and (out / f"{folder.name}.md").exists()
     assert not (tmp_path / "docs_packages").exists()
     assert sorted(p.name for p in folder.iterdir()) == before
 
 
-def test_package_command_uses_saved_results_without_a_model(tmp_path, monkeypatch):
+def test_package_command_uses_saved_results_without_a_model_and_replaces_nothing(tmp_path, monkeypatch, capsys):
     s = _run(perm_script, tmp_path)[0]
-    monkeypatch.setattr(runner, "RESULTS_DIR", tmp_path / "results")
+    monkeypatch.setattr(runner, "TRACES", tmp_path)
     monkeypatch.setattr(cli, "_client", lambda: pytest.fail("package must not create a model client"))
-    runner.save_result("configured", s, root=tmp_path / "results")
-    assert cli.main(["package", "--out", str(tmp_path / "out")]) == 0
-    assert (tmp_path / "out" / f"{s['scenario_id']}.md").exists()
+    (tmp_path / "results" / "configured").mkdir(parents=True)  # where results were before run folders
+    (tmp_path / "results" / "configured" / "x.json").write_text(json.dumps(s), encoding="utf-8")
+    argv = ["package", "--out", str(tmp_path / "out")]
+    assert cli.main(argv) == 0
+    path = tmp_path / "out" / f"{s['scenario_id']}.json"
+    before = path.read_bytes()
+    assert cli.main(argv) == 1 and "never replaced" in capsys.readouterr().err and path.read_bytes() == before
 
 
 def test_committed_packages_match_their_hashes():

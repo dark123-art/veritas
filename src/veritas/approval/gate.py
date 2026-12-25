@@ -107,7 +107,8 @@ def follow_up(package: dict, entries: list[dict]) -> dict:
         raise GateError("this package was not sent back: record an investigate-further decision first")
     revision = package.get("revision", 1)
     return {"revision": revision + 1,
-            "previous": {"revision": revision, "package_sha256": package["content_sha256"],
+            "previous": {"revision": revision, "run_id": package.get("run_id"),
+                         "package_sha256": package["content_sha256"],
                          "log_entry_sha256": d["entry_sha256"], "reviewer_request": d["reason"]},
             "lead": {"reviewer_note": d["reason"], "earlier_root_cause": package["diagnosis"]["root_cause"],
                      "earlier_missing_evidence": package["missing_evidence"]}}
@@ -137,7 +138,7 @@ def record(package: dict, decision: str, *, reviewer: str, reason: str, confirma
     entry = {
         "n": len(entries) + 1, "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "decision": decision, "investigation_id": package["investigation_id"],
-        "revision": package.get("revision", 1), "package_sha256": package["content_sha256"],
+        "run_id": package.get("run_id"), "revision": package.get("revision", 1), "package_sha256": package["content_sha256"],
         "reviewer": reviewer, "reviewer_authenticated": False,
         "reason": (masker or Masker()).mask(reason).text, "applied_by_veritas": False,
         "previous_entry_sha256": entries[-1]["entry_sha256"] if entries else GENESIS,

@@ -62,3 +62,14 @@ class Rig:
 @pytest.fixture
 def rig():
     return Rig
+
+
+@pytest.fixture(autouse=True)
+def _no_writes_outside_tmp(tmp_path, monkeypatch):
+    """No test may write run output, samples or decisions into the repository."""
+    from veritas.approval import cli as review
+    from veritas.bench import cli, runner
+    monkeypatch.setattr(runner, "TRACES", tmp_path / "_traces")
+    monkeypatch.setattr(cli, "SAMPLE_RUNS_DIR", tmp_path / "_samples")
+    for module in (cli, review):
+        monkeypatch.setattr(module, "DEFAULT_LOG", tmp_path / "_decisions" / "decisions.jsonl")

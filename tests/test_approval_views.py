@@ -47,4 +47,4 @@ def test_a_damaged_log_does_not_lose_the_investigation(tmp_path, scripted, monke
     folder = _folder(tmp_path)
     assert bench_cli.main(["investigate", str(folder)]) == 0
     assert "approval status: not available" in capsys.readouterr().out
-    assert (tmp_path / "traces" / "approval_packages" / "investigate" / f"{folder.name}.json").is_file()
+    assert len(list((tmp_path / "traces" / "runs").glob(f"*/{folder.name}.json"))) == 1

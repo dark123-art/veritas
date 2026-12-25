@@ -9,6 +9,7 @@ import json
 import os
 import re
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from ..approval.context import live_context, read_trace
@@ -21,10 +22,20 @@ from ..firewall import Firewall
 from ..llm.client import DEFAULT_TRACE_PATH, LLMClient
 from ..llm.pacing import PacedClient
 from ..tools.adapters import build_file_tools
+from . import runs
 from .scenarios import REPO_ROOT, Scenario
 
 TRACES = REPO_ROOT / "traces"
-RESULTS_DIR = TRACES / "results"
+
+
+def runs_dir() -> Path:
+    """One new folder per run (see runs.py)."""
+    return TRACES / "runs"
+
+
+def saved_results(tag: str) -> dict[str, dict]:
+    """The newest demo or bench result per scenario, also from traces/results/, where they were before run folders."""
+    return runs.saved_results(tag, runs_dir(), TRACES / "results")
 
 
 def model_tag(model: str | None) -> str:
@@ -107,41 +118,32 @@ def error_summary(sc: Scenario, exc: BaseException, usage: dict, seconds: float)
 
 
 def run_scenario(sc: Scenario, *, client: LLMClient | None = None, budget: Budget | None = None,
-                 traces_dir: Path | None = None, usage_path: Path | None = None, follow_up: dict | None = None) -> dict:
-    """``follow_up`` (from ``approval.gate``): a reviewer sent the earlier package back. The run gets their lead, and
-    its own trace."""
+                 root: Path | None = None, usage_path: Path | None = None, follow_up: dict | None = None,
+                 command: str = "investigate", tag: str = "configured") -> dict:
+    """One run in its own new folder, with its trace and result. ``follow_up`` (from ``approval.gate``): a reviewer sent
+    the earlier package back, and this run gets their lead."""
     revision = follow_up["revision"] if follow_up else 1
     name = package_stem(sc.id, revision)
+    run_id, run_dir = runs.new_run(name, root or runs_dir())
+    record = {"run_id": run_id, "run_dir": str(run_dir), "started_at": datetime.now(timezone.utc).isoformat(),
+              "command": command, "model_tag": tag, "revision": revision,
+              "previous": follow_up["previous"] if follow_up else None}
     usage_path = usage_path or (client.trace_path if client else DEFAULT_TRACE_PATH)
     client = client or PacedClient(mode="live", trace_path=usage_path)
     fw = Firewall()
     tools = build_file_tools(sc.path, fw)
     orch = Orchestrator(client, tools, store=EvidenceStore(), firewall=fw, budget=budget or Budget(),
-                        run_id=f"run-{name}", traces_dir=traces_dir or TRACES)
+                        run_id=run_id, traces_dir=run_dir)
     start, t0 = usage_len(usage_path), time.perf_counter()
     try:
         res = orch.investigate(sc.alert, incident_id=name, lead=follow_up["lead"] if follow_up else None)
+        used = usage_totals(read_usage(usage_path, start))
+        s = summarize(sc, res, orch, used, time.perf_counter() - t0)
     except Exception as e:  # one failing scenario must not stop the others
-        return error_summary(sc, e, usage_totals(read_usage(usage_path, start)), time.perf_counter() - t0)
-    s = summarize(sc, res, orch, usage_totals(read_usage(usage_path, start)), time.perf_counter() - t0)
-    return {**s, "revision": revision, "previous": follow_up["previous"] if follow_up else None}
-
-
-# ----------------------------------------------------------------------------- persistence
-def result_path(tag: str, scenario_id: str, root: Path = RESULTS_DIR) -> Path:
-    return root / tag / f"{scenario_id}.json"
-
-
-def save_result(tag: str, summary: dict, root: Path = RESULTS_DIR) -> Path:
-    p = result_path(tag, summary["scenario_id"], root)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
-    return p
-
-
-def load_result(tag: str, scenario_id: str, root: Path = RESULTS_DIR) -> dict | None:
-    p = result_path(tag, scenario_id, root)
-    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+        s = error_summary(sc, e, usage_totals(read_usage(usage_path, start)), time.perf_counter() - t0)
+    s = {**s, **record}
+    runs.save_result(s)
+    return s
 
 
 # ----------------------------------------------------------------------------- printing

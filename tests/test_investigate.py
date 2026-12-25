@@ -49,7 +49,7 @@ def test_investigate_with_only_an_alert_reports_every_source_as_not_observable(t
         assert f"not observable: {source} - " in out
     assert "=== my_incident  (entity job_under_test)" in out
     assert "ABSTAINED" in out and f"{len(scripted.calls)} requests" in out
-    assert (tmp_path / "traces" / "my_incident.jsonl").is_file()
+    assert len(list((tmp_path / "traces" / "runs").glob("my_incident-*/my_incident.jsonl"))) == 1
     assert not (tmp_path / "samples").exists()
 
 

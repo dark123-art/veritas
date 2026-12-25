@@ -3,7 +3,6 @@ approval packages from saved results without any model call."""
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import shutil
 import sys
@@ -15,12 +14,13 @@ from ..approval.gate import GateError, follow_up, load_package, read_log
 from ..approval.package import package_stem, write_package
 from ..approval.views import write_views
 from ..llm.pacing import PacedClient
-from . import runner, scorer
+from . import runner, runs, scorer
 from .scenarios import (REPO_ROOT, FIXTURES_DIR, GroundTruth, IncidentError, Scenario, load_all, load_incident,
                         unobservable_sources)
 
 SAMPLES_DIR = REPO_ROOT / "docs" / "sample_traces"
-PACKAGES_DIR = REPO_ROOT / "docs" / "approval_packages"
+PACKAGES_DIR = REPO_ROOT / "docs" / "approval_packages"  # committed samples from before run folders; never written
+SAMPLE_RUNS_DIR = REPO_ROOT / "docs" / "sample_runs"
 
 
 def _client() -> PacedClient:
@@ -45,13 +45,20 @@ def _status_view(json_path: Path) -> None:
         print(f"  approval status: not available - {e}\n", flush=True)
 
 
-def _package(summary: dict, tag: str, out: Path | None = None) -> None:
-    """Every finished investigation gets an approval package next to its trace; errored runs have none."""
+def _package(summary: dict) -> None:
+    """Every finished investigation gets an approval package in its run folder; errored runs have none."""
     if summary.get("error"):
         return
-    json_path, md_path = write_package(summary, out or runner.TRACES / "approval_packages" / tag)
+    json_path, md_path = write_package(summary, Path(summary["run_dir"]))
     print(f"  package        : {md_path}\n                   {json_path}", flush=True)
     _status_view(json_path)
+
+
+def _copy_sample(summary: dict) -> None:
+    """The trace, package and status view of one run, in a new folder under docs/."""
+    if not summary.get("error"):
+        shutil.copytree(summary["run_dir"], SAMPLE_RUNS_DIR / summary["run_id"],
+                        ignore=shutil.ignore_patterns(runs.RESULT))
 
 
 def _with_context(s: dict) -> dict:
@@ -63,27 +70,22 @@ def _with_context(s: dict) -> dict:
     return {**s, "context": saved_context(s, FIXTURES_DIR / name, traces)}
 
 
-def _run_all(scs: list[Scenario], tag: str, *, resume: bool, samples: bool) -> dict[str, dict]:
+def _run_all(scs: list[Scenario], tag: str, *, command: str, resume: bool, samples: bool) -> dict[str, dict]:
     client, out = _client(), {}
+    saved = runner.saved_results(tag) if resume else {}
     for sc in scs:
-        prior = runner.load_result(tag, sc.id) if resume else None
+        prior = saved.get(sc.id)
         if prior and not prior.get("error"):
-            print(f"(resume) {sc.id}: using saved result\n")
+            print(f"(resume) {sc.id}: using the saved result of {prior.get('run_id') or 'an earlier run'}\n")
             out[sc.id] = prior
-            _package(prior if prior.get("error") else _with_context(prior), tag)
             continue
         print(f"... running {sc.id} (live calls, paced at {client.limiter.per_minute}/min)", flush=True)
-        s = runner.run_scenario(sc, client=client)
-        runner.save_result(tag, s)
+        s = runner.run_scenario(sc, client=client, command=command, tag=tag)
         out[sc.id] = s
         print(runner.format_summary(s) + "\n", flush=True)
-        _package(s, tag)
-        if samples and not s.get("error"):
-            _status_view(write_package(s, PACKAGES_DIR)[0])
-        trace = s.get("trace_path")
-        if samples and trace and Path(trace).exists():
-            SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(trace, SAMPLES_DIR / f"{sc.id}.jsonl")
+        _package(s)
+        if samples:
+            _copy_sample(s)
     return out
 
 
@@ -103,11 +105,11 @@ def demo(argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="run.py demo")
     _common(p)
     p.add_argument("--first", action="store_true", help="run only the first scenario (cost check)")
-    p.add_argument("--no-samples", action="store_true", help="do not copy traces and approval packages into docs/")
+    p.add_argument("--samples", action="store_true", help="also copy each run into a new folder in docs/sample_runs/")
     a = p.parse_args(argv)
     runner.apply_model_override(a.model)
     tag = runner.model_tag(a.model)
-    res = _run_all(_select(a), tag, resume=a.resume, samples=not a.no_samples)
+    res = _run_all(_select(a), tag, command="demo", resume=a.resume, samples=a.samples)
     print(_totals(res))
     return 1 if any(s.get("error") for s in res.values()) else 0
 
@@ -120,7 +122,7 @@ def bench(argv: list[str]) -> int:
     tag = runner.model_tag(a.model)
     scs = _select(a)
     # --resume reuses results saved by `demo` (or an earlier bench) for the same model; otherwise all run live
-    res = _run_all(scs, tag, resume=a.resume, samples=False)
+    res = _run_all(scs, tag, command="bench", resume=a.resume, samples=False)
     truths: dict[str, GroundTruth] = {s.id: s.truth for s in scs}
     out = scorer.score(truths, res)
     label = a.model or "config/models.yaml roles"
@@ -129,16 +131,16 @@ def bench(argv: list[str]) -> int:
     return 0
 
 
-def _follow_up(sc: Scenario, package_path: Path, log: Path) -> tuple[dict, Path]:
-    """The reviewer's request for this incident, and the folder of the package they sent back."""
+def _follow_up(sc: Scenario, package_path: Path, log: Path) -> dict:
+    """The reviewer's request for this incident and the link to the package they sent back."""
     package = load_package(package_path)
     if package["investigation_id"] != sc.id:
         raise GateError(f"the package is about {package['investigation_id']!r}, not {sc.id!r}")
     nxt = follow_up(package, read_log(log))
-    done = package_path.parent / f"{package_stem(sc.id, nxt['revision'])}.json"
-    if done.exists():
+    done = runs.find_follow_up(package_stem(sc.id, nxt["revision"]), package["content_sha256"], runner.runs_dir())
+    if done:
         raise GateError(f"revision {nxt['revision']} already exists: {done}")
-    return nxt, package_path.parent
+    return nxt
 
 
 def investigate(argv: list[str]) -> int:
@@ -156,10 +158,10 @@ def investigate(argv: list[str]) -> int:
     except IncidentError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
-    nxt = out_dir = None
+    nxt = None
     if a.revision_of:
         try:
-            nxt, out_dir = _follow_up(sc, cwd / a.revision_of, cwd / a.log)
+            nxt = _follow_up(sc, cwd / a.revision_of, cwd / a.log)
         except GateError as e:
             print(f"error: {e}", file=sys.stderr)
             return 2
@@ -169,27 +171,31 @@ def investigate(argv: list[str]) -> int:
     runner.apply_model_override(a.model)
     client = _client()
     print(f"... investigating {sc.id} (live calls, paced at {client.limiter.per_minute}/min)", flush=True)
-    s = runner.run_scenario(sc, client=client, follow_up=nxt)
+    s = runner.run_scenario(sc, client=client, follow_up=nxt, tag=runner.model_tag(a.model))
     print(runner.format_summary(s))
-    _package(s, "investigate", out_dir)
+    _package(s)
     return 1 if s.get("error") else 0
 
 
 def package(argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="run.py package")
     p.add_argument("--model", help="package the results saved for this model id (default: the configured roles)")
-    p.add_argument("--out", type=Path, default=PACKAGES_DIR, help="output folder (default: docs/approval_packages/)")
+    p.add_argument("--out", type=Path, help="output folder (default: a new one in traces/rebuilt_packages/)")
     a = p.parse_args(argv)
-    saved = sorted((runner.RESULTS_DIR / runner.model_tag(a.model)).glob("*.json"))
+    saved = runner.saved_results(runner.model_tag(a.model))
     if not saved:
         print("error: no saved results to package", file=sys.stderr)
         return 1
-    for path in saved:
-        s = json.loads(path.read_text(encoding="utf-8"))
+    out = a.out or runs.new_run("packages", runner.TRACES / "rebuilt_packages")[1]
+    for name, s in sorted(saved.items()):
         if s.get("error"):
-            print(f"skipped {path.stem}: the run did not finish")
+            print(f"skipped {name}: the run did not finish")
             continue
-        json_path, md_path = write_package(_with_context(s), a.out)
+        try:
+            json_path, md_path = write_package(_with_context(s), out)
+        except FileExistsError as e:
+            print(f"error: {e.filename} already exists; packages are never replaced. Choose a new folder", file=sys.stderr)
+            return 1
         print(f"wrote {md_path}")
         _status_view(json_path)
     return 0
