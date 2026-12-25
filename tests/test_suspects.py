@@ -1,5 +1,6 @@
 """Tests of a suspected cause: onset, related jobs, versions, recurrence. The incidents here are invented for the tests."""
 import json
+import re
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -278,3 +279,60 @@ def test_a_failing_table_is_compared_through_the_job_that_writes_it(inc):
     run_probe(p, p.Params(run_id="r", entity="tab_out", window_start=at(12), window_end=inc.alert_at), build_file_tools(inc.dir), store)
     r = examine("tab_out", inc.alert_at, store.list("r"))
     assert r.onset.known and "job_twin: healthy" in r.related_jobs
+
+
+def test_a_run_that_never_happened_is_noticed_upstream(inc):
+    """The feeding job has no failed run and no odd number: its run of the last day is simply not there."""
+    inc.edges.append(("job_feed", "tab_in"))
+    inc.rows["job_feed"], inc.extra["job_feed"], inc.start["job_feed"] = [500 + n for n in NOISE][:-1], [{} for _ in NOISE], -3.0
+    inc.seconds["job_feed"] = [60] * DAYS
+    drop(inc, "job_main")
+    c, tests = of(inc.report(), "job_feed has had no run since")
+    assert c.outcome == "supported" and c.component == "job_feed" and c.at == at(13, -3)
+
+
+def test_a_pause_that_happened_before_is_no_missing_run():
+    from veritas.probes.related import overdue
+    daily = [at(d) for d in range(10)]
+    assert overdue(daily, at(10, -1)) is None and overdue(daily, at(10, 3)) == at(10)
+    weekdays = [at(d) for d in range(15) if d % 7 < 5]
+    assert overdue(weekdays, at(14 + 2)) is None  # as long as a weekend
+    assert overdue([at(0), at(1)], at(9)) is None  # too few to say how often it runs
+
+
+def test_growth_up_to_a_failure_is_kept_apart_from_the_failure(inc):
+    from veritas.probes.related import run_measures
+    rows = [100, 101, 99, 100, 102, 110, 121, 133, 146, 160, 176, 194, 213, 0]
+    runs = [{"pipeline": "j", "run_id": str(d), "start_ts": iso(at(d)), "duration_s": 60, "rows": v,
+             "status": "success" if v else "FAILED"} for d, v in enumerate(rows)]
+    ms = {m["measure"]: m for m in run_measures("j", runs, at(13, 1))}
+    assert ms["rows"]["pattern"] == STEP and ms["rows_before_the_failure"]["pattern"] == GRADUAL
+    assert ms["rows_before_the_failure"]["newest"] == 213 and ms["status"]["state"] == "unusual"
+
+
+def test_a_date_in_the_settings_that_falls_on_the_onset_is_a_candidate(inc):
+    drop(inc, "job_main", "job_twin")
+    inc.setting("tab_in", -20, valid_until=iso(at(12, 12)), other="2025-05-05")
+    r = inc.report()
+    c, tests = of(r, "valid_until of tab_in")
+    assert c.kind == "date" and c.outcome == "supported" and tests["related_jobs"] == "pass"
+    assert not any("2025-05-05" in x.what for x in r.candidates)
+
+
+def test_a_job_that_shares_an_input_further_up_is_compared_too(inc):
+    inc.edges += [("raw", "job_feed"), ("job_feed", "tab_in"), ("raw", "job_far")]
+    for j in ("job_feed", "job_far"):
+        inc.rows[j], inc.extra[j], inc.start[j], inc.seconds[j] = [500 + n for n in NOISE], [{} for _ in NOISE], -2.0, [60] * DAYS
+    drop(inc, "job_main", "job_far")
+    r = inc.report()
+    assert "job_far: affected" in r.related_jobs
+
+
+def test_no_name_of_a_known_scenario_is_in_the_code_or_the_prompts():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    names = {json.loads(p.read_text(encoding="utf-8"))["entity"] for p in root.glob("fixtures/*/*/alert.json")}
+    names |= {p.parent.name for p in root.glob("fixtures/*/*/alert.json")}
+    words = {w for n in names for w in re.split(r"[_.]", n) if len(w) >= 5}
+    text = "\n".join(p.read_text(encoding="utf-8") for d, g in (("src", "*.py"), ("prompts", "*.md")) for p in (root / d).rglob(g))
+    assert len(names) >= 28 and not [w for w in words if w in text]

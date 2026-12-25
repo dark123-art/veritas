@@ -19,7 +19,8 @@ Attack along each axis:
 2. TEMPORAL: does the cause precede the effect? Did symptoms start BEFORE the
    supposed cause? Check the onset precisely.
 3. MECHANISM: is there evidence of HOW the cause produces the symptom, or only
-   coincidence (an unrelated change in the same hour)?
+   coincidence (an unrelated change in the same hour)? If the claims leave out the step in between although the
+   evidence or the code tests show it, that is a major flaw: name the step.
 4. COMPLETENESS: does it explain every failing job, table and metric? List anything
    unexplained.
 5. DEPTH: is the "root cause" itself a symptom? Ask "what caused this?" once.

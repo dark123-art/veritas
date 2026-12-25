@@ -83,6 +83,8 @@ def shape_of(points: list[Point]) -> Shape:
         base = statistics.median(vals[:t])
         return Shape(GRADUAL, newest, at, base, "up" if newest > base else "down", pts[t][0], pts[t - 1][0])
     side = _off(newest, vals[:-1])
+    if side == 0 and newest == 0 and min(earlier) > 0:  # nothing at all, where there always was something
+        side = -1
     if side == 0:
         return Shape(NORMAL, newest, at, usual)
     k = n - 1

@@ -52,7 +52,10 @@ RULES
 9. Compare the candidates of the code tests before you name a cause. Never name one that is "ruled_out": the reason
    stands in its tests. Among those "supported", take the one that explains the others: a changed setting comes before the
    measurement it moved, and a slow drift upstream comes before the overlap it led to. Do not take a change only because it
-   is the newest. Name the component where the cause lies, and cite the original records (the change, the run, the
+   is the newest. A date that stands in the settings and falls on the onset acts without any change on that day.
+   Say in the root cause what changed AND the step by which it led to the symptom (what ran too early, was missing, was cut
+   off, was counted twice ...), as its own claim in the chain. "More data made it late" names no step; the tests list
+   what else moved at the onset. Name the component where the cause lies, and cite the original records (the change, the run, the
    measurement), not the tests.
 10. If related jobs share the problem, the cause must explain them too. If one of them stayed healthy, it must fit that.
 

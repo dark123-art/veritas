@@ -18,7 +18,7 @@ class SuspectTest(_Frozen):
 
 class Candidate(_Frozen):
     id: str  # S-1, S-2 ...
-    kind: Literal["change", "anomaly"]
+    kind: Literal["change", "anomaly", "date"]  # date: a day named in the settings that fell on the onset
     what: str
     component: str
     at: datetime  # when it was made, or when the measurement first became unusual

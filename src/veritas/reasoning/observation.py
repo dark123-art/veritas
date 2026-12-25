@@ -35,7 +35,7 @@ def _alt(words) -> str:
 
 # "run history", "start time", "load duration": the verb is a noun there
 _NOUN = (r"(?![\w-]*\s+(?:histor(?:y|ies)|status(?:es)?|records?|logs?|durations?|times?|dates?|timestamps?|ids?|"
-         r"results?|metrics?|events?|counts?|windows?|states?|entr(?:y|ies)|messages?|numbers?)\b)")
+         r"results?|metrics?|latenc(?:y|ies)|throughput|rates?|volumes?|requests?\s+(?:metrics?|counts?|rates?|numbers?|volumes?|latenc(?:y|ies))|events?|counts?|windows?|states?|entr(?:y|ies)|messages?|numbers?)\b)")
 _VERBS = _alt([*_EXECUTE, *_CHANGE])
 _INSTRUCTION = re.compile(
     r"(?:^|[.;:,\n(]\s*(?:\d+[.)]\s*)?|\b(?:and|then|or|to|by|please|must|should|manually|you|can|also|first|next,)\s+)"

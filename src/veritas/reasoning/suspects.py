@@ -88,10 +88,12 @@ def _json_lines(ev: Evidence) -> list[tuple[str, dict]]:
 def _read(entity: str, onset: datetime, evidence: list[Evidence]) -> _Facts:
     f = _Facts(entity, onset, entity)
     seen: set[str] = set()
+    # closed to us: no part of the source could be read. One missing snapshot does not close a source
+    states: dict[str, set[Observability]] = {}
     for ev in evidence:
-        source = ev.tool.split(".")[0]
-        if ev.observability is Observability.NOT_OBSERVABLE and source not in f.unreadable:
-            f.unreadable.append(source)
+        states.setdefault(ev.tool.split(".")[0], set()).add(ev.observability)
+    f.unreadable = [s for s, seen_ in states.items() if seen_ == {Observability.NOT_OBSERVABLE}]
+    for ev in evidence:
         if ev.observability is not Observability.FOUND:
             continue
         ours = ev.probe.startswith(PROBE + "@")
@@ -108,7 +110,7 @@ def _read(entity: str, onset: datetime, evidence: list[Evidence]) -> _Facts:
                     if not any((m["measure"], m.get("upstream")) == (d["measure"], d.get("upstream")) for m in known):
                         known.append({**d, "_ev": ev.id})
                 elif ev.kind is EvidenceKind.CONFIG and "name" in d:
-                    f.settings.setdefault(d["name"], d)
+                    f.settings.setdefault(d["name"], {**d, "_ev": ev.id})
                 continue
             f.records.append(_Record(ev, line))
             if line in seen:
@@ -143,6 +145,12 @@ def _label(m: dict) -> str:
     name = f"{m['measure']} of {m['component']}"
     if m["measure"] == "status":
         return f"{m['component']} ended with {m.get('newest')}"
+    if m.get("direction") == "missing":
+        what = "run" if m["measure"] == "next_run" else f"reading of {m['measure'].removeprefix('next_')}"
+        return f"{m['component']} has had no {what} since {m['last_usual_ts']}; the next one was due at {m['first_unusual_ts']}"
+    if m["measure"].endswith("_before_the_failure"):
+        return (f"{m['measure'].removesuffix('_before_the_failure')} of {m['component']} had moved gradually up to its last good run: "
+                f"{m['newest']}, before that usually {m.get('usual')}")
     if m.get("upstream"):
         return f"{m['component']} started before the latest run of {m['upstream']} had finished"
     if m["pattern"] == "repeats_previous":
@@ -158,7 +166,7 @@ def _unusual(ms: Iterable[dict]) -> list[dict]:
 # ----------------------------------------------------------------------------- onset
 def _symptoms(f: _Facts) -> list[dict]:
     """What is wrong with the failing component: a failed status first, then jumps, then slow drift."""
-    own = [m for m in _unusual(f.of(f.job)) if not m.get("upstream")]
+    own = [m for m in _unusual(f.of(f.job)) if not m.get("upstream") and not m["measure"].endswith("_before_the_failure")]
     if f.entity != f.job:
         own += [m for m in _unusual(f.measures.get(f.entity, [])) if m not in own]
     failed = [m for m in own if m["measure"] == "status"]
@@ -198,6 +206,8 @@ def _job_state(f: _Facts, job: str, signs: list[dict], onset: Onset) -> str:
     compared = False
     for s in signs:
         for m in ms:
+            if m["measure"] == "status" and m["state"] == "unusual":
+                return "affected"  # a job that fails outright has no output that could look normal
             if m["measure"] != s["measure"] or m.get("upstream"):
                 continue
             compared = compared or m["state"] != "unknown"
@@ -442,8 +452,11 @@ def _anomalies(f: _Facts, onset: Onset, states: dict[str, str]) -> list[Candidat
     """Upstream components that measure unusually, and drift of the job itself that ends in the problem."""
     out = []
     groups: list[tuple[str, list[dict]]] = [(n, _unusual(f.measures.get(n, []))) for n in f.upstream()]
-    own = [m for m in _unusual(f.measures.get(f.job, [])) if m.get("upstream")]
-    groups += [(m["upstream"], [m]) for m in own]
+    own = _unusual(f.measures.get(f.job, []))
+    groups += [(m["upstream"], [m]) for m in own if m.get("upstream")]
+    # slow growth of the job itself that ended in something sharper: a limit may have been reached
+    if any(m["pattern"] != "gradual" for m in _symptoms(f)):
+        groups.append((f.job, [m for m in own if m["pattern"] == "gradual"]))
     merged: dict[str, list[dict]] = {}
     for name, ms in groups:
         if ms:
@@ -455,7 +468,7 @@ def _anomalies(f: _Facts, onset: Onset, states: dict[str, str]) -> list[Candidat
         using = [p for p in f.peers if name in f.roles[p].get("upstream", []) or name in f.roles[p].get("shares", [])]
         evs = sorted({m["_ev"] for m in ms})
         t = _compare(using, [p for p in f.peers if p not in using], states, f"uses {name}", evs)
-        tests += [SuspectTest(test="reach", result="pass", detail=f"{f.job} depends on {name}"), t]
+        tests += [SuspectTest(test="reach", result="pass", detail=f"{f.job} depends on {name}" if name != f.job else f"it is about {name} itself"), t]
         if len(onset.seen_before) >= MIN_RECURRENCES:
             tests.append(SuspectTest(test="seen_before", result="unclear", evidence_ids=onset.evidence_ids,
                                      detail=f"the same deviation of {f.job} also happened on {', '.join(map(_day, onset.seen_before[-4:]))} and went "
@@ -468,12 +481,58 @@ def _anomalies(f: _Facts, onset: Onset, states: dict[str, str]) -> list[Candidat
     return out
 
 
+_DATE = re.compile(r"(?<![\d-])(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2})?)(Z|[+-]\d{2}:?\d{2})?)?(?!\d)")
+
+
+def _strings_at(node: object, path: str = "") -> list[tuple[str, str]]:
+    if isinstance(node, dict):
+        return [x for k, v in node.items() for x in _strings_at(v, f"{path}.{k}" if path else str(k))]
+    if isinstance(node, list):
+        return [x for v in node for x in _strings_at(v, path)]
+    return [(path, node)] if isinstance(node, str) else []
+
+
+def _dates(f: _Facts, onset: Onset, states: dict[str, str]) -> list[Candidate]:
+    """Days and times written in the settings of connected components that fell between the last good and the first bad run:
+    an expiry, a closure, a planned switch. Nothing has to change on that day for them to act."""
+    if not onset.known or not onset.last_good:
+        return []
+    out = []
+    connected = [f.job, *f.upstream(), *(n for n, r in f.roles.items() if r.get("role") == "related component")]
+    for name in connected:
+        rec = f.settings.get(name)
+        for path, text in _strings_at((rec or {}).get("data")):
+            m = _DATE.search(text)
+            if not m:
+                continue
+            try:
+                at = parse_ts(f"{m[1]}T{m[2] or '00:00'}{m[3] or ''}")
+            except ValueError:
+                continue
+            until = at if m[2] else at + timedelta(days=1)  # a day without a time acts all day long
+            if at > onset.first_bad_end or until < onset.last_good:
+                continue
+            tests = [SuspectTest(test="timing", result="pass", evidence_ids=onset.evidence_ids,
+                                 detail=f"it falls between the last good run or measurement ({_day(onset.last_good)}) and the first bad one ({_day(onset.first_bad)})"),
+                     SuspectTest(test="reach", result="pass" if name in f.roles else "unclear", detail=f"{name} is {f.job} itself or connected to it")]
+            using = [p for p in f.peers if name in f.roles[p].get("upstream", []) or name in f.roles[p].get("shares", [])]
+            tests.append(_compare(using, [p for p in f.peers if p not in using], states, f"uses {name}", rec_ids(rec)))
+            ruled = any(t.result == "fail" for t in tests)
+            out.append(Candidate(id="S-0", kind="date", component=name, at=at, evidence_ids=rec_ids(rec), tests=tests,
+                                 what=f"the setting {path} of {name} names {m[0]}", outcome="ruled_out" if ruled else "supported"))
+    return out
+
+
+def rec_ids(rec: dict) -> list[str]:
+    return [rec["_ev"]] if rec.get("_ev") else []
+
+
 def examine(entity: str, onset_at: datetime, evidence: list[Evidence]) -> SuspectReport:
     f = _read(entity, onset_at, evidence)
     onset, signs = _onset(f)
     states = {p: _job_state(f, p, signs, onset) for p in f.peers}
     changes = _changes(f)
-    cands = _anomalies(f, onset, states)
+    cands = [*_anomalies(f, onset, states), *_dates(f, onset, states)]
     for c in changes:
         tests, outcome = _test_change(f, c, changes, onset, states)
         cands.append(Candidate(id="S-0", kind="change", what=c.what[:MAX_WHAT], component=c.component or "unknown", at=c.at,
@@ -529,6 +588,8 @@ def for_prompt(r: SuspectReport) -> dict:
 # ----------------------------------------------------------------------------- the cause a diagnosis names
 def _matches(c: Candidate, d: dict) -> bool:
     """Is this cited record the change, or a measurement of the anomaly, that the candidate stands for?"""
+    if c.kind == "date":
+        return d.get("name") == c.component and isinstance(d.get("data"), dict)
     if c.kind == "change":
         if d.get("sha"):
             return c.what.startswith(f"commit {str(d['sha'])[:12]}")
@@ -571,7 +632,7 @@ def judge(report: SuspectReport, root: str, claims: list[Claim], evidence: dict[
         return [c for c in report.candidates if c.kind == kind and any(_matches(c, d) for d in ds)]
 
     # the change that the cause itself cites; then one its origin cites; only then a measurement
-    hit = next((h for ids_ in ({root}, causes) if (h := found(ids_, "change"))), None) or \
+    hit = next((h for ids_ in ({root}, causes) if (h := found(ids_, "change") or found(ids_, "date"))), None) or \
         found(causes, "anomaly") or found({root}, "anomaly")
     names = [c.id for c in hit]
     failed = [c for c in hit if c.outcome == "ruled_out"]

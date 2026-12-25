@@ -147,7 +147,8 @@ def calibrate(*, draft: DiagnosisDraft, report: ValidationReport, hyps: list[Hyp
         extra.append(link.missing(entity))
     if len(res[root].tools) <= 1:
         caps.append(("single_tool_chain", CAP_SINGLE_SOURCE))
-    if "author_asserted_only" in res[root].weak_reasons:
+    # that a change happened is what a person wrote; that it did this was measured, if related jobs or a measurement show it
+    if "author_asserted_only" in res[root].weak_reasons and not (suspect and suspect.result == "passed" and suspect.connected):
         caps.append(("author_asserted_only", CAP_AUTHOR_ONLY))
     unknown = draft.failure_class is FailureClass.UNKNOWN or (ranked and ranked[0].failure_class is FailureClass.UNKNOWN)
     if unknown:

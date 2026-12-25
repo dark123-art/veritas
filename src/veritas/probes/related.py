@@ -7,24 +7,27 @@ number recorded about them whether, and since when, it is unusual. The later tes
 from __future__ import annotations
 
 import dataclasses
+import statistics
 from datetime import datetime, timedelta
 from typing import Any
 
 from pydantic import Field
 
 from ..models import EvidenceDraft, EvidenceKind, FailureClass, Observability
-from ..reasoning.shape import NORMAL, STEP, TOO_FEW, Shape, shape_of
+from ..reasoning.shape import GRADUAL, NORMAL, STEP, TOO_FEW, Shape, shape_of
 from ..tools.adapters._base import Fetched, canonical, iso, parse_ts
 from ..tools.readonly import ReadOnlyTools
 from .base import ProbeParams, draft_from, merge_fetched, register
 
 LOOKBACK = timedelta(days=30)
-MAX_RUNS = 60
+MAX_RUNS = 500
 MAX_PEERS = 8
 MAX_COMPONENTS = 30
 RECENT = 6  # newest values shown for an unusual measurement
 _RUN_META = {"pipeline", "run_id", "start_ts", "status", "error"}
 AFTER_UPSTREAM = "seconds_after_upstream_finished"
+SINCE_LAST = "hours_since_the_run_before"
+MIN_GAPS = 5  # runs or readings needed to say how often they come
 
 
 class RelatedParams(ProbeParams):
@@ -57,11 +60,28 @@ def _measure(component: str, measure: str, points: list[tuple[datetime, float]],
     return out
 
 
+def overdue(times: list[datetime], now: datetime) -> datetime | None:
+    """When the next run or reading was due, if it is missing: the silence is longer than any before it."""
+    ts = sorted(set(times))
+    gaps = [(b - a).total_seconds() for a, b in zip(ts, ts[1:])]
+    if len(gaps) < MIN_GAPS:
+        return None
+    usual, silence = statistics.median(gaps), (now - ts[-1]).total_seconds()
+    if silence <= max(gaps) + max(0.05 * usual, 600):
+        return None
+    return ts[-1] + timedelta(seconds=usual)
+
+
+def _missing(name: str, measure: str, times: list[datetime], due: datetime, now: datetime) -> dict:
+    return {"component": name, "measure": measure, "points": len(times), "state": "unusual", "pattern": STEP, "direction": "missing",
+            "newest": None, "newest_ts": iso(now), "first_unusual_ts": iso(due), "last_usual_ts": iso(max(times)), "seen_before": []}
+
+
 def _end(r: dict) -> datetime:
     return parse_ts(r["start_ts"]) + timedelta(seconds=_num(r.get("duration_s")) or 0)
 
 
-def run_measures(name: str, runs: list[dict]) -> list[dict]:
+def run_measures(name: str, runs: list[dict], now: datetime) -> list[dict]:
     """One record per number the runs of a job carry, and one for how they ended."""
     runs = sorted(runs, key=lambda r: parse_ts(r["start_ts"]))
     last = runs[-1]
@@ -79,11 +99,19 @@ def run_measures(name: str, runs: list[dict]) -> list[dict]:
     if says := {k: v for k, v in last.items() if isinstance(v, str) and k not in _RUN_META}:
         status["newest_run"] = says
     out = [status]
+    starts = [parse_ts(r["start_ts"]) for r in runs]
+    if due := overdue(starts, now):
+        out.append(_missing(name, "next_run", starts, due, now))
+    since = [(b, round((b - a).total_seconds() / 3600, 2)) for a, b in zip(starts, starts[1:])]
+    if since:
+        out.append(_measure(name, SINCE_LAST, since, shape_of(since)))
     good = [r for r, bad in zip(runs, failed) if not bad]
     for key in sorted({k for r in runs for k in r} - _RUN_META):
         pts = [(parse_ts(r["start_ts"]), v) for r in (good if not failed[-1] else [*good, last]) if (v := _num(r.get(key))) is not None]
         if pts:
             out.append(_measure(name, key, pts, shape_of(pts)))
+        if failed[-1] and len(pts) > 1 and (s := shape_of(pts[:-1])).pattern == GRADUAL:  # what led up to the failure
+            out.append(_measure(name, f"{key}_before_the_failure", pts[:-1], s))
     return out
 
 
@@ -144,7 +172,6 @@ class RelatedComponents:
         if not runs(job):
             job = next((u["entity"] for u in around("upstream", job, 1) if runs(u["entity"])), job)
         ups = around("upstream", job, params.depth)
-        direct = [u["entity"] for u in ups if u.get("depth") == 1]
         role: dict[str, dict] = {job: {"component": job, "role": "failing job"}}
         for u in ups:
             role.setdefault(u["entity"], {"component": u["entity"], "role": "upstream", "direct": u.get("depth") == 1})
@@ -152,16 +179,17 @@ class RelatedComponents:
             role.setdefault(d["entity"], {"component": d["entity"], "role": "output", "of": job})
         # jobs that use the same direct inputs, pool or service, and jobs that got the same change
         shares: dict[str, set[str]] = {}
-        for up in direct:
-            for d in around("downstream", up, 1):
-                if d["entity"] not in role:
-                    shares.setdefault(d["entity"], set()).add(up)
+        for u in ups:
+            for d in around("downstream", u["entity"], 1):
+                if d["entity"] not in role and (u.get("depth") == 1 or runs(d["entity"])):
+                    shares.setdefault(d["entity"], set()).add(u["entity"])
         changed = tools.call("config", "changes", start=start, end=end)
         mine = {(d["path"], canonical(d["after"])) for r in changed.records if r["name"] == job for d in r["diff"]}
         for r in changed.records:
             if r["name"] not in role and any((d["path"], canonical(d["after"])) in mine for d in r["diff"]):
                 shares.setdefault(r["name"], set())
-        for name in sorted(shares, key=lambda n: (-len(shares[n]), n))[:MAX_PEERS]:
+        near = {u["entity"] for u in ups if u.get("depth") == 1}
+        for name in sorted(shares, key=lambda n: (-len(shares[n] & near), -len(shares[n]), n))[:MAX_PEERS]:
             peer_ups = [u["entity"] for u in around("upstream", name, params.depth)]
             role[name] = {"component": name, "role": "related job" if runs(name) else "related component",
                           "shares": sorted(shares[name]), "upstream": sorted(peer_ups)}
@@ -175,7 +203,7 @@ class RelatedComponents:
         cfg_parts: list[Fetched] = []
         for n in names:
             if role[n]["role"] != "output" and runs(n):
-                lines += run_measures(n, runs(n))
+                lines += run_measures(n, runs(n), end)
                 fed_by = role[n]["upstream"] if "upstream" in role[n] else [u["entity"] for u in ups] if n == job else []
                 for up in fed_by:
                     if up in names and up != n and runs(up) and (m := overlap_measure(n, runs(n), up, runs(up))):
@@ -186,7 +214,10 @@ class RelatedComponents:
             for r in f.records:
                 if (v := _num(r.get("value"))) is not None and r.get("ts"):
                     series.setdefault(str(r.get("metric")), []).append((parse_ts(r["ts"]), v))
-            metric_lines += [_measure(n, m, p, shape_of(p)) for m, p in sorted(series.items())]
+            for m, p in sorted(series.items()):
+                metric_lines.append(_measure(n, m, p, shape_of(p)))
+                if due := overdue([t for t, _ in p], end):
+                    metric_lines.append(_missing(n, f"next_{m}", [t for t, _ in p], due, end))
             if role[n]["role"] != "output":
                 c = tools.call("config", "get_at", name=n, at=end)
                 cfg_parts.append(c)

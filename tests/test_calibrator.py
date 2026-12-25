@@ -134,3 +134,20 @@ def test_unproven_link_caps_at_060_and_is_listed_as_missing():
     c = Setup().run(entity="job_b")  # nothing cited names it
     assert "change_not_linked_to_failure" in c.caps_applied and c.confidence <= 0.60
     assert any("job_b" in m and "unproven" in m for m in c.extra_missing)
+
+
+def test_a_suspect_that_failed_or_could_not_be_tested_caps_the_confidence():
+    from veritas.models import SuspectVerdict
+    c = Setup().run(suspect=SuspectVerdict(result="failed"))
+    assert c.abstain and c.confidence <= 0.30 and "failed a test" in c.abstain_reason
+    c = Setup().run(suspect=SuspectVerdict(result="untested"))
+    assert c.band == "low" and c.confidence <= 0.55 and not c.abstain
+    assert Setup().run(suspect=SuspectVerdict(result="passed")).caps_applied == Setup().run().caps_applied
+
+
+def test_a_commit_as_the_only_citation_is_enough_when_related_jobs_confirm_its_effect():
+    from veritas.models import SuspectVerdict
+    rig = Setup(author=True)
+    assert "author_asserted_only" in rig.run().caps_applied
+    assert "author_asserted_only" in rig.run(suspect=SuspectVerdict(result="passed")).caps_applied
+    assert "author_asserted_only" not in rig.run(suspect=SuspectVerdict(result="passed", connected=True)).caps_applied

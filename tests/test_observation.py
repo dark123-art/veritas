@@ -8,7 +8,7 @@ RUNS_OR_CHANGES = [
     "Run pipeline job_a and confirm status success", "Confirm the binding, then re-run the job",
     "Verify access by running a test query", "Check the table after a manual run", "Trigger the DAG and check its status",
     "Confirm that a rerun succeeds", "Check that the job works: execute it once", "Insert a row and verify that it lands",
-    "Verify by writing a test record", "Restart the service and watch the logs", "Backfill one day and compare row counts",
+    "Verify by writing a test record", "Check the table and write requests to it", "Check the queue and send a request", "Restart the service and watch the logs", "Backfill one day and compare row counts",
     "After running the pipeline, check the row count", "Check the logs. Retry the job.", "Perform a test write and check it",
     "Confirm with `kubectl rollout restart deploy/x`", "You should start the job and look at its status",
     "Update the config and read it back", "Compare counts and delete the extra rows", "Confirm it via a dry run",
@@ -22,7 +22,8 @@ READ_ONLY = [
     "After the change is applied, confirm that the policy lists the member",
     "Wait for the next scheduled run, and check that it finished without errors",
     "Review run durations and load times for the next three days", "SELECT COUNT(*) and compare it with yesterday",
-    "Verify that no updates were lost", "Check that the change was deployed and the schema matches the contract",
+    "Observe the duration and write request metrics on the next scheduled run and confirm they return to normal",
+    "Check read and write latency of the table after the next scheduled load", "Verify that no updates were lost", "Check that the change was deployed and the schema matches the contract",
 ]
 
 
