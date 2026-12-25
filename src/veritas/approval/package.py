@@ -15,7 +15,7 @@ from pathlib import Path
 from ..firewall import Masker
 from ..reasoning.calibrator import plain as plain_reason
 
-PACKAGE_VERSION = 4
+PACKAGE_VERSION = 5
 NOTICES = (
     "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
     "A human decides. A decision is recorded separately and never changes this file.",
@@ -243,6 +243,24 @@ def _suspect_section(p: dict) -> list[str]:
     return out
 
 
+_DAMAGE = {"lost": "data is missing", "duplicated": "data was duplicated", "corrupted": "data is wrong", "unclear": "written data may be affected"}
+
+
+def damage_lines(r: dict) -> list[tuple[str, str]]:
+    """What the fault has already done, what the change leaves as it is, and what is known about a recovery."""
+    d = r.get("damage")
+    if not d:
+        return []
+    if d["kind"] == "none":
+        return [("Damage already done", "none found in the diagnosis or the measured output")]
+    steps = ", ".join(map(str, d["recovery_steps"]))
+    out = [("Damage already done", f"{_DAMAGE[d['kind']]}: {d['what']}" + (f" [{', '.join(d['evidence_ids'])}]" if d["evidence_ids"] else "")),
+           ("Not repaired by the change", d["not_repaired"]),
+           ("Recovery", f"proposed separately in step {steps}" if steps else f"UNKNOWN: {d['recovery_unknown']}"),
+           ("Recovery deadline", f"{d['deadline']} [{', '.join(d['deadline_evidence'])}]" if d["deadline"] else "none shown by the evidence")]
+    return out + ([("Without a recovery", d["timeframe"])] if d["timeframe"] else [])
+
+
 def _remediation_section(p: dict) -> list[str]:
     out = ["", "## Recommended remediation", ""]
     r = p.get("remediation", NA)
@@ -256,6 +274,9 @@ def _remediation_section(p: dict) -> list[str]:
             f"- Risk: {r['risk']}",
             f"- Data loss possible: {({True: 'yes', False: 'no'}).get(r['data_loss_possible'], 'unknown')}",
             f"- Written by: {'a model, then checked by code' if r['generated_by'] == 'model' else 'code'}"]
+    if lines := damage_lines(r):
+        out += ["", "### Damage already done", "", "Stopping the fault and repairing its damage are separate.", "",
+                *[f"- {name}: {inline(text)}" for name, text in lines]]
     for s in r["steps"]:
         undo = "not needed, it changes nothing" if not s["mutates"] else (
             inline(s["rollback"]) if s["reversible"] else "irreversible: this step cannot be rolled back")
@@ -367,6 +388,7 @@ def render_review(p: dict) -> str:
     out += ["", f"Recommendation: {plain(r['summary'])}",
             f"  Strategy     : {r['strategy'].replace('_', ' ')}   Risk: {r['risk']}   Data loss possible: "
             + {True: "yes", False: "no"}.get(r["data_loss_possible"], "unknown")]
+    out += [f"  {name}: {plain(text)}" for name, text in damage_lines(r)]
     for s in r["steps"]:
         undo = "not needed, read-only" if not s["mutates"] else (
             plain(s["rollback"]) if s["reversible"] else "IRREVERSIBLE")

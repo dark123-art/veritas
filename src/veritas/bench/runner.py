@@ -192,6 +192,8 @@ def remediation_lines(r: dict | None) -> list[str]:
     if not r:
         return []
     out = [f"  recommendation : {r['strategy'].replace('_', ' ')}, risk {r['risk']} (text only, nothing was applied)"]
+    if (d := r.get("damage")) and d["kind"] != "none":
+        out.append(f"    not repaired: {_first(d['not_repaired'])} Recovery: {d['recovery']}")
     for step in r["steps"]:
         text = _first(step["proposed_change"])
         out.append(f"    {step['order']}. {step['component']}: {_first(step['action'])}"

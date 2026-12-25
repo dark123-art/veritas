@@ -20,7 +20,9 @@ from ..firewall.injection import flag_names
 from ..llm.client import LLMClient, LLMError
 from ..models import (AffectedComponent, Claim, ClaimStatus, Evidence, FailureClass, Observability, Remediation, RemediationDraft,
                       RemediationRetry, RemediationStep, RemediationStepDraft)
+from ..models.agent import DamageDraft
 from ..tools.readonly import find_commands_in_prose
+from . import damage as dmg
 from .calibrator import allowed_strategies
 from .common import LLMOutputError, call_json, evidence_blocks, render, template, untrusted
 from .observation import FETCH, URL, action_in, command_in, why_not_read_only
@@ -230,8 +232,8 @@ def _text_problems(text: str) -> list[str]:
     return out
 
 
-def _build_step(n: int, s: RemediationStepDraft, facts: _Facts) -> RemediationStep:
-    notes = []
+def _build_step(n: int, s: RemediationStepDraft, facts: _Facts, notes: list[str]) -> RemediationStep:
+    notes = list(notes)
     repo = (s.repository or "").strip() or None
     if repo and not facts.known(repo):
         notes.append("the model named a repository that the evidence does not contain; it was removed")
@@ -358,8 +360,61 @@ def ask_owner(entity: str, claims: dict[str, Claim], root: str, inventory: froze
 
 def recommend(client: LLMClient, *, entity: str, root: str | None, band: str, claims: list[Claim],
               evidence: list[Evidence], inventory: frozenset[str], missing: list[str],
-              budget: Budget, failure_class: FailureClass = FailureClass.UNKNOWN, tested: bool = True) -> RemediationOutcome:
-    """The recommendation for a finished diagnosis. Never raises for a bad or missing model reply."""
+              budget: Budget, failure_class: FailureClass = FailureClass.UNKNOWN, tested: bool = True,
+              written: list[str] = (), since: str | None = None, failed: bool = False) -> RemediationOutcome:
+    """The recommendation for a finished diagnosis. Never raises for a bad or missing model reply. ``written``: unusual
+    measurements of what the failing component wrote since the time ``since``. ``failed``: its newest run ended with an error."""
+    valid = {c.id: c for c in claims if c.status in (ClaimStatus.VALID, ClaimStatus.WEAK)}
+    found = dmg.find(valid, root, written, since, failed)
+    out = _recommend(client, entity=entity, root=root, band=band, valid=valid, evidence=evidence, inventory=inventory, missing=missing,
+                     budget=budget, failure_class=failure_class, tested=tested, found=found)
+    if out.remediation.damage is None:  # written by code, without a model's view of the damage
+        out.remediation = _with_damage(out.remediation, None, found, None, None, entity, valid, inventory)
+    return out
+
+
+def _recovery_check(n: int, kind: str, since: str | None, component: str, claim_ids: list[str], evidence_ids: list[str]) -> RemediationStep:
+    """Built by code when nobody knows yet how to repair the damage: what a person has to find out."""
+    period = f"since {since}" if since else "since the fault began"
+    return RemediationStep(
+        order=n, phase="recovery", component_kind="infrastructure", component=component, action="Find out how much data is affected and whether it can be recovered",
+        proposed_change=f"No change. List the days or partitions affected {period}, and check whether the source, a copy or a backup still holds "
+        "that data and how long it is kept", mutates=False, reversible=True,
+        verification="Confirm that there is a list of the affected period, and for each part of it a source that still holds the data or a note that there is none",
+        justification="Stopping the fault does not repair data that is already " + {"lost": "missing", "duplicated": "duplicated"}.get(kind, "wrong"),
+        claim_ids=claim_ids, evidence_ids=evidence_ids)
+
+
+def _with_damage(r: Remediation, d: DamageDraft | None, found: dmg.Found, deadline: str | None, filling: tuple | None, entity: str,
+                 claims: dict[str, Claim], inventory: frozenset[str]) -> Remediation:
+    """Adds what is not repaired, and a check that finds out how to recover if no step repairs anything."""
+    acts = [(s.order, s.mutates or bool(s.request)) for s in r.steps if s.phase == "recovery"]
+    part = dmg.assemble(d, found, harmless=lambda x: harmless(x) == x, deadline=deadline, recovery=acts, filling=filling,
+                        changes=any(s.mutates and s.phase != "recovery" for s in r.steps))
+    steps = list(r.steps)
+    if part.kind != "none" and not acts:
+        named = sorted((n for n in inventory if re.search(r"(?<![\w.-])" + re.escape(n) + r"(?![\w-])", found.what)), key=lambda n: (found.what.find(n), -len(n)))
+        ids = [i for i, c in claims.items() if c.text == found.what]
+        at = next((i for i, s in enumerate(steps) if s.phase == "durable"), len(steps))
+        steps.insert(at, _recovery_check(1, part.kind, found.since, named[0] if named else entity, ids, found.evidence_ids))
+        steps = [s.model_copy(update={"order": n}) for n, s in enumerate(steps, 1)]
+    return Remediation.model_validate({**r.model_dump(), "steps": [s.model_dump() for s in steps], "damage": part.model_dump(),
+                                       "affected_components": [a.model_dump() for a in _renumbered(r, steps)]})
+
+
+def _renumbered(r: Remediation, steps: list[RemediationStep]) -> list[AffectedComponent]:
+    """The affected components, with step numbers that still fit after a step was put in between."""
+    now: dict[str, list[int]] = {}
+    for s in steps:
+        if s.mutates:
+            now.setdefault(s.component, []).append(s.order)
+    return [a.model_copy(update={"relation": "would be changed by step " + ", ".join(map(str, now[a.component]))}) if a.component in now else a
+            for a in r.affected_components]
+
+
+def _recommend(client: LLMClient, *, entity: str, root: str | None, band: str, valid: dict[str, Claim],
+               evidence: list[Evidence], inventory: frozenset[str], missing: list[str], budget: Budget,
+               failure_class: FailureClass, tested: bool, found: dmg.Found) -> RemediationOutcome:
     if root is None or band == "abstain":
         return RemediationOutcome(investigate_only(
             entity, missing, "no root cause is asserted, so no change is proposed", evidence))
@@ -367,29 +422,44 @@ def recommend(client: LLMClient, *, entity: str, root: str | None, band: str, cl
         return RemediationOutcome(investigate_only(
             entity, missing, "the suspected cause did not pass the tests against the recorded data, so only read-only checks are "
             "recommended", evidence, root, suspected=True))
-    valid = {c.id: c for c in claims if c.status in (ClaimStatus.VALID, ClaimStatus.WEAK)}
     ids = {r.evidence_id for c in valid.values() for r in c.refs}
     cited = {e.id: e for e in evidence if e.id in ids and e.observability is not Observability.NOT_OBSERVABLE}
     facts = _Facts(valid, cited, inventory)
     external = failure_class in EXTERNAL
     allowed = allowed_strategies(band)
     strategies = [s for s in STRATEGIES if allowed is None or s in allowed]
+    fine = lambda x: harmless(x) == x  # noqa: E731
+
+    def damage_of(d: RemediationDraft) -> tuple[DamageDraft, str | None, str | None, tuple | None]:
+        """The damage as the model describes it, its proven deadline, what is wrong with it, and how long a kept history needs."""
+        parsed = [s for s in (_parse(raw)[0] for raw in d.steps) if s]
+        try:
+            x, fault = DamageDraft.model_validate(d.damage or {}), None
+        except ValidationError as e:
+            x, fault = DamageDraft(), "damage: " + "; ".join(f"{'.'.join(map(str, m['loc']))}: {m['msg']}" for m in e.errors())[:300]
+        fault = fault or dmg.deadline_problem(x, cited, [s.component for s in parsed if s.mutates and s.phase != "recovery"], fine)
+        kind = x.kind if x.kind != "none" else found.kind
+        return x, x.deadline.text.strip() if x.deadline and not fault else None, fault, dmg.refill(parsed, kind)
 
     def problems(d: RemediationDraft) -> list[str]:
         out = [] if d.strategy in strategies else [f"strategy must be one of {strategies} (got {d.strategy!r})"]
         prose = "\n".join([d.summary, *d.risks, *d.preconditions, *d.alternatives_considered])
         out += _text_problems(prose)
-        if found := command_in(prose):
-            out.append(f"summary, risks, preconditions and alternatives must not hold a command or a link ({found!r})")
+        if held := command_in(prose):
+            out.append(f"summary, risks, preconditions and alternatives must not hold a command or a link ({held!r})")
         if not d.steps:
             out.append("give at least one step")
-        elif (external or d.strategy == "escalate") and not any(isinstance(s, dict) and s.get("request") for s in d.steps):
+        x, _, fault, filling = damage_of(d)
+        if x.kind == "none" and fault:
+            out.append(fault)
+        out += dmg.draft_problems(x, found, any(isinstance(s, dict) and s.get("phase") == "recovery" for s in d.steps), d.summary, filling, fault)
+        if d.steps and (external or d.strategy == "escalate") and not any(isinstance(s, dict) and s.get("request") for s in d.steps):
             out.append("someone outside the team has to act: give one step with request_to (who) and request (what to ask for)")
         return out
 
     def judge(raw: object, strategy: str) -> tuple[RemediationStepDraft | None, list[str]]:
         s, errs = _parse(raw)
-        errs = errs or step_problems(s, facts)
+        errs = errs or step_problems(s, facts) + dmg.step_problems(s, kind, facts.text(), deadline)
         why = None if errs else _band_problem(s, band, strategy)
         return s, errs or ([why] if why else [])
 
@@ -415,6 +485,8 @@ def recommend(client: LLMClient, *, entity: str, root: str | None, band: str, cl
                                           "evidence_ids": sorted({r.evidence_id for r in c.refs})}
                                          for c in valid.values()], "claims"),
                   evidence_blocks=evidence_blocks(list(cited.values())),
+                  damage=untrusted({"kind": found.kind, "seen_in": found.what, "since": found.since} if found.kind != "none" else "none found",
+                                   "damage"),
                   inventory=untrusted(sorted(inventory), "inventory"), missing=untrusted(missing, "missing_evidence"))
     try:
         d = call_json(client, "remediator", user, RemediationDraft, budget=budget, check=problems, soft_check=True,
@@ -425,48 +497,61 @@ def recommend(client: LLMClient, *, entity: str, root: str | None, band: str, cl
         return fallback(f"strategy {d.strategy!r} is not allowed at {band} confidence, so no change is proposed")
     if not harmless([d.summary]):
         return fallback("the model's summary broke a safety rule, so no change is proposed")
-    lists = {k: harmless(getattr(d, k))
+    x, deadline, fault, filling = damage_of(d)
+    kind = x.kind if x.kind != "none" else found.kind
+    lists = {k: [i for i in harmless(getattr(d, k)) if kind == "none" or not dmg.unsupported_limit(i, deadline)]
              for k in ("risks", "preconditions", "alternatives_considered")}
     cut = sum(len(getattr(d, k)) - len(v) for k, v in lists.items())
 
-    kept, dropped, retried = [], [], []
+    kept, dropped, retried, spare = [], [], [], []
     for n, raw in enumerate(d.steps, 1):
         s, errs = judge(raw, d.strategy)
-        if errs:
-            dropped.append({"step": n, "reasons": errs, "text": raw})
+        wording = [] if errs else dmg.wording_problems(s, kind, filling)
+        if errs or wording:
+            retried.append({"step": n, "reasons": errs + wording, "text": raw})
+            if not errs:
+                spare.append(s)  # usable: code can put the wording right if the model does not
         else:
             kept.append(s)
-    if dropped:
-        retried, dropped = dropped, []
-        again = retry(retried, d.strategy)
+    if retried:
+        again, accepted = retry(retried, d.strategy), []
         for n, raw in enumerate(again, 1):
             s, errs = judge(raw, d.strategy)
             if errs:
                 dropped.append({"step": f"{n} of the corrected steps", "reasons": errs, "text": raw})
-            else:
-                kept.append(s)
+            elif s not in kept:
+                accepted.append(s)
+        kept += accepted + [s for s in spare if not any((s.component, s.phase) == (c.component, c.phase) for c in accepted)]
         if not again:
-            dropped = retried
-    kept.sort(key=lambda s: s.phase != "immediate")
+            dropped = [r for r in retried if not any(_same(r["text"], s) for s in spare)]
+    kept.sort(key=lambda s: ("immediate", "recovery", "durable").index(s.phase))
     if len(kept) > MAX_STEPS:
         dropped.append({"step": "later steps", "reasons": [f"at most {MAX_STEPS} steps are shown"],
                         "text": [s.model_dump() for s in kept[MAX_STEPS:]]})
         kept = kept[:MAX_STEPS]
     strategy = d.strategy
-    if strategy in ("fix", "rollback", "mitigate") and not any(s.mutates for s in kept):
-        if not any(s.request for s in kept):
+    if strategy in ("fix", "rollback", "mitigate") and not any(s.mutates for s in kept if s.phase != "recovery"):
+        if not any(s.request for s in kept if s.phase != "recovery"):
             kept = []
         strategy = "escalate"  # all that is left is a request to someone else
     if not kept:
         return fallback("no step the model proposed passed the safety checks, also after one correction" if d.steps else
                         "the model proposed no step, also after one correction", dropped, retried)
 
-    steps = [_build_step(n, s, facts) for n, s in enumerate(kept, 1)]
+    tidied = [dmg.tidy(s, kind, filling) for s in kept]
+    steps = [_build_step(n, s, facts, said) for n, (s, said) in enumerate(tidied, 1)]
     floor = risk_floor(steps)
     notes = [] if strategy == d.strategy else [f"strategy changed from {d.strategy} to {strategy} by code: no step changes anything"]
     notes += [f"a proposed step was left out: {'; '.join(x['reasons'])}" for x in dropped]
     if cut:
         notes.append(f"{cut} side note(s) in the model's reply broke a safety rule and were removed")
+    summary = d.summary if kind == "none" else dmg.honest_summary(d.summary, [s for s in kept if s.phase != "recovery"], filling, deadline)
+    if summary != d.summary:
+        notes.append("code removed from the summary that this change repairs data, or a time limit that no record shows")
+    if x.kind == "none" and found.kind != "none":
+        notes.append("the model reported no damaged data; code added it from the diagnosis or the measured output")
+    if fault and x.deadline:
+        notes.append(f"a recovery deadline was removed: {fault}")
     risk = max(d.risk, floor, key=_RISK.__getitem__)
     if risk != d.risk:
         notes.append(f"risk raised from {d.risk} to {risk} by code, from what the steps would do")
@@ -476,12 +561,17 @@ def recommend(client: LLMClient, *, entity: str, root: str | None, band: str, cl
         notes.append("data loss marked possible by code: a step deletes data or objects")
     info = [f"the repository that holds {s.component} is not recorded in the evidence"
             for s in steps if s.component_kind in ("file", "repository") and s.repository is None]
-    return RemediationOutcome(Remediation(
-        summary=d.summary, addresses_claim_id=root, strategy=strategy, steps=steps, preconditions=lists["preconditions"],
+    r = Remediation(
+        summary=summary, addresses_claim_id=root, strategy=strategy, steps=steps, preconditions=lists["preconditions"],
         risk=risk, risks=lists["risks"] or ["none stated by the model; a person must assess them"], data_loss_possible=loss,
         affected_components=affected_components(entity, steps, evidence),
         alternatives_considered=lists["alternatives_considered"], missing_information=list(dict.fromkeys(info)),
-        generated_by="model", notes=notes), dropped, retried)
+        generated_by="model", notes=notes)
+    return RemediationOutcome(_with_damage(r, x, found, deadline, filling, entity, valid, inventory), dropped, retried)
+
+
+def _same(raw: object, s: RemediationStepDraft) -> bool:
+    return _parse(raw)[0] == s
 
 
 def _lower(raw: dict) -> dict:

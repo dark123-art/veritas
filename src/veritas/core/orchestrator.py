@@ -30,7 +30,7 @@ from ..reasoning.benign import why_not_benign
 from ..reasoning.common import LLMOutputError
 from ..reasoning.link import check_link
 from ..reasoning.ingress import Signal, normalize_signal
-from ..tools.adapters._base import parse_ts
+from ..tools.adapters._base import iso, parse_ts
 from ..tools.readonly import ReadOnlyTools
 from ..validator import validate_claims
 from .budget import Budget
@@ -565,12 +565,17 @@ class Orchestrator:
     def _recommend(self, claims: list[Claim], root: str | None, band: str, missing: list[str],
                    failure_class: FailureClass = FailureClass.UNKNOWN, tested: bool = True) -> Remediation:
         """Advice for a human, written after confidence is fixed: it can never change the diagnosis."""
+        onset = self.suspects.onset if self.suspects and self.suspects.onset.known else None
         out = remediation_mod.recommend(self.client, entity=self.entity, root=root, band=band, claims=claims,
                                         evidence=self.store.list(self.run_id), inventory=frozenset(self.inventory),
-                                        missing=missing, budget=self.budget, failure_class=failure_class, tested=tested)
+                                        missing=missing, budget=self.budget, failure_class=failure_class, tested=tested,
+                                        written=onset.output_signs if onset else [],
+                                        failed=bool(onset) and any(s.startswith(f"{self.entity} ended with") for s in onset.signs),
+                                        since=iso(onset.first_bad) if onset and onset.first_bad else None)
         r = out.remediation
         self.tr.emit("remediation", strategy=r.strategy, risk=r.risk, generated_by=r.generated_by, notes=r.notes,
-                     steps=[(s.order, s.component, s.mutates) for s in r.steps], dropped=out.dropped, retried=out.retried)
+                     steps=[(s.order, s.component, s.mutates) for s in r.steps],
+                     damage=r.damage.model_dump(mode="json") if r.damage else None, dropped=out.dropped, retried=out.retried)
         return r
 
     def _critical_not_observable(self, hyps: list[Hypothesis]) -> list[str]:

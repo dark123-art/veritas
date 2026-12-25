@@ -9,7 +9,7 @@ from .claims import Claim, EvidenceRef
 from .common import FailureClass
 from .diagnosis import Challenge, WhyNot
 from .hypotheses import Hypothesis
-from .remediation import ComponentKind, Risk, Strategy
+from .remediation import ComponentKind, DamageKind, Risk, Strategy
 
 
 class _Resp(BaseModel):
@@ -103,8 +103,22 @@ class VerifierDraft(_Resp):
     injection_notes: list[str] = []
 
 
+class DeadlineDraft(_Resp):
+    text: str = Field(min_length=1)
+    evidence_id: str
+    quote: str
+
+
+class DamageDraft(_Resp):
+    kind: DamageKind = "none"
+    what: str = ""
+    not_repaired: str = ""
+    recovery_unknown: str | None = None
+    deadline: DeadlineDraft | None = None
+
+
 class RemediationStepDraft(_Resp):
-    phase: Literal["immediate", "durable"] = "immediate"
+    phase: Literal["immediate", "recovery", "durable"] = "immediate"
     component_kind: ComponentKind
     component: str = Field(min_length=1)
     repository: str | None = None
@@ -124,6 +138,7 @@ class RemediationDraft(_Resp):
     summary: str = Field(min_length=1)
     strategy: Strategy
     steps: list[Any] = []  # parsed one by one (reasoning.remediation), so one bad step does not cost the rest
+    damage: Any = None  # parsed on its own, so a malformed one does not cost the recommendation
     risk: Risk
     risks: list[str] = []
     data_loss_possible: Literal["unknown"] | bool = "unknown"

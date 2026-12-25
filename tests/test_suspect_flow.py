@@ -76,7 +76,7 @@ def test_the_package_shows_each_test_and_its_result(tmp_path):
     res, _, orch, sc = run(tmp_path, perm_diag)
     s = {**summarize(sc, res, orch, {}, 1.0), "run_id": "run-test"}
     p = build_package(s)
-    assert p["suspect_tests"]["verdict"]["result"] == "passed" and p["package_version"] == 4
+    assert p["suspect_tests"]["verdict"]["result"] == "passed" and p["package_version"] == 5
     assert p["suspect_tests"]["candidates"][0]["tests"][0]["test"] == "timing"
     md = render_markdown(p)
     assert "## Tests of the suspected cause" in md and "The named cause passed its tests" in md

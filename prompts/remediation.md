@@ -10,12 +10,19 @@ EVIDENCE BEHIND THE CLAIMS: {{evidence_blocks}}
 KNOWN COMPONENTS AND DEPENDENCIES: {{inventory}}
 STILL MISSING: {{missing}}
 
+DATA DAMAGE THAT CODE FOUND in the diagnosis or the measured output: {{damage}}
+
 TASK: Propose the smallest set of steps (1-5) that addresses the root cause. Reply with ONE JSON object and nothing else.
 
 OUTPUT FORMAT:
 {"summary": "one or two sentences",
  "strategy": one of the allowed strategies,
  "steps": [step, ...],
+ "damage": {"kind": "none" | "lost" | "duplicated" | "corrupted" | "unclear",
+            "what": "which data is already damaged, as the claims show it",
+            "not_repaired": "what the change does not repair",
+            "recovery_unknown": "why it is not known how to recover; null if a recovery step is given",
+            "deadline": null, or {"text": "until when a recovery is possible", "evidence_id": "...", "quote": "verbatim from that record"}},
  "risk": "low" | "medium" | "high",
  "risks": ["what could go wrong if a person makes these changes", ...],
  "data_loss_possible": true | false | "unknown",
@@ -23,7 +30,8 @@ OUTPUT FORMAT:
  "alternatives_considered": ["another option, and why it is not preferred", ...]}
 
 EACH STEP has exactly these keys:
-  "phase":           "immediate" (restores service) or "durable" (prevents recurrence)
+  "phase":           "immediate" (stops the fault), "recovery" (repairs data that is already damaged) or "durable"
+                     (prevents recurrence)
   "component_kind":  "repository" | "file" | "configuration" | "infrastructure" (use infrastructure for datasets,
                      tables, pipelines, services and access policies)
   "component":       ONE name, copied exactly as it is written in the evidence or the known components
@@ -62,15 +70,26 @@ RULES
       data that it is out of date, or a small reversible change to a setting that the evidence names. Do not propose more
       calls to a service that refuses them.
    c. The strategy is "escalate", unless a change of our own removes the cause.
-7. If the evidence does not support a safe change, use "investigate_further" and give read-only steps only.
+7. Stopping the fault and repairing the damage are two things. If data was deleted, is missing from what was written, was written
+   twice or was written wrongly, a change that stops this only protects what is written from then on:
+   a. Say so in "damage". Neither the summary nor a step that stops the fault may say or expect that old data or its counts come back.
+   b. Repair goes into its own step with the phase "recovery", after the fault is stopped. Propose it only if the evidence shows
+      where intact data still is. A backup, snapshot or copy that no record shows does not exist for you. If you do not know how to
+      recover, say why in "recovery_unknown"; a read-only recovery step may find it out.
+   c. "deadline" only if a record states how long the data can still be recovered or its source is kept. Never from general knowledge.
+   d. The "validation" of each changing step says WHEN to look: right after the change, after the next scheduled run, or after the
+      number of days it really takes. A history that has to fill up again needs as many days as are missing.
+   A run that failed and wrote nothing, or data that is only late, is not damage by itself.
+8. If the evidence does not support a safe change, use "investigate_further" and give read-only steps only.
 
 EXAMPLE of a valid reply (the incident is invented and unrelated to the evidence above):
 {"summary": "Restore the previous log retention so the disk stops filling.", "strategy": "rollback",
  "steps": [{"phase": "immediate", "component_kind": "configuration", "component": "log_keep_days", "repository": null,
    "action": "Set the retention back to its earlier value", "proposed_change": "log_keep_days: 30 -> 1",
    "mutates": true, "reversible": true, "rollback": "log_keep_days: 1 -> 30",
-   "validation": "Read the disk usage metric and confirm that it falls after the next cleanup",
+   "validation": "Right after the change, read the setting back; after the next daily cleanup, confirm that the disk usage falls",
    "justification": "The retention change filled the disk that the job writes to", "claim_ids": ["C-003", "C-004"]}],
+ "damage": {"kind": "none", "what": "", "not_repaired": "", "recovery_unknown": null, "deadline": null},
  "risk": "medium", "risks": ["Logs older than one day are deleted at the next cleanup"], "data_loss_possible": true,
  "preconditions": ["Confirm that nobody needs the older logs"],
  "alternatives_considered": ["Adding disk space: slower, and it leaves the setting in place"]}
