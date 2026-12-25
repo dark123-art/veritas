@@ -1,7 +1,7 @@
 """Does the cited evidence connect what changed to what failed?
 
 "X changed, then Y failed" is only a coincidence until some record ties X to Y. This check reads the records behind the
-root cause's citations. It uses the fields every source has (what was changed, and where), not any kind of incident.
+citations of every claim that passed validation, whether or not the claim is part of the causal chain. It uses the fields every source has (what was changed, and where), not any kind of incident.
 
 The link counts as shown when one of these is cited:
   * the change record itself names the failing component,
@@ -20,7 +20,7 @@ import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
-from ..models import Claim, ClaimType, Evidence, EvidenceKind, Observability
+from ..models import Claim, ClaimStatus, ClaimType, Evidence, EvidenceKind, Observability
 from ..validator import cited_lines, closure_of
 
 CHANGE_KINDS = {EvidenceKind.CHANGE, EvidenceKind.AUDIT_EVENT, EvidenceKind.CONFIG, EvidenceKind.SCHEMA}
@@ -155,7 +155,7 @@ def check_link(root: str, claims: list[Claim], evidence: dict[str, Evidence], en
                        if ref.stance == "supports" and (ev := evidence.get(ref.evidence_id))
                        and ev.observability is Observability.FOUND for r in (_Record(ev, l) for l in cited_lines(ref.quote, ev.content)))
 
-    everything = records(ids)
+    everything = records(ids | {c.id for c in claims if c.status is not ClaimStatus.INVALID})
     origin = records(causes or {root})
     changes = [r for r in origin if r.ev.kind in CHANGE_KINDS] or \
         [r for r in records({root}) if r.ev.kind in CHANGE_KINDS]

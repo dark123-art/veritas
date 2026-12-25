@@ -6,8 +6,9 @@ import json
 from ..core.budget import Budget
 from ..llm.client import LLMClient
 from ..models import Evidence, Hypothesis, StepDecision
-from .common import call_json, evidence_blocks, render, reviewer_lead, shortened, template, untrusted
+from .common import DIGEST_CHARS, call_json, evidence_blocks, render, reviewer_lead, template, untrusted
 from .quotes import drop_malformed_refs
+from .records import resolve_refs
 
 
 # defaults that code fills in from the alert, so the schema cannot show them
@@ -41,7 +42,7 @@ def _updates_check(valid_ids: set[str]):
         for u in d.updates:
             if not u.refs:
                 probs.append(f"the update for {u.hypothesis_id} has no refs: every posterior update needs at least one "
-                             f'{{"evidence_id", "quote"}} ref to existing evidence (or drop that update)')
+                             f'{{"evidence_id", "record", "fields"}} ref to existing evidence (or drop that update)')
                 continue
             bad = sorted({r.evidence_id for r in u.refs if r.evidence_id not in valid_ids})
             if bad:
@@ -58,9 +59,9 @@ def select_step(client: LLMClient, hyps: list[Hypothesis], ledger: list[Evidence
                   hypotheses_json=[{"id": h.id, "class": h.failure_class.value, "statement": h.statement,
                                     "predicted_if_true": h.predicted_if_true, "refuted_if": h.refuted_if,
                                     "posterior": round(h.posterior, 4)} for h in hyps],
-                  ledger=evidence_blocks([shortened(e) for e in ledger]),
+                  ledger=evidence_blocks(ledger, DIGEST_CHARS),
                   new_evidence_blocks=evidence_blocks(new), probe_history=untrusted(history, "probe_history"),
                   probe_catalog=catalog, inventory=untrusted(sorted(inventory), "inventory"), budget=budget.remaining())
-    valid = {e.id for e in ledger} | {e.id for e in new}
-    return call_json(client, "step_selector", user, StepDecision, budget=budget, check=_updates_check(valid),
-                     prepare=lambda raw: drop_malformed_refs(raw, "updates"), soft_check=True)
+    known = {e.id: e for e in [*ledger, *new]}
+    return call_json(client, "step_selector", user, StepDecision, budget=budget, check=_updates_check(set(known)),
+                     prepare=lambda raw: drop_malformed_refs(resolve_refs(raw, known), "updates"), soft_check=True)

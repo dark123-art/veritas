@@ -15,7 +15,8 @@ from pydantic import ValidationError
 
 from ..core.evidence_store import EvidenceStore
 from ..models import Claim, EvidenceRef
-from ..validator import ELLIPSIS, quote_in
+from ..validator import ELLIPSIS, UNRESOLVED, quote_in
+from .records import strip_tags
 
 MIN_MOVE = 20  # a shorter quote says too little about which evidence was meant
 _ESCAPES = {"n": " ", "t": " ", "r": " ", '"': '"', "\\": "\\", "/": "/"}
@@ -59,6 +60,10 @@ def _exact(quote: str, content: str) -> str | None:
 def align(ref: EvidenceRef, store: EvidenceStore, run_id: str) -> EvidenceRef:
     evs = {e.id: e for e in store.list(run_id)}
     own = evs.get(ref.evidence_id)
+    if ref.quote.startswith(UNRESOLVED):
+        return ref
+    if (bare := strip_tags(ref.quote)) != ref.quote and len(bare) >= 3:
+        ref = ref.model_copy(update={"quote": bare})
     if own is not None and quote_in(ref.quote, own.content):
         return ref
     exact, where = (_exact(ref.quote, own.content) if own is not None else None), ref.evidence_id

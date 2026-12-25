@@ -102,7 +102,8 @@ def apply_updates(hyps: list[Hypothesis], decision: StepDecision, store: Evidenc
         checks = [check_ref(r, store, run_id) for r in u.refs]
         bad = [c.error for c in checks if not c.ok]
         if bad:
-            rejected.append({"hypothesis_id": u.hypothesis_id, "reason": bad[0]})
+            rejected.append({"hypothesis_id": u.hypothesis_id, "posterior": u.posterior, "reason": bad[0],
+                             "refs": [r.model_dump() for r in u.refs]})
             continue
         if all(c.evidence.observability is Observability.NOT_OBSERVABLE for c in checks):  # type: ignore[union-attr]
             rejected.append({"hypothesis_id": u.hypothesis_id, "reason": "only not_observable evidence cited"})

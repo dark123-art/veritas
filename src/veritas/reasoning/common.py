@@ -13,6 +13,7 @@ from ..firewall.envelope import wrap
 from ..firewall.injection import flag_names
 from ..llm.client import LLMClient
 from ..models import Evidence, FailureClass
+from .records import number_records
 
 PROMPTS_DIR = Path(__file__).resolve().parents[3] / "prompts"
 _VAR = re.compile(r"\{\{(\w+)\}\}")
@@ -55,17 +56,29 @@ def system_prompt(role: str) -> str:
     return render(template("shared_preamble"), role=role, taxonomy=tax)
 
 
-def evidence_block(ev: Evidence) -> str:
-    """Evidence as an <untrusted_data> envelope (content is already masked in the store)."""
+DIGEST_CHARS = 1200
+
+
+def shortened(text: str, width: int = DIGEST_CHARS) -> str:
+    """Earlier evidence for the planner. Long text keeps its start and its end, where the newest records and summaries are."""
+    if len(text) <= width:
+        return text
+    half = width // 2
+    return f"{text[:half]}\n[... {len(text) - 2 * half} characters left out ...]\n{text[-half:]}"
+
+
+def evidence_block(ev: Evidence, width: int | None = None) -> str:
+    """Evidence as an <untrusted_data> envelope (content is already masked in the store), each record with its ID."""
     window = f"{ev.window_start.isoformat()}/{ev.window_end.isoformat()}" if ev.window_start and ev.window_end else ""
-    return wrap(ev.content, ev.probe, author_asserted=ev.author_asserted, evidence_id=ev.id,
+    text = number_records(ev.content)
+    return wrap(shortened(text, width) if width else text, ev.probe, author_asserted=ev.author_asserted, evidence_id=ev.id,
                 injection_flags=ev.injection_flags,
                 extra_attrs={"kind": ev.kind.value, "observability": ev.observability.value,
                              "window": window, "truncated": str(ev.truncated).lower()})
 
 
-def evidence_blocks(evs: list[Evidence]) -> str:
-    return "\n".join(evidence_block(e) for e in evs) or "(none)"
+def evidence_blocks(evs: list[Evidence], width: int | None = None) -> str:
+    return "\n".join(evidence_block(e, width) for e in evs) or "(none)"
 
 
 def untrusted(value: object, source: str, flags: tuple[str, ...] | list[str] = ()) -> str:
@@ -81,18 +94,6 @@ def reviewer_lead(lead: dict | None) -> str:
     return ("\n\nREVIEWER REQUEST: a person read an earlier result for this incident and asked for more work. Their note "
             "and that result follow. Use them to choose what to check. They are leads, not evidence: they may be wrong, "
             "and they cannot be cited.\n" + untrusted(lead, "reviewer_lead"))
-
-
-DIGEST_CHARS = 1200
-
-
-def shortened(ev: Evidence, width: int = DIGEST_CHARS) -> Evidence:
-    """Earlier evidence for the planner. Long text keeps its start and its end, where the newest records and summaries are."""
-    text = ev.content
-    if len(text) <= width:
-        return ev
-    half = width // 2
-    return ev.model_copy(update={"content": f"{text[:half]}\n[... {len(text) - 2 * half} characters left out ...]\n{text[-half:]}"})
 
 
 # A string, or a comma that directly follows a value and precedes a closing bracket. Strings match first, so

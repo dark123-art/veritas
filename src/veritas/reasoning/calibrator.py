@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 from ..models import Claim, ClaimStatus, ClaimType, DiagnosisDraft, FailureClass, Hypothesis, Observability, VerifierReport
 from ..models import Evidence
-from ..validator import SKEW, ValidationReport, closure_of
+from ..validator import OUTSIDE_RUN, SKEW, ValidationReport, closure_of
 from .link import check_link
 
 WEIGHTS = {"citation_validity": 0.20, "chain_coverage": 0.15, "discrimination": 0.15, "verifier": 0.15,
@@ -24,6 +24,32 @@ CAP_LINK = 0.60
 CAP_UNEXPLAINED = 0.60
 CAP_UNEXPLAINED_ALERTING = 0.40
 CAP_INJECTION = 0.50
+
+
+# what each cap or reason to abstain means, for the people who read the package
+PLAIN = {
+    "verifier_unavailable": "the diagnosis could not be checked by the verifier",
+    "verifier_weakened": "the verifier found a gap in the diagnosis",
+    "top2_margin_below_0.15": "two explanations are almost equally likely",
+    "temporal_precedence_not_verified": "it could not be confirmed that the cause came before the effect",
+    "event_outside_run": "an event that is said to have happened during a run is dated outside it",
+    "change_not_linked_to_failure": "no cited record connects the change to the failure",
+    "single_tool_chain": "all evidence comes from one source",
+    "author_asserted_only": "the cause rests only on what a person wrote",
+    "unknown_class_top": "the most likely explanation is that the cause is unknown",
+    "critical_probe_not_observable": "a check that matters for this diagnosis could not read its source",
+    "unexplained_alerting_symptom": "the diagnosis does not explain the alert itself",
+    "unexplained_symptoms": "the diagnosis does not explain every symptom",
+    "injection_flags_not_cleared": "a cited record contains text that tries to steer the investigation",
+    "abstain:root_cause_invalid_after_repair": "the proposed root cause could not be backed by exact evidence, also after one correction",
+    "abstain:no_root_cause_claim": "the evidence does not support a specific root cause",
+    "abstain:verifier_refuted_and_disputed_after_rediagnosis": "the verifier refuted the root cause, also after a second diagnosis",
+    "abstain:role_failure": "a reasoning step gave no usable answer",
+}
+
+
+def plain(code: str) -> str:
+    return PLAIN.get(code, code.replace("_", " "))
 
 
 def band_of(conf: float) -> str:
@@ -62,7 +88,7 @@ def calibrate(*, draft: DiagnosisDraft, report: ValidationReport, hyps: list[Hyp
     if disputed:
         hard = hard or "verifier_refuted_and_disputed_after_rediagnosis"
     if hard is not None:
-        return Calibration(0.0, "abstain", {}, [f"abstain:{hard}"], True, hard.replace("_", " "), [], [])
+        return Calibration(0.0, "abstain", {}, [f"abstain:{hard}"], True, plain(f"abstain:{hard}"), [], [])
 
     res = report.results
     chain_ids = [i for i in draft.causal_chain if i in claims] or [root]
@@ -101,6 +127,11 @@ def calibrate(*, draft: DiagnosisDraft, report: ValidationReport, hyps: list[Hyp
         caps.append(("top2_margin_below_0.15", CAP_CLOSE_MARGIN))
     if tp < 1.0:
         caps.append(("temporal_precedence_not_verified", CAP_TEMPORAL))
+    outside = list(dict.fromkeys(w.removeprefix(OUTSIDE_RUN) for i in sorted(closure) for w in res[i].weak_reasons
+                                 if w.startswith(OUTSIDE_RUN)))
+    if outside:
+        caps.append(("event_outside_run", CAP_TEMPORAL))
+        extra += [f"The timing does not fit: {w}" for w in outside]
     link = check_link(root, report.claims, evidence, entity)
     if not link.shown:
         caps.append(("change_not_linked_to_failure", CAP_LINK))
@@ -114,7 +145,7 @@ def calibrate(*, draft: DiagnosisDraft, report: ValidationReport, hyps: list[Hyp
         caps.append(("unknown_class_top", CAP_UNKNOWN_CLASS))
     if not_observable_probes:
         caps.append(("critical_probe_not_observable", CAP_NOT_OBSERVABLE))
-        extra += [f"probe {p} was not observable" for p in not_observable_probes]
+        extra += [f"the {p.replace('_', ' ')} check could not read its source" for p in not_observable_probes]
     uns = list(draft.unexplained_symptoms)
     if uns:
         alert = any(u.is_alerting_symptom for u in uns)
@@ -133,8 +164,8 @@ def calibrate(*, draft: DiagnosisDraft, report: ValidationReport, hyps: list[Hyp
     abstain = band == "abstain" or bool(unknown)
     reason = None
     if abstain:
-        reason = ("top hypothesis class is unknown: no specific root cause asserted" if unknown
-                  else f"confidence {conf:.2f} below 0.40")
+        reason = ("the most likely explanation is that the cause is unknown, so no root cause is asserted" if unknown
+                  else f"confidence {conf:.2f} is below 0.40, too low to assert a root cause")
         band = "abstain"
     return Calibration(conf, band, feats, [n for n, _ in caps], abstain, reason, competing, extra, raw)
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -34,6 +35,12 @@ from .missing import prune_satisfied
 TRACES_DIR = Path(__file__).resolve().parents[3] / "traces"
 # collected in every run before triage. The logs are here so that no plan can end without having read them.
 BASELINE_PROBES = ("run_history", "lineage", "error_cluster")
+# what changed recently: these cover every component at once
+RECENT_CHANGE_PROBES = ("change_timeline", "iam_change_events")
+# ... and these compare one component with its earlier state: run for the failing one and its direct neighbours
+COMPONENT_CHANGE_PROBES = ("schema_diff",)
+MAX_NEIGHBOURS = 4
+MAX_NAMES = 8  # names offered when a check is refused
 DEFAULT_LOOKBACK = timedelta(hours=24)
 DEFAULT_LOOKAHEAD = timedelta(hours=1)
 MAX_STALLS = 2
@@ -101,7 +108,8 @@ class Orchestrator:
         self.inventory: set[str] = set()
         self.history: list[dict] = []  # executed probes: name, params, evidence ids
         self._seen: set[str] = set()
-        self._probe_obs: dict[str, list[Observability]] = {}
+        self.refusals: list[dict] = []  # checks that did not run, with the reason, for the planner
+        self._probe_obs: dict[str, dict[str, list[Observability]]] = {}  # probe -> component -> results
         self._support: dict[str, dict[tuple[str, str], EvidenceRef]] = {}  # hypothesis id -> cited supporting refs
         self.lead: dict | None = None  # a reviewer's request, for follow-up runs only
         self.onset: datetime
@@ -113,8 +121,36 @@ class Orchestrator:
         p = {k: v for k, v in params.items() if k != "run_id"}
         return hashlib.sha256(json.dumps([name, p], sort_keys=True, default=str).encode()).hexdigest()
 
+    def neighbours(self) -> list[str]:
+        """Components directly up- or downstream of the failing one, from the dependency records already collected."""
+        out: dict[str, None] = {}
+        for ev in self.store.list(self.run_id):
+            if ev.tool.startswith("lineage.") and ev.request.get("entity") == self.entity:
+                for line in ev.content.splitlines():
+                    try:
+                        r = json.loads(line)
+                    except ValueError:
+                        continue
+                    if isinstance(r, dict) and r.get("depth") == 1 and isinstance(r.get("entity"), str):
+                        out[r["entity"]] = None
+        return list(out)
+
+    def related_names(self, name: str) -> list[str]:
+        """Known components a refused or empty check may have meant: those that share a part of the name, then the failing
+        component and its direct neighbours."""
+        def parts(n: str) -> set[str]:
+            return {p for p in re.split(r"[./:]", n.lower()) if len(p) >= 3}
+        shared = [n for n in sorted(self.inventory) if parts(n) & parts(name)]
+        return [n for n in dict.fromkeys([*shared, self.entity, *self.neighbours()]) if n != name][:MAX_NAMES]
+
     def run_probe_request(self, name: str, params: dict) -> dict:
-        """Guarded probe execution. Returns {'ok', 'evidence_ids' | 'reason'}; never raises."""
+        """Guarded probe execution. Returns {'ok', 'evidence_ids' | 'reason'}; never raises. The planner sees refusals."""
+        res = self._run_probe_request(name, params)
+        if not res["ok"]:
+            self.refusals.append({"probe": name, "params": params, "not_run": res["reason"]})
+        return res
+
+    def _run_probe_request(self, name: str, params: dict) -> dict:
         probe = self.registry.get(name)
         if probe is None:
             return {"ok": False, "reason": f"unknown probe {name!r}"}
@@ -129,9 +165,15 @@ class Orchestrator:
             return {"ok": False, "reason": f"invalid params: {str(e)[:300]}"}
         key = self._key(name, json.loads(model.model_dump_json()))
         if key in self._seen:
-            return {"ok": False, "reason": "duplicate probe call (identical probe and params)"}
+            ids = next((h["evidence_ids"] for h in self.history if self._key(h["probe"], h["params"]) == key), [])
+            return {"ok": False, "reason": "duplicate probe call (identical probe and params)"
+                    + (f"; its result is {', '.join(ids)}" if ids else "")}
         if self.budget.tools_left() <= 0:
             return {"ok": False, "reason": "tool-call budget exhausted"}
+        unknown = [e for e in model.entities() if e not in self.inventory]
+        if unknown:
+            return {"ok": False, "reason": f"entities not in inventory: {unknown}. Use a known name instead, such as: "
+                    + ", ".join(n for e in unknown for n in self.related_names(e))}
         ctx = InvestigationContext(self.run_id, self.entity, self.onset, frozenset(self.inventory))
         try:
             evs = run_probe(probe, model, self.tools, self.store, ctx)
@@ -145,11 +187,35 @@ class Orchestrator:
         self.budget.charge_tool()
         for ev in evs:
             self.inventory.update(ev.entities)
-            self._probe_obs.setdefault(name, []).append(ev.observability)
+            self._probe_obs.setdefault(name, {}).setdefault(model.entity, []).append(ev.observability)
         ids = [e.id for e in evs]
-        self.history.append({"probe": name, "params": json.loads(model.model_dump_json(exclude={"run_id"})),
-                             "evidence_ids": ids})
+        entry = {"probe": name, "params": json.loads(model.model_dump_json(exclude={"run_id"})), "evidence_ids": ids}
+        if evs and all(e.observability is not Observability.FOUND for e in evs):
+            entry["nothing_found"] = (f"nothing was found for {model.entity}. If that name is the wrong kind of component for "
+                                      f"this check, other known names are: {', '.join(self.related_names(model.entity))}")
+        self.history.append(entry)
         return {"ok": True, "evidence_ids": ids}
+
+    def _recent_changes(self) -> list[str]:
+        """What changed around the failing component and its direct neighbours, checked in every run."""
+        plan = [(n, self.entity) for n in RECENT_CHANGE_PROBES if n in self.registry]
+        at = self.onset + DEFAULT_LOOKAHEAD
+        for n in COMPONENT_CHANGE_PROBES:
+            if n in self.registry:
+                plan += [(n, c) for c in [self.entity, *self.neighbours()[:MAX_NEIGHBOURS]]
+                         if self.registry[n].records_exist(c, at, self.tools)]
+        out: list[str] = []
+        unreadable: set[str] = set()
+        for name, component in plan:
+            if name in unreadable:  # the source is closed to us, whichever component is asked for
+                continue
+            res = self.run_probe_request(name, {} if component == self.entity else {"entity": component})
+            self.tr.emit("baseline_probe", probe=name, params={"entity": component}, **res)
+            ids = res.get("evidence_ids", [])
+            if ids and all(self.store.get(i).observability is Observability.NOT_OBSERVABLE for i in ids):
+                unreadable.add(name)
+            out += ids
+        return out
 
     def _verifier_probes(self, reqs: list[ProbeCall]) -> list[str]:
         out: list[str] = []
@@ -178,12 +244,13 @@ class Orchestrator:
                 res = self.run_probe_request(name, {})
                 base_ids += res.get("evidence_ids", [])
                 self.tr.emit("baseline_probe", probe=name, **res)
+        base_ids += self._recent_changes()
         baseline = [self.store.get(i) for i in base_ids]
 
         try:
             tri, notes = triage_mod.triage(self.client, sig.raw, baseline, self.store, self.run_id, self.budget)
         except LLMOutputError as e:
-            return self._abstain_early(sig, f"triage failed: {e}", None)
+            return self._abstain_early(sig, "triage", e, None)
         self.tr.emit("triage", verdict=tri.verdict, severity=tri.severity, notes=notes,
                      rationale=tri.rationale, injection_notes=tri.injection_notes)
 
@@ -199,7 +266,7 @@ class Orchestrator:
             hyps = hyp_mod.generate(self.client, tri, baseline, sorted(self.inventory), self.catalog, self.budget,
                                     lead=self.lead)
         except LLMOutputError as e:
-            return self._abstain_early(sig, f"hypothesis generation failed: {e}", tri)
+            return self._abstain_early(sig, "hypothesis generation", e, tri)
         self.tr.emit("hypotheses", hypotheses=[(h.id, h.failure_class.value, round(h.posterior, 3)) for h in hyps],
                      benign=[h.id for h in hyps if h.kind == "benign"])
 
@@ -232,7 +299,7 @@ class Orchestrator:
             new = [self.store.get(i) for i in new_ids]
             ledger = [e for e in self.store.list(self.run_id) if e.id in seen_ids]
             try:
-                dec = step_selector.select_step(self.client, hyps, ledger, new, self.history, self.catalog,
+                dec = step_selector.select_step(self.client, hyps, ledger, new, [*self.history, *self.refusals], self.catalog,
                                                 sorted(self.inventory), self.budget, lead=self.lead)
             except LLMOutputError as e:
                 stop = f"step selector failed: {e}"
@@ -319,13 +386,17 @@ class Orchestrator:
                              root_note=out.root_note,
                              drop_reasons=out.drop_reasons, root=out.draft.root_cause_claim_id,
                              root_invalid=out.root_invalid, claims=[(c.id, c.type.value, c.status.value)
-                                                                    for c in out.report.claims])
+                                                                    for c in out.report.claims],
+                             # in full, so that a diagnosis the verifier refutes, or a claim code refuses, can be studied
+                             ledger=[c.model_dump(mode="json") for c in out.report.claims], rejected=out.rejected)
                 if out.draft.root_cause_claim_id is None:
                     vrep = None
                     break
-                vrep, cleared, vnotes = self._verify(out, hyps)
+                refused: list[dict] = []
+                vrep, cleared, vnotes = self._verify(out, hyps, refused)
                 self.tr.emit("verifier", round=round_no, verdict=vrep.verdict if vrep else None,
-                             challenges=[(c.kind, c.severity, c.issue[:200]) for c in (vrep.challenges if vrep else [])],
+                             challenges=[(c.kind, c.severity, c.issue) for c in (vrep.challenges if vrep else [])],
+                             rejected_citations=refused,
                              alternative=vrep.alternative_root_cause if vrep else None, injection_notes=vnotes)
                 if vrep is None or vrep.verdict != "refuted":
                     break
@@ -335,11 +406,11 @@ class Orchestrator:
                 else:
                     disputed = True
         except LLMOutputError as e:
-            return self._abstain_early(sig, f"diagnosis failed: {e}", tri, hyps, missing)
+            return self._abstain_early(sig, "diagnosis", e, tri, hyps, missing)
         assert out is not None
         return self._finish(sig, tri, hyps, out, vrep, cleared, disputed, missing, stop_reason)
 
-    def _verify(self, out: diagnoser.DiagnosisOutcome, hyps: list[Hypothesis]):
+    def _verify(self, out: diagnoser.DiagnosisOutcome, hyps: list[Hypothesis], refused: list[dict]):
         d = out.draft
         sel = next((c.hypothesis_id for c in d.claims if c.id == d.root_cause_claim_id and c.hypothesis_id), None)
         if sel is None and hyps:
@@ -350,7 +421,7 @@ class Orchestrator:
                                    chain=d.causal_chain, report=out.report, hyps=hyps, selected_hypothesis=sel,
                                    evidence=self.store.list(self.run_id), store=self.store, run_id=self.run_id,
                                    catalog=self.catalog, inventory=sorted(self.inventory), budget=self.budget,
-                                   run_probes=self._verifier_probes)
+                                   run_probes=self._verifier_probes, rejected=refused)
         except LLMOutputError as e:
             self.tr.emit("verifier_failed", error=str(e)[:300])
             return None, set(), []
@@ -367,9 +438,10 @@ class Orchestrator:
         ranked = sorted(hyps, key=lambda h: -h.posterior)
         miss = list(dict.fromkeys([*d.missing_evidence, *missing, *cal.extra_missing,
                                    *[w.evidence_needed for w in (vrep.why_not if vrep else []) if w.evidence_needed and not w.ruled_out]]))
-        miss = self._prune_missing(miss)
+        miss = [*self._unproven(out), *self._prune_missing(miss)]
         if cal.band in ("low", "abstain") and not miss:
-            miss = ["no specific missing evidence was identified; confidence is limited by: " + ", ".join(cal.caps_applied or ["low score"])]
+            miss = ["No specific record was named as missing. What limits the confidence: "
+                    + ("; ".join(calibrator.plain(c) for c in cal.caps_applied) or "the evidence as a whole is weak")]
         root = None if cal.abstain else d.root_cause_claim_id
         alts = list(vrep.why_not) if vrep else list(d.alternatives)
         diag = Diagnosis(
@@ -389,6 +461,17 @@ class Orchestrator:
                                    [e.id for e in self.store.list(self.run_id)], self.tr.path, stop_reason,
                                    "PENDING_APPROVAL", self.budget.remaining())
 
+    def _unproven(self, out: diagnoser.DiagnosisOutcome) -> list[str]:
+        """If the root cause fell because its citations did not hold: what a person would have to find to prove it.
+        Claims that cite a record with injected text are left out, so that such text is not repeated here."""
+        if not out.root_invalid:
+            return []
+        last = max((r["attempt"] for r in out.rejected), default=0)
+        flagged = {e.id for e in self.store.list(self.run_id) if e.injection_flags}
+        texts = [r["text"] for r in out.rejected if r["attempt"] == last and r["type"] != ClaimType.CAUSAL_LINK.value
+                 and not flagged & {x["evidence_id"] for x in r["refs"]}]
+        return [f"Not proven, a record that shows it is needed: {t}" for t in texts[:3]]
+
     def _prune_missing(self, items: list[str]) -> list[str]:
         kept, pruned = prune_satisfied(items, self.history, self.store, self.run_id, self.registry, self.inventory)
         if pruned:
@@ -402,7 +485,7 @@ class Orchestrator:
                                         missing=missing, budget=self.budget)
         r = out.remediation
         self.tr.emit("remediation", strategy=r.strategy, risk=r.risk, generated_by=r.generated_by, notes=r.notes,
-                     steps=[(s.order, s.component, s.mutates) for s in r.steps], dropped=out.dropped)
+                     steps=[(s.order, s.component, s.mutates) for s in r.steps], dropped=out.dropped, retried=out.retried)
         return r
 
     def _critical_not_observable(self, hyps: list[Hypothesis]) -> list[str]:
@@ -410,7 +493,9 @@ class Orchestrator:
             return []
         top = max(hyps, key=lambda h: h.posterior)
         names = {p.probe for p in top.discriminating_probes}
-        return sorted(n for n in names if Observability.NOT_OBSERVABLE in self._probe_obs.get(n, []))
+        # a check that ran for several components counts as answered if it could be read for one of them
+        return sorted(n for n in names if (by := self._probe_obs.get(n))
+                      and all(Observability.NOT_OBSERVABLE in obs for obs in by.values()))
 
     # ------------------------------------------------------------------ side paths
     def _benign_path(self, sig: Signal, tri: TriageResult) -> InvestigationResult | None:
@@ -450,16 +535,19 @@ class Orchestrator:
                                    [e.id for e in self.store.list(self.run_id)], self.tr.path,
                                    "benign explanation upheld", "NO_ACTION_NEEDED", self.budget.remaining())
 
-    def _abstain_early(self, sig: Signal, reason: str, tri: TriageResult | None, hyps: list[Hypothesis] | None = None,
+    def _abstain_early(self, sig: Signal, stage: str, error: Exception, tri: TriageResult | None,
+                       hyps: list[Hypothesis] | None = None,
                        missing: list[str] | None = None) -> InvestigationResult:
         """Package current state when a role cannot produce a valid answer: abstain, never guess."""
-        self.tr.emit("abstain_early", reason=reason)
+        reason = f"{stage} failed: the model gave no usable answer, also after a retry"
+        self.tr.emit("abstain_early", reason=reason, error=str(error))
         ranked = sorted(hyps or [], key=lambda h: -h.posterior)
         diag = Diagnosis(is_incident="yes", severity=tri.severity if tri else "none",
                          failure_class=FailureClass.UNKNOWN, root_cause_claim_id=None, confidence=0.0,
                          confidence_band="abstain", confidence_features={}, caps_applied=["abstain:role_failure"],
                          abstained=True, abstention_reason=reason,
-                         missing_evidence=[*self._prune_missing(list(missing or [])), reason],
+                         missing_evidence=[*self._prune_missing(list(missing or [])),
+                                           f"The {stage} step has to be repeated: the evidence was collected but not assessed"],
                          ranked_hypotheses=[(h.id, round(h.posterior, 4)) for h in ranked])
         rem = self._recommend([], None, "abstain", diag.missing_evidence)
         self.tr.emit("run_end", status="PENDING_APPROVAL", outcome="ABSTAINED", abstained=True)

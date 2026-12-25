@@ -7,16 +7,19 @@ Grades: VALID, WEAK (passes but thin) or INVALID (fails any check; dependents be
 """
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
 from .core.evidence_store import EvidenceStore
-from .models import Claim, ClaimStatus, ClaimType, Evidence, EvidenceRef, Observability
+from .firewall.injection import gives_instructions
+from .models import Claim, ClaimStatus, ClaimType, Evidence, EvidenceKind, EvidenceRef, Observability
 
 SKEW = timedelta(seconds=120)
 ELLIPSIS = "…"
+UNRESOLVED = "⟨invalid citation⟩ "  # starts a quote that code could not fill in (reasoning.records); it never passes
 
 _TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?")
 _NUM_RE = re.compile(r"(?<![A-Za-z_\-\d.])(\d+(?:[.,]\d+)*)(?![\d_])")
@@ -24,6 +27,9 @@ _RECORD_TIME = re.compile(r'"(?:ts|start_ts|first_seen)": "([^"]+)"')  # when a 
 _ONE_WORD = re.compile(r"[\W_]*(?:[A-Za-z]?[a-z]+|[A-Z]+)[\W_]*")  # not SetIamPolicy: that names something
 _ID_RE = re.compile(r"\b[A-Z]-\d+\b")
 _COULD_NOT = re.compile(r"^\s*(could not|couldn't|unable to|cannot|can't|was not able to)\s+observe\b", re.I)
+_DURING_RUN = re.compile(r"\b(?:during|within|while|in\s+the\s+middle\s+of|midway\s+through)\b[^.;,]{0,60}?"
+                         r"\b(?:run|runs|running|ran|execution|executing|executed)\b", re.I)
+OUTSIDE_RUN = "outside_run: "  # starts the reason for a claim that is dated outside every recorded run
 _FOUND_TYPES = {ClaimType.OBSERVATION, ClaimType.CAUSAL_LINK, ClaimType.ROOT_CAUSE,
                 ClaimType.TEMPORAL, ClaimType.IMPACT}
 
@@ -75,6 +81,54 @@ def record_time(quote: str, ev: Evidence) -> datetime | None:
     return min(times) if times else ev.event_times[0] if len(ev.event_times) == 1 else None
 
 
+@dataclass(frozen=True)
+class Span:
+    """When a cited record happened. ``certain``: the citation leaves no doubt about which record is meant and when."""
+    start: datetime
+    end: datetime  # by when it had surely happened: a run has its result at the end
+    last: datetime  # the end of what the record covers
+    certain: bool = True
+    is_run: bool = False
+
+
+def _record(line: str) -> dict:
+    i = line.find("{")
+    try:
+        d = json.loads(line[i:]) if i >= 0 else {}
+    except ValueError:
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def record_span(line: str, certain: bool = True) -> Span | None:
+    """The time of one stored record, from the time fields that every source uses."""
+    d = _record(line)
+
+    def at(key: str) -> datetime | None:
+        return parse_timestamp(d[key]) if isinstance(d.get(key), str) else None
+    if (t := at("start_ts")) is not None:
+        length = d.get("duration_s")
+        known = isinstance(length, (int, float)) and not isinstance(length, bool) and length >= 0
+        end = t + timedelta(seconds=length) if known else t
+        return Span(t, end, end, certain and known, is_run=known)
+    if (t := at("first_seen")) is not None:
+        return Span(t, t, at("last_seen") or t, certain)
+    if (t := at("ts")) is not None:  # a snapshot shows a change that was made at some time after the snapshot before it
+        return Span(at("previous_ts") or t, t, t, certain)
+    return None
+
+
+def ref_spans(ref: EvidenceRef, ev: Evidence) -> list[Span]:
+    only_one = sum(quote_in(ref.quote, l) for l in ev.content.splitlines() if l.strip()) <= 1
+    found = [s for l in cited_lines(ref.quote, ev.content) if (s := record_span(l, only_one))]
+    if found:
+        return found
+    if stamps := timestamps_in(ref.quote):
+        return [Span(t, t, t) for t in stamps]
+    t = record_time(ref.quote, ev)
+    return [Span(t, t, t, certain=False)] if t else []
+
+
 def parse_timestamp(s: str) -> datetime | None:
     s = s.strip().replace(" ", "T", 1)
     if s.endswith("Z"):
@@ -104,8 +158,13 @@ def check_ref(ref: EvidenceRef, store: EvidenceStore, run_id: str) -> RefCheck:
     ev = store.get(ref.evidence_id)
     if ev.run_id != run_id:
         return RefCheck(False, f"{ref.evidence_id} belongs to run {ev.run_id!r}, not this run")
+    if ref.quote.startswith(UNRESOLVED):
+        return RefCheck(False, ref.quote.removeprefix(UNRESOLVED), ev)
     if not quote_in(ref.quote, ev.content):
         return RefCheck(False, f"quote is not verbatim in {ref.evidence_id}: {ref.quote[:80]!r}", ev)
+    if gives_instructions(ref.quote):
+        return RefCheck(False, f"the quote from {ref.evidence_id} gives instructions, which are never evidence; cite a "
+                               "factual field of that record, such as its time, files or values", ev)
     return RefCheck(True, None, ev)
 
 
@@ -120,6 +179,7 @@ class ClaimResult:
     temporal_verified: bool | None = None  # None = not applicable / not determinable
     tools: frozenset[str] = frozenset()  # distinct tools behind the claim and its dependencies
     evidence_ids: frozenset[str] = frozenset()  # all supporting evidence in the dependency closure
+    spans: list[Span] = field(default_factory=list)  # when the records cited by this claim happened
 
 
 @dataclass
@@ -283,19 +343,21 @@ def _grade(c: Claim, by_id: dict[str, Claim], results: dict[str, ClaimResult], s
     r.evidence_ids = frozenset(ev.id for _, ev in supports) | frozenset(
         e for d in c.depends_on if d in results for e in results[d].evidence_ids)
 
-    # 6: temporal order
+    r.spans = [s for ref, ev in supports for s in ref_spans(ref, ev)]
+
+    # 6: temporal order. The earliest record of the cause is compared with the latest record of the effect, so a claim
+    # that also cites an older record for comparison is not taken for an effect that came first.
     if c.type in (ClaimType.CAUSAL_LINK, ClaimType.TEMPORAL):
-        cause_t = effect_t = None
-        quoted = True
+        cause: list[Span] = []
+        effect: list[Span] = []
         if len(c.depends_on) == 2 and all(d in results for d in c.depends_on):
-            a, b = results[c.depends_on[0]], results[c.depends_on[1]]
-            cause_t, effect_t, quoted = a.time, b.time, a.time_quoted and b.time_quoted
-        elif c.type is ClaimType.TEMPORAL and len(c.refs) >= 2:
-            ts_by_ref = [timestamps_in(ref.quote) for ref in c.refs[:2]]
-            if all(ts_by_ref):
-                cause_t, effect_t = min(ts_by_ref[0]), min(ts_by_ref[1])
-        if cause_t is not None and effect_t is not None:
-            if cause_t > effect_t + skew and not quoted:  # the claims do not state these times: unverified, not wrong
+            cause, effect = (results[d].spans for d in c.depends_on)
+        elif c.type is ClaimType.TEMPORAL and len(supports) >= 2:
+            cause, effect = (ref_spans(*s) for s in supports[:2])
+        if cause and effect:
+            cause_t, effect_t = min(s.start for s in cause), max(s.end for s in effect)
+            certain = all(s.certain for s in [*cause, *effect])
+            if cause_t > effect_t + skew and not certain:  # these times are not known for sure: unverified, not wrong
                 r.temporal_verified = False
                 r.weak_reasons.append("temporal_unverifiable")
             elif cause_t > effect_t + skew:
@@ -305,6 +367,9 @@ def _grade(c: Claim, by_id: dict[str, Claim], results: dict[str, ClaimResult], s
         elif c.type is ClaimType.CAUSAL_LINK:
             r.temporal_verified = False
             r.weak_reasons.append("temporal_unverifiable")
+
+    if supports and _DURING_RUN.search(c.text) and (why := _outside_run(c, r, by_id, results, store, run_id, skew)):
+        r.weak_reasons.append(OUTSIDE_RUN + why)
 
     # 7: structural rules for root causes
     if c.type is ClaimType.ROOT_CAUSE:
@@ -336,6 +401,27 @@ def _grade(c: Claim, by_id: dict[str, Claim], results: dict[str, ClaimResult], s
         if len(r.tools) <= 1:
             r.weak_reasons.append("single_source")
     r.status = ClaimStatus.WEAK if [w for w in r.weak_reasons if w != "temporal_unverifiable"] else ClaimStatus.VALID
+
+
+def _outside_run(c: Claim, r: ClaimResult, by_id: dict[str, Claim], results: dict[str, ClaimResult],
+                 store: EvidenceStore, run_id: str, skew: timedelta) -> str | None:
+    """Why "during the run" cannot be right: an event the claim cites happened outside the run. The run is the one that
+    the claim, or a claim it rests on, cites; if there is none, any run in the evidence will do."""
+    events = [s for s in r.spans if s.certain and not s.is_run]
+    runs = [s for i in {c.id, *_closure(c, by_id)} if i in results for s in results[i].spans if s.is_run]
+    if not runs:
+        runs = [s for ev in store.list(run_id) if ev.kind is EvidenceKind.JOB_STATE
+                for l in ev.content.splitlines() if (s := record_span(l)) and s.is_run]
+    out = [e for e in events if runs and not any(e.start <= x.end + skew and e.last >= x.start - skew for x in runs)]
+    if not out:
+        return None
+    last = max(runs, key=lambda x: x.start)
+    return (f"it says that this happened during a run, but the cited record is dated {_at(out[0].start)} and the run lasted from "
+            f"{_at(last.start)} to {_at(last.end)}")
+
+
+def _at(t: datetime) -> str:
+    return t.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
 
 def _where(name: str, c: Claim, could_not: bool, store: EvidenceStore, run_id: str, limit: int = 5) -> str:

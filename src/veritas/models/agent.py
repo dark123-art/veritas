@@ -129,6 +129,11 @@ class RemediationDraft(_Resp):
     alternatives_considered: list[str] = []
 
 
+class RemediationRetry(_Resp):
+    """The corrected versions of the steps that code dropped."""
+    steps: list[Any] = []
+
+
 __all__ = ["BenignExplanation", "TriageResult", "HypothesisDraft", "HypothesisSet", "PosteriorUpdate",
            "ProbeCall", "StepDecision", "UnexplainedSymptom", "DiagnosisDraft", "VerifierDraft", "Hypothesis",
-           "RemediationDraft", "RemediationStepDraft"]
+           "RemediationDraft", "RemediationRetry", "RemediationStepDraft"]

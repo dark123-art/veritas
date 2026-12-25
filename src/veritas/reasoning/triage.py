@@ -8,6 +8,7 @@ from ..models import Evidence, FailureClass, TriageResult
 from ..validator import check_ref
 from .common import call_json, evidence_blocks, render, template, untrusted
 from .quotes import align_all
+from .records import resolve_refs
 
 _CLASSES = {c.value for c in FailureClass}
 
@@ -20,7 +21,8 @@ def _check(r: TriageResult) -> list[str]:
 def triage(client: LLMClient, signal_json: dict, baseline: list[Evidence], store: EvidenceStore,
            run_id: str, budget: Budget) -> tuple[TriageResult, list[str]]:
     user = render(template("triage"), signal_json=untrusted(signal_json, "alert"), evidence_blocks=evidence_blocks(baseline))
-    res = call_json(client, "triage", user, TriageResult, budget=budget, check=_check)
+    res = call_json(client, "triage", user, TriageResult, budget=budget, check=_check,
+                    prepare=lambda raw: resolve_refs(raw, {e.id: e for e in baseline}))
     res = res.model_copy(update={"benign_explanations": [
         b.model_copy(update={"refs": align_all(b.refs, store, run_id)}) for b in res.benign_explanations]})
     notes: list[str] = []

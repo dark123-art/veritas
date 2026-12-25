@@ -195,8 +195,8 @@ def test_a_quote_without_a_time_uses_the_time_of_its_record(store):
         return grade(store, cl).results["C-003"]
     change, denied = ("E-0001", '"delta": "REMOVE sa-ingest"'), ("E-0000", "Permission denied for sa-ingest")
     assert link(change, denied).temporal_verified is True
-    late = link(("E-0000", "retry 3 failed"), denied)  # 10:05 -> 10:00, but neither quote states a time
-    assert late.temporal_verified is False and late.errors == [] and late.status is not ClaimStatus.INVALID
+    late = link(("E-0000", "retry 3 failed"), denied)  # 10:05 -> 10:00: neither quote states a time, but the records do
+    assert "is after effect time" in late.errors[0] and late.status is ClaimStatus.INVALID
 
 
 def test_the_time_of_a_record_is_never_the_time_of_something_it_refers_to():

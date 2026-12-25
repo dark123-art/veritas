@@ -153,7 +153,7 @@ def test_two_root_cause_claims_abstain_with_a_reason(tmp_path):
 
     res, prov, *_ = run_agent("permissions_failure", perm_script(sc, diag), tmp_path)
     assert res.diagnosis.abstained and res.diagnosis.root_cause_claim_id is None
-    assert any("2 claims of type root_cause" in m for m in res.diagnosis.missing_evidence)
+    assert any("named 2 root causes" in m for m in res.diagnosis.missing_evidence)
     assert prov.counts["diagnoser"] == 1  # abstention, not a repair loop
 
 

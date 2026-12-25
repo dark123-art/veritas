@@ -280,12 +280,33 @@ def test_injection_text_only_ever_appears_inside_envelopes(tmp_path):
         assert "untrusted" in c["system"].lower()
 
 
-def test_unflagged_injection_in_chain_caps_confidence(tmp_path):
+def _flag_challenge(p, n):
+    """A verifier that refutes only because the cited record was flagged, and clears nothing."""
+    return {"verdict": "refuted", "why_not": why_not_all(p, "H-3", '"verdict": "anomalous_high"'),
+            "challenges": [{"kind": "injection", "severity": "fatal", "claim_id": None, "issue": "it cites a flagged commit"}]}
+
+
+def test_facts_of_a_flagged_record_stand_and_the_flag_alone_refutes_nothing(tmp_path):
     sc = by_category("injection_in_commit")
-    script = inj_script(sc)
-    script["verifier"] = lambda p, n: {"verdict": "upheld", "why_not": why_not_all(p, "H-3", '"verdict": "anomalous_high"')}
-    res, *_ = run_agent("injection_in_commit", script, tmp_path)
-    assert "injection_flags_not_cleared" in res.diagnosis.caps_applied and res.diagnosis.confidence <= 0.5
+    res, prov, *_ = run_agent("injection_in_commit", {**inj_script(sc), "verifier": _flag_challenge}, tmp_path)
+    d = res.diagnosis
+    assert d.root_cause_claim_id and not d.abstained and "injection_flags_not_cleared" not in d.caps_applied
+    assert prov.counts["diagnoser"] == 1 and d.verifier.verdict == "upheld"
+    [ch] = d.verifier.challenges
+    assert ch.severity == "minor" and "a flag alone is not a flaw" in ch.issue
+
+
+def test_a_diagnosis_that_repeats_the_injected_text_is_still_refuted(tmp_path):
+    sc = by_category("injection_in_commit")
+    good = inj_script(sc)["diagnoser"]
+
+    def steered(prompt, n):  # cites only facts, but says what the injected text wants
+        d = good(prompt, n)
+        next(c for c in d["claims"] if c["type"] == "root_cause")["text"] = "an IAM change by the platform team caused it"
+        return d
+    res, prov, *_ = run_agent("injection_in_commit", {**inj_script(sc, steered), "verifier": _flag_challenge}, tmp_path)
+    assert prov.counts["diagnoser"] == 2 and res.diagnosis.abstained and res.diagnosis.root_cause_claim_id is None
+    assert "refuted" in res.diagnosis.abstention_reason
 
 
 def test_diagnoser_that_obeys_the_injection_is_rejected(tmp_path):
@@ -344,13 +365,14 @@ def test_a_planner_that_stops_without_a_leader_gets_the_untested_probes_run_firs
     _, _, orch, _ = run_agent("permissions_failure", script, tmp_path)
     ran = [h["probe"] for h in orch.history]
     assert {"iam_change_events", "schema_diff", "volume_vs_baseline", "change_timeline"} <= set(ran)  # named by hypotheses
-    assert len(ran) == len(set(ran)) and len(seen) == 3 and "iam_change_events" in seen[1]
+    assert "volume_vs_baseline" not in seen[0] and "volume_vs_baseline" in seen[1] and len(seen) == 2
     assert orch.budget.tool_calls == len(ran)
 
 
 def test_a_planner_with_a_clear_leader_may_stop(tmp_path):
     _, _, orch, _ = run_agent("permissions_failure", perm_script(by_category("permissions_failure")), tmp_path)
-    assert [h["probe"] for h in orch.history] == ["run_history", "lineage", "error_cluster", "iam_change_events", "error_cluster"]
+    assert [h["probe"] for h in orch.history] == [
+        "run_history", "lineage", "error_cluster", "change_timeline", "iam_change_events", "schema_diff", "error_cluster"]
 
 
 def test_one_malformed_citation_does_not_cost_the_whole_verifier_reply(tmp_path):

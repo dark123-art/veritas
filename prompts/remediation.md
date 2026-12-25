@@ -29,7 +29,8 @@ EACH STEP has exactly these keys:
   "repository":      the repository name if the evidence records it, otherwise null. Never guess it.
   "action":          what a person would do, in one sentence
   "proposed_change": the exact change as text: a diff, "setting: old -> new", or the command a person would review.
-                     For a step that only looks at something, write "No change: " and what to look at.
+                     For a step that only looks at something, write "No change: " and what to look at, with words such as
+                     check, compare or read. Do not ask for anything to be run, triggered or changed in such a step.
   "mutates":         true if carrying it out changes anything, otherwise false
   "reversible":      true or false
   "rollback":        how a person would undo it; null only if it changes nothing or cannot be undone

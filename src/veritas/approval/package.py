@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 
 from ..firewall import Masker
+from ..reasoning.calibrator import plain as plain_reason
 
 PACKAGE_VERSION = 3
 NOTICES = (
@@ -255,7 +256,7 @@ def render_markdown(p: dict) -> str:
             f"- Is incident: {d['is_incident']}", f"- Severity: {d['severity']}",
             f"- Failure class: {inline(d['failure_class'])}",
             f"- Verifier verdict: {d['verifier_verdict'] or 'none recorded'}",
-            f"- Confidence caps applied: {inline(', '.join(d['caps_applied'])) if d['caps_applied'] else 'none'}"]
+            f"- What limits the confidence: {inline('; '.join(map(plain_reason, d['caps_applied']))) if d['caps_applied'] else 'nothing'}"]
     if d["causal_chain"]:
         out += ["", "Causal chain:", ""] + [f"{n}. {inline(t)}" for n, t in enumerate(d["causal_chain"], 1)]
     out += _remediation_section(p)

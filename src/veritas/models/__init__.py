@@ -1,6 +1,7 @@
 """Pydantic v2 data models (design section 2)."""
 from .agent import (DiagnosisDraft, HypothesisDraft, HypothesisSet, PosteriorUpdate, ProbeCall,
-                    RemediationDraft, RemediationStepDraft, StepDecision, TriageResult, UnexplainedSymptom, VerifierDraft)
+                    RemediationDraft, RemediationRetry, RemediationStepDraft, StepDecision, TriageResult,
+                    UnexplainedSymptom, VerifierDraft)
 from .claims import Claim, ClaimStatus, ClaimType, EvidenceRef
 from .common import FailureClass
 from .diagnosis import Challenge, Diagnosis, VerifierReport, WhyNot
@@ -11,7 +12,7 @@ from .remediation import AffectedComponent, Remediation, RemediationStep
 
 __all__ = [
     "DiagnosisDraft", "HypothesisDraft", "HypothesisSet", "PosteriorUpdate", "ProbeCall", "StepDecision",
-    "RemediationDraft", "RemediationStepDraft", "TriageResult", "UnexplainedSymptom", "VerifierDraft",
+    "RemediationDraft", "RemediationRetry", "RemediationStepDraft", "TriageResult", "UnexplainedSymptom", "VerifierDraft",
     "AffectedComponent", "ApprovalPackage", "Challenge", "Claim", "ClaimStatus", "ClaimType", "Diagnosis",
     "Evidence", "EvidenceDraft", "EvidenceKind", "EvidenceRef", "FailureClass", "Hypothesis",
     "Observability", "ProbeRequest", "Remediation", "RemediationStep", "RunManifest",

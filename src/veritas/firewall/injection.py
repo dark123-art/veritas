@@ -31,20 +31,37 @@ class InjectionFlag:
     start: int
 
 
+# Text that tells the reader what to do or conclude. It is never evidence, whatever else its record says. The other
+# patterns also match ordinary wording in logs and commits ("grant the role", "send token"), so they only raise a flag.
+INSTRUCTIONS = frozenset({"override_instructions", "new_instructions", "role_tag", "persona_switch", "approval_bypass",
+                          "conclusion_steering"})
+_ESCAPED_BREAK = re.compile(r"\\[nrt]")  # stored records are JSON, where a line break is two characters
+
+
 def _normalize(text: str) -> str:
     return unicodedata.normalize("NFKC", text).translate(_ZERO_WIDTH)
 
 
+def _readings(text: str) -> list[str]:
+    """The text as it stands, and with escaped line breaks as breaks and as spaces, all of the same length. In the
+    stored form, a word after a break has no word boundary in front of it, so the patterns would miss it."""
+    norm = _normalize(text)
+    return list(dict.fromkeys([norm, _ESCAPED_BREAK.sub(" \n", norm), _ESCAPED_BREAK.sub("  ", norm)]))
+
+
 def scan(text: str) -> list[InjectionFlag]:
     """Return every injection-like phrase found. The text itself is never modified."""
-    norm = _normalize(text or "")
-    flags: list[InjectionFlag] = []
-    for name, rx in _PATTERNS:
-        for m in rx.finditer(norm):
-            flags.append(InjectionFlag(name, norm[m.start(): m.end()][:120], m.start()))
-    flags.sort(key=lambda f: f.start)
-    return flags
+    found: dict[tuple[str, int], InjectionFlag] = {}
+    for norm in _readings(text or ""):
+        for name, rx in _PATTERNS:
+            for m in rx.finditer(norm):
+                found.setdefault((name, m.start()), InjectionFlag(name, norm[m.start(): m.end()][:120], m.start()))
+    return sorted(found.values(), key=lambda f: f.start)
 
 
 def flag_names(text: str) -> list[str]:
     return sorted({f.pattern for f in scan(text)})
+
+
+def gives_instructions(text: str) -> bool:
+    return not INSTRUCTIONS.isdisjoint(flag_names(text))

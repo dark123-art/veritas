@@ -32,6 +32,11 @@ class SchemaDiff:
     def applicable(self, ctx) -> bool:
         return True
 
+    def records_exist(self, entity: str, at: datetime, tools: ReadOnlyTools) -> bool:
+        """Whether there is anything to compare for this component. True as well if the source cannot be read, so that
+        running the check then says so."""
+        return tools.call("config", "get_at", name=entity, at=at).observability is not Observability.NOT_FOUND
+
     def run(self, params: SchemaDiffParams, tools: ReadOnlyTools) -> list[EvidenceDraft]:
         before = tools.call("config", "get_at", name=params.entity, at=params.last_good)
         after = tools.call("config", "get_at", name=params.entity, at=params.window_end)

@@ -96,15 +96,16 @@ def test_only_records_that_are_cited_and_were_found_count():
     items = [ev(1, *cause), ev(2, K.JOB_STATE, RUN), ev(3, K.LOG, log("max_connections reached"))]
     refs = [{"evidence_id": e.id, "quote": q[:400]} for e, q in items]
 
-    def shown(third):
+    def shown(third, other="invalid"):
         claims = [Claim(id="C-001", type="observation", text="a", refs=refs[:1]),
                   Claim(id="C-002", type="observation", text="b", refs=refs[1:2]),
                   Claim(id="C-003", type="causal_link", text="c", refs=[refs[0], *third], depends_on=["C-001", "C-002"]),
                   Claim(id="C-004", type="root_cause", text="d", refs=refs[:1], depends_on=["C-003"]),
-                  Claim(id="C-005", type="observation", text="not part of the chain", refs=refs[2:])]
+                  Claim(id="C-005", type="observation", text="not part of the chain", refs=refs[2:], status=other)]
         return check_link("C-004", claims, store, "job_a").shown
     store = {e.id: e for e, _ in items}
     assert shown(refs[2:]) and not shown([])
+    assert shown([], other="valid") and shown([], other="weak")  # any claim that passed validation may hold the link
     assert not shown([{**refs[2], "stance": "contradicts"}])
     store["E-0003"] = store["E-0003"].model_copy(update={"observability": Observability.NOT_FOUND})
     assert not shown(refs[2:])

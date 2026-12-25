@@ -90,7 +90,7 @@ def test_unknown_top_class_caps_at_040_and_asserts_no_root_cause():
 
 def test_not_observable_critical_probe_caps_and_lists_the_gap():
     c = Setup().run(not_observable_probes=["iam_change_events"])
-    assert c.confidence <= 0.60 and any("iam_change_events" in m for m in c.extra_missing)
+    assert c.confidence <= 0.60 and c.extra_missing == ["the iam change events check could not read its source"]
 
 
 def test_unexplained_symptoms_cap_060_or_040_when_alerting_symptom_missed():
