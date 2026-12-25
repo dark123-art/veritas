@@ -107,6 +107,7 @@ def summarize(sc: Scenario, res, orch: Orchestrator, usage: dict, seconds: float
         "remediation_strategy": res.remediation.strategy if res.remediation else None,
         "remediation": res.remediation.model_dump(mode="json") if res.remediation else None,
         "verifier_verdict": res.verifier.verdict if res.verifier else None,
+        "suspect_tests": res.suspects.model_dump(mode="json") if res.suspects else None,
         "status": res.status, "outcome": res.outcome, "stop_reason": res.stop_reason, "evidence_count": len(evid),
         "trace_path": str(res.trace_path), "usage": usage, "seconds": round(seconds, 1),
         "context": live_context(sc.entity, list(evid.values()), read_trace(res.trace_path), res.hypotheses),

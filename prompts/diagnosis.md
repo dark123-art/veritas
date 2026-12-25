@@ -3,6 +3,8 @@ ROLE: Diagnostician.
 SIGNAL + TRIAGE: {{signal_json}} {{triage_json}}
 FINAL HYPOTHESES: {{hypotheses_json}}
 TIMELINE (code-built, UTC, sorted; each row cites its evidence id): {{timeline}}
+CODE TESTS OF EVERY RECORDED CHANGE AND UPSTREAM ANOMALY (computed from the evidence below; no evidence of their own):
+{{suspect_tests}}
 ALL EVIDENCE: {{evidence_blocks}}
 {{feedback}}
 TASK: Write the diagnosis as a list of claims. Reply with ONE JSON object and nothing else.
@@ -46,6 +48,13 @@ RULES
    with <N>.
 8. If the evidence does not support a root cause, give no "root_cause" claim, set failure_class "unknown", and
    explain in "missing_evidence". That is a correct and acceptable answer.
+
+9. Compare the candidates of the code tests before you name a cause. Never name one that is "ruled_out": the reason
+   stands in its tests. Among those "supported", take the one that explains the others: a changed setting comes before the
+   measurement it moved, and a slow drift upstream comes before the overlap it led to. Do not take a change only because it
+   is the newest. Name the component where the cause lies, and cite the original records (the change, the run, the
+   measurement), not the tests.
+10. If related jobs share the problem, the cause must explain them too. If one of them stayed healthy, it must fit that.
 
 EXAMPLE of a complete, valid reply (the incident here is invented and unrelated to the evidence above):
 {"failure_class": "infra_config_change",

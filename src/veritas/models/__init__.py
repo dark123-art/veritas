@@ -9,6 +9,7 @@ from .evidence import Evidence, EvidenceDraft, EvidenceKind, Observability
 from .hypotheses import Hypothesis, ProbeRequest
 from .package import ApprovalPackage, RunManifest
 from .remediation import AffectedComponent, Remediation, RemediationStep
+from .suspects import Candidate, Onset, SuspectReport, SuspectTest, SuspectVerdict
 
 __all__ = [
     "DiagnosisDraft", "HypothesisDraft", "HypothesisSet", "PosteriorUpdate", "ProbeCall", "StepDecision",
@@ -17,4 +18,5 @@ __all__ = [
     "Evidence", "EvidenceDraft", "EvidenceKind", "EvidenceRef", "FailureClass", "Hypothesis",
     "Observability", "ProbeRequest", "Remediation", "RemediationStep", "RunManifest",
     "VerifierReport", "WhyNot",
+    "Candidate", "Onset", "SuspectReport", "SuspectTest", "SuspectVerdict",
 ]

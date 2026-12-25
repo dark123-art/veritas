@@ -15,7 +15,7 @@ from pathlib import Path
 from ..firewall import Masker
 from ..reasoning.calibrator import plain as plain_reason
 
-PACKAGE_VERSION = 3
+PACKAGE_VERSION = 4
 NOTICES = (
     "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
     "A human decides. A decision is recorded separately and never changes this file.",
@@ -93,6 +93,7 @@ def build_package(summary: dict, *, masker: Masker | None = None) -> dict:
         "affected_components": ctx.get("components") or NA,
         "timeline": ctx.get("timeline") or NA,
         "hypotheses_evaluated": NA if ctx.get("hypotheses") is None else ctx["hypotheses"],
+        "suspect_tests": s.get("suspect_tests") or NA,  # what code tested about every possible cause
         "investigation_activities": ctx.get("activities") or NA,
         "diagnosis": {
             "is_incident": s["is_incident"], "severity": s["severity"], "failure_class": s["failure_class"],
@@ -200,6 +201,48 @@ def _context_sections(p: dict) -> list[str]:
     return out
 
 
+_RESULT = {"pass": "passed", "fail": "FAILED", "unclear": "unclear", "not_testable": "could not be tested"}
+_OUTCOME = {"supported": "supported", "open": "open", "ruled_out": "ruled out"}
+_VERDICT = {"passed": "passed its tests", "failed": "FAILED its tests", "untested": "could not be tested"}
+
+
+def _when(t: object) -> str:
+    return str(t).replace("+00:00", "Z") if t else NA
+
+
+def _suspect_section(p: dict) -> list[str]:
+    out = ["", "## Tests of the suspected cause", ""]
+    r = p.get("suspect_tests", NA)
+    if not isinstance(r, dict):
+        return out + ["Not recorded in this saved result."]
+    out += ["Computed by code from the stored evidence, before and after the diagnosis. A test can rule a cause out; passing does "
+            "not prove it.", ""]
+    v, o = r.get("verdict"), r["onset"]
+    if v:
+        out += [f"- The named cause {_VERDICT[v['result']]}" + (f" ({', '.join(v['candidate_ids'])})" if v["candidate_ids"] else "")
+                + (f": {inline('; '.join(v['reasons']))}" if v["reasons"] else "")]
+    if o["known"]:
+        out += [f"- The problem began at {_when(o['first_bad'])}"
+                + (f", {o['before_alert_h']} h before the alert" if (o.get("before_alert_h") or 0) > 0 else "")
+                + (f"; last normal at {_when(o['last_good'])}" if o["last_good"] else ""),
+                *[f"- Sign: {inline(x)}" for x in o["signs"]]]
+        if o["seen_before"]:
+            out += [f"- The same deviation came and went before, on {', '.join(map(_when, o['seen_before']))}"]
+    else:
+        out += ["- The start of the problem could not be measured"]
+    out += [f"- Related jobs: {inline('; '.join(r['related_jobs'])) or 'none recorded'}"]
+    if r.get("note"):
+        out += [f"- Note: {inline(r['note'])}"]
+    if r["candidates"]:
+        out += ["", *_table(["ID", "Possible cause", "Time", "Tests", "Result", "Evidence"],
+                            [[c["id"], c["what"], _when(c["at"]),
+                              "; ".join(f"{t['test'].replace('_', ' ')}: {_RESULT[t['result']]} ({t['detail']})" for t in c["tests"]),
+                              _OUTCOME[c["outcome"]], ", ".join(c["evidence_ids"])] for c in r["candidates"]])]
+        if r.get("left_out"):
+            out += ["", f"{r['left_out']} more, less likely, are not shown."]
+    return out
+
+
 def _remediation_section(p: dict) -> list[str]:
     out = ["", "## Recommended remediation", ""]
     r = p.get("remediation", NA)
@@ -248,6 +291,7 @@ def render_markdown(p: dict) -> str:
             f"- Confidence: {c['score']:.2f} ({c['band']}), computed by code, not calibrated",
             f"- Content hash (sha256): `{p['content_sha256']}`"]
     out += _context_sections(p)
+    out += _suspect_section(p)
     out += ["", "## Diagnosis" if not d["abstained"] else "## Abstention", ""]
     if d["abstained"]:
         out += [f"Veritas abstained: {inline(d['abstention_reason'] or 'no reason recorded')}", ""]
@@ -307,6 +351,13 @@ def render_review(p: dict) -> str:
         out += [f"  Evidence     : {q['evidence_id']} ({q['stance']}): {plain(q['quote'])}"]
     out += [f"  Missing      : {plain(m)}" for m in p["missing_evidence"]]
     out += [f"  Limited by   : {plain(plain_reason(c))}" for c in d.get("caps_applied") or []]
+    if isinstance(t := p.get("suspect_tests"), dict):
+        if v := t.get("verdict"):
+            out += [f"  Cause tested : it {_VERDICT[v['result']]}" + (f". {plain('; '.join(v['reasons']))}" if v["reasons"] else "")]
+        out += [f"  Ruled out    : {plain(c['what'])}: " + plain("; ".join(x["detail"] for x in c["tests"] if x["result"] == "fail"))
+                for c in t["candidates"] if c["outcome"] == "ruled_out"][:6]
+        out += [f"  Not excluded : {plain(c['what'])}" for c in t["candidates"]
+                if c["outcome"] != "ruled_out" and c["id"] not in (v or {}).get("candidate_ids", [])][:4]
     if flags := p.get("injection_flags_seen"):
         out += [f"  WARNING      : the incident data holds text that tries to steer the reader ({plain(', '.join(flags))}). "
                 "Check the evidence yourself"]

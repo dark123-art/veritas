@@ -69,6 +69,10 @@ def activities(events: list[dict]) -> dict | None:
             continue
         if kind == "triage":
             note = f"verdict {e.get('verdict')}, severity {e.get('severity')}"
+        elif kind == "suspect_tests":
+            note = f"{e.get('candidates')} possible causes tested by code"
+        elif kind == "suspect_verdict":
+            note = f"the cause named by the diagnosis: {e.get('result')}"
         elif kind == "hypotheses":
             note = f"{len(e.get('hypotheses', []))} hypotheses generated"
         elif kind == "step":

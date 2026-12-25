@@ -26,4 +26,4 @@ class GitAdapter(BackedTool):
                         path is None or any(path in f.get("path", "") for f in r.get("files", []))):
                     yield r
 
-        return self._fetch(op, params, select, limit=int(params.get("limit", 100)))
+        return self._fetch(op, params, select, limit=int(params.get("limit", 100)), newest=True)

@@ -20,4 +20,4 @@ class AuditAdapter(BackedTool):
                         and mentions(r, entity)):
                     yield r
 
-        return self._fetch(op, params, select, limit=int(params.get("limit", 200)))
+        return self._fetch(op, params, select, limit=int(params.get("limit", 200)), newest=True)

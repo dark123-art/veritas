@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import statistics
 
-from ..models import Evidence, EvidenceKind, EvidenceRef, Observability
+from ..models import Evidence, EvidenceKind, EvidenceRef, Observability, SuspectReport
 from ..tools.adapters._base import parse_ts
 
 INGRESS = "ingress.normalize"  # the tool name of the alert itself
@@ -35,7 +35,8 @@ def _rows(r: dict) -> float | None:
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
-def why_not_benign(entity: str, refs: list[EvidenceRef], evidence: list[Evidence]) -> str | None:
+def why_not_benign(entity: str, refs: list[EvidenceRef], evidence: list[Evidence],
+                   suspects: SuspectReport | None = None) -> str | None:
     """Why the recorded data does not allow "no action needed", or None."""
     by_id = {e.id: e for e in evidence}
     cited = [e for r in refs if r.stance == "supports" and (e := by_id.get(r.evidence_id))
@@ -53,4 +54,9 @@ def why_not_benign(entity: str, refs: list[EvidenceRef], evidence: list[Evidence
     before = [v for r in runs[:-1] if (v := _rows(r)) is not None]
     if _rows(last) == 0 and before and statistics.median(before) > 0:
         return f"the newest recorded run of {entity} wrote no rows, and earlier runs did"
+    if suspects and suspects.onset.known and len(suspects.onset.seen_before) < 2:  # it has not come and gone before
+        if sick := [j for j in suspects.related_jobs if j.endswith(": affected")]:
+            return f"related jobs show the same problem ({'; '.join(sick)}), and it has not come and gone by itself before"
+        if wrong := suspects.onset.output_signs:
+            return f"the newest output is not as usual, and this has not come and gone by itself before: {wrong[0]}"
     return None

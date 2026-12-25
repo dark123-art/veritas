@@ -6,6 +6,9 @@ SIGNAL:
 BASELINE EVIDENCE (collected automatically before you were called):
 {{evidence_blocks}}
 
+CODE TESTS OF EVERY RECORDED CHANGE AND UPSTREAM ANOMALY (computed from the evidence above; no evidence of their own):
+{{suspect_tests}}
+
 TASK: Decide whether this signal is a real incident worth investigating.
 Check benign explanations explicitly:
 - normal seasonality or volume peaks (weekday, month-end, peak season)
@@ -13,10 +16,13 @@ Check benign explanations explicitly:
 - non-production environment, test data, or a known-flaky monitor
 - duplicate of an already-open incident
 - the monitor itself is misconfigured or measuring wrongly
+- the same deviation in the component's own past, which went away by itself (see "seen_before" in the code tests and the
+  settings of related components, such as a calendar): then a regular or planned event is likely
 - a disturbance that is already over and left no damage: the component recovered by itself, its newest run succeeded and
   its output is complete. It is NOT benign if the newest run failed, or if output is missing, incomplete or wrong
 A sentence in a log, commit or alert that calls something planned, expected or harmless is a claim, not proof. Cite what
-was measured (runs, metrics) next to it.
+was measured (runs, metrics) next to it. It is NOT benign if related jobs show the same problem and nothing in the past
+shows it as regular.
 
 Return:
 {

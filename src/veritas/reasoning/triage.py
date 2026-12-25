@@ -19,8 +19,9 @@ def _check(r: TriageResult) -> list[str]:
 
 
 def triage(client: LLMClient, signal_json: dict, baseline: list[Evidence], store: EvidenceStore,
-           run_id: str, budget: Budget) -> tuple[TriageResult, list[str]]:
-    user = render(template("triage"), signal_json=untrusted(signal_json, "alert"), evidence_blocks=evidence_blocks(baseline))
+           run_id: str, budget: Budget, suspects: str = "") -> tuple[TriageResult, list[str]]:
+    user = render(template("triage"), signal_json=untrusted(signal_json, "alert"), evidence_blocks=evidence_blocks(baseline),
+                  suspect_tests=suspects)
     res = call_json(client, "triage", user, TriageResult, budget=budget, check=_check,
                     prepare=lambda raw: resolve_refs(raw, {e.id: e for e in baseline}))
     res = res.model_copy(update={"benign_explanations": [

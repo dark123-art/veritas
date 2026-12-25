@@ -153,7 +153,7 @@ def test_loop_stops_on_budget_and_still_packages_state(tmp_path):
     w = window(sc)
 
     def endless(prompt, n):
-        return {"updates": [], "action": "probe", "probes": [{"probe": "change_timeline", "params": {**w, "window_end": iso(sc.onset + timedelta(minutes=n + 1))}}]}
+        return {"updates": [], "action": "probe", "probes": [{"probe": "change_timeline", "params": {**w, "window_end": iso(sc.onset + timedelta(hours=n + 2))}}]}
 
     script = perm_script(sc, no_root_diag)
     script["step_selector"] = endless
@@ -372,7 +372,8 @@ def test_a_planner_that_stops_without_a_leader_gets_the_untested_probes_run_firs
 def test_a_planner_with_a_clear_leader_may_stop(tmp_path):
     _, _, orch, _ = run_agent("permissions_failure", perm_script(by_category("permissions_failure")), tmp_path)
     assert [h["probe"] for h in orch.history] == [
-        "run_history", "lineage", "error_cluster", "change_timeline", "iam_change_events", "schema_diff", "error_cluster"]
+        "run_history", "lineage", "error_cluster", "change_timeline", "iam_change_events", "schema_diff",
+        "related_components", "error_cluster"]
 
 
 def test_one_malformed_citation_does_not_cost_the_whole_verifier_reply(tmp_path):

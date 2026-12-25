@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
 from ..models import Claim, ClaimStatus, ClaimType, DiagnosisDraft, FailureClass, Hypothesis, Observability, VerifierReport
-from ..models import Evidence
+from ..models import Evidence, SuspectVerdict
 from ..validator import OUTSIDE_RUN, SKEW, ValidationReport, closure_of
 from .link import check_link
 
@@ -24,6 +24,8 @@ CAP_LINK = 0.60
 CAP_UNEXPLAINED = 0.60
 CAP_UNEXPLAINED_ALERTING = 0.40
 CAP_INJECTION = 0.50
+CAP_SUSPECT_FAILED = 0.30  # below the limit for naming a cause
+CAP_SUSPECT_UNTESTED = 0.55
 
 
 # what each cap or reason to abstain means, for the people who read the package
@@ -33,6 +35,8 @@ PLAIN = {
     "top2_margin_below_0.15": "two explanations are almost equally likely",
     "temporal_precedence_not_verified": "it could not be confirmed that the cause came before the effect",
     "event_outside_run": "an event that is said to have happened during a run is dated outside it",
+    "suspect_failed_its_tests": "the recorded data speaks against the suspected cause",
+    "suspect_not_tested": "the suspected cause could not be tested against the recorded data",
     "change_not_linked_to_failure": "no cited record connects the change to the failure",
     "single_tool_chain": "all evidence comes from one source",
     "author_asserted_only": "the cause rests only on what a person wrote",
@@ -77,7 +81,8 @@ class Calibration:
 def calibrate(*, draft: DiagnosisDraft, report: ValidationReport, hyps: list[Hypothesis],
               verifier: VerifierReport | None, injection_cleared: set[str], evidence: dict[str, Evidence],
               onset: datetime, root_invalid: bool, disputed: bool,
-              not_observable_probes: list[str], entity: str, calibration_map=identity_map) -> Calibration:
+              not_observable_probes: list[str], entity: str, calibration_map=identity_map,
+              suspect: SuspectVerdict | None = None) -> Calibration:
     claims = {c.id: c for c in report.claims}
     root = draft.root_cause_claim_id
     caps: list[tuple[str, float]] = []
@@ -132,8 +137,12 @@ def calibrate(*, draft: DiagnosisDraft, report: ValidationReport, hyps: list[Hyp
     if outside:
         caps.append(("event_outside_run", CAP_TEMPORAL))
         extra += [f"The timing does not fit: {w}" for w in outside]
+    if suspect and suspect.result != "passed":
+        caps.append(("suspect_failed_its_tests", CAP_SUSPECT_FAILED) if suspect.result == "failed" else
+                    ("suspect_not_tested", CAP_SUSPECT_UNTESTED))
     link = check_link(root, report.claims, evidence, entity)
-    if not link.shown:
+    # related jobs, or a measurement on the way, can connect a change to the failure as well as a record that names it
+    if not link.shown and not (suspect and suspect.result == "passed" and suspect.connected):
         caps.append(("change_not_linked_to_failure", CAP_LINK))
         extra.append(link.missing(entity))
     if len(res[root].tools) <= 1:
@@ -165,7 +174,8 @@ def calibrate(*, draft: DiagnosisDraft, report: ValidationReport, hyps: list[Hyp
     reason = None
     if abstain:
         reason = ("the most likely explanation is that the cause is unknown, so no root cause is asserted" if unknown
-                  else f"confidence {conf:.2f} is below 0.40, too low to assert a root cause")
+                  else "the suspected cause failed a test against the recorded data, so it is not asserted"
+                  if suspect and suspect.result == "failed" else f"confidence {conf:.2f} is below 0.40, too low to assert a root cause")
         band = "abstain"
     return Calibration(conf, band, feats, [n for n, _ in caps], abstain, reason, competing, extra, raw)
 

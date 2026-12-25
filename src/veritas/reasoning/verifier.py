@@ -88,8 +88,8 @@ def verify(client: LLMClient, *, claims: list[Claim], root: str | None, chain: l
            report: ValidationReport, hyps: list[Hypothesis], selected_hypothesis: str | None,
            evidence: list[Evidence], store: EvidenceStore, run_id: str, catalog: list[dict],
            inventory: list[str], budget: Budget,
-           run_probes: Callable[[list[ProbeCall]], list[str]] | None = None, rejected: list[dict] | None = None
-           ) -> tuple[VerifierReport, set[str], list[str]]:
+           run_probes: Callable[[list[ProbeCall]], list[str]] | None = None, rejected: list[dict] | None = None,
+           suspects: str = "") -> tuple[VerifierReport, set[str], list[str]]:
     """Returns (report, evidence ids whose injection flags are cleared, injection notes). Citations of the verifier's
     own that fail the checks are added to ``rejected``."""
     def check(r: EvidenceRef, about: str) -> bool:
@@ -103,7 +103,7 @@ def verify(client: LLMClient, *, claims: list[Claim], root: str | None, chain: l
                       validator_report=untrusted(report.to_prompt_dict(), "validator"),
                       hypotheses_json=[{"id": h.id, "class": h.failure_class.value, "statement": h.statement,
                                         "posterior": round(h.posterior, 4)} for h in hyps],
-                      evidence_blocks=evidence_blocks(evs), probe_catalog=catalog,
+                      evidence_blocks=evidence_blocks(evs), probe_catalog=catalog, suspect_tests=suspects,
                       inventory=untrusted(sorted(inventory), "inventory"), k=str(k))
         d = call_json(client, "verifier", user, VerifierDraft, budget=budget,
                       prepare=lambda raw: drop_malformed_refs(resolve_refs(raw, {e.id: e for e in evs}),

@@ -3,6 +3,8 @@ ROLE: Investigation planner.
 HYPOTHESES (current posteriors): {{hypotheses_json}}
 EARLIER EVIDENCE (long text is shortened): {{ledger}}
 NEW EVIDENCE SINCE LAST STEP (full): {{new_evidence_blocks}}
+CODE TESTS OF EVERY RECORDED CHANGE AND UPSTREAM ANOMALY (computed from the evidence above; no evidence of their own):
+{{suspect_tests}}
 PROBES ALREADY RUN (name+params), AND PROBES THAT WERE NOT RUN, with the reason and the names you can use instead:
 {{probe_history}}
 PROBE CATALOG: {{probe_catalog}}
@@ -26,6 +28,8 @@ TASK B - NEXT ACTION. Choose 1-3 probes, or STOP.
   hypothesis predicts the same result for is wasted.
 - Prefer low cost. Never repeat an identical probe+params. If a probe was not run because of
   a name, choose one of the names given with the reason.
+- A hypothesis that rests on a candidate the code tests rule out gets a low posterior, unless new evidence shows that the
+  test compared the wrong things. For an "open" candidate, look for the evidence its tests lacked.
 - Check the timeline: establish onset precisely and what changed just before it.
 - Before stopping on a leader, make sure you have tried to refute it.
 - Probe params: "entity" must come from the inventory; window_start/window_end are

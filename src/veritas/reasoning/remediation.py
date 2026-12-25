@@ -298,19 +298,20 @@ def affected_components(entity: str, steps: list[RemediationStep], evidence: lis
 
 
 def investigate_only(entity: str, missing: list[str], why: str, evidence: list[Evidence],
-                     root: str | None = None) -> Remediation:
+                     root: str | None = None, suspected: bool = False) -> Remediation:
     """Built by code: read-only checks for a person, one per missing piece of evidence."""
     items = list(dict.fromkeys(m.strip() for m in harmless(missing) if m.strip()))[:MAX_CHECKS]
-    if root is None and not items:
+    if (root is None or suspected) and not items:
         items = ["the evidence that would confirm or rule out the leading hypotheses"]
-    steps = [] if root is None else [_review_step(entity, root)]
+    steps = [] if root is None or suspected else [_review_step(entity, root)]
     steps += [RemediationStep(
         order=n, phase="immediate", component_kind="infrastructure", component=entity,
         action="Look for the missing evidence", proposed_change=f"No change. Still missing: {m}", mutates=False, reversible=True,
         verification="Confirm that the evidence is available, so that a new investigation can cite it") for n, m in enumerate(items, len(steps) + 1)]
     return Remediation(
         summary="No change is recommended. Gather the missing evidence, then investigate again." if root is None else
-        "A cause was found, but no usable change was proposed for it. A person has to decide what to do about the cause.",
+        "A cause is suspected but not proven. No change is recommended. Make the checks below, then investigate again."
+        if suspected else "A cause was found, but no usable change was proposed for it. A person has to decide what to do about the cause.",
         addresses_claim_id=root, strategy="investigate_further", steps=steps, risk="low",
         risks=["The cause may still be active while it is being investigated"], data_loss_possible=False,
         affected_components=affected_components(entity, steps, evidence), generated_by="code", notes=[why])
@@ -357,11 +358,15 @@ def ask_owner(entity: str, claims: dict[str, Claim], root: str, inventory: froze
 
 def recommend(client: LLMClient, *, entity: str, root: str | None, band: str, claims: list[Claim],
               evidence: list[Evidence], inventory: frozenset[str], missing: list[str],
-              budget: Budget, failure_class: FailureClass = FailureClass.UNKNOWN) -> RemediationOutcome:
+              budget: Budget, failure_class: FailureClass = FailureClass.UNKNOWN, tested: bool = True) -> RemediationOutcome:
     """The recommendation for a finished diagnosis. Never raises for a bad or missing model reply."""
     if root is None or band == "abstain":
         return RemediationOutcome(investigate_only(
             entity, missing, "no root cause is asserted, so no change is proposed", evidence))
+    if not tested:  # no model is asked: a cause that did not pass its tests leads to checks only
+        return RemediationOutcome(investigate_only(
+            entity, missing, "the suspected cause did not pass the tests against the recorded data, so only read-only checks are "
+            "recommended", evidence, root, suspected=True))
     valid = {c.id: c for c in claims if c.status in (ClaimStatus.VALID, ClaimStatus.WEAK)}
     ids = {r.evidence_id for c in valid.values() for r in c.refs}
     cited = {e.id: e for e in evidence if e.id in ids and e.observability is not Observability.NOT_OBSERVABLE}

@@ -117,6 +117,9 @@ def record_span(line: str, certain: bool = True) -> Span | None:
         known = isinstance(length, (int, float)) and not isinstance(length, bool) and length >= 0
         end = t + timedelta(seconds=length) if known else t
         return Span(t, end, end, certain and known, is_run=known)
+    if (t := at("newest_ts")) is not None:  # a comparison with earlier values: from the first unusual one to the newest
+        end = at("newest_end_ts") or t
+        return Span(at("first_unusual_ts") or t, end, end, certain)
     if (t := at("first_seen")) is not None:
         return Span(t, t, at("last_seen") or t, certain)
     if (t := at("ts")) is not None:  # a snapshot shows a change that was made at some time after the snapshot before it

@@ -13,7 +13,7 @@ from veritas.probes.dq import VolumeVsBaselineParams
 from veritas.probes.schema import SchemaDiffParams
 
 EXPECTED = {"change_timeline", "error_cluster", "run_history", "lineage", "schema_diff",
-            "iam_change_events", "volume_vs_baseline"}
+            "iam_change_events", "volume_vs_baseline", "related_components"}
 
 
 def go(r, name, **kw):
@@ -37,11 +37,13 @@ def go(r, name, **kw):
     if name == "volume_vs_baseline":
         return r.run(REGISTRY[name], r.params(VolumeVsBaselineParams, entity=t["target_table"], hours_before=2,
                                               baseline_start=r.onset - 14 * day, baseline_end=r.onset - day))
+    if name == "related_components":
+        return r.run(REGISTRY[name], r.params(REGISTRY[name].Params))
     raise AssertionError(name)
 
 
 # ---- registry / interface ----------------------------------------------------------------
-def test_registry_has_the_seven_probes():
+def test_registry_has_exactly_the_known_probes():
     assert set(REGISTRY) == EXPECTED
 
 

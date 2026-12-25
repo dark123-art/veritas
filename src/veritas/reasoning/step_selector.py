@@ -54,8 +54,8 @@ def _updates_check(valid_ids: set[str]):
 
 def select_step(client: LLMClient, hyps: list[Hypothesis], ledger: list[Evidence], new: list[Evidence],
                 history: list[dict], catalog: list[dict], inventory: list[str], budget: Budget,
-                lead: dict | None = None) -> StepDecision:
-    user = render(template("step_selector"), reviewer_lead=reviewer_lead(lead),
+                lead: dict | None = None, suspects: str = "") -> StepDecision:
+    user = render(template("step_selector"), reviewer_lead=reviewer_lead(lead), suspect_tests=suspects,
                   hypotheses_json=[{"id": h.id, "class": h.failure_class.value, "statement": h.statement,
                                     "predicted_if_true": h.predicted_if_true, "refuted_if": h.refuted_if,
                                     "posterior": round(h.posterior, 4)} for h in hyps],

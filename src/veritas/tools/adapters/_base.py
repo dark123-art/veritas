@@ -86,7 +86,9 @@ class BackedTool(Tool):
         *,
         limit: int = DEFAULT_LIMIT,
         author_asserted: bool | None = None,
+        newest: bool = False,
     ) -> Fetched:
+        """``newest``: of rows in time order, a cut keeps the last ones."""
         tool = f"{self.name}.{op}"
         uri = self.backend.uri(self.source)
         req = self.firewall.masker.mask_obj({k: _jsonable(v) for k, v in request.items()})
@@ -97,7 +99,7 @@ class BackedTool(Tool):
             return Fetched(tool, self.source, req, uri, [], Observability.NOT_OBSERVABLE, reason)
         rows = list(select(data))
         truncated = len(rows) > limit
-        rows = rows[:limit]
+        rows = (rows[-limit:] if newest else rows[:limit]) if truncated else rows
         raw = canonical(rows)
         asserted = self.author_asserted if author_asserted is None else author_asserted
         masked_rows: list[dict[str, Any]] = []

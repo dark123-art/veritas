@@ -2,6 +2,8 @@ ROLE: Hypothesis generator.
 
 TRIAGE RESULT: {{triage_json}}
 EVIDENCE SO FAR: {{evidence_blocks}}
+CODE TESTS OF EVERY RECORDED CHANGE AND UPSTREAM ANOMALY (computed from the evidence above; no evidence of their own):
+{{suspect_tests}}
 ENTITY INVENTORY (resolved resources you may reference): {{inventory}}
 PROBE CATALOG: {{probe_catalog}}{{reviewer_lead}}
 
@@ -12,6 +14,9 @@ Requirements:
   failure_class "unknown".
 - Give each one a concrete MECHANISM: what changed or failed -> how it produces the
   observed symptom. A class label alone is not a hypothesis.
+- Use the code tests: cover the different candidates that are "supported" or "open" before you look elsewhere, at least
+  two if there are two. Do not build a hypothesis on a candidate that is "ruled_out". The newest change is not more likely
+  than an older one that fits the onset and the related jobs better.
 - Include >= 1 hypothesis whose cause is upstream of or external to the alerting
   component.
 - Include EXACTLY ONE hypothesis with "kind": "benign": the signal is wrong or benign (a monitor or

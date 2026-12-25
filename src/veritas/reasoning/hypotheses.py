@@ -34,9 +34,9 @@ def _check_factory(catalog_names: set[str]):
 
 
 def generate(client: LLMClient, triage_res: TriageResult, evidence: list[Evidence], inventory: list[str],
-             catalog: list[dict], budget: Budget, lead: dict | None = None) -> list[Hypothesis]:
+             catalog: list[dict], budget: Budget, lead: dict | None = None, suspects: str = "") -> list[Hypothesis]:
     user = render(template("hypothesis"), reviewer_lead=reviewer_lead(lead), triage_json=untrusted(triage_res.model_dump(mode="json"), "triage"),
-                  evidence_blocks=evidence_blocks(evidence), inventory=untrusted(sorted(inventory), "inventory"), probe_catalog=catalog)
+                  evidence_blocks=evidence_blocks(evidence), inventory=untrusted(sorted(inventory), "inventory"), probe_catalog=catalog, suspect_tests=suspects)
     hs = call_json(client, "hypothesis", user, HypothesisSet, budget=budget,
                    check=_check_factory({c["name"] for c in catalog}))
     total = sum(h.prior for h in hs.hypotheses) or 1.0

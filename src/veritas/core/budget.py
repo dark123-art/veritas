@@ -8,7 +8,7 @@ from typing import Callable
 
 @dataclass
 class Budget:
-    max_tool_calls: int = 16  # up to 10 of them are the automatic checks before the first step
+    max_tool_calls: int = 18  # up to 11 of them are the automatic checks before the first step
     max_steps: int = 8  # step-selector iterations
     max_seconds: float = 300.0
     max_bq_bytes: int = 10 * 1024**3
