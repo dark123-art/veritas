@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from pydantic import model_validator
+
 from ..models import EvidenceDraft, EvidenceKind, FailureClass, Observability
 from ..tools.adapters._base import iso, parse_ts
 from ..tools.adapters.config_snapshot import diff_data
@@ -11,9 +13,14 @@ from .base import ProbeParams, draft_from, merge_fetched, register
 
 
 class SchemaDiffParams(ProbeParams):
-    """``entity`` is the table/schema name; compares snapshot at ``last_good`` with ``window_end``."""
+    """``entity`` is the table/schema name; compares its snapshot at ``last_good`` with the one at window_end."""
 
-    last_good: datetime
+    last_good: datetime | None = None  # default: window_start
+
+    @model_validator(mode="after")
+    def _last_good(self):
+        object.__setattr__(self, "last_good", parse_ts(self.last_good or self.window_start))
+        return self
 
 
 class SchemaDiff:

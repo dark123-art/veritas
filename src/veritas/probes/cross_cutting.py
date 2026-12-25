@@ -12,13 +12,13 @@ from ..models import EvidenceDraft, EvidenceKind, FailureClass, Observability
 from ..tools.adapters._base import Fetched, canonical, iso, parse_ts
 from ..tools.adapters.logs import SEVERITY
 from ..tools.readonly import ReadOnlyTools
-from .base import ProbeParams, draft_from, merge_fetched, register
+from .base import BaselineParams, ProbeParams, draft_from, merge_fetched, register
 
 ALL = frozenset(FailureClass)
 
 
 class ChangeTimelineParams(ProbeParams):
-    """Window should be [onset-24h, onset]."""
+    """Every audit event, commit and configuration change in the window, for all components."""
 
 
 class ChangeTimeline:
@@ -67,9 +67,10 @@ def cluster(records: list[dict]) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for r in records:
         msg = str(r.get("message", ""))
-        c = out.setdefault(template_of(msg), {"count": 0, "first": r["ts"], "last": r["ts"], "example": msg[:300],
+        c = out.setdefault(template_of(msg), {"count": 0, "first": r["ts"], "last": r["ts"], "example": msg[:300], "severity": "",
                                           "resources": set()})
         c["count"] += 1
+        c["severity"] = max(c["severity"], str(r.get("severity", "")).upper(), key=lambda s: SEVERITY.get(s, -1))
         if r.get("resource"):
             c["resources"].add(str(r["resource"])[:120])
         c["first"] = min(c["first"], r["ts"], key=parse_ts)
@@ -93,10 +94,11 @@ def below_threshold(f: Fetched, min_severity: str) -> str:
     return f"entries below {min_severity.upper()} in this window: {shown}{part}; a lower min_severity shows them"
 
 
-class ErrorClusterParams(ProbeParams):
-    baseline_start: datetime
-    baseline_end: datetime
-    min_severity: str = "ERROR"
+class ErrorClusterParams(BaselineParams):
+    """Log entries in the window, grouped by message, compared with an earlier baseline. Covers every component, not only
+    ``entity``; each group lists the components it came from."""
+
+    min_severity: str = "WARNING"  # causes are often logged as warnings before anything fails
     top: int = Field(default=10, ge=1, le=50)
 
 
@@ -128,13 +130,18 @@ class ErrorCluster:
                                content=content)]
         base_clusters = cluster(base.records) if base.observability is Observability.FOUND else {}
         base_known = base.observability is not Observability.NOT_OBSERVABLE
-        rows = sorted(cluster(inc.records).items(), key=lambda kv: (-kv[1]["count"], kv[0]))[: params.top]
+        # what is new comes first, then the most severe, so frequent old noise cannot push it off the list
+        rows = sorted(cluster(inc.records).items(), key=lambda kv: (
+            base_known and kv[0] in base_clusters, -SEVERITY.get(kv[1]["severity"], -1), -kv[1]["count"], kv[0]))
+        shown, left = rows[: params.top], len(rows) - params.top
         out = [f"log clusters {iso(params.window_start)}..{iso(params.window_end)} severity>={sev}"]
-        for tpl, c in rows:
+        for tpl, c in shown:
             new = (tpl not in base_clusters) if base_known else "unknown"
-            out.append(canonical({"template": tpl, "example": c["example"], "count": c["count"], "first_seen": c["first"],
+            out.append(canonical({"template": tpl, "example": c["example"], "severity": c["severity"], "count": c["count"], "first_seen": c["first"],
                                   "last_seen": c["last"], "baseline_count": base_clusters.get(tpl, {}).get("count", 0),
                                   "new_vs_baseline": new, "resources": sorted(c["resources"])[:MAX_RESOURCES]}))
+        if left > 0:
+            out.append(f"{left} more groups are not shown")
         if not base_known:
             out.append(f"baseline NOT OBSERVABLE: {base.reason}")
         return [draft_from(self, params, merged, EvidenceKind.LOG, content="\n".join(out))]
@@ -142,6 +149,8 @@ class ErrorCluster:
 
 # --- run_history -------------------------------------------------------------------------
 class RunHistoryParams(ProbeParams):
+    """The latest runs of ``entity`` (a job or pipeline) up to window_end: status, duration, rows."""
+
     limit: int = Field(default=10, ge=1, le=100)
 
 
@@ -173,6 +182,8 @@ class RunHistory:
 
 # --- lineage -----------------------------------------------------------------------------
 class LineageParams(ProbeParams):
+    """What ``entity`` reads from and what depends on it."""
+
     depth: int = Field(default=3, ge=1, le=6)
 
 

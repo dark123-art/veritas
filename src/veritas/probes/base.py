@@ -49,6 +49,26 @@ class ProbeParams(BaseModel):
         return [e for e in out if e]
 
 
+BASELINE_SPAN = timedelta(days=7)
+
+
+class BaselineParams(ProbeParams):
+    """Compares the window with an earlier baseline, by default the 7 days before it."""
+
+    baseline_start: datetime | None = None
+    baseline_end: datetime | None = None
+
+    @model_validator(mode="after")
+    def _baseline(self):
+        end = parse_ts(self.baseline_end or self.window_start)
+        start = parse_ts(self.baseline_start) if self.baseline_start else end - BASELINE_SPAN
+        if end < start:
+            raise ValueError("baseline_end precedes baseline_start")
+        object.__setattr__(self, "baseline_start", start)
+        object.__setattr__(self, "baseline_end", end)
+        return self
+
+
 @runtime_checkable
 class Probe(Protocol):
     name: str

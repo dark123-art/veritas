@@ -322,3 +322,13 @@ def test_unproven_link_is_listed_as_missing_and_caps_confidence(tmp_path):
     assert d.confidence <= 0.60 and d.confidence_band == "medium"
     [gap] = [m for m in d.missing_evidence if "link is unproven" in m]
     assert "sa-nyxex_qfht" in gap and sc.entity in gap
+
+
+def test_the_logs_are_searched_in_every_run_even_if_the_planner_stops_at_once(tmp_path):
+    script = {**perm_script(by_category("permissions_failure"), no_root_diag),
+              "step_selector": lambda p, n: {"updates": [], "action": "stop", "stop_reason": "nothing to do"}}
+    _, prov, orch, _ = run_agent("permissions_failure", script, tmp_path)
+    [logs] = [h for h in orch.history if h["probe"] == "error_cluster"]
+    assert logs["params"]["min_severity"] == "WARNING"
+    for role in ("triage", "hypothesis", "diagnoser"):  # and every later step sees them
+        assert DENIED in prov.prompts(role)[0]

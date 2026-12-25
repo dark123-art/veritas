@@ -1,19 +1,34 @@
 """Evidence-gathering step selection with belief update (design 3.3)."""
 from __future__ import annotations
 
+import json
+
 from ..core.budget import Budget
 from ..llm.client import LLMClient
 from ..models import Evidence, Hypothesis, StepDecision
 from .common import call_json, digest, evidence_blocks, render, reviewer_lead, template, untrusted
 
 
+# defaults that code fills in from the alert, so the schema cannot show them
+_CODE_DEFAULTS = {"entity": "the alerting entity", "window_start": "24 hours before onset",
+                  "window_end": "1 hour after onset", "baseline_start": "7 days before baseline_end",
+                  "baseline_end": "window_start", "last_good": "window_start"}
+
+
+def _param(name: str, spec: dict) -> str:
+    """Type and default of one parameter: a planner that cannot see a default has to guess a value."""
+    kinds = [s for s in [spec, *spec.get("anyOf", [])] if s.get("type") not in (None, "null")]
+    kind = (kinds[0].get("format") or kinds[0]["type"]) if kinds else "string"
+    default = _CODE_DEFAULTS.get(name) or (json.dumps(spec["default"]) if spec.get("default") is not None else None)
+    return f"{kind}, default: {default}" if default else f"{kind}, {'optional' if 'default' in spec else 'required'}"
+
+
 def probe_catalog(registry: dict) -> list[dict]:
     out = []
     for name, p in sorted(registry.items()):
-        doc = (p.Params.__doc__ or "").strip().splitlines()
-        out.append({"name": name, "description": doc[0] if doc else name, "cost": p.cost,
+        out.append({"name": name, "description": " ".join((p.Params.__doc__ or name).split()), "cost": p.cost,
                     "failure_classes": sorted(c.value for c in p.failure_classes),
-                    "params_schema": {k: v.get("type", "string") for k, v in
+                    "params_schema": {k: _param(k, v) for k, v in
                                       p.Params.model_json_schema().get("properties", {}).items() if k != "run_id"}})
     return out
 

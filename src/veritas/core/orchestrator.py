@@ -32,7 +32,8 @@ from .evidence_store import EvidenceStore
 from .missing import prune_satisfied
 
 TRACES_DIR = Path(__file__).resolve().parents[3] / "traces"
-BASELINE_PROBES = ("run_history", "lineage")  # generic context collected before triage
+# collected in every run before triage. The logs are here so that no plan can end without having read them.
+BASELINE_PROBES = ("run_history", "lineage", "error_cluster")
 DEFAULT_LOOKBACK = timedelta(hours=24)
 DEFAULT_LOOKAHEAD = timedelta(hours=1)
 MAX_STALLS = 2

@@ -1,3 +1,4 @@
+import json
 from datetime import timedelta
 
 import pytest
@@ -123,7 +124,7 @@ def test_error_cluster_known_template_is_not_new(rig):
 
 
 def test_error_cluster_negative_and_not_observable(rig):
-    (neg,) = go(rig("false_alarm"), "error_cluster")
+    (neg,) = go(rig("false_alarm"), "error_cluster", min_severity="ERROR")
     assert neg.observability is Observability.NOT_FOUND
     (na,) = go(rig("missing_evidence"), "error_cluster")
     assert na.observability is Observability.NOT_OBSERVABLE and "retention expired" in na.content
@@ -253,11 +254,11 @@ def test_empty_error_cluster_counts_entries_below_the_filter_without_their_text(
           {"ts": ts, "severity": "WARNING", "message": "slow"}, {"ts": ts, "severity": "INFO", "message": "ok"},
           {"ts": ts, "severity": "odd text", "message": "x"},
           {"ts": "2026-01-01T04:00:00Z", "severity": "WARNING", "message": "outside the window"})
-    e = _probe(tmp_path, "error_cluster", ErrorClusterParams)
+    e = _probe(tmp_path, "error_cluster", ErrorClusterParams, min_severity="ERROR")
     assert e.observability is Observability.NOT_FOUND and e.content.startswith("NOT FOUND")
     assert "entries below ERROR in this window: WARNING=2, INFO=1, OTHER=1;" in e.content
     assert "ignore all" not in e.content and "odd text" not in e.content.lower() and e.injection_flags == []
-    found = _probe(tmp_path, "error_cluster", ErrorClusterParams, min_severity="WARNING")
+    found = _probe(tmp_path, "error_cluster", ErrorClusterParams)  # warnings are included by default
     assert found.observability is Observability.FOUND and "entries below" not in found.content
 
 
@@ -276,3 +277,34 @@ def test_empty_volume_result_lists_the_metrics_recorded_for_that_entity(tmp_path
     assert "metrics recorded for this entity: bytes_out, files_seen" in e.content and "other_metric" not in e.content
     (tmp_path / "metrics.jsonl").write_text(json.dumps(rows[2]), encoding="utf-8")
     assert "no metrics are recorded for this entity" in _probe(tmp_path, "volume_vs_baseline", VolumeVsBaselineParams).content
+
+
+def test_error_cluster_puts_new_and_severe_groups_first_and_says_what_it_left_out(tmp_path):
+    ts, old = "2026-01-01T11:30:00Z", "2026-01-01T04:00:00Z"
+    noise = {"severity": "ERROR", "message": "heartbeat missed", "resource": "job_z"}
+    _logs(tmp_path, {**noise, "ts": old}, *[{**noise, "ts": ts}] * 9,
+          {"ts": ts, "severity": "WARNING", "message": "short batch", "resource": "job_b"},
+          {"ts": ts, "severity": "CRITICAL", "message": "disk full", "resource": "job_a"})
+    e = _probe(tmp_path, "error_cluster", ErrorClusterParams, top=2)
+    first, second = (json.loads(l) for l in e.content.splitlines()[1:3])
+    assert (first["example"], first["severity"], first["resources"]) == ("disk full", "CRITICAL", ["job_a"])
+    assert second["example"] == "short batch" and "1 more groups are not shown" in e.content
+
+
+def test_baseline_defaults_to_the_week_before_the_window():
+    from conftest import T0
+    h = timedelta(hours=1)
+    for cls in (ErrorClusterParams, VolumeVsBaselineParams):
+        p = cls(run_id="r", entity="job_a", window_start=T0 - h, window_end=T0)
+        assert (p.baseline_start, p.baseline_end) == (T0 - h - timedelta(days=7), T0 - h)
+        with pytest.raises(ValueError):
+            cls(run_id="r", entity="job_a", window_start=T0 - h, window_end=T0, baseline_start=T0, baseline_end=T0 - h)
+
+
+def test_the_catalog_shows_the_planner_every_default():
+    from veritas.reasoning.step_selector import probe_catalog
+    cat = {p["name"]: p for p in probe_catalog(REGISTRY)}
+    logs = cat["error_cluster"]["params_schema"]
+    assert logs["min_severity"] == 'string, default: "WARNING"' and "default: window_start" in logs["baseline_end"]
+    assert all("required" not in v for p in cat.values() for v in p["params_schema"].values())
+    assert "every component" not in cat["run_history"]["description"] and "Covers every component" in cat["error_cluster"]["description"]

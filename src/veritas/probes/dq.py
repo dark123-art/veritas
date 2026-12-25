@@ -2,23 +2,20 @@
 from __future__ import annotations
 
 import statistics
-from datetime import datetime
 
 from ..models import EvidenceDraft, EvidenceKind, FailureClass, Observability
 from ..tools.adapters._base import Fetched, canonical, iso, parse_ts
 from ..tools.readonly import ReadOnlyTools
-from .base import ProbeParams, draft_from, merge_fetched, register
+from .base import BaselineParams, draft_from, merge_fetched, register
 
 Z_THRESHOLD = 3.0
 MAX_NAMES = 20  # metric names listed when the requested metric has no points
 MIN_REL_STD = 0.05  # std floor as a fraction of the mean, so flat baselines don't give infinite z
 
 
-class VolumeVsBaselineParams(ProbeParams):
-    """Incident window = [window_start, window_end]; ``entity`` is the table/pipeline."""
+class VolumeVsBaselineParams(BaselineParams):
+    """A metric of ``entity`` (a table or pipeline) in the window, compared with an earlier baseline."""
 
-    baseline_start: datetime
-    baseline_end: datetime
     metric: str = "rows_loaded"
 
 
