@@ -1,0 +1,11 @@
+{"ts": "2026-05-05T00:04:00Z", "name": "pl_juniper_6sn4", "kind": "config", "data": {"schedule": "30 2 * * *", "source": "topic_driftwood_3y77", "watermark": "highest seq already in target", "window": "previous UTC day", "batch_rows": 50000, "drop_test_tenants": false}}
+{"ts": "2026-05-05T00:04:00Z", "name": "pl_mosaic_89p8", "kind": "config", "data": {"schedule": "0 2 * * *", "source": "topic_parsnip_j5wv", "watermark": "highest seq already in target", "window": "previous UTC day", "batch_rows": 50000, "drop_test_tenants": false}}
+{"ts": "2026-05-05T00:04:00Z", "name": "pl_ratchet_day8", "kind": "config", "data": {"schedule": "10 1 * * *", "source": "topic_driftwood_3y77", "engine": "streaming export", "format": "parquet"}}
+{"ts": "2026-05-05T00:04:00Z", "name": "svc_kestrel_8xp8", "kind": "config", "data": {"version": "8.1.4", "replicas": 6, "publish_mode": "single"}}
+{"ts": "2026-05-05T00:04:00Z", "name": "ds_velvet_w78a.actions_a2tt", "kind": "schema", "data": {"seq": "INT64", "tenant": "STRING", "action": "STRING", "occurred_at": "TIMESTAMP"}}
+{"ts": "2026-05-05T00:04:00Z", "name": "ds_quarry_c4qr.archive_vtc6", "kind": "schema", "data": {"seq": "INT64", "tenant": "STRING", "action": "STRING", "occurred_at": "TIMESTAMP"}}
+{"ts": "2026-05-05T00:04:00Z", "name": "ds_walnut_6c5j.claims_5fp4", "kind": "schema", "data": {"seq": "INT64", "tenant": "STRING", "claim": "STRING", "occurred_at": "TIMESTAMP"}}
+{"ts": "2026-05-13T09:30:00Z", "name": "svc_kestrel_8xp8", "kind": "config", "data": {"version": "8.1.4", "replicas": 8, "publish_mode": "single"}}
+{"ts": "2026-05-19T10:05:00Z", "name": "pl_juniper_6sn4", "kind": "config", "data": {"schedule": "30 2 * * *", "source": "topic_driftwood_3y77", "watermark": "highest seq already in target", "window": "previous UTC day", "batch_rows": 50000, "drop_test_tenants": true}}
+{"ts": "2026-05-19T10:05:00Z", "name": "pl_mosaic_89p8", "kind": "config", "data": {"schedule": "0 2 * * *", "source": "topic_parsnip_j5wv", "watermark": "highest seq already in target", "window": "previous UTC day", "batch_rows": 50000, "drop_test_tenants": true}}
+{"ts": "2026-05-19T16:02:00Z", "name": "svc_kestrel_8xp8", "kind": "config", "data": {"version": "8.2.0", "replicas": 8, "publish_mode": "batched"}}

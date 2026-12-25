@@ -1,0 +1,303 @@
+{"ts": "2026-05-05T00:35:53Z", "severity": "WARNING", "resource": "pl_mosaic_89p8", "message": "scratch disk 76% used on worker 22"}
+{"ts": "2026-05-05T01:10:03Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-05T01:43:13Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 3115545 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-05T02:00:06Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-05T02:03:00Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=181344 not_after_watermark=0 kept=181344"}
+{"ts": "2026-05-05T02:04:28Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 181344 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-05T02:30:02Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-05T03:03:02Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=3115557 not_after_watermark=12 kept=3115545"}
+{"ts": "2026-05-05T03:11:17Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 3115545 rows written to ds_velvet_w78a.actions_a2tt"}
+{"ts": "2026-05-05T03:18:35Z", "severity": "INFO", "resource": "topic_driftwood_3y77", "message": "cleaned 786 temporary files"}
+{"ts": "2026-05-05T04:00:06Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run started"}
+{"ts": "2026-05-05T04:08:23Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run finished: success, 2452 rows written to ds_sextant_qcz3.funnel_32as"}
+{"ts": "2026-05-05T04:50:23Z", "severity": "WARNING", "resource": "pl_mosaic_89p8", "message": "worker 37 replaced after preemption, task restarted"}
+{"ts": "2026-05-05T07:15:01Z", "severity": "DEBUG", "resource": "pl_juniper_6sn4", "message": "statistics refreshed for 21 columns"}
+{"ts": "2026-05-05T07:43:35Z", "severity": "DEBUG", "resource": "pl_ratchet_day8", "message": "lease renewed"}
+{"ts": "2026-05-05T09:37:16Z", "severity": "WARNING", "resource": "topic_driftwood_3y77", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-05-05T10:50:40Z", "severity": "WARNING", "resource": "pl_mosaic_89p8", "message": "scratch disk 81% used on worker 6"}
+{"ts": "2026-05-05T14:45:21Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "checkpoint written in 843 ms"}
+{"ts": "2026-05-05T17:22:27Z", "severity": "WARNING", "resource": "pl_juniper_6sn4", "message": "worker 38 replaced after preemption, task restarted"}
+{"ts": "2026-05-05T18:14:30Z", "severity": "ERROR", "resource": "svc_almanac_xrk9", "message": "metrics push failed with status 503, sent again after 30 s"}
+{"ts": "2026-05-05T21:58:24Z", "severity": "INFO", "resource": "svc_almanac_xrk9", "message": "checkpoint written in 708 ms"}
+{"ts": "2026-05-05T22:43:34Z", "severity": "WARNING", "resource": "pl_origami_975d", "message": "listing of temporary files took 11 s"}
+{"ts": "2026-05-05T23:14:28Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "lease renewed"}
+{"ts": "2026-05-06T01:10:01Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-06T01:43:58Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 3130592 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-06T02:00:09Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-06T02:03:03Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=192892 not_after_watermark=0 kept=192892"}
+{"ts": "2026-05-06T02:04:07Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 192892 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-06T02:30:01Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-06T03:02:16Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=3130597 not_after_watermark=5 kept=3130592"}
+{"ts": "2026-05-06T03:10:19Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 3130592 rows written to ds_velvet_w78a.actions_a2tt"}
+{"ts": "2026-05-06T04:00:04Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run started"}
+{"ts": "2026-05-06T04:09:29Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run finished: success, 2390 rows written to ds_sextant_qcz3.funnel_32as"}
+{"ts": "2026-05-06T08:10:24Z", "severity": "DEBUG", "resource": "svc_almanac_xrk9", "message": "health probe ok"}
+{"ts": "2026-05-06T08:29:55Z", "severity": "WARNING", "resource": "svc_almanac_xrk9", "message": "listing of temporary files took 28 s"}
+{"ts": "2026-05-06T11:59:29Z", "severity": "WARNING", "resource": "svc_almanac_xrk9", "message": "listing of temporary files took 39 s"}
+{"ts": "2026-05-06T13:00:44Z", "severity": "DEBUG", "resource": "pl_origami_975d", "message": "cleaned 2530 temporary files"}
+{"ts": "2026-05-06T14:58:29Z", "severity": "WARNING", "resource": "svc_kestrel_8xp8", "message": "listing of temporary files took 6 s"}
+{"ts": "2026-05-06T16:36:26Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "cleaned 1798 temporary files"}
+{"ts": "2026-05-06T22:47:20Z", "severity": "INFO", "resource": "topic_driftwood_3y77", "message": "health probe ok"}
+{"ts": "2026-05-07T01:10:03Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-07T01:42:44Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 3141334 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-07T02:00:09Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-07T02:03:03Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=190228 not_after_watermark=0 kept=190228"}
+{"ts": "2026-05-07T02:04:07Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 190228 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-07T02:30:01Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-07T02:44:04Z", "severity": "ERROR", "resource": "pl_juniper_6sn4", "message": "metrics push failed with status 503, sent again after 30 s"}
+{"ts": "2026-05-07T03:01:57Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=3141365 not_after_watermark=31 kept=3141334"}
+{"ts": "2026-05-07T03:09:56Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 3141334 rows written to ds_velvet_w78a.actions_a2tt"}
+{"ts": "2026-05-07T04:00:07Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run started"}
+{"ts": "2026-05-07T04:09:47Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run finished: success, 2454 rows written to ds_sextant_qcz3.funnel_32as"}
+{"ts": "2026-05-07T09:13:24Z", "severity": "WARNING", "resource": "pl_mosaic_89p8", "message": "scratch disk 75% used on worker 31"}
+{"ts": "2026-05-07T11:40:00Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "release ccdf631096 is active"}
+{"ts": "2026-05-07T11:40:00Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "release ccdf631096 is active"}
+{"ts": "2026-05-07T15:15:44Z", "severity": "DEBUG", "resource": "pl_mosaic_89p8", "message": "cleaned 2362 temporary files"}
+{"ts": "2026-05-07T16:59:25Z", "severity": "WARNING", "resource": "pl_mosaic_89p8", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-05-07T20:00:05Z", "severity": "WARNING", "resource": "svc_almanac_xrk9", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-05-07T20:51:17Z", "severity": "WARNING", "resource": "pl_ratchet_day8", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-05-07T21:23:17Z", "severity": "WARNING", "resource": "svc_almanac_xrk9", "message": "heartbeat delayed by 8 s"}
+{"ts": "2026-05-07T23:10:46Z", "severity": "WARNING", "resource": "pl_origami_975d", "message": "metadata call took 991 ms, retrying (1/5)"}
+{"ts": "2026-05-07T23:12:05Z", "severity": "DEBUG", "resource": "svc_almanac_xrk9", "message": "cleaned 1006 temporary files"}
+{"ts": "2026-05-07T23:28:22Z", "severity": "INFO", "resource": "svc_almanac_xrk9", "message": "statistics refreshed for 13 columns"}
+{"ts": "2026-05-08T00:54:30Z", "severity": "INFO", "resource": "topic_driftwood_3y77", "message": "checkpoint written in 1812 ms"}
+{"ts": "2026-05-08T01:10:04Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-08T01:42:45Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 3106292 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-08T02:00:01Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-08T02:02:55Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=189477 not_after_watermark=5 kept=189472"}
+{"ts": "2026-05-08T02:03:57Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 189472 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-08T02:30:07Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-08T02:48:13Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=3106292 not_after_watermark=0 kept=3106292"}
+{"ts": "2026-05-08T02:52:44Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 3106292 rows written to ds_velvet_w78a.actions_a2tt"}
+{"ts": "2026-05-08T03:36:21Z", "severity": "INFO", "resource": "topic_driftwood_3y77", "message": "health probe ok"}
+{"ts": "2026-05-08T04:00:05Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run started"}
+{"ts": "2026-05-08T04:09:04Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run finished: success, 2427 rows written to ds_sextant_qcz3.funnel_32as"}
+{"ts": "2026-05-08T07:46:43Z", "severity": "WARNING", "resource": "pl_origami_975d", "message": "listing of temporary files took 14 s"}
+{"ts": "2026-05-08T08:51:52Z", "severity": "DEBUG", "resource": "pl_ratchet_day8", "message": "statistics refreshed for 33 columns"}
+{"ts": "2026-05-08T11:29:40Z", "severity": "WARNING", "resource": "topic_driftwood_3y77", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-05-08T12:17:44Z", "severity": "DEBUG", "resource": "svc_kestrel_8xp8", "message": "checkpoint written in 2467 ms"}
+{"ts": "2026-05-08T13:24:18Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "statistics refreshed for 18 columns"}
+{"ts": "2026-05-08T13:40:42Z", "severity": "WARNING", "resource": "svc_kestrel_8xp8", "message": "worker 33 replaced after preemption, task restarted"}
+{"ts": "2026-05-08T16:24:13Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "health probe ok"}
+{"ts": "2026-05-09T01:10:03Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-09T01:40:57Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 3129855 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-09T02:00:04Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-09T02:02:58Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=195077 not_after_watermark=2 kept=195075"}
+{"ts": "2026-05-09T02:04:03Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 195075 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-09T02:30:07Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-09T02:50:04Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=3129886 not_after_watermark=31 kept=3129855"}
+{"ts": "2026-05-09T02:55:03Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 3129855 rows written to ds_velvet_w78a.actions_a2tt"}
+{"ts": "2026-05-09T04:00:05Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run started"}
+{"ts": "2026-05-09T04:09:12Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run finished: success, 2413 rows written to ds_sextant_qcz3.funnel_32as"}
+{"ts": "2026-05-09T04:18:11Z", "severity": "INFO", "resource": "svc_kestrel_8xp8", "message": "lease renewed"}
+{"ts": "2026-05-09T08:04:15Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "lease renewed"}
+{"ts": "2026-05-09T08:22:25Z", "severity": "DEBUG", "resource": "svc_kestrel_8xp8", "message": "lease renewed"}
+{"ts": "2026-05-09T10:51:29Z", "severity": "WARNING", "resource": "topic_driftwood_3y77", "message": "worker 32 replaced after preemption, task restarted"}
+{"ts": "2026-05-09T11:10:21Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "lease renewed"}
+{"ts": "2026-05-09T12:34:00Z", "severity": "WARNING", "resource": "pl_ratchet_day8", "message": "listing of temporary files took 25 s"}
+{"ts": "2026-05-09T12:47:25Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "health probe ok"}
+{"ts": "2026-05-09T17:38:26Z", "severity": "WARNING", "resource": "pl_juniper_6sn4", "message": "metadata call took 388 ms, retrying (1/5)"}
+{"ts": "2026-05-09T18:44:40Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "health probe ok"}
+{"ts": "2026-05-10T00:55:32Z", "severity": "WARNING", "resource": "pl_origami_975d", "message": "worker 8 replaced after preemption, task restarted"}
+{"ts": "2026-05-10T01:10:01Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-10T01:42:13Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 2493424 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-10T02:00:07Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-10T02:03:01Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=186304 not_after_watermark=5 kept=186299"}
+{"ts": "2026-05-10T02:04:24Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 186299 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-10T02:30:04Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-10T02:49:25Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=2493424 not_after_watermark=0 kept=2493424"}
+{"ts": "2026-05-10T02:54:15Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 2493424 rows written to ds_velvet_w78a.actions_a2tt"}
+{"ts": "2026-05-10T03:08:23Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "cleaned 1276 temporary files"}
+{"ts": "2026-05-10T04:00:02Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run started"}
+{"ts": "2026-05-10T04:09:15Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run finished: success, 2459 rows written to ds_sextant_qcz3.funnel_32as"}
+{"ts": "2026-05-10T10:37:15Z", "severity": "WARNING", "resource": "svc_kestrel_8xp8", "message": "worker 25 replaced after preemption, task restarted"}
+{"ts": "2026-05-10T10:48:15Z", "severity": "DEBUG", "resource": "svc_kestrel_8xp8", "message": "cleaned 2795 temporary files"}
+{"ts": "2026-05-10T11:23:58Z", "severity": "INFO", "resource": "svc_kestrel_8xp8", "message": "lease renewed"}
+{"ts": "2026-05-10T12:03:08Z", "severity": "INFO", "resource": "svc_kestrel_8xp8", "message": "report requested by omar.reyes@example.com"}
+{"ts": "2026-05-10T14:21:42Z", "severity": "INFO", "resource": "svc_almanac_xrk9", "message": "cleaned 965 temporary files"}
+{"ts": "2026-05-10T17:14:02Z", "severity": "DEBUG", "resource": "pl_ratchet_day8", "message": "statistics refreshed for 15 columns"}
+{"ts": "2026-05-10T18:35:15Z", "severity": "WARNING", "resource": "pl_juniper_6sn4", "message": "heartbeat delayed by 38 s"}
+{"ts": "2026-05-10T20:15:36Z", "severity": "DEBUG", "resource": "pl_mosaic_89p8", "message": "cleaned 438 temporary files"}
+{"ts": "2026-05-11T01:10:03Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-11T01:42:52Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 2549149 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-11T02:00:02Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-11T02:02:56Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=190253 not_after_watermark=5 kept=190248"}
+{"ts": "2026-05-11T02:04:19Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 190248 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-11T02:21:04Z", "severity": "WARNING", "resource": "svc_almanac_xrk9", "message": "listing of temporary files took 38 s"}
+{"ts": "2026-05-11T02:30:06Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-11T02:50:08Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=2549154 not_after_watermark=5 kept=2549149"}
+{"ts": "2026-05-11T02:55:08Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 2549149 rows written to ds_velvet_w78a.actions_a2tt"}
+{"ts": "2026-05-11T04:00:03Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run started"}
+{"ts": "2026-05-11T04:08:40Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run finished: success, 2342 rows written to ds_sextant_qcz3.funnel_32as"}
+{"ts": "2026-05-11T10:04:18Z", "severity": "WARNING", "resource": "pl_ratchet_day8", "message": "metadata call took 1748 ms, retrying (1/5)"}
+{"ts": "2026-05-11T11:14:32Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "cleaned 672 temporary files"}
+{"ts": "2026-05-11T12:45:31Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "cleaned 1006 temporary files"}
+{"ts": "2026-05-11T15:48:38Z", "severity": "WARNING", "resource": "pl_origami_975d", "message": "metadata call took 1859 ms, retrying (1/5)"}
+{"ts": "2026-05-11T16:17:29Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "checkpoint written in 686 ms"}
+{"ts": "2026-05-11T16:47:46Z", "severity": "ERROR", "resource": "pl_mosaic_89p8", "message": "metrics push failed with status 503, sent again after 30 s"}
+{"ts": "2026-05-11T16:58:12Z", "severity": "WARNING", "resource": "svc_kestrel_8xp8", "message": "scratch disk 75% used on worker 40"}
+{"ts": "2026-05-11T17:17:05Z", "severity": "WARNING", "resource": "pl_origami_975d", "message": "scratch disk 66% used on worker 17"}
+{"ts": "2026-05-11T20:31:15Z", "severity": "WARNING", "resource": "svc_almanac_xrk9", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-05-12T01:10:03Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-12T01:44:01Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 3069390 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-12T02:00:03Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-12T02:02:57Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=182210 not_after_watermark=5 kept=182205"}
+{"ts": "2026-05-12T02:04:30Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 182205 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-12T02:30:02Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-12T02:48:48Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=3069397 not_after_watermark=7 kept=3069390"}
+{"ts": "2026-05-12T02:53:30Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 3069390 rows written to ds_velvet_w78a.actions_a2tt"}
+{"ts": "2026-05-12T04:00:02Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run started"}
+{"ts": "2026-05-12T04:08:34Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run finished: success, 2438 rows written to ds_sextant_qcz3.funnel_32as"}
+{"ts": "2026-05-12T04:40:18Z", "severity": "WARNING", "resource": "svc_kestrel_8xp8", "message": "heartbeat delayed by 8 s"}
+{"ts": "2026-05-12T07:05:41Z", "severity": "INFO", "resource": "svc_kestrel_8xp8", "message": "health probe ok"}
+{"ts": "2026-05-12T09:32:25Z", "severity": "DEBUG", "resource": "pl_origami_975d", "message": "lease renewed"}
+{"ts": "2026-05-12T12:06:45Z", "severity": "WARNING", "resource": "svc_almanac_xrk9", "message": "trace exporter queue is full, 1472 spans dropped"}
+{"ts": "2026-05-12T13:37:27Z", "severity": "DEBUG", "resource": "pl_origami_975d", "message": "statistics refreshed for 4 columns"}
+{"ts": "2026-05-12T20:25:24Z", "severity": "INFO", "resource": "topic_driftwood_3y77", "message": "health probe ok"}
+{"ts": "2026-05-12T23:39:36Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "cleaned 2648 temporary files"}
+{"ts": "2026-05-12T23:54:21Z", "severity": "WARNING", "resource": "pl_origami_975d", "message": "scratch disk 62% used on worker 30"}
+{"ts": "2026-05-13T01:10:04Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-13T01:41:11Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 3050195 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-13T02:00:09Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-13T02:03:03Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=184119 not_after_watermark=0 kept=184119"}
+{"ts": "2026-05-13T02:04:28Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 184119 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-13T02:16:20Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "cleaned 2488 temporary files"}
+{"ts": "2026-05-13T02:30:06Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-13T02:48:17Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=3050239 not_after_watermark=44 kept=3050195"}
+{"ts": "2026-05-13T02:52:50Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 3050195 rows written to ds_velvet_w78a.actions_a2tt"}
+{"ts": "2026-05-13T02:55:48Z", "severity": "WARNING", "resource": "pl_ratchet_day8", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-05-13T04:00:06Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run started"}
+{"ts": "2026-05-13T04:08:24Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run finished: success, 2421 rows written to ds_sextant_qcz3.funnel_32as"}
+{"ts": "2026-05-13T08:24:35Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "lease renewed"}
+{"ts": "2026-05-13T09:00:30Z", "severity": "WARNING", "resource": "svc_almanac_xrk9", "message": "listing of temporary files took 42 s"}
+{"ts": "2026-05-13T10:47:45Z", "severity": "WARNING", "resource": "pl_juniper_6sn4", "message": "scratch disk 70% used on worker 33"}
+{"ts": "2026-05-13T11:08:24Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "checkpoint written in 2571 ms"}
+{"ts": "2026-05-13T17:18:27Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "checkpoint written in 2537 ms"}
+{"ts": "2026-05-13T17:41:23Z", "severity": "ERROR", "resource": "svc_kestrel_8xp8", "message": "metrics push failed with status 503, sent again after 30 s"}
+{"ts": "2026-05-13T20:58:18Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "health probe ok"}
+{"ts": "2026-05-14T01:10:06Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-14T01:43:46Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 3127485 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-14T02:00:02Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-14T02:02:56Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=195267 not_after_watermark=2 kept=195265"}
+{"ts": "2026-05-14T02:04:04Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 195265 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-14T02:30:05Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-14T02:48:45Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=3127497 not_after_watermark=12 kept=3127485"}
+{"ts": "2026-05-14T02:53:25Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 3127485 rows written to ds_velvet_w78a.actions_a2tt"}
+{"ts": "2026-05-14T04:00:08Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run started"}
+{"ts": "2026-05-14T04:09:28Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run finished: success, 2435 rows written to ds_sextant_qcz3.funnel_32as"}
+{"ts": "2026-05-14T06:56:47Z", "severity": "DEBUG", "resource": "pl_origami_975d", "message": "health probe ok"}
+{"ts": "2026-05-14T12:44:35Z", "severity": "WARNING", "resource": "pl_mosaic_89p8", "message": "scratch disk 81% used on worker 26"}
+{"ts": "2026-05-14T12:54:46Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "health probe ok"}
+{"ts": "2026-05-14T13:57:50Z", "severity": "WARNING", "resource": "svc_kestrel_8xp8", "message": "metadata call took 1479 ms, retrying (1/5)"}
+{"ts": "2026-05-14T14:09:00Z", "severity": "WARNING", "resource": "svc_kestrel_8xp8", "message": "scratch disk 61% used on worker 2"}
+{"ts": "2026-05-14T15:51:00Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "release b10aae91bb is active"}
+{"ts": "2026-05-14T15:51:00Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "release b10aae91bb is active"}
+{"ts": "2026-05-14T17:37:05Z", "severity": "INFO", "resource": "svc_almanac_xrk9", "message": "lease renewed"}
+{"ts": "2026-05-14T18:37:27Z", "severity": "INFO", "resource": "svc_kestrel_8xp8", "message": "checkpoint written in 1576 ms"}
+{"ts": "2026-05-14T22:27:33Z", "severity": "WARNING", "resource": "pl_mosaic_89p8", "message": "metadata call took 1116 ms, retrying (1/5)"}
+{"ts": "2026-05-15T00:19:26Z", "severity": "WARNING", "resource": "pl_juniper_6sn4", "message": "heartbeat delayed by 27 s"}
+{"ts": "2026-05-15T01:10:08Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-15T01:40:57Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 3084644 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-15T01:51:31Z", "severity": "WARNING", "resource": "svc_kestrel_8xp8", "message": "trace exporter queue is full, 1542 spans dropped"}
+{"ts": "2026-05-15T02:00:06Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-15T02:03:00Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=192611 not_after_watermark=0 kept=192611"}
+{"ts": "2026-05-15T02:04:16Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 192611 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-15T02:30:04Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-15T02:48:58Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=3084644 not_after_watermark=0 kept=3084644"}
+{"ts": "2026-05-15T02:53:41Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 3084644 rows written to ds_velvet_w78a.actions_a2tt"}
+{"ts": "2026-05-15T04:00:08Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run started"}
+{"ts": "2026-05-15T04:09:10Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run finished: success, 2359 rows written to ds_sextant_qcz3.funnel_32as"}
+{"ts": "2026-05-15T12:15:03Z", "severity": "WARNING", "resource": "svc_almanac_xrk9", "message": "trace exporter queue is full, 1871 spans dropped"}
+{"ts": "2026-05-15T16:46:19Z", "severity": "DEBUG", "resource": "topic_driftwood_3y77", "message": "health probe ok"}
+{"ts": "2026-05-15T17:22:36Z", "severity": "WARNING", "resource": "topic_driftwood_3y77", "message": "worker 28 replaced after preemption, task restarted"}
+{"ts": "2026-05-15T19:04:33Z", "severity": "WARNING", "resource": "pl_origami_975d", "message": "scratch disk 71% used on worker 13"}
+{"ts": "2026-05-15T20:27:55Z", "severity": "INFO", "resource": "svc_kestrel_8xp8", "message": "health probe ok"}
+{"ts": "2026-05-15T21:36:56Z", "severity": "DEBUG", "resource": "svc_almanac_xrk9", "message": "health probe ok"}
+{"ts": "2026-05-15T22:07:51Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "health probe ok"}
+{"ts": "2026-05-16T00:26:40Z", "severity": "WARNING", "resource": "svc_almanac_xrk9", "message": "heartbeat delayed by 15 s"}
+{"ts": "2026-05-16T00:27:12Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "checkpoint written in 2548 ms"}
+{"ts": "2026-05-16T01:10:05Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-16T01:42:55Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 3072718 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-16T02:00:03Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-16T02:02:57Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=186695 not_after_watermark=5 kept=186690"}
+{"ts": "2026-05-16T02:04:09Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 186690 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-16T02:30:07Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-16T02:30:20Z", "severity": "DEBUG", "resource": "pl_juniper_6sn4", "message": "connecting with password=FAKE-pw-Tz83kLq6Hw"}
+{"ts": "2026-05-16T02:49:45Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=3072718 not_after_watermark=0 kept=3072718"}
+{"ts": "2026-05-16T02:54:39Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 3072718 rows written to ds_velvet_w78a.actions_a2tt"}
+{"ts": "2026-05-16T03:59:01Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "checkpoint written in 1410 ms"}
+{"ts": "2026-05-16T04:00:07Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run started"}
+{"ts": "2026-05-16T04:09:13Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run finished: success, 2342 rows written to ds_sextant_qcz3.funnel_32as"}
+{"ts": "2026-05-16T05:49:07Z", "severity": "DEBUG", "resource": "pl_origami_975d", "message": "cleaned 1342 temporary files"}
+{"ts": "2026-05-16T10:31:52Z", "severity": "DEBUG", "resource": "pl_ratchet_day8", "message": "lease renewed"}
+{"ts": "2026-05-16T10:39:59Z", "severity": "WARNING", "resource": "pl_juniper_6sn4", "message": "trace exporter queue is full, 1390 spans dropped"}
+{"ts": "2026-05-16T12:04:38Z", "severity": "DEBUG", "resource": "topic_driftwood_3y77", "message": "lease renewed"}
+{"ts": "2026-05-16T13:25:44Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "cleaned 2158 temporary files"}
+{"ts": "2026-05-16T16:31:09Z", "severity": "WARNING", "resource": "topic_driftwood_3y77", "message": "heartbeat delayed by 41 s"}
+{"ts": "2026-05-16T18:26:45Z", "severity": "WARNING", "resource": "svc_almanac_xrk9", "message": "heartbeat delayed by 37 s"}
+{"ts": "2026-05-17T01:10:05Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-17T01:43:16Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 2485378 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-17T02:00:08Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-17T02:03:02Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=186460 not_after_watermark=2 kept=186458"}
+{"ts": "2026-05-17T02:04:27Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 186458 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-17T02:30:04Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-17T02:48:56Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=2485378 not_after_watermark=0 kept=2485378"}
+{"ts": "2026-05-17T02:53:39Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 2485378 rows written to ds_velvet_w78a.actions_a2tt"}
+{"ts": "2026-05-17T04:00:02Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run started"}
+{"ts": "2026-05-17T04:09:32Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run finished: success, 2437 rows written to ds_sextant_qcz3.funnel_32as"}
+{"ts": "2026-05-17T07:19:03Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "checkpoint written in 2766 ms"}
+{"ts": "2026-05-17T09:12:35Z", "severity": "WARNING", "resource": "svc_kestrel_8xp8", "message": "trace exporter queue is full, 1967 spans dropped"}
+{"ts": "2026-05-17T10:27:10Z", "severity": "DEBUG", "resource": "pl_juniper_6sn4", "message": "cleaned 1561 temporary files"}
+{"ts": "2026-05-17T11:46:28Z", "severity": "WARNING", "resource": "pl_mosaic_89p8", "message": "worker 5 replaced after preemption, task restarted"}
+{"ts": "2026-05-17T12:25:56Z", "severity": "DEBUG", "resource": "svc_kestrel_8xp8", "message": "checkpoint written in 2170 ms"}
+{"ts": "2026-05-17T14:15:20Z", "severity": "WARNING", "resource": "svc_almanac_xrk9", "message": "metadata call took 901 ms, retrying (1/5)"}
+{"ts": "2026-05-17T15:10:18Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "statistics refreshed for 20 columns"}
+{"ts": "2026-05-18T01:10:02Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-18T01:42:00Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 2468471 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-18T02:00:04Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-18T02:02:58Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=180998 not_after_watermark=2 kept=180996"}
+{"ts": "2026-05-18T02:03:47Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 180996 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-18T02:30:05Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-18T02:49:54Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=2468471 not_after_watermark=0 kept=2468471"}
+{"ts": "2026-05-18T02:54:51Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 2468471 rows written to ds_velvet_w78a.actions_a2tt"}
+{"ts": "2026-05-18T04:00:03Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run started"}
+{"ts": "2026-05-18T04:09:46Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run finished: success, 2432 rows written to ds_sextant_qcz3.funnel_32as"}
+{"ts": "2026-05-18T07:32:59Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "checkpoint written in 1943 ms"}
+{"ts": "2026-05-18T09:32:36Z", "severity": "WARNING", "resource": "pl_juniper_6sn4", "message": "listing of temporary files took 21 s"}
+{"ts": "2026-05-18T10:47:45Z", "severity": "WARNING", "resource": "pl_origami_975d", "message": "worker 30 replaced after preemption, task restarted"}
+{"ts": "2026-05-18T12:32:19Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "health probe ok"}
+{"ts": "2026-05-18T13:54:30Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "statistics refreshed for 13 columns"}
+{"ts": "2026-05-18T17:13:42Z", "severity": "WARNING", "resource": "topic_driftwood_3y77", "message": "worker 19 replaced after preemption, task restarted"}
+{"ts": "2026-05-18T22:50:33Z", "severity": "WARNING", "resource": "svc_almanac_xrk9", "message": "trace exporter queue is full, 1895 spans dropped"}
+{"ts": "2026-05-19T01:10:04Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-19T01:42:10Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 3041629 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-19T02:00:03Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-19T02:02:57Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=191813 not_after_watermark=0 kept=191813"}
+{"ts": "2026-05-19T02:04:16Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 191813 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-19T02:23:50Z", "severity": "WARNING", "resource": "pl_origami_975d", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-05-19T02:30:07Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-19T02:48:17Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=3041660 not_after_watermark=31 kept=3041629"}
+{"ts": "2026-05-19T02:52:50Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 3041629 rows written to ds_velvet_w78a.actions_a2tt"}
+{"ts": "2026-05-19T03:13:52Z", "severity": "DEBUG", "resource": "svc_almanac_xrk9", "message": "checkpoint written in 2593 ms"}
+{"ts": "2026-05-19T04:00:06Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run started"}
+{"ts": "2026-05-19T04:08:41Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "run finished: success, 2386 rows written to ds_sextant_qcz3.funnel_32as"}
+{"ts": "2026-05-19T06:05:18Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "statistics refreshed for 37 columns"}
+{"ts": "2026-05-19T10:04:00Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "release e8c9a8ae44 is active"}
+{"ts": "2026-05-19T10:04:00Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "release e8c9a8ae44 is active"}
+{"ts": "2026-05-19T10:29:20Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "checkpoint written in 2398 ms"}
+{"ts": "2026-05-19T14:33:56Z", "severity": "INFO", "resource": "svc_almanac_xrk9", "message": "health probe ok"}
+{"ts": "2026-05-19T15:31:17Z", "severity": "WARNING", "resource": "pl_ratchet_day8", "message": "trace exporter queue is full, 640 spans dropped"}
+{"ts": "2026-05-19T16:02:20Z", "severity": "NOTICE", "resource": "svc_kestrel_8xp8", "message": "version 8.2.0 serving, 8 of 8 replicas ready"}
+{"ts": "2026-05-19T16:09:02Z", "severity": "WARNING", "resource": "svc_kestrel_8xp8", "message": "publish group closed early with 37 events after 200 ms"}
+{"ts": "2026-05-19T17:59:47Z", "severity": "WARNING", "resource": "svc_almanac_xrk9", "message": "trace exporter queue is full, 594 spans dropped"}
+{"ts": "2026-05-19T22:41:33Z", "severity": "WARNING", "resource": "svc_kestrel_8xp8", "message": "publish group closed early with 12 events after 200 ms"}
+{"ts": "2026-05-19T23:44:03Z", "severity": "INFO", "resource": "pl_origami_975d", "message": "health probe ok"}
+{"ts": "2026-05-20T01:10:05Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run started"}
+{"ts": "2026-05-20T01:14:25Z", "severity": "WARNING", "resource": "pl_mosaic_89p8", "message": "listing of temporary files took 13 s"}
+{"ts": "2026-05-20T01:41:02Z", "severity": "INFO", "resource": "pl_ratchet_day8", "message": "run finished: success, 3141226 rows written to ds_quarry_c4qr.archive_vtc6"}
+{"ts": "2026-05-20T02:00:03Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run started"}
+{"ts": "2026-05-20T02:02:57Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "filter summary: read=192541 not_after_watermark=2 test_tenant=434 kept=192105"}
+{"ts": "2026-05-20T02:03:53Z", "severity": "INFO", "resource": "pl_mosaic_89p8", "message": "run finished: success, 192105 rows written to ds_walnut_6c5j.claims_5fp4"}
+{"ts": "2026-05-20T02:30:04Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run started"}
+{"ts": "2026-05-20T02:49:04Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "filter summary: read=3141226 not_after_watermark=1257013 test_tenant=4972 kept=1879241"}
+{"ts": "2026-05-20T02:53:49Z", "severity": "INFO", "resource": "pl_juniper_6sn4", "message": "run finished: success, 1879241 rows written to ds_velvet_w78a.actions_a2tt"}

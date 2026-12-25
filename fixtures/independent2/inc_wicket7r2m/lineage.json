@@ -1,0 +1,84 @@
+{
+  "edges": [
+    {
+      "src": "svc_ferrous_ht36",
+      "dst": "pl_corduroy_xa79",
+      "kind": "extract"
+    },
+    {
+      "src": "pl_corduroy_xa79",
+      "dst": "ds_pumice_mgc4.balances_hh4j",
+      "kind": "writes"
+    },
+    {
+      "src": "ds_pumice_mgc4.balances_hh4j",
+      "dst": "pl_saltmarsh_d6vx",
+      "kind": "reads"
+    },
+    {
+      "src": "pl_saltmarsh_d6vx",
+      "dst": "ds_thicket_kt2d.exposure_827a",
+      "kind": "writes"
+    },
+    {
+      "src": "ds_pumice_mgc4.balances_hh4j",
+      "dst": "pl_gantry_9tvz",
+      "kind": "reads"
+    },
+    {
+      "src": "pl_gantry_9tvz",
+      "dst": "ds_lantern_4kgd.recon_6j5v",
+      "kind": "writes"
+    },
+    {
+      "src": "ds_pumice_mgc4.balances_hh4j",
+      "dst": "pl_bellows_m58p",
+      "kind": "reads"
+    },
+    {
+      "src": "pl_bellows_m58p",
+      "dst": "ds_oriole_ba3r.ageing_5de7",
+      "kind": "writes"
+    },
+    {
+      "src": "sched_tumbler_p9mq",
+      "dst": "pl_corduroy_xa79",
+      "kind": "triggers"
+    },
+    {
+      "src": "sched_tumbler_p9mq",
+      "dst": "pl_saltmarsh_d6vx",
+      "kind": "triggers"
+    },
+    {
+      "src": "sched_tumbler_p9mq",
+      "dst": "pl_gantry_9tvz",
+      "kind": "triggers"
+    },
+    {
+      "src": "sched_tumbler_p9mq",
+      "dst": "pl_bellows_m58p",
+      "kind": "triggers"
+    },
+    {
+      "src": "wh_cobalt_psj7",
+      "dst": "pl_corduroy_xa79",
+      "kind": "runs"
+    },
+    {
+      "src": "wh_cobalt_psj7",
+      "dst": "pl_saltmarsh_d6vx",
+      "kind": "runs"
+    },
+    {
+      "src": "wh_cobalt_psj7",
+      "dst": "pl_gantry_9tvz",
+      "kind": "runs"
+    },
+    {
+      "src": "wh_cobalt_psj7",
+      "dst": "pl_bellows_m58p",
+      "kind": "runs"
+    }
+  ]
+}

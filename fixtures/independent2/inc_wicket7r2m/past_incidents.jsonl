@@ -1,0 +1,3 @@
+{"ts": "2025-10-27T09:00:00Z", "title": "ds_thicket_kt2d.exposure_827a refreshed later than usual", "summary": "Users noticed that the refresh came an hour later than the week before. Data was complete. Closed without action."}
+{"ts": "2025-12-03T07:40:00Z", "title": "ds_pumice_mgc4.balances_hh4j was published late", "summary": "pl_corduroy_xa79 failed once because the export of svc_ferrous_ht36 was not there and succeeded on retry. Consumers were rerun by hand."}
+{"ts": "2026-02-11T10:15:00Z", "title": "Slow queries after a warehouse update", "summary": "Queries on wh_cobalt_psj7 were slower for one day after an engine update until caches were warm."}

@@ -1,0 +1,79 @@
+{
+  "edges": [
+    {
+      "src": "ctl_fennel_b5aw",
+      "dst": "hub_anvil_3f7s",
+      "kind": "cools_rooms_measured_by"
+    },
+    {
+      "src": "hub_anvil_3f7s",
+      "dst": "pl_wharf_khh7",
+      "kind": "sends"
+    },
+    {
+      "src": "ctl_gusset_y54y",
+      "dst": "hub_bracken_w8j9",
+      "kind": "cools_rooms_measured_by"
+    },
+    {
+      "src": "hub_bracken_w8j9",
+      "dst": "pl_wharf_khh7",
+      "kind": "sends"
+    },
+    {
+      "src": "ctl_hazel_48xz",
+      "dst": "hub_cobble_7sf8",
+      "kind": "cools_rooms_measured_by"
+    },
+    {
+      "src": "hub_cobble_7sf8",
+      "dst": "pl_wharf_khh7",
+      "kind": "sends"
+    },
+    {
+      "src": "ctl_indigo_tav8",
+      "dst": "hub_dapple_h3rx",
+      "kind": "cools_rooms_measured_by"
+    },
+    {
+      "src": "hub_dapple_h3rx",
+      "dst": "pl_wharf_khh7",
+      "kind": "sends"
+    },
+    {
+      "src": "ctl_jasper_2wnc",
+      "dst": "hub_ember_j4j8",
+      "kind": "cools_rooms_measured_by"
+    },
+    {
+      "src": "hub_ember_j4j8",
+      "dst": "pl_wharf_khh7",
+      "kind": "sends"
+    },
+    {
+      "src": "pl_wharf_khh7",
+      "dst": "ds_gimlet_bt6r.readings_2ttm",
+      "kind": "writes"
+    },
+    {
+      "src": "ds_gimlet_bt6r.readings_2ttm",
+      "dst": "pl_cistern_3gdb",
+      "kind": "reads"
+    },
+    {
+      "src": "pl_cistern_3gdb",
+      "dst": "ds_larkspur_gs2m.daily_5dsg",
+      "kind": "writes"
+    },
+    {
+      "src": "ds_gimlet_bt6r.readings_2ttm",
+      "dst": "pl_tamarisk_ds8j",
+      "kind": "reads"
+    },
+    {
+      "src": "pl_tamarisk_ds8j",
+      "dst": "ds_pewter_cj22.rooms_nj5d",
+      "kind": "writes"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+{"ts": "2026-01-21T08:00:00Z", "title": "ds_velvet_w78a.actions_a2tt had too few rows", "summary": "svc_kestrel_8xp8 had stopped publishing for four hours. events_published was low on the same day. Reloaded after the service was back."}
+{"ts": "2026-03-09T08:30:00Z", "title": "Rows skipped after a manual change of the watermark", "summary": "Someone had set the watermark of pl_mosaic_89p8 by hand to a later value. Set back, day reloaded."}

@@ -1,0 +1,5 @@
+{"ts": "2026-06-09T11:40:00Z", "actor": "platform-ops", "method": "iam.setPolicy", "resource": "ds_cinder_2hpe.stock_q343", "delta": [{"action": "ADD", "role": "viewer", "member": "group:store-managers"}]}
+{"ts": "2026-06-16T13:19:00Z", "actor": "r.castellanos", "method": "pipelines.update", "resource": "pl_hemlock_a38p", "detail": "retries 1 to 2"}
+{"ts": "2026-06-21T10:14:00Z", "actor": "s.iyer", "method": "pools.update", "resource": "pool_granite_htr2", "detail": "queue_timeout_s"}
+{"ts": "2026-06-22T09:40:40Z", "actor": "g.whitlock", "method": "pools.update", "resource": "pool_sorrel_84x6", "detail": "2 fields"}
+{"ts": "2026-06-22T12:30:00Z", "actor": "l.petrov", "method": "dashboards.update", "resource": "dash_store_overview"}

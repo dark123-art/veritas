@@ -1,0 +1,12 @@
+{"ts": "2026-06-08T00:03:00Z", "name": "pool_granite_htr2", "kind": "config", "data": {"baseline_slots": 120, "autoscale_slots": 0, "max_queued_jobs": 100, "queue_timeout_s": 900}}
+{"ts": "2026-06-08T00:03:00Z", "name": "pool_sorrel_84x6", "kind": "config", "data": {"baseline_slots": 500, "autoscale_slots": 0, "max_queued_jobs": 200, "queue_timeout_s": 900, "idle_slots_open_to_other_pools": true, "cost_label": "planning"}}
+{"ts": "2026-06-08T00:03:00Z", "name": "pool_beacon_v2w2", "kind": "config", "data": {"baseline_slots": 240, "autoscale_slots": 0, "max_queued_jobs": 100, "queue_timeout_s": 900, "idle_slots_open_to_other_pools": false}}
+{"ts": "2026-06-08T00:03:00Z", "name": "pl_hemlock_a38p", "kind": "config", "data": {"schedule": "30 3 * * *", "pool": "pool_granite_htr2", "max_slots_per_job": 400, "deadline": "04:30 UTC", "retries": 1}}
+{"ts": "2026-06-08T00:03:00Z", "name": "pl_spindle_h9zd", "kind": "config", "data": {"schedule": "20 * * * *", "pool": "pool_granite_htr2", "max_slots_per_job": 400, "retries": 1}}
+{"ts": "2026-06-08T00:03:00Z", "name": "pl_cutlass_f366", "kind": "config", "data": {"schedule": "35 0 * * *", "pool": "pool_granite_htr2", "max_slots_per_job": 400, "retries": 1}}
+{"ts": "2026-06-08T00:03:00Z", "name": "pl_magpie_8wpq", "kind": "config", "data": {"schedule": "5 4 * * *", "pool": "pool_beacon_v2w2", "max_slots_per_job": 400, "retries": 1}}
+{"ts": "2026-06-08T00:03:00Z", "name": "pl_trellis_9xav", "kind": "config", "data": {"schedule": "0 8 * * *", "pool": "pool_sorrel_84x6", "max_slots_per_job": 480, "retries": 1}}
+{"ts": "2026-06-08T00:03:00Z", "name": "ds_peat_gb6w.orders_x94s", "kind": "schema", "data": {"order_ref": "STRING", "sku": "STRING", "qty": "INT64", "updated_at": "TIMESTAMP", "loaded_at": "TIMESTAMP"}}
+{"ts": "2026-06-16T13:20:00Z", "name": "pl_hemlock_a38p", "kind": "config", "data": {"schedule": "30 3 * * *", "pool": "pool_granite_htr2", "max_slots_per_job": 400, "deadline": "04:30 UTC", "retries": 2}}
+{"ts": "2026-06-21T10:15:00Z", "name": "pool_granite_htr2", "kind": "config", "data": {"baseline_slots": 120, "autoscale_slots": 0, "max_queued_jobs": 100, "queue_timeout_s": 1800}}
+{"ts": "2026-06-22T09:41:00Z", "name": "pool_sorrel_84x6", "kind": "config", "data": {"baseline_slots": 500, "autoscale_slots": 0, "max_queued_jobs": 200, "queue_timeout_s": 900, "idle_slots_open_to_other_pools": false, "cost_label": "planning-q3"}}

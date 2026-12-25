@@ -1,0 +1,84 @@
+{
+  "edges": [
+    {
+      "src": "pool_sorrel_84x6",
+      "dst": "pool_granite_htr2",
+      "kind": "capacity"
+    },
+    {
+      "src": "pool_granite_htr2",
+      "dst": "pl_hemlock_a38p",
+      "kind": "runs"
+    },
+    {
+      "src": "pool_granite_htr2",
+      "dst": "pl_spindle_h9zd",
+      "kind": "runs"
+    },
+    {
+      "src": "pool_granite_htr2",
+      "dst": "pl_cutlass_f366",
+      "kind": "runs"
+    },
+    {
+      "src": "pool_beacon_v2w2",
+      "dst": "pl_magpie_8wpq",
+      "kind": "runs"
+    },
+    {
+      "src": "pool_sorrel_84x6",
+      "dst": "pl_trellis_9xav",
+      "kind": "runs"
+    },
+    {
+      "src": "ds_peat_gb6w.orders_x94s",
+      "dst": "pl_hemlock_a38p",
+      "kind": "reads"
+    },
+    {
+      "src": "pl_hemlock_a38p",
+      "dst": "ds_nimbus_g37z.margin_m5a5",
+      "kind": "writes"
+    },
+    {
+      "src": "ds_peat_gb6w.orders_x94s",
+      "dst": "pl_spindle_h9zd",
+      "kind": "reads"
+    },
+    {
+      "src": "pl_spindle_h9zd",
+      "dst": "ds_cinder_2hpe.stock_q343",
+      "kind": "writes"
+    },
+    {
+      "src": "ds_peat_gb6w.orders_x94s",
+      "dst": "pl_cutlass_f366",
+      "kind": "reads"
+    },
+    {
+      "src": "pl_cutlass_f366",
+      "dst": "ds_ochre_x9qq.returns_9rcp",
+      "kind": "writes"
+    },
+    {
+      "src": "ds_peat_gb6w.orders_x94s",
+      "dst": "pl_magpie_8wpq",
+      "kind": "reads"
+    },
+    {
+      "src": "pl_magpie_8wpq",
+      "dst": "ds_fathom_mvz2.vendors_4y45",
+      "kind": "writes"
+    },
+    {
+      "src": "ds_nimbus_g37z.margin_m5a5",
+      "dst": "pl_trellis_9xav",
+      "kind": "reads"
+    },
+    {
+      "src": "pl_trellis_9xav",
+      "dst": "ds_russet_p89s.forecast_2rn9",
+      "kind": "writes"
+    }
+  ]
+}

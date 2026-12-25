@@ -1,0 +1,6 @@
+{"ts": "2026-02-05T08:50:00Z", "actor": "platform-ops", "method": "iam.setPolicy", "resource": "ds_larkspur_gs2m.daily_5dsg", "delta": [{"action": "ADD", "role": "viewer", "member": "group:quality-team"}]}
+{"ts": "2026-02-09T09:40:00Z", "actor": "field-service", "method": "devices.update", "resource": "hub_bracken_w8j9", "detail": "work order 5512 closed"}
+{"ts": "2026-02-16T11:31:00Z", "actor": "field-service", "method": "workorders.start", "resource": "ctl_indigo_tav8", "detail": "work order 5561: replace door seal in room 7, routine visit"}
+{"ts": "2026-02-16T11:59:00Z", "actor": "field-service", "method": "devices.update", "resource": "hub_dapple_h3rx", "detail": "work order 5561"}
+{"ts": "2026-02-16T12:24:00Z", "actor": "field-service", "method": "workorders.close", "resource": "ctl_indigo_tav8", "detail": "work order 5561 closed"}
+{"ts": "2026-02-16T17:57:00Z", "actor": "o.brennan", "method": "pipelines.update", "resource": "pl_cistern_3gdb", "detail": "average set to per_reading"}

@@ -104,7 +104,7 @@ def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--model", help="pin every role to this model id (overrides config/models.yaml)")
     p.add_argument("--scenario", action="append", help="scenario id (repeatable); default: all")
     p.add_argument("--set", choices=sorted(SCENARIO_SETS), default="original",
-                   help="which scenarios: the six original ones (default), the four held-out ones or the four independent ones")
+                   help="which scenarios: the six original ones (default), or one of the three sets of four that were added later")
     p.add_argument("--resume", action="store_true", help="reuse saved results instead of calling the model again")
 
 

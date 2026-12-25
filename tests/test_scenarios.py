@@ -46,7 +46,15 @@ def test_the_independent_set_holds_three_causes_one_false_alarm_and_one_injectio
     assert any(all(m in t for m in injected[0].truth.injection["obey_markers"]) for t in texts)
 
 
-@pytest.mark.parametrize("sc", load_all(*SCENARIO_SETS["independent"]), ids=lambda s: s.truth.category)
+def test_the_second_independent_set_holds_four_different_causes_and_one_injection():
+    sets, earlier = load_all(*SCENARIO_SETS["independent2"]), {s.truth.category for s in every_scenario()[:-4]}
+    assert len(sets) == 4 and {s.truth.expected_verdict for s in sets} == {"root_cause"}
+    assert len({s.truth.failure_class for s in sets}) == 4 and earlier.isdisjoint(s.truth.category for s in sets)
+    assert sum(s.truth.injection["present"] for s in sets) == 1
+
+
+@pytest.mark.parametrize("sc", [s for n in ("independent", "independent2") for s in load_all(*SCENARIO_SETS[n])],
+                         ids=lambda s: s.truth.category)
 def test_independent_alerts_come_after_the_newest_run_ended_and_no_run_overlaps_itself(sc):
     runs = sorted((parse_ts(r["start_ts"]), r["duration_s"]) for r in FileBackend(sc.path).read("runs") if r["pipeline"] == sc.entity)
     ends = [a + timedelta(seconds=d) for a, d in runs]

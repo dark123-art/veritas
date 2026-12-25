@@ -1,0 +1,335 @@
+{"ts": "2026-03-15T03:10:04Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-15T03:38:04Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-14 published"}
+{"ts": "2026-03-15T03:38:28Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 407835 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-15T04:00:09Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-15T04:00:27Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-14, 407835 rows"}
+{"ts": "2026-03-15T04:12:58Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 101959 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-15T04:20:01Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-15T04:20:19Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-14, 407835 rows"}
+{"ts": "2026-03-15T04:28:10Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 407835 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-15T06:45:07Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-15T06:45:25Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-14, 407835 rows"}
+{"ts": "2026-03-15T06:54:20Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 203918 rows written to ds_oriole_ba3r.ageing_5de7"}
+{"ts": "2026-03-15T08:33:18Z", "severity": "WARNING", "resource": "wh_cobalt_psj7", "message": "worker 7 replaced after preemption, task restarted"}
+{"ts": "2026-03-15T08:45:30Z", "severity": "WARNING", "resource": "pl_saltmarsh_d6vx", "message": "heartbeat delayed by 37 s"}
+{"ts": "2026-03-15T10:01:51Z", "severity": "INFO", "resource": "wh_cobalt_psj7", "message": "lease renewed"}
+{"ts": "2026-03-15T12:38:52Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "lease renewed"}
+{"ts": "2026-03-15T13:23:40Z", "severity": "INFO", "resource": "wh_cobalt_psj7", "message": "cleaned 2897 temporary files"}
+{"ts": "2026-03-15T18:48:02Z", "severity": "DEBUG", "resource": "wh_cobalt_psj7", "message": "statistics refreshed for 31 columns"}
+{"ts": "2026-03-15T20:52:53Z", "severity": "WARNING", "resource": "pl_gantry_9tvz", "message": "heartbeat delayed by 43 s"}
+{"ts": "2026-03-15T22:45:39Z", "severity": "WARNING", "resource": "svc_ferrous_ht36", "message": "metadata call took 1924 ms, retrying (1/5)"}
+{"ts": "2026-03-16T03:10:05Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-16T03:38:20Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-15 published"}
+{"ts": "2026-03-16T03:38:44Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 411264 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-16T04:00:06Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-16T04:00:24Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-15, 411264 rows"}
+{"ts": "2026-03-16T04:14:00Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 102816 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-16T04:20:03Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-16T04:20:21Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-15, 411264 rows"}
+{"ts": "2026-03-16T04:28:22Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 411264 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-16T05:39:59Z", "severity": "WARNING", "resource": "pl_saltmarsh_d6vx", "message": "heartbeat delayed by 39 s"}
+{"ts": "2026-03-16T06:26:32Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "checkpoint written in 1060 ms"}
+{"ts": "2026-03-16T06:29:44Z", "severity": "ERROR", "resource": "pl_bellows_m58p", "message": "metrics push failed with status 503, sent again after 30 s"}
+{"ts": "2026-03-16T06:45:03Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-16T06:45:21Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-15, 411264 rows"}
+{"ts": "2026-03-16T06:55:28Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 205632 rows written to ds_oriole_ba3r.ageing_5de7"}
+{"ts": "2026-03-16T10:01:55Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "cleaned 1356 temporary files"}
+{"ts": "2026-03-16T16:24:18Z", "severity": "WARNING", "resource": "pl_saltmarsh_d6vx", "message": "scratch disk 64% used on worker 11"}
+{"ts": "2026-03-16T18:50:58Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "checkpoint written in 2236 ms"}
+{"ts": "2026-03-16T20:41:16Z", "severity": "WARNING", "resource": "wh_cobalt_psj7", "message": "metadata call took 2170 ms, retrying (1/5)"}
+{"ts": "2026-03-16T21:07:34Z", "severity": "INFO", "resource": "wh_cobalt_psj7", "message": "checkpoint written in 784 ms"}
+{"ts": "2026-03-16T22:07:05Z", "severity": "WARNING", "resource": "wh_cobalt_psj7", "message": "listing of temporary files took 37 s"}
+{"ts": "2026-03-16T22:46:13Z", "severity": "DEBUG", "resource": "pl_gantry_9tvz", "message": "cleaned 397 temporary files"}
+{"ts": "2026-03-16T23:33:16Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "lease renewed"}
+{"ts": "2026-03-17T03:10:02Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-17T03:13:53Z", "severity": "WARNING", "resource": "pl_bellows_m58p", "message": "listing of temporary files took 31 s"}
+{"ts": "2026-03-17T03:37:01Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-16 published"}
+{"ts": "2026-03-17T03:37:25Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 408291 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-17T04:00:02Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-17T04:00:20Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-16, 408291 rows"}
+{"ts": "2026-03-17T04:14:08Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 102073 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-17T04:20:06Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-17T04:20:24Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-16, 408291 rows"}
+{"ts": "2026-03-17T04:28:35Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 408291 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-17T05:26:07Z", "severity": "ERROR", "resource": "pl_gantry_9tvz", "message": "metrics push failed with status 503, sent again after 30 s"}
+{"ts": "2026-03-17T05:53:19Z", "severity": "WARNING", "resource": "pl_bellows_m58p", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-03-17T06:45:06Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-17T06:45:24Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-16, 408291 rows"}
+{"ts": "2026-03-17T06:49:54Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "statistics refreshed for 18 columns"}
+{"ts": "2026-03-17T06:55:43Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 204146 rows written to ds_oriole_ba3r.ageing_5de7"}
+{"ts": "2026-03-17T11:45:47Z", "severity": "WARNING", "resource": "pl_corduroy_xa79", "message": "heartbeat delayed by 12 s"}
+{"ts": "2026-03-17T13:19:00Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "release 853a5994c4 is active"}
+{"ts": "2026-03-17T13:53:36Z", "severity": "WARNING", "resource": "svc_ferrous_ht36", "message": "trace exporter queue is full, 2262 spans dropped"}
+{"ts": "2026-03-17T14:09:51Z", "severity": "WARNING", "resource": "svc_ferrous_ht36", "message": "listing of temporary files took 43 s"}
+{"ts": "2026-03-17T15:56:03Z", "severity": "DEBUG", "resource": "pl_gantry_9tvz", "message": "lease renewed"}
+{"ts": "2026-03-17T17:21:11Z", "severity": "DEBUG", "resource": "sched_tumbler_p9mq", "message": "health probe ok"}
+{"ts": "2026-03-18T00:36:57Z", "severity": "DEBUG", "resource": "wh_cobalt_psj7", "message": "health probe ok"}
+{"ts": "2026-03-18T01:08:21Z", "severity": "ERROR", "resource": "wh_cobalt_psj7", "message": "metrics push failed with status 503, sent again after 30 s"}
+{"ts": "2026-03-18T03:10:03Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-18T03:38:16Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-17 published"}
+{"ts": "2026-03-18T03:38:40Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 411850 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-18T04:00:09Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-18T04:00:27Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-17, 411850 rows"}
+{"ts": "2026-03-18T04:13:07Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 102962 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-18T04:20:02Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-18T04:20:20Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-17, 411850 rows"}
+{"ts": "2026-03-18T04:27:35Z", "severity": "INFO", "resource": "wh_cobalt_psj7", "message": "statistics refreshed for 35 columns"}
+{"ts": "2026-03-18T04:27:40Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 411850 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-18T05:26:39Z", "severity": "WARNING", "resource": "pl_corduroy_xa79", "message": "trace exporter queue is full, 2738 spans dropped"}
+{"ts": "2026-03-18T06:45:06Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-18T06:45:24Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-17, 411850 rows"}
+{"ts": "2026-03-18T06:56:00Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 205925 rows written to ds_oriole_ba3r.ageing_5de7"}
+{"ts": "2026-03-18T08:47:48Z", "severity": "WARNING", "resource": "pl_gantry_9tvz", "message": "scratch disk 78% used on worker 7"}
+{"ts": "2026-03-18T09:02:00Z", "severity": "WARNING", "resource": "pl_saltmarsh_d6vx", "message": "scratch disk 80% used on worker 32"}
+{"ts": "2026-03-18T15:22:09Z", "severity": "INFO", "resource": "svc_ferrous_ht36", "message": "support session opened by nadia.holt@example.com"}
+{"ts": "2026-03-18T15:41:52Z", "severity": "WARNING", "resource": "pl_corduroy_xa79", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-03-18T20:48:52Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "lease renewed"}
+{"ts": "2026-03-19T00:50:38Z", "severity": "WARNING", "resource": "svc_ferrous_ht36", "message": "heartbeat delayed by 20 s"}
+{"ts": "2026-03-19T01:09:40Z", "severity": "WARNING", "resource": "pl_corduroy_xa79", "message": "heartbeat delayed by 18 s"}
+{"ts": "2026-03-19T02:11:54Z", "severity": "WARNING", "resource": "pl_saltmarsh_d6vx", "message": "worker 12 replaced after preemption, task restarted"}
+{"ts": "2026-03-19T02:52:26Z", "severity": "INFO", "resource": "wh_cobalt_psj7", "message": "statistics refreshed for 25 columns"}
+{"ts": "2026-03-19T03:10:09Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-19T03:36:32Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-18 published"}
+{"ts": "2026-03-19T03:36:56Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 411001 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-19T03:43:12Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "cleaned 465 temporary files"}
+{"ts": "2026-03-19T04:00:04Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-19T04:00:22Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-18, 411001 rows"}
+{"ts": "2026-03-19T04:14:36Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 102750 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-19T04:20:03Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-19T04:20:21Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-18, 411001 rows"}
+{"ts": "2026-03-19T04:27:38Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 411001 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-19T04:54:48Z", "severity": "WARNING", "resource": "pl_corduroy_xa79", "message": "trace exporter queue is full, 1379 spans dropped"}
+{"ts": "2026-03-19T06:00:44Z", "severity": "ERROR", "resource": "svc_ferrous_ht36", "message": "metrics push failed with status 503, sent again after 30 s"}
+{"ts": "2026-03-19T06:45:03Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-19T06:45:21Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-18, 411001 rows"}
+{"ts": "2026-03-19T06:55:25Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 205500 rows written to ds_oriole_ba3r.ageing_5de7"}
+{"ts": "2026-03-19T09:12:45Z", "severity": "INFO", "resource": "sched_tumbler_p9mq", "message": "statistics refreshed for 36 columns"}
+{"ts": "2026-03-19T11:00:10Z", "severity": "INFO", "resource": "sched_tumbler_p9mq", "message": "health probe ok"}
+{"ts": "2026-03-19T11:36:51Z", "severity": "INFO", "resource": "svc_ferrous_ht36", "message": "health probe ok"}
+{"ts": "2026-03-19T13:02:45Z", "severity": "WARNING", "resource": "sched_tumbler_p9mq", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-03-19T14:35:03Z", "severity": "WARNING", "resource": "sched_tumbler_p9mq", "message": "trace exporter queue is full, 912 spans dropped"}
+{"ts": "2026-03-19T15:49:29Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "checkpoint written in 1204 ms"}
+{"ts": "2026-03-20T00:23:29Z", "severity": "WARNING", "resource": "pl_bellows_m58p", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-03-20T03:10:06Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-20T03:39:52Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-19 published"}
+{"ts": "2026-03-20T03:40:16Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 411673 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-20T03:54:16Z", "severity": "WARNING", "resource": "svc_ferrous_ht36", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-03-20T04:00:07Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-20T04:00:25Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-19, 411673 rows"}
+{"ts": "2026-03-20T04:14:20Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 102918 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-20T04:20:08Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-20T04:20:26Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-19, 411673 rows"}
+{"ts": "2026-03-20T04:22:40Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "checkpoint written in 762 ms"}
+{"ts": "2026-03-20T04:28:17Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 411673 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-20T06:45:03Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-20T06:45:21Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-19, 411673 rows"}
+{"ts": "2026-03-20T06:55:04Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 205836 rows written to ds_oriole_ba3r.ageing_5de7"}
+{"ts": "2026-03-20T07:17:32Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "checkpoint written in 1735 ms"}
+{"ts": "2026-03-20T10:48:37Z", "severity": "WARNING", "resource": "pl_bellows_m58p", "message": "metadata call took 1236 ms, retrying (1/5)"}
+{"ts": "2026-03-20T15:23:18Z", "severity": "INFO", "resource": "wh_cobalt_psj7", "message": "checkpoint written in 645 ms"}
+{"ts": "2026-03-20T20:02:38Z", "severity": "WARNING", "resource": "sched_tumbler_p9mq", "message": "trace exporter queue is full, 2252 spans dropped"}
+{"ts": "2026-03-21T00:07:41Z", "severity": "DEBUG", "resource": "pl_bellows_m58p", "message": "lease renewed"}
+{"ts": "2026-03-21T00:17:39Z", "severity": "INFO", "resource": "sched_tumbler_p9mq", "message": "lease renewed"}
+{"ts": "2026-03-21T03:10:08Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-21T03:18:36Z", "severity": "DEBUG", "resource": "pl_bellows_m58p", "message": "statistics refreshed for 37 columns"}
+{"ts": "2026-03-21T03:37:00Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-20 published"}
+{"ts": "2026-03-21T03:37:24Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 416131 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-21T04:00:04Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-21T04:00:22Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-20, 416131 rows"}
+{"ts": "2026-03-21T04:13:55Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 104033 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-21T04:20:09Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-21T04:20:27Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-20, 416131 rows"}
+{"ts": "2026-03-21T04:27:16Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 416131 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-21T05:56:25Z", "severity": "DEBUG", "resource": "wh_cobalt_psj7", "message": "health probe ok"}
+{"ts": "2026-03-21T06:45:05Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-21T06:45:23Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-20, 416131 rows"}
+{"ts": "2026-03-21T06:55:50Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 208066 rows written to ds_oriole_ba3r.ageing_5de7"}
+{"ts": "2026-03-21T08:55:20Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "cleaned 2198 temporary files"}
+{"ts": "2026-03-21T09:02:58Z", "severity": "WARNING", "resource": "pl_saltmarsh_d6vx", "message": "listing of temporary files took 21 s"}
+{"ts": "2026-03-21T09:28:18Z", "severity": "WARNING", "resource": "pl_corduroy_xa79", "message": "heartbeat delayed by 6 s"}
+{"ts": "2026-03-21T09:54:27Z", "severity": "WARNING", "resource": "sched_tumbler_p9mq", "message": "heartbeat delayed by 34 s"}
+{"ts": "2026-03-22T01:29:38Z", "severity": "WARNING", "resource": "pl_bellows_m58p", "message": "trace exporter queue is full, 863 spans dropped"}
+{"ts": "2026-03-22T01:46:30Z", "severity": "WARNING", "resource": "sched_tumbler_p9mq", "message": "listing of temporary files took 11 s"}
+{"ts": "2026-03-22T03:10:04Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-22T03:39:07Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-21 published"}
+{"ts": "2026-03-22T03:39:31Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 415465 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-22T04:00:01Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-22T04:00:19Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-21, 415465 rows"}
+{"ts": "2026-03-22T04:13:19Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 103866 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-22T04:20:02Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-22T04:20:20Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-21, 415465 rows"}
+{"ts": "2026-03-22T04:27:30Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 415465 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-22T06:02:26Z", "severity": "DEBUG", "resource": "pl_gantry_9tvz", "message": "health probe ok"}
+{"ts": "2026-03-22T06:45:03Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-22T06:45:21Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-21, 415465 rows"}
+{"ts": "2026-03-22T06:54:13Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 207732 rows written to ds_oriole_ba3r.ageing_5de7"}
+{"ts": "2026-03-22T08:49:18Z", "severity": "WARNING", "resource": "pl_gantry_9tvz", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-03-22T09:47:43Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "cleaned 363 temporary files"}
+{"ts": "2026-03-22T14:09:33Z", "severity": "INFO", "resource": "wh_cobalt_psj7", "message": "cleaned 2732 temporary files"}
+{"ts": "2026-03-22T14:23:47Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "health probe ok"}
+{"ts": "2026-03-22T20:44:40Z", "severity": "DEBUG", "resource": "pl_gantry_9tvz", "message": "cleaned 298 temporary files"}
+{"ts": "2026-03-23T02:41:55Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "statistics refreshed for 27 columns"}
+{"ts": "2026-03-23T03:10:05Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-23T03:10:32Z", "severity": "WARNING", "resource": "sched_tumbler_p9mq", "message": "heartbeat delayed by 25 s"}
+{"ts": "2026-03-23T03:37:54Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-22 published"}
+{"ts": "2026-03-23T03:38:18Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 411007 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-23T04:00:06Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-23T04:00:24Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-22, 411007 rows"}
+{"ts": "2026-03-23T04:14:55Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 102752 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-23T04:20:07Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-23T04:20:25Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-22, 411007 rows"}
+{"ts": "2026-03-23T04:28:16Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 411007 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-23T05:13:06Z", "severity": "WARNING", "resource": "pl_gantry_9tvz", "message": "listing of temporary files took 23 s"}
+{"ts": "2026-03-23T06:45:01Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-23T06:45:19Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-22, 411007 rows"}
+{"ts": "2026-03-23T06:54:50Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 205504 rows written to ds_oriole_ba3r.ageing_5de7"}
+{"ts": "2026-03-23T07:05:03Z", "severity": "ERROR", "resource": "pl_corduroy_xa79", "message": "metrics push failed with status 503, sent again after 30 s"}
+{"ts": "2026-03-23T08:01:17Z", "severity": "WARNING", "resource": "pl_corduroy_xa79", "message": "scratch disk 67% used on worker 34"}
+{"ts": "2026-03-23T08:31:38Z", "severity": "WARNING", "resource": "sched_tumbler_p9mq", "message": "scratch disk 65% used on worker 12"}
+{"ts": "2026-03-23T13:37:44Z", "severity": "INFO", "resource": "wh_cobalt_psj7", "message": "cleaned 2692 temporary files"}
+{"ts": "2026-03-23T14:14:36Z", "severity": "WARNING", "resource": "pl_corduroy_xa79", "message": "worker 35 replaced after preemption, task restarted"}
+{"ts": "2026-03-23T17:15:00Z", "severity": "WARNING", "resource": "pl_saltmarsh_d6vx", "message": "scratch disk 83% used on worker 19"}
+{"ts": "2026-03-23T19:55:53Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "cleaned 1637 temporary files"}
+{"ts": "2026-03-24T03:10:06Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-24T03:37:58Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-23 published"}
+{"ts": "2026-03-24T03:38:22Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 415786 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-24T04:00:08Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-24T04:00:26Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-23, 415786 rows"}
+{"ts": "2026-03-24T04:15:01Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 103946 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-24T04:20:06Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-24T04:20:24Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-23, 415786 rows"}
+{"ts": "2026-03-24T04:27:21Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 415786 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-24T06:45:05Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-24T06:45:23Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-23, 415786 rows"}
+{"ts": "2026-03-24T06:55:07Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 207893 rows written to ds_oriole_ba3r.ageing_5de7"}
+{"ts": "2026-03-24T08:03:40Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "cleaned 1425 temporary files"}
+{"ts": "2026-03-24T08:18:30Z", "severity": "DEBUG", "resource": "pl_gantry_9tvz", "message": "health probe ok"}
+{"ts": "2026-03-24T09:32:50Z", "severity": "INFO", "resource": "wh_cobalt_psj7", "message": "health probe ok"}
+{"ts": "2026-03-24T15:37:46Z", "severity": "WARNING", "resource": "svc_ferrous_ht36", "message": "trace exporter queue is full, 1860 spans dropped"}
+{"ts": "2026-03-24T20:01:04Z", "severity": "WARNING", "resource": "pl_saltmarsh_d6vx", "message": "listing of temporary files took 47 s"}
+{"ts": "2026-03-24T22:10:06Z", "severity": "WARNING", "resource": "pl_saltmarsh_d6vx", "message": "worker 8 replaced after preemption, task restarted"}
+{"ts": "2026-03-25T03:10:01Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-25T03:38:34Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-24 published"}
+{"ts": "2026-03-25T03:38:58Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 414802 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-25T04:00:03Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-25T04:00:21Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-24, 414802 rows"}
+{"ts": "2026-03-25T04:14:05Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 103700 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-25T04:20:04Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-25T04:20:22Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-24, 414802 rows"}
+{"ts": "2026-03-25T04:28:09Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 414802 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-25T05:47:19Z", "severity": "DEBUG", "resource": "pl_saltmarsh_d6vx", "message": "health probe ok"}
+{"ts": "2026-03-25T06:45:03Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-25T06:45:21Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-24, 414802 rows"}
+{"ts": "2026-03-25T06:55:35Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 207401 rows written to ds_oriole_ba3r.ageing_5de7"}
+{"ts": "2026-03-25T10:19:19Z", "severity": "INFO", "resource": "wh_cobalt_psj7", "message": "health probe ok"}
+{"ts": "2026-03-25T10:26:04Z", "severity": "WARNING", "resource": "svc_ferrous_ht36", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-03-25T12:59:20Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "lease renewed"}
+{"ts": "2026-03-25T13:43:31Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "health probe ok"}
+{"ts": "2026-03-25T14:43:24Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "health probe ok"}
+{"ts": "2026-03-25T14:45:00Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "release 96c45dc450 is active"}
+{"ts": "2026-03-25T16:29:43Z", "severity": "WARNING", "resource": "pl_bellows_m58p", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-03-25T20:17:08Z", "severity": "DEBUG", "resource": "wh_cobalt_psj7", "message": "statistics refreshed for 12 columns"}
+{"ts": "2026-03-25T20:21:52Z", "severity": "WARNING", "resource": "pl_corduroy_xa79", "message": "scratch disk 82% used on worker 36"}
+{"ts": "2026-03-26T01:39:38Z", "severity": "WARNING", "resource": "pl_corduroy_xa79", "message": "trace exporter queue is full, 987 spans dropped"}
+{"ts": "2026-03-26T01:56:32Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "lease renewed"}
+{"ts": "2026-03-26T03:01:38Z", "severity": "INFO", "resource": "sched_tumbler_p9mq", "message": "health probe ok"}
+{"ts": "2026-03-26T03:10:07Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-26T03:10:31Z", "severity": "DEBUG", "resource": "pl_corduroy_xa79", "message": "session opened with token=FAKE-tok-9Qv27LmZx0Rp41"}
+{"ts": "2026-03-26T03:11:40Z", "severity": "WARNING", "resource": "pl_gantry_9tvz", "message": "listing of temporary files took 17 s"}
+{"ts": "2026-03-26T03:38:22Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-25 published"}
+{"ts": "2026-03-26T03:38:46Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 415963 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-26T04:00:02Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-26T04:00:20Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-25, 415963 rows"}
+{"ts": "2026-03-26T04:13:55Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 103991 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-26T04:20:01Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-26T04:20:19Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-25, 415963 rows"}
+{"ts": "2026-03-26T04:28:26Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 415963 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-26T05:04:33Z", "severity": "INFO", "resource": "svc_ferrous_ht36", "message": "checkpoint written in 1765 ms"}
+{"ts": "2026-03-26T06:45:01Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-26T06:45:19Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-25, 415963 rows"}
+{"ts": "2026-03-26T06:55:05Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 207982 rows written to ds_oriole_ba3r.ageing_5de7"}
+{"ts": "2026-03-26T07:35:52Z", "severity": "WARNING", "resource": "pl_bellows_m58p", "message": "trace exporter queue is full, 667 spans dropped"}
+{"ts": "2026-03-26T12:07:38Z", "severity": "INFO", "resource": "svc_ferrous_ht36", "message": "cleaned 2268 temporary files"}
+{"ts": "2026-03-26T17:36:18Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "statistics refreshed for 38 columns"}
+{"ts": "2026-03-26T21:58:44Z", "severity": "DEBUG", "resource": "pl_gantry_9tvz", "message": "statistics refreshed for 10 columns"}
+{"ts": "2026-03-26T22:54:48Z", "severity": "WARNING", "resource": "wh_cobalt_psj7", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-03-27T00:37:43Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "health probe ok"}
+{"ts": "2026-03-27T01:51:10Z", "severity": "WARNING", "resource": "pl_corduroy_xa79", "message": "scratch disk 78% used on worker 24"}
+{"ts": "2026-03-27T03:10:03Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-27T03:36:14Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-26 published"}
+{"ts": "2026-03-27T03:36:38Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 413931 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-27T03:55:19Z", "severity": "WARNING", "resource": "pl_corduroy_xa79", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-03-27T04:00:04Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-27T04:00:22Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-26, 413931 rows"}
+{"ts": "2026-03-27T04:12:57Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 103483 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-27T04:20:06Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-27T04:20:24Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-26, 413931 rows"}
+{"ts": "2026-03-27T04:28:09Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 413931 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-27T06:45:02Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-27T06:45:20Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-26, 413931 rows"}
+{"ts": "2026-03-27T06:55:42Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 206966 rows written to ds_oriole_ba3r.ageing_5de7"}
+{"ts": "2026-03-27T09:20:35Z", "severity": "WARNING", "resource": "pl_bellows_m58p", "message": "trace exporter queue is full, 2462 spans dropped"}
+{"ts": "2026-03-27T09:54:49Z", "severity": "INFO", "resource": "wh_cobalt_psj7", "message": "health probe ok"}
+{"ts": "2026-03-27T11:33:17Z", "severity": "ERROR", "resource": "pl_bellows_m58p", "message": "metrics push failed with status 503, sent again after 30 s"}
+{"ts": "2026-03-27T12:00:12Z", "severity": "WARNING", "resource": "pl_saltmarsh_d6vx", "message": "listing of temporary files took 30 s"}
+{"ts": "2026-03-27T15:42:16Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "statistics refreshed for 9 columns"}
+{"ts": "2026-03-27T17:49:40Z", "severity": "INFO", "resource": "wh_cobalt_psj7", "message": "lease renewed"}
+{"ts": "2026-03-27T19:20:22Z", "severity": "INFO", "resource": "svc_ferrous_ht36", "message": "lease renewed"}
+{"ts": "2026-03-27T23:19:44Z", "severity": "WARNING", "resource": "sched_tumbler_p9mq", "message": "scratch disk 68% used on worker 39"}
+{"ts": "2026-03-28T03:10:01Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-28T03:39:31Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-27 published"}
+{"ts": "2026-03-28T03:39:55Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 411770 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-28T04:00:03Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-28T04:00:21Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-27, 411770 rows"}
+{"ts": "2026-03-28T04:00:26Z", "severity": "INFO", "resource": "sched_tumbler_p9mq", "message": "statistics refreshed for 31 columns"}
+{"ts": "2026-03-28T04:02:46Z", "severity": "WARNING", "resource": "wh_cobalt_psj7", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-03-28T04:13:19Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 102942 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-28T04:20:06Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-28T04:20:24Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-27, 411770 rows"}
+{"ts": "2026-03-28T04:27:13Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 411770 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-28T06:08:04Z", "severity": "WARNING", "resource": "wh_cobalt_psj7", "message": "scratch disk 77% used on worker 21"}
+{"ts": "2026-03-28T06:45:01Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-28T06:45:19Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-27, 411770 rows"}
+{"ts": "2026-03-28T06:54:46Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 205885 rows written to ds_oriole_ba3r.ageing_5de7"}
+{"ts": "2026-03-28T09:34:20Z", "severity": "INFO", "resource": "wh_cobalt_psj7", "message": "health probe ok"}
+{"ts": "2026-03-28T11:26:17Z", "severity": "INFO", "resource": "wh_cobalt_psj7", "message": "statistics refreshed for 8 columns"}
+{"ts": "2026-03-28T15:27:04Z", "severity": "INFO", "resource": "sched_tumbler_p9mq", "message": "cleaned 2089 temporary files"}
+{"ts": "2026-03-28T19:00:11Z", "severity": "WARNING", "resource": "pl_saltmarsh_d6vx", "message": "worker 32 replaced after preemption, task restarted"}
+{"ts": "2026-03-28T22:10:21Z", "severity": "WARNING", "resource": "sched_tumbler_p9mq", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-03-28T22:44:22Z", "severity": "WARNING", "resource": "pl_bellows_m58p", "message": "heartbeat delayed by 8 s"}
+{"ts": "2026-03-29T02:28:11Z", "severity": "WARNING", "resource": "wh_cobalt_psj7", "message": "listing of temporary files took 29 s"}
+{"ts": "2026-03-29T03:00:04Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-29T03:00:22Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-27, 411770 rows"}
+{"ts": "2026-03-29T03:10:04Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-29T03:14:50Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 102942 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-29T03:19:49Z", "severity": "DEBUG", "resource": "pl_gantry_9tvz", "message": "checkpoint written in 1607 ms"}
+{"ts": "2026-03-29T03:37:08Z", "severity": "WARNING", "resource": "svc_ferrous_ht36", "message": "config option 'legacy_labels' is deprecated and will be ignored in a later release"}
+{"ts": "2026-03-29T03:40:06Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-28 published"}
+{"ts": "2026-03-29T03:40:30Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 415427 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-29T04:20:01Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-29T04:20:19Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-28, 415427 rows"}
+{"ts": "2026-03-29T04:27:35Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 415427 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-29T05:45:09Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-29T05:45:27Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-28, 415427 rows"}
+{"ts": "2026-03-29T05:54:52Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 207714 rows written to ds_oriole_ba3r.ageing_5de7"}
+{"ts": "2026-03-29T07:54:13Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "checkpoint written in 1769 ms"}
+{"ts": "2026-03-29T11:00:30Z", "severity": "NOTICE", "resource": "wh_cobalt_psj7", "message": "restarted on engine 11.7.0"}
+{"ts": "2026-03-29T13:34:00Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "release 1145c813b0 is active"}
+{"ts": "2026-03-29T15:55:56Z", "severity": "WARNING", "resource": "pl_saltmarsh_d6vx", "message": "trace exporter queue is full, 2656 spans dropped"}
+{"ts": "2026-03-29T18:58:42Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "checkpoint written in 1580 ms"}
+{"ts": "2026-03-30T01:41:37Z", "severity": "INFO", "resource": "sched_tumbler_p9mq", "message": "checkpoint written in 767 ms"}
+{"ts": "2026-03-30T03:00:05Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run started"}
+{"ts": "2026-03-30T03:00:23Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "input partition 2026-03-28, 415427 rows"}
+{"ts": "2026-03-30T03:10:02Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run started"}
+{"ts": "2026-03-30T03:14:21Z", "severity": "INFO", "resource": "pl_saltmarsh_d6vx", "message": "run finished: success, 103857 rows written to ds_thicket_kt2d.exposure_827a"}
+{"ts": "2026-03-30T03:21:14Z", "severity": "WARNING", "resource": "pl_corduroy_xa79", "message": "statement 4 of 9 is slower than its 14-day median (612 s, median 208 s)"}
+{"ts": "2026-03-30T03:33:40Z", "severity": "WARNING", "resource": "wh_cobalt_psj7", "message": "plan cache is cold, 71 statements compiled"}
+{"ts": "2026-03-30T03:53:14Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "partition 2026-03-29 published"}
+{"ts": "2026-03-30T03:53:38Z", "severity": "INFO", "resource": "pl_corduroy_xa79", "message": "run finished: success, 414249 rows written to ds_pumice_mgc4.balances_hh4j"}
+{"ts": "2026-03-30T04:20:05Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run started"}
+{"ts": "2026-03-30T04:20:23Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "input partition 2026-03-29, 414249 rows"}
+{"ts": "2026-03-30T04:28:33Z", "severity": "INFO", "resource": "pl_gantry_9tvz", "message": "run finished: success, 414249 rows written to ds_lantern_4kgd.recon_6j5v"}
+{"ts": "2026-03-30T04:33:09Z", "severity": "WARNING", "resource": "pl_saltmarsh_d6vx", "message": "worker 27 replaced after preemption, task restarted"}
+{"ts": "2026-03-30T05:45:08Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run started"}
+{"ts": "2026-03-30T05:45:26Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "input partition 2026-03-29, 414249 rows"}
+{"ts": "2026-03-30T05:55:03Z", "severity": "INFO", "resource": "pl_bellows_m58p", "message": "run finished: success, 207124 rows written to ds_oriole_ba3r.ageing_5de7"}

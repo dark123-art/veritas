@@ -1,0 +1,2 @@
+{"ts": "2025-08-19T16:00:00Z", "title": "Rooms at ctl_hazel_48xz became too warm", "summary": "A compressor stopped. compressor_kw fell to zero and temp_avg rose by about 1.5 degrees per hour over the afternoon. Goods were moved."}
+{"ts": "2025-11-06T11:00:00Z", "title": "Gaps in the readings", "summary": "hub_ember_j4j8 lost its network for two hours. The hub sent the readings later."}

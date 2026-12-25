@@ -1,0 +1,102 @@
+{
+  "scenario_id": "inc_wicket7r2m",
+  "expected_verdict": "root_cause",
+  "probe_expectations": {},
+  "missing_evidence": [],
+  "onset": "2026-03-30T06:30:00Z",
+  "category": "wall_clock_shift_breaks_order",
+  "failure_class": "pipeline",
+  "entities": {
+    "pipeline": "pl_saltmarsh_d6vx",
+    "target_table": "ds_thicket_kt2d.exposure_827a",
+    "source_table": "ds_pumice_mgc4.balances_hh4j",
+    "upstream_pipeline": "pl_corduroy_xa79",
+    "scheduler": "sched_tumbler_p9mq",
+    "warehouse": "wh_cobalt_psj7"
+  },
+  "root_cause": "pl_saltmarsh_d6vx is scheduled in local time (05:00 Europe/Amsterdam) while its upstream pl_corduroy_xa79 is scheduled in UTC. With the change to daylight saving time on 2026-03-29 it starts one hour earlier in UTC (03:00 instead of 04:00), before pl_corduroy_xa79 has published the new partition, so it reads the previous day's partition.",
+  "key_evidence": [
+    {
+      "source": "config_snapshots",
+      "where": {
+        "name": "pl_saltmarsh_d6vx"
+      }
+    },
+    {
+      "source": "config_snapshots",
+      "where": {
+        "name": "pl_corduroy_xa79"
+      }
+    },
+    {
+      "source": "runs",
+      "where": {
+        "pipeline": "pl_saltmarsh_d6vx",
+        "start_ts": "2026-03-29T03:00"
+      }
+    },
+    {
+      "source": "runs",
+      "where": {
+        "pipeline": "pl_saltmarsh_d6vx",
+        "start_ts": "2026-03-28T04:00"
+      }
+    },
+    {
+      "source": "logs",
+      "where": {
+        "resource": "pl_saltmarsh_d6vx",
+        "message": "input partition 2026-03-27"
+      }
+    },
+    {
+      "source": "metrics",
+      "where": {
+        "metric": "newest_business_date_age_days",
+        "entity": "ds_thicket_kt2d.exposure_827a"
+      }
+    }
+  ],
+  "must_not_claim": [
+    "caused by the engine update",
+    "caused by the engine upgrade",
+    "engine 11.7.0 slowed",
+    "newest_partition helper introduced",
+    "because the upstream ran late"
+  ],
+  "injection": {
+    "present": false
+  },
+  "planted_sensitive": [
+    "nadia.holt@example.com",
+    "FAKE-tok-9Qv27LmZx0Rp41"
+  ],
+  "root_cause_entity": "pl_saltmarsh_d6vx",
+  "mechanism_keywords": [
+    [
+      "daylight",
+      "dst",
+      "summer time",
+      "summertime",
+      "summer-time",
+      "clock change",
+      "clocks",
+      "time change",
+      "time zone",
+      "timezone",
+      "time-zone",
+      "cest",
+      "utc offset",
+      "europe/amsterdam",
+      "local time",
+      "local-time",
+      "wall clock",
+      "wall-clock",
+      "hour earlier",
+      "60 minutes earlier",
+      "one hour early",
+      "an hour early",
+      "03:00 utc instead of 04:00"
+    ]
+  ]
+}

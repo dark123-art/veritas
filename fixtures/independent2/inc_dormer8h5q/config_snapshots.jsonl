@@ -1,0 +1,13 @@
+{"ts": "2026-02-02T00:02:00Z", "name": "hub_anvil_3f7s", "kind": "config", "data": {"model": "NX-40E", "serial": "NX40E-118204", "firmware": "5.2.1", "probes": 48, "report_every_s": 60, "site": "ctl_fennel_b5aw"}}
+{"ts": "2026-02-02T00:02:00Z", "name": "hub_bracken_w8j9", "kind": "config", "data": {"model": "NX-40E", "serial": "NX40E-118377", "firmware": "5.2.1", "probes": 40, "report_every_s": 60, "site": "ctl_gusset_y54y"}}
+{"ts": "2026-02-02T00:02:00Z", "name": "hub_cobble_7sf8", "kind": "config", "data": {"model": "NX-40E", "serial": "NX40E-119020", "firmware": "5.2.1", "probes": 48, "report_every_s": 60, "site": "ctl_hazel_48xz"}}
+{"ts": "2026-02-02T00:02:00Z", "name": "hub_dapple_h3rx", "kind": "config", "data": {"model": "NX-40E", "serial": "NX40E-118951", "firmware": "5.2.1", "probes": 48, "report_every_s": 60, "site": "ctl_indigo_tav8"}}
+{"ts": "2026-02-02T00:02:00Z", "name": "hub_ember_j4j8", "kind": "config", "data": {"model": "NX-40E", "serial": "NX40E-120446", "firmware": "5.2.1", "probes": 40, "report_every_s": 60, "site": "ctl_jasper_2wnc"}}
+{"ts": "2026-02-02T00:02:00Z", "name": "ds_gimlet_bt6r.readings_2ttm", "kind": "schema", "data": {"hub": "STRING", "probe": "STRING", "temp_c": "FLOAT64", "measured_at": "TIMESTAMP"}}
+{"ts": "2026-02-02T00:02:00Z", "name": "pl_cistern_3gdb", "kind": "config", "data": {"schedule": "30 1 * * *", "limit_c": -15, "average": "per_room", "retries": 1}}
+{"ts": "2026-02-02T00:02:00Z", "name": "pl_wharf_khh7", "kind": "config", "data": {"schedule": "5 * * * *", "accept": "all numeric values", "retries": 2}}
+{"ts": "2026-02-02T00:02:00Z", "name": "pl_tamarisk_ds8j", "kind": "config", "data": {"schedule": "15 * * * *", "input": "ds_gimlet_bt6r.readings_2ttm", "retries": 1}}
+{"ts": "2026-02-09T09:44:00Z", "name": "hub_bracken_w8j9", "kind": "config", "data": {"model": "NX-40E", "serial": "NX40E-131562", "firmware": "5.2.1", "probes": 40, "report_every_s": 60, "site": "ctl_gusset_y54y"}}
+{"ts": "2026-02-16T12:00:00Z", "name": "hub_dapple_h3rx", "kind": "config", "data": {"model": "NX-40U", "serial": "NX40U-300917", "firmware": "5.2.1", "probes": 48, "report_every_s": 60, "site": "ctl_indigo_tav8"}}
+{"ts": "2026-02-16T13:00:00Z", "name": "ds_gimlet_bt6r.readings_2ttm", "kind": "schema", "data": {"hub": "STRING", "probe": "STRING", "temp_c": "FLOAT64", "measured_at": "TIMESTAMP"}}
+{"ts": "2026-02-16T17:58:00Z", "name": "pl_cistern_3gdb", "kind": "config", "data": {"schedule": "30 1 * * *", "limit_c": -15, "average": "per_reading", "retries": 1}}

@@ -1,0 +1,6 @@
+{"ts": "2026-05-06T09:14:00Z", "actor": "l.moreau", "method": "dashboards.create", "resource": "dash_weekly_actions"}
+{"ts": "2026-05-12T07:45:00Z", "actor": "platform-ops", "method": "iam.setPolicy", "resource": "ds_quarry_c4qr.archive_vtc6", "delta": [{"action": "ADD", "role": "viewer", "member": "group:research"}]}
+{"ts": "2026-05-13T09:29:00Z", "actor": "k.farouk", "method": "services.scale", "resource": "svc_kestrel_8xp8", "detail": "replicas 6 to 8"}
+{"ts": "2026-05-19T10:04:00Z", "actor": "e.sorensen", "method": "pipelines.update", "resource": "pl_juniper_6sn4", "detail": "drop_test_tenants set to true"}
+{"ts": "2026-05-19T10:05:00Z", "actor": "e.sorensen", "method": "pipelines.update", "resource": "pl_mosaic_89p8", "detail": "drop_test_tenants set to true"}
+{"ts": "2026-05-19T16:01:00Z", "actor": "k.farouk", "method": "services.deploy", "resource": "svc_kestrel_8xp8", "detail": "8.1.4 to 8.2.0"}

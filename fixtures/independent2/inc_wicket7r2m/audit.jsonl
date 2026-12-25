@@ -1,0 +1,5 @@
+{"ts": "2026-03-16T08:21:00Z", "actor": "p.vermeer", "method": "dashboards.update", "resource": "dash_wicket"}
+{"ts": "2026-03-19T10:39:00Z", "actor": "platform-ops", "method": "warehouses.update", "resource": "wh_cobalt_psj7", "detail": "auto_suspend_min 10 to 15"}
+{"ts": "2026-03-23T12:02:00Z", "actor": "platform-ops", "method": "iam.setPolicy", "resource": "ds_thicket_kt2d.exposure_827a", "delta": [{"action": "ADD", "role": "viewer", "member": "group:audit-readers"}]}
+{"ts": "2026-03-24T09:11:00Z", "actor": "t.okonjo", "method": "pipelines.update", "resource": "pl_saltmarsh_d6vx", "detail": "retries 2 to 3"}
+{"ts": "2026-03-29T10:58:00Z", "actor": "platform-ops", "method": "warehouses.update", "resource": "wh_cobalt_psj7", "detail": "engine_version 11.6.3 to 11.7.0, maintenance window"}

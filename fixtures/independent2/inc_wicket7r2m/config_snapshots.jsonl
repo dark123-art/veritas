@@ -1,0 +1,12 @@
+{"ts": "2026-03-15T00:05:00Z", "name": "pl_saltmarsh_d6vx", "kind": "config", "data": {"schedule": "0 5 * * *", "timezone": "Europe/Amsterdam", "input": "ds_pumice_mgc4.balances_hh4j", "input_rule": "newest published partition", "retries": 2, "owner": "risk-reporting"}}
+{"ts": "2026-03-15T00:05:00Z", "name": "pl_corduroy_xa79", "kind": "config", "data": {"schedule": "10 3 * * *", "timezone": "UTC", "retries": 1, "owner": "core-data"}}
+{"ts": "2026-03-15T00:05:00Z", "name": "pl_gantry_9tvz", "kind": "config", "data": {"schedule": "20 4 * * *", "timezone": "UTC", "input": "ds_pumice_mgc4.balances_hh4j", "input_rule": "newest published partition", "retries": 2, "owner": "finance-control"}}
+{"ts": "2026-03-15T00:05:00Z", "name": "pl_bellows_m58p", "kind": "config", "data": {"schedule": "45 7 * * *", "timezone": "Europe/Amsterdam", "input": "ds_pumice_mgc4.balances_hh4j", "input_rule": "newest published partition", "retries": 2, "owner": "collections"}}
+{"ts": "2026-03-15T00:05:00Z", "name": "wh_cobalt_psj7", "kind": "config", "data": {"engine_version": "11.6.3", "nodes": 6, "result_cache": true, "auto_suspend_min": 10}}
+{"ts": "2026-03-15T00:05:00Z", "name": "ds_pumice_mgc4.balances_hh4j", "kind": "schema", "data": {"business_date": "DATE", "account_ref": "STRING", "balance": "NUMERIC", "currency": "STRING"}}
+{"ts": "2026-03-15T00:05:00Z", "name": "ds_thicket_kt2d.exposure_827a", "kind": "schema", "data": {"business_date": "DATE", "segment": "STRING", "exposure": "NUMERIC"}}
+{"ts": "2026-03-15T00:05:00Z", "name": "freshness_check:ds_thicket_kt2d.exposure_827a", "kind": "config", "data": {"rule": "newest business_date is yesterday", "runs_at": "06:30 UTC", "days": "Mon-Fri"}}
+{"ts": "2026-03-19T10:40:00Z", "name": "wh_cobalt_psj7", "kind": "config", "data": {"engine_version": "11.6.3", "nodes": 6, "result_cache": true, "auto_suspend_min": 15}}
+{"ts": "2026-03-24T09:12:00Z", "name": "pl_saltmarsh_d6vx", "kind": "config", "data": {"schedule": "0 5 * * *", "timezone": "Europe/Amsterdam", "input": "ds_pumice_mgc4.balances_hh4j", "input_rule": "newest published partition", "retries": 3, "owner": "risk-reporting"}}
+{"ts": "2026-03-24T09:12:00Z", "name": "pl_corduroy_xa79", "kind": "config", "data": {"schedule": "10 3 * * *", "timezone": "UTC", "retries": 1, "owner": "core-data"}}
+{"ts": "2026-03-29T11:00:00Z", "name": "wh_cobalt_psj7", "kind": "config", "data": {"engine_version": "11.7.0", "nodes": 6, "result_cache": true, "auto_suspend_min": 15}}

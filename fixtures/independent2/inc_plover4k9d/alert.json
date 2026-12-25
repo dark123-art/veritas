@@ -1,0 +1,7 @@
+{
+  "entity": "pl_juniper_6sn4",
+  "source": "volume_monitor",
+  "severity": "high",
+  "alert_text": "ds_velvet_w78a.actions_a2tt received fewer than 1.9 million rows in the load of 2026-05-20, about 40 % less than on a normal Wednesday. The run of pl_juniper_6sn4 ended with status success.",
+  "onset": "2026-05-20T03:15:00Z"
+}

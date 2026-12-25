@@ -1,0 +1,7 @@
+{
+  "entity": "pl_hemlock_a38p",
+  "source": "deadline_monitor",
+  "severity": "high",
+  "alert_text": "ds_nimbus_g37z.margin_m5a5 was refreshed after its 04:30 UTC deadline on 2026-06-23. The run of pl_hemlock_a38p ended with status success but took more than three times as long as usual.",
+  "onset": "2026-06-23T04:55:00Z"
+}

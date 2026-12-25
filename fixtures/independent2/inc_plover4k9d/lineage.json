@@ -1,0 +1,54 @@
+{
+  "edges": [
+    {
+      "src": "svc_kestrel_8xp8",
+      "dst": "topic_driftwood_3y77",
+      "kind": "publishes"
+    },
+    {
+      "src": "topic_driftwood_3y77",
+      "dst": "pl_juniper_6sn4",
+      "kind": "reads"
+    },
+    {
+      "src": "pl_juniper_6sn4",
+      "dst": "ds_velvet_w78a.actions_a2tt",
+      "kind": "writes"
+    },
+    {
+      "src": "topic_driftwood_3y77",
+      "dst": "pl_ratchet_day8",
+      "kind": "reads"
+    },
+    {
+      "src": "pl_ratchet_day8",
+      "dst": "ds_quarry_c4qr.archive_vtc6",
+      "kind": "writes"
+    },
+    {
+      "src": "svc_almanac_xrk9",
+      "dst": "topic_parsnip_j5wv",
+      "kind": "publishes"
+    },
+    {
+      "src": "topic_parsnip_j5wv",
+      "dst": "pl_mosaic_89p8",
+      "kind": "reads"
+    },
+    {
+      "src": "pl_mosaic_89p8",
+      "dst": "ds_walnut_6c5j.claims_5fp4",
+      "kind": "writes"
+    },
+    {
+      "src": "ds_velvet_w78a.actions_a2tt",
+      "dst": "pl_origami_975d",
+      "kind": "reads"
+    },
+    {
+      "src": "pl_origami_975d",
+      "dst": "ds_sextant_qcz3.funnel_32as",
+      "kind": "writes"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "entity": "pl_saltmarsh_d6vx",
+  "source": "freshness_check",
+  "severity": "high",
+  "alert_text": "Monday check of ds_thicket_kt2d.exposure_827a: the newest business date is 2026-03-28, expected 2026-03-29. The last run of pl_saltmarsh_d6vx ended with status success.",
+  "onset": "2026-03-30T06:30:00Z"
+}
