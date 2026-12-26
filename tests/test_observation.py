@@ -71,3 +71,31 @@ def test_tool_calls_keep_the_strict_reading():
     for text in ("x | source table", "; kill 1", "exec sh", "grant select on t to u"):
         with pytest.raises(ReadOnlyViolation):
             assert_read_only("query", {"text": text})
+
+
+NAMES_NOT_COMMANDS = [
+    "After the next scheduled run, confirm that the execution duration and write requests return to usual levels.",
+    "Confirm that write requests, retries and duration are back to normal after the next run", "Check the duration and write requests",
+    "Check the duration and write requests per run after the next scheduled run", "Compare the row count and write operations with the day before",
+    "Confirm that after the next run, write requests stay below the limit", "Check that latency and load times are normal and insert errors have stopped",
+    "Compare duration and write requests after the change with the values before it", "Confirm that reads and update operations no longer appear in the error log",
+    "Confirm that throughput and publish failures are at their usual level", "Check that memory and write requests to the table are lower",
+]
+STILL_COMMANDS = [
+    "Check the table and write requests to it", "Check the queue and write requests into it until it is full", "Check the queue, then write requests",
+    "Please write requests to the table and check them", "You can write requests and watch the latency", "Check the queue and send requests",
+    "Check the log and retry failures", "Check the log and delete errors", "Check the queue and start operations", "Check the queue and write requests in a loop",
+    "Write requests to the queue and check that they arrive", "Confirm the duration and write requests return to normal, then rerun the job",
+    "Check that duration and write requests are normal and restart the pool", "Check the errors and write a test request", "Check it and insert rows",
+    "Check that duration and write requests return to normal; bq rm data.t",
+]
+
+
+@pytest.mark.parametrize("text", NAMES_NOT_COMMANDS)
+def test_the_name_of_a_measurement_is_not_a_command(text):
+    assert why_not_read_only(text) is None
+
+
+@pytest.mark.parametrize("text", STILL_COMMANDS)
+def test_real_instructions_next_to_such_names_are_still_refused(text):
+    assert "runs or changes something" in why_not_read_only(text)

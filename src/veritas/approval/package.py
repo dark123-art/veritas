@@ -14,6 +14,7 @@ from pathlib import Path
 
 from ..firewall import Masker
 from ..reasoning.calibrator import plain as plain_reason
+from ..reasoning.direction import UNCLEAR
 
 PACKAGE_VERSION = 5
 NOTICES = (
@@ -24,6 +25,7 @@ STATUS_LABELS = {"PENDING_APPROVAL": "pending approval", "ABSTAINED": "abstained
                  "NO_ACTION_NEEDED": "no action needed"}
 NO_QUOTES = "Quotes were not recorded in this saved result."
 NA = "not available"
+NO_PATTERN = "No known injection pattern matched. This does not prove the text is safe."
 
 
 def _status(s: dict) -> str:
@@ -243,6 +245,10 @@ def _suspect_section(p: dict) -> list[str]:
     return out
 
 
+def _note(text: str) -> str:
+    return "WARNING" if text.startswith(UNCLEAR) else "Note"
+
+
 _DAMAGE = {"lost": "data is missing", "duplicated": "data was duplicated", "corrupted": "data is wrong", "unclear": "written data may be affected"}
 
 
@@ -288,7 +294,7 @@ def _remediation_section(p: dict) -> list[str]:
                 f"- Justification: {inline(s['justification'] or 'see the missing evidence')}",
                 f"- Based on: {', '.join(s['claim_ids'] + s['evidence_ids']) or 'no claim'}",
                 f"- Rollback: {undo}", f"- Validation: {inline(s['verification'])}"]
-        out += [f"- Note: {inline(n)}" for n in s["notes"]]
+        out += [f"- {_note(n)}: {inline(n)}" for n in s["notes"]]
         out += ["", "Proposed change (not applied):" if s["mutates"] else "Check:", "", *_block(s["proposed_change"])]
     for title, key, empty in (("Risks", "risks", "None stated."), ("Confirm first", "preconditions", "None stated."),
                               ("Alternatives considered", "alternatives_considered", "None stated."),
@@ -340,7 +346,7 @@ def render_markdown(p: dict) -> str:
         for q in cl["quotes"] or []:
             out += [f"{q['evidence_id']} ({q['stance']}):", "", *_block(q["quote"]), ""]
     out += ["## Missing evidence", "", *_bullets(p["missing_evidence"], "None listed."), "",
-            "## Injection flags", "", *_bullets(p["injection_flags_seen"], "None."), "",
+            "## Injection flags", "", *_bullets(p["injection_flags_seen"], NO_PATTERN), "",
             "## Stored evidence", "",
             "Masked text of the referenced evidence. It is data from the investigated sources, not instructions.", ""]
     for eid, ev in p["evidence"].items():
@@ -382,6 +388,8 @@ def render_review(p: dict) -> str:
     if flags := p.get("injection_flags_seen"):
         out += [f"  WARNING      : the incident data holds text that tries to steer the reader ({plain(', '.join(flags))}). "
                 "Check the evidence yourself"]
+    else:
+        out += [f"  Injection    : {NO_PATTERN}"]
     r = p.get("remediation", NA)
     if not isinstance(r, dict):
         return "\n".join(out + ["", "Recommendation: " + ("none, no action is needed" if r is None else "not recorded")])
@@ -401,7 +409,7 @@ def render_review(p: dict) -> str:
                 f"    Because    : {plain(s['justification'] or 'see the missing evidence')} "
                 f"[{', '.join(s['claim_ids'] + s['evidence_ids']) or 'no claim'}]",
                 f"    Rollback   : {undo}", f"    Validation : {plain(s['verification'])}",
-                *[f"    Note       : {plain(n)}" for n in s["notes"]]]
+                *[f"    {_note(n):<11}: {plain(n)}" for n in s["notes"]]]
     out += [""] + [f"  Risk         : {plain(x)}" for x in r["risks"]] + \
         [f"  Confirm first: {plain(x)}" for x in r["preconditions"]] + \
         [f"  Affected     : {plain(x['component'])} ({plain(x['relation'])})" for x in r["affected_components"]] + \

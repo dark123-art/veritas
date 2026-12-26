@@ -1,7 +1,8 @@
 """Remediation recommendation: runs after confidence is calibrated, so it can never sink a diagnosis.
 
 The model proposes; code decides what may be shown. Each step must name one component that the cited evidence or the
-inventory contains, cite validated claims, carry a rollback or say it is irreversible, and have a read-only check.
+inventory contains, cite validated claims, carry a rollback or say it is irreversible, and have a read-only check. A step that claims to take a
+recorded change back is compared with that record (``direction``): it may not keep or bring back what the change put in.
 A step that breaks a rule is dropped. The model gets the reasons and one chance to correct the dropped steps; the steps
 that passed are kept as they are. With no asserted root cause, or if nothing usable is
 left, code builds a recommendation without a model call: whom to ask if the cause lies with an outside service, otherwise
@@ -23,6 +24,7 @@ from ..models import (AffectedComponent, Claim, ClaimStatus, Evidence, FailureCl
 from ..models.agent import DamageDraft
 from ..tools.readonly import find_commands_in_prose
 from . import damage as dmg
+from . import direction
 from .calibrator import allowed_strategies
 from .common import LLMOutputError, call_json, evidence_blocks, render, template, untrusted
 from .observation import FETCH, URL, action_in, command_in, why_not_read_only
@@ -176,6 +178,24 @@ def _foreign_command(change: str, facts: _Facts) -> str | None:
             if any(_SHELL_WORD.match(w) for w in part) and " ".join(part) in messages:
                 return "the proposed change copies a command out of a log, commit or alert message"
     return None
+
+
+def _direction(s: RemediationStepDraft, strategy: str, facts: _Facts) -> direction.Verdict | None:
+    quotes: dict[str, list[str]] = {}
+    for c in (facts.claims[i] for i in s.claim_ids if i in facts.claims):
+        for ref in c.refs:
+            quotes.setdefault(ref.evidence_id, []).append(ref.quote)
+    return direction.check(s, strategy, facts.cited.values(), quotes)
+
+
+def _backwards(s: RemediationStepDraft, strategy: str, facts: _Facts) -> list[str]:
+    v = _direction(s, strategy, facts)
+    if v is None or v.result != "backwards":
+        return []
+    why = f"the change is backwards: the step says that it takes a recorded change back, but {v.why}"
+    if harmless([why]) != [why]:  # the recorded text itself is not fit to be repeated
+        why = "the change is backwards: the step says that it takes a recorded change back, but its text would keep or bring back what that change put in"
+    return [why + ". Give the state before the change as the new one"]
 
 
 def harmless(items: list[str]) -> list[str]:
@@ -459,13 +479,14 @@ def _recommend(client: LLMClient, *, entity: str, root: str | None, band: str, v
 
     def judge(raw: object, strategy: str) -> tuple[RemediationStepDraft | None, list[str]]:
         s, errs = _parse(raw)
-        errs = errs or step_problems(s, facts) + dmg.step_problems(s, kind, facts.text(), deadline)
+        errs = errs or step_problems(s, facts) + dmg.step_problems(s, kind, facts.text(), deadline) + _backwards(s, strategy, facts)
         why = None if errs else _band_problem(s, band, strategy)
         return s, errs or ([why] if why else [])
 
     def fallback(why: str, dropped: list[dict] | None = None, retried: list[dict] | None = None) -> RemediationOutcome:
         r = ask_owner(entity, valid, root, inventory, why, evidence) if external else \
             investigate_only(entity, missing, why, evidence, root)
+        r = r.model_copy(update={"notes": r.notes + _left_out(dropped or [])})
         return RemediationOutcome(r, dropped or [], retried or [])
 
     def retry(refused: list[dict], strategy: str) -> list[object]:
@@ -539,10 +560,11 @@ def _recommend(client: LLMClient, *, entity: str, root: str | None, band: str, v
                         "the model proposed no step, also after one correction", dropped, retried)
 
     tidied = [dmg.tidy(s, kind, filling) for s in kept]
-    steps = [_build_step(n, s, facts, said) for n, (s, said) in enumerate(tidied, 1)]
+    open_ = [direction.warning(v) if (v := _direction(s, d.strategy, facts)) and v.result == "unclear" else None for s, _ in tidied]
+    steps = [_build_step(n, s, facts, [w, *said] if w else said) for n, ((s, said), w) in enumerate(zip(tidied, open_), 1)]
     floor = risk_floor(steps)
     notes = [] if strategy == d.strategy else [f"strategy changed from {d.strategy} to {strategy} by code: no step changes anything"]
-    notes += [f"a proposed step was left out: {'; '.join(x['reasons'])}" for x in dropped]
+    notes += _left_out(dropped)
     if cut:
         notes.append(f"{cut} side note(s) in the model's reply broke a safety rule and were removed")
     summary = d.summary if kind == "none" else dmg.honest_summary(d.summary, [s for s in kept if s.phase != "recovery"], filling, deadline)
@@ -568,6 +590,10 @@ def _recommend(client: LLMClient, *, entity: str, root: str | None, band: str, v
         alternatives_considered=lists["alternatives_considered"], missing_information=list(dict.fromkeys(info)),
         generated_by="model", notes=notes)
     return RemediationOutcome(_with_damage(r, x, found, deadline, filling, entity, valid, inventory), dropped, retried)
+
+
+def _left_out(dropped: list[dict]) -> list[str]:
+    return [f"a proposed step was left out: {'; '.join(x['reasons'])}" for x in dropped]
 
 
 def _same(raw: object, s: RemediationStepDraft) -> bool:

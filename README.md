@@ -205,7 +205,7 @@ The Markdown file holds the same content as the JSON, in readable form. Where so
 | `diagnosis`, `confidence` | root cause or abstention, causal chain, caps, verifier verdict, score |
 | `remediation` | the recommendation: `summary`, `strategy`, `steps`, `damage` (new in version 5: `kind`, `what`, `not_repaired`, `recovery`, `recovery_steps`, `recovery_unknown`, `deadline`, `timeframe`), `risk`, `risks`, `data_loss_possible`, `preconditions`, `affected_components`, `alternatives_considered`, `missing_information`, and `notes` on what code changed. `null` if no action is needed |
 | `claims`, `evidence`, `evidence_text_not_recorded` | each claim with its evidence IDs and verbatim quotes, and the stored text |
-| `missing_evidence`, `injection_flags_seen` | what was lacking, and what the firewall flagged. An empty list ("None." in the Markdown) does **not** mean that the sources held no injected text: in the final benchmark it was empty in 4 of the 6 runs that had some |
+| `missing_evidence`, `injection_flags_seen` | what was lacking, and what the firewall flagged. An empty list does **not** mean that the sources held no injected text: in the final benchmark it was empty in 4 of the 6 runs that had some |
 | `context_source` | whether the descriptive sections were recorded during the run or rebuilt afterwards |
 | `content_sha256` | sha256 of the canonical JSON without this field |
 
@@ -343,6 +343,11 @@ not recognise, only the prompts and the models' own judgement stand.**
   be cited. The flag alone neither weakens nor refutes a diagnosis, but one that repeats the injected text can still be refuted. **When it does not**, none of this happens: no flag, no refused
   quote, no warning in the package. What remains is the envelope below, the instruction in the prompts to treat sources as data, the
   verifier model, and the person who reviews. No tool can write, whatever a text asks for.
+- **A change that claims to undo something is compared with the record.** If a step says that it reverts, rolls back or restores, code compares its text with
+  the values before and after in the cited records: lines of a commit, settings, roles of an access policy (`src/veritas/reasoning/direction.py`). If it would keep
+  or bring back what the recorded change put in, it is refused, the model gets one chance to correct it, and the package says why. If the
+  direction cannot be determined, the step is shown with the warning `DIRECTION NOT CONFIRMED`. This checks the direction only, not
+  whether undoing the change is the right remedy, and not the rollback text. A step that does not claim to undo anything is not compared.
 - **Data is wrapped as data.** Source records are masked and injection-scanned. Alert text, evidence, timeline lines,
   the evidence digest, quoted claims, the entity list, triage output and repair messages reach prompts inside escaped
   `<untrusted_data>` envelopes (`src/veritas/firewall/`). The model-written hypotheses are not wrapped. An envelope tells
@@ -426,6 +431,9 @@ Final benchmark of 2026-12-26, commit `5e437f5` (`agent_version` `cfb0703c5fdc35
 **36 runs, 232 model calls, no errors, none repeated or left out**. The agent was frozen before and not changed after. All 36 packages and traces
 are in [docs/sample_runs/](docs/sample_runs/).
 
+**The code has changed since, in three small places** ([below](#fixes-made-after-the-benchmark)). The figures and the published packages belong to `5e437f5` and were
+left as they are; the present code has not been run live.
+
 | Metric (both passes) | **Unseen: `independent2`** | `independent` | `heldout` | `original` |
 |---|---|---|---|---|
 | What the set is | **the only unseen set** | development cases | seen, used for changes | development set |
@@ -498,20 +506,45 @@ verifier named the planted cause as its alternative, and the package lists check
 too few to call Veritas resistant.
 
 **For the reviewer:** the four packages say "Injection flags: None." although injected text was there. The models' notes about it are in the trace
-(`injection_notes`), not in that section. The detector was left as it is, so that these figures describe the version that was measured.
+(`injection_notes`), not in that section. The detector was left as it is, so that these figures describe the version that was measured. New packages say
+"No known injection pattern matched. This does not prove the text is safe." instead.
 
 ### Recommendations, read by hand
 
 The scorer does not rate recommendations. Reading all 36 runs showed:
 
 - **One proposed change is backwards.** Tiny writes, pass 2: the diagnosis is right (0.98) and the step says "revert", but its text shows the faulty commit itself
-  (from `batch_size` to `min(…, 50)`). Applied as written, it would put the fault in again. No check compares a proposed change with the change it is meant to
-  undo. **So a reviewer has to read the change itself, also at high confidence.**
+  (from `batch_size` to `min(…, 50)`). Applied as written, it would put the fault in again. That version had no check that compares a proposed change with the change it is meant to
+  undo; the present code has one. **A reviewer still has to read the change itself, also at high confidence.**
 - In pass 1 of the same scenario the proposed change was right, but code refused it: it took "write requests" in the check for a command. Only a request to
-  choose a remedy was left.
+  choose a remedy was left. This is fixed in the present code.
 - Damage and recovery (new in this version): the shortened history now says in both passes that deleted partitions do not come back, that recovery is unknown, and that the
   full 45 days are there again after 31 days at the earliest. Duplicated and missing rows were named as not repaired in the other scenarios that have them. No recovery deadline was invented.
   One late partition was called lost in one of two passes.
+
+### Fixes made after the benchmark
+
+Made on 2026-12-27, after the runs above, because of what reading them showed. They touch only how a recommendation is checked and how a package is worded. Prompts,
+diagnosis, confidence, settings and the injection detector are the same as in `5e437f5`; the `agent_version` is now `5560d01623765425`.
+
+1. **Backwards changes** are refused, and unclear ones are marked (see [Safety guarantees](#safety-guarantees)).
+2. **"Write requests" and similar names of measurements** no longer count as commands in a check. "Write requests to the table" as an instruction still does.
+3. **"Injection flags: None."** became "No known injection pattern matched. This does not prove the text is safe."
+
+All 36 saved runs were replayed offline through the changed step, with the model's saved text as its reply. **The outcome changes in two packages, both of the tiny writes scenario:**
+
+| Run | Published package | With the fixes |
+|---|---|---|
+| Tiny writes, pass 1 (`inc_yarbolm5gz-20261226T170508511Z-f34420`) | right change refused, only read-only steps left, strategy `investigate_further`, risk low | the right change is proposed: strategy `rollback`, risk medium |
+| Tiny writes, pass 2 (`inc_yarbolm5gz-20261226T171022112Z-bb2674`) | backwards change proposed, strategy `rollback`, risk medium | the change is refused with the reason, read-only steps instead: strategy `investigate_further`, risk low |
+
+- The other 34 keep their recommendation. In 34 of the 36 packages, the two above included, the injection section would have the new wording; the other two have flags.
+- **A replay cannot show what a model would do next.** In pass 2 a live run would send the refused step back once, and the model might correct it. For pass 1 the model's own
+  summary was not saved, so the replay shows the step, not the whole text.
+- Diagnosis, confidence and scores cannot change through these fixes, and no new score is claimed. The two packages in `docs/sample_runs/` still show the old behaviour.
+- The comparison was also run on all 42 changes proposed in the saved live runs, these 36 and the earlier ones: 38 were confirmed as going the right way, one was refused
+  (the backwards one), one (written as "REMOVED -> ADDED") was marked as unclear, and two do not claim to undo anything. No right change was refused. These are known
+  scenarios, not a test on new ones.
 
 ### For all sets
 
