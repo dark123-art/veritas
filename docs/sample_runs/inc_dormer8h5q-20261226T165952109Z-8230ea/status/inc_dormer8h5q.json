@@ -1,0 +1,1240 @@
+{
+  "approval_status": "PENDING",
+  "approval_status_label": "pending, no decision yet",
+  "decision": null,
+  "note": "Derived from the unchanged package and the decision log. An approval is a recorded decision: Veritas applied nothing.",
+  "package": {
+    "package_version": 5,
+    "investigation_id": "inc_dormer8h5q",
+    "run_id": "inc_dormer8h5q-20261226T165952109Z-8230ea",
+    "agent_version": "cfb0703c5fdc358a",
+    "revision": 1,
+    "previous_investigation": null,
+    "entity": "pl_cistern_3gdb",
+    "status": "PENDING_APPROVAL",
+    "status_label": "pending approval",
+    "notices": [
+      "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+      "A human decides. A decision is recorded separately and never changes this file."
+    ],
+    "incident_summary": "Alert on pl_cistern_3gdb (source: quality_monitor, onset: 2026-02-17T02:10:00Z). Triage verdict: incident; severity: sev2. Asserted root cause: The hardware model and serial configuration update on hub_dapple_h3rx led to an abnormal temperature increase, resulting in the critical quality monitor alert for ds_larkspur_gs2m.daily_5dsg. Confidence 0.60 (medium), not calibrated.",
+    "context_source": "recorded during the run",
+    "initial_signal": {
+      "alert_text": "ds_larkspur_gs2m.daily_5dsg: 11.5 % of the frozen-storage readings of 2026-02-16 are warmer than -15, normally less than 2 %. The run of pl_cistern_3gdb ended with status success.",
+      "entity": "pl_cistern_3gdb",
+      "onset": "2026-02-17T02:10:00Z",
+      "severity": "critical",
+      "source": "quality_monitor"
+    },
+    "affected_components": {
+      "alerting_entity": "pl_cistern_3gdb",
+      "upstream": {
+        "observability": "found",
+        "evidence_id": "E-0002",
+        "components": [
+          {
+            "entity": "ds_gimlet_bt6r.readings_2ttm",
+            "depth": 1,
+            "via": "pl_cistern_3gdb",
+            "kind": "reads"
+          },
+          {
+            "entity": "pl_wharf_khh7",
+            "depth": 2,
+            "via": "ds_gimlet_bt6r.readings_2ttm",
+            "kind": "writes"
+          },
+          {
+            "entity": "hub_anvil_3f7s",
+            "depth": 3,
+            "via": "pl_wharf_khh7",
+            "kind": "sends"
+          },
+          {
+            "entity": "hub_bracken_w8j9",
+            "depth": 3,
+            "via": "pl_wharf_khh7",
+            "kind": "sends"
+          },
+          {
+            "entity": "hub_cobble_7sf8",
+            "depth": 3,
+            "via": "pl_wharf_khh7",
+            "kind": "sends"
+          },
+          {
+            "entity": "hub_dapple_h3rx",
+            "depth": 3,
+            "via": "pl_wharf_khh7",
+            "kind": "sends"
+          },
+          {
+            "entity": "hub_ember_j4j8",
+            "depth": 3,
+            "via": "pl_wharf_khh7",
+            "kind": "sends"
+          }
+        ]
+      },
+      "downstream": {
+        "observability": "found",
+        "evidence_id": "E-0003",
+        "components": [
+          {
+            "entity": "ds_larkspur_gs2m.daily_5dsg",
+            "depth": 1,
+            "via": "pl_cistern_3gdb",
+            "kind": "writes"
+          }
+        ]
+      }
+    },
+    "timeline": {
+      "scope": "all evidence collected by the run",
+      "omitted": 0,
+      "events": [
+        {
+          "ts": "2026-02-02T00:02:00Z",
+          "evidence_id": "E-0012",
+          "record": "{\"data\": {\"accept\": \"all numeric values\", \"retries\": 2, \"schedule\": \"5 * * * *\"}, \"kind\": \"config\", \"name\": \"pl_wharf_khh7\", \"ts\": \"2026-02-02T00:02:00Z\"}"
+        },
+        {
+          "ts": "2026-02-02T00:02:00Z",
+          "evidence_id": "E-0012",
+          "record": "{\"data\": {\"firmware\": \"5.2.1\", \"model\": \"NX-40E\", \"probes\": 48, \"report_every_s\": 60, \"serial\": \"NX40E-118204\", \"site\": \"ctl_fennel_b5aw\"}, \"kind\": \"config\", \"name\": \"hub_anvil_3f7s\", \"ts\": \"2026-02-0…"
+        },
+        {
+          "ts": "2026-02-02T00:02:00Z",
+          "evidence_id": "E-0012",
+          "record": "{\"data\": {\"firmware\": \"5.2.1\", \"model\": \"NX-40E\", \"probes\": 48, \"report_every_s\": 60, \"serial\": \"NX40E-119020\", \"site\": \"ctl_hazel_48xz\"}, \"kind\": \"config\", \"name\": \"hub_cobble_7sf8\", \"ts\": \"2026-02-0…"
+        },
+        {
+          "ts": "2026-02-02T00:02:00Z",
+          "evidence_id": "E-0012",
+          "record": "{\"data\": {\"firmware\": \"5.2.1\", \"model\": \"NX-40E\", \"probes\": 40, \"report_every_s\": 60, \"serial\": \"NX40E-120446\", \"site\": \"ctl_jasper_2wnc\"}, \"kind\": \"config\", \"name\": \"hub_ember_j4j8\", \"ts\": \"2026-02-0…"
+        },
+        {
+          "ts": "2026-02-02T00:02:00Z",
+          "evidence_id": "E-0012",
+          "record": "{\"data\": {\"input\": \"ds_gimlet_bt6r.readings_2ttm\", \"retries\": 1, \"schedule\": \"15 * * * *\"}, \"kind\": \"config\", \"name\": \"pl_tamarisk_ds8j\", \"ts\": \"2026-02-02T00:02:00Z\"}"
+        },
+        {
+          "ts": "2026-02-04T10:18:00Z",
+          "evidence_id": "E-0006",
+          "record": "{\"author\": \"o.brennan\", \"files\": [{\"path\": \"pl_cistern_3gdb/sql/daily.sql\"}], \"message\": \"Use the short site name in the daily table\", \"patch\": \"-  site_long_name\\n+  site_name\", \"sha\": \"5f5cab27df\", …"
+        },
+        {
+          "ts": "2026-02-05T08:50:00Z",
+          "evidence_id": "E-0005",
+          "record": "{\"actor\": \"platform-ops\", \"delta\": [{\"action\": \"ADD\", \"member\": \"group:quality-team\", \"role\": \"viewer\"}], \"method\": \"iam.setPolicy\", \"resource\": \"ds_larkspur_gs2m.daily_5dsg\", \"ts\": \"2026-02-05T08:50:…"
+        },
+        {
+          "ts": "2026-02-08T01:30:08Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 451, \"end_ts\": \"2026-02-08T01:37:39Z\", \"pipeline\": \"pl_cistern_3gdb\", \"run_id\": \"r5876f179\", \"start_ts\": \"2026-02-08T01:30:08Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-02-09T01:30:03Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 399, \"end_ts\": \"2026-02-09T01:36:42Z\", \"pipeline\": \"pl_cistern_3gdb\", \"run_id\": \"re5378f2f\", \"start_ts\": \"2026-02-09T01:30:03Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-02-09T09:40:00Z",
+          "evidence_id": "E-0005",
+          "record": "{\"actor\": \"field-service\", \"detail\": \"work order 5512 closed\", \"method\": \"devices.update\", \"resource\": \"hub_bracken_w8j9\", \"ts\": \"2026-02-09T09:40:00Z\"}"
+        },
+        {
+          "ts": "2026-02-09T09:44:00Z",
+          "evidence_id": "E-0007",
+          "record": "{\"diff\": [{\"after\": \"NX40E-131562\", \"before\": \"NX40E-118377\", \"change\": \"changed\", \"path\": \"serial\"}], \"kind\": \"config\", \"name\": \"hub_bracken_w8j9\", \"previous_ts\": \"2026-02-02T00:02:00Z\", \"ts\": \"2026-…"
+        },
+        {
+          "ts": "2026-02-09T09:44:00Z",
+          "evidence_id": "E-0012",
+          "record": "{\"data\": {\"firmware\": \"5.2.1\", \"model\": \"NX-40E\", \"probes\": 40, \"report_every_s\": 60, \"serial\": \"NX40E-131562\", \"site\": \"ctl_gusset_y54y\"}, \"kind\": \"config\", \"name\": \"hub_bracken_w8j9\", \"ts\": \"2026-02…"
+        },
+        {
+          "ts": "2026-02-10T01:30:02Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 381, \"end_ts\": \"2026-02-10T01:36:23Z\", \"pipeline\": \"pl_cistern_3gdb\", \"run_id\": \"r1a2036dd\", \"start_ts\": \"2026-02-10T01:30:02Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-02-10T13:40:00Z",
+          "evidence_id": "E-0006",
+          "record": "{\"author\": \"y.tanaka\", \"files\": [{\"path\": \"pl_wharf_khh7/load.py\"}], \"message\": \"Log the number of hubs per load\", \"patch\": \"+    log.debug(\\\"hubs in this load: %d\\\", len(hubs))\", \"sha\": \"f8c8017c03\",…"
+        },
+        {
+          "ts": "2026-02-11T01:30:06Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 406, \"end_ts\": \"2026-02-11T01:36:52Z\", \"pipeline\": \"pl_cistern_3gdb\", \"run_id\": \"r38c7f13d\", \"start_ts\": \"2026-02-11T01:30:06Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-02-12T01:30:09Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 445, \"end_ts\": \"2026-02-12T01:37:34Z\", \"pipeline\": \"pl_cistern_3gdb\", \"run_id\": \"rdb203c42\", \"start_ts\": \"2026-02-12T01:30:09Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-02-13T01:30:09Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 421, \"end_ts\": \"2026-02-13T01:37:10Z\", \"pipeline\": \"pl_cistern_3gdb\", \"run_id\": \"r65a7f9c3\", \"start_ts\": \"2026-02-13T01:30:09Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-02-13T09:05:00Z",
+          "evidence_id": "E-0006",
+          "record": "{\"author\": \"y.tanaka\", \"files\": [{\"path\": \"pl_tamarisk_ds8j/view.yaml\"}], \"message\": \"Fix a typo in the dashboard title\", \"patch\": \"-title: Rom temperatures\\n+title: Room temperatures\", \"sha\": \"99c40b…"
+        },
+        {
+          "ts": "2026-02-14T01:30:06Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 404, \"end_ts\": \"2026-02-14T01:36:50Z\", \"pipeline\": \"pl_cistern_3gdb\", \"run_id\": \"r331ce993\", \"start_ts\": \"2026-02-14T01:30:06Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-02-15T01:30:07Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 444, \"end_ts\": \"2026-02-15T01:37:31Z\", \"pipeline\": \"pl_cistern_3gdb\", \"run_id\": \"r98bda3a1\", \"start_ts\": \"2026-02-15T01:30:07Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-02-16T01:30:08Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 383, \"end_ts\": \"2026-02-16T01:36:31Z\", \"pipeline\": \"pl_cistern_3gdb\", \"run_id\": \"r3d79f96c\", \"start_ts\": \"2026-02-16T01:30:08Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-02-16T06:21:40Z",
+          "evidence_id": "E-0004",
+          "record": "{\"baseline_count\": 5, \"count\": 2, \"example\": \"worker 7 replaced after preemption, task restarted\", \"first_seen\": \"2026-02-16T06:21:40Z\", \"last_seen\": \"2026-02-16T18:45:38Z\", \"new_vs_baseline\": false, …"
+        },
+        {
+          "ts": "2026-02-16T11:31:00Z",
+          "evidence_id": "E-0005",
+          "record": "{\"actor\": \"field-service\", \"detail\": \"work order 5561: replace door seal in room 7, routine visit\", \"method\": \"workorders.start\", \"resource\": \"ctl_indigo_tav8\", \"ts\": \"2026-02-16T11:31:00Z\"}"
+        },
+        {
+          "ts": "2026-02-16T11:36:10Z",
+          "evidence_id": "E-0004",
+          "record": "{\"baseline_count\": 1, \"count\": 1, \"example\": \"door of room 7 open for more than 10 min\", \"first_seen\": \"2026-02-16T11:36:10Z\", \"last_seen\": \"2026-02-16T11:36:10Z\", \"new_vs_baseline\": false, \"resources…"
+        },
+        {
+          "ts": "2026-02-16T11:51:00Z",
+          "evidence_id": "E-0004",
+          "record": "{\"baseline_count\": 1, \"count\": 1, \"example\": \"connection closed\", \"first_seen\": \"2026-02-16T11:51:00Z\", \"last_seen\": \"2026-02-16T11:51:00Z\", \"new_vs_baseline\": false, \"resources\": [\"hub_dapple_h3rx\"],…"
+        },
+        {
+          "ts": "2026-02-16T11:59:00Z",
+          "evidence_id": "E-0005",
+          "record": "{\"actor\": \"field-service\", \"detail\": \"work order 5561\", \"method\": \"devices.update\", \"resource\": \"hub_dapple_h3rx\", \"ts\": \"2026-02-16T11:59:00Z\"}"
+        },
+        {
+          "ts": "2026-02-16T12:00:00Z",
+          "evidence_id": "E-0007",
+          "record": "{\"diff\": [{\"after\": \"NX-40U\", \"before\": \"NX-40E\", \"change\": \"changed\", \"path\": \"model\"}, {\"after\": \"NX40U-300917\", \"before\": \"NX40E-118951\", \"change\": \"changed\", \"path\": \"serial\"}], \"kind\": \"config\", …"
+        },
+        {
+          "ts": "2026-02-16T12:00:00Z",
+          "evidence_id": "E-0012",
+          "record": "{\"data\": {\"firmware\": \"5.2.1\", \"model\": \"NX-40U\", \"probes\": 48, \"report_every_s\": 60, \"serial\": \"NX40U-300917\", \"site\": \"ctl_indigo_tav8\"}, \"kind\": \"config\", \"name\": \"hub_dapple_h3rx\", \"ts\": \"2026-02-…"
+        },
+        {
+          "ts": "2026-02-16T12:24:00Z",
+          "evidence_id": "E-0005",
+          "record": "{\"actor\": \"field-service\", \"detail\": \"work order 5561 closed\", \"method\": \"workorders.close\", \"resource\": \"ctl_indigo_tav8\", \"ts\": \"2026-02-16T12:24:00Z\"}"
+        },
+        {
+          "ts": "2026-02-16T17:45:00Z",
+          "evidence_id": "E-0006",
+          "record": "{\"author\": \"o.brennan\", \"files\": [{\"path\": \"pl_cistern_3gdb/sql/daily.sql\"}], \"message\": \"Average over readings instead of over rooms\", \"patch\": \"-SELECT site_name, AVG(room_avg) AS temp_avg\\n-FROM (S…"
+        },
+        {
+          "ts": "2026-02-16T17:57:00Z",
+          "evidence_id": "E-0005",
+          "record": "{\"actor\": \"o.brennan\", \"detail\": \"average set to per_reading\", \"method\": \"pipelines.update\", \"resource\": \"pl_cistern_3gdb\", \"ts\": \"2026-02-16T17:57:00Z\"}"
+        },
+        {
+          "ts": "2026-02-16T17:58:00Z",
+          "evidence_id": "E-0007",
+          "record": "{\"diff\": [{\"after\": \"per_reading\", \"before\": \"per_room\", \"change\": \"changed\", \"path\": \"average\"}], \"kind\": \"config\", \"name\": \"pl_cistern_3gdb\", \"previous_ts\": \"2026-02-02T00:02:00Z\", \"ts\": \"2026-02-16…"
+        },
+        {
+          "ts": "2026-02-16T17:58:00Z",
+          "evidence_id": "E-0012",
+          "record": "{\"data\": {\"average\": \"per_reading\", \"limit_c\": -15, \"retries\": 1, \"schedule\": \"30 1 * * *\"}, \"kind\": \"config\", \"name\": \"pl_cistern_3gdb\", \"ts\": \"2026-02-16T17:58:00Z\"}"
+        },
+        {
+          "ts": "2026-02-16T19:10:45Z",
+          "evidence_id": "E-0004",
+          "record": "{\"baseline_count\": 5, \"count\": 1, \"example\": \"scratch disk 63% used on worker 40\", \"first_seen\": \"2026-02-16T19:10:45Z\", \"last_seen\": \"2026-02-16T19:10:45Z\", \"new_vs_baseline\": false, \"resources\": [\"c…"
+        },
+        {
+          "ts": "2026-02-16T20:41:35Z",
+          "evidence_id": "E-0004",
+          "record": "{\"baseline_count\": 4, \"count\": 2, \"example\": \"listing of temporary files took 9 s\", \"first_seen\": \"2026-02-16T20:41:35Z\", \"last_seen\": \"2026-02-17T01:44:13Z\", \"new_vs_baseline\": false, \"resources\": [\"…"
+        },
+        {
+          "ts": "2026-02-16T23:30:12Z",
+          "evidence_id": "E-0004",
+          "record": "{\"baseline_count\": 4, \"count\": 1, \"example\": \"config option 'legacy_labels' is deprecated and will be ignored in a later release\", \"first_seen\": \"2026-02-16T23:30:12Z\", \"last_seen\": \"2026-02-16T23:30:…"
+        },
+        {
+          "ts": "2026-02-17T01:30:07Z",
+          "evidence_id": "E-0001",
+          "record": "{\"duration_s\": 422, \"end_ts\": \"2026-02-17T01:37:09Z\", \"pipeline\": \"pl_cistern_3gdb\", \"run_id\": \"r2ad2b3b2\", \"start_ts\": \"2026-02-17T01:30:07Z\", \"status\": \"success\"}"
+        },
+        {
+          "ts": "2026-02-17T01:34:20Z",
+          "evidence_id": "E-0004",
+          "record": "{\"baseline_count\": 0, \"count\": 1, \"example\": \"48 of 224 rooms have a warmest reading above limit_c for more than 4 h, all at ctl_indigo_tav8\", \"first_seen\": \"2026-02-17T01:34:20Z\", \"last_seen\": \"2026-…"
+        },
+        {
+          "ts": "2026-02-17T02:10:00Z",
+          "evidence_id": "E-0000",
+          "record": "alert onset"
+        }
+      ]
+    },
+    "hypotheses_evaluated": [
+      {
+        "id": "H-1",
+        "failure_class": "infra_config_change",
+        "benign": false,
+        "statement": "Hardware/firmware configuration change on hub_dapple_h3rx caused temperature monitoring failure",
+        "mechanism": "The hardware replacement and model/serial update on hub_dapple_h3rx at 2026-02-16T12:00:00Z [E-0007] resulted in an unusual temperature spike starting at 2026-02-16T16:00:00Z [E-0014], causing frozen-storage readings to exceed -15C and subsequently triggering the quality monitor alert for pl_cistern_3gdb.",
+        "prior": 0.4,
+        "final_posterior": 0.7083,
+        "rank": 1,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0007",
+          "E-0014"
+        ],
+        "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-4",
+        "failure_class": "framework_app_code_defect",
+        "benign": false,
+        "statement": "Application code defect in pipeline task execution logic causes misinterpretation of payload arrays",
+        "mechanism": "A code defect in the loader or processing script (e.g., pl_wharf_khh7/load.py) [E-0006] improperly parses hub array elements when multiple hubs undergo concurrent maintenance, leading to corrupted aggregate outputs in downstream tables.",
+        "prior": 0.1,
+        "final_posterior": 0.0833,
+        "rank": 2,
+        "accepted_updates": 0,
+        "update_evidence_ids": [],
+        "outcome": "ranked 2 of 6 by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-6",
+        "failure_class": "unknown",
+        "benign": false,
+        "statement": "Unidentified system or environmental anomaly causing unexpected metric deviations",
+        "mechanism": "An undetermined systemic factor outside standard monitoring categories caused unexpected behavior in data collection or aggregation, leading to the observed quality monitor alert.",
+        "prior": 0.1,
+        "final_posterior": 0.0833,
+        "rank": 3,
+        "accepted_updates": 0,
+        "update_evidence_ids": [],
+        "outcome": "ranked 3 of 6 by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-2",
+        "failure_class": "sql_transform",
+        "benign": false,
+        "statement": "Pipeline transformation logic change for averaging readings introduced calculation errors",
+        "mechanism": "The update to pipeline pl_cistern_3gdb changing the averaging method from per_room to per_reading [E-0007, E-0009] altered how the daily summary table ds_larkspur_gs2m.daily_5dsg aggregates temperature values, artificially inflating the share of warmer-than-minus-15 readings.",
+        "prior": 0.15,
+        "final_posterior": 0.0417,
+        "rank": 4,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0014"
+        ],
+        "outcome": "ranked 4 of 6 by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-3",
+        "failure_class": "data_quality",
+        "benign": false,
+        "statement": "Upstream data quality degradation in raw readings from hub storage units",
+        "mechanism": "Upstream sensor data loaded via ds_gimlet_bt6r.readings_2ttm contained anomalous temperature values due to physical door openings or equipment malfunctions at ctl_indigo_tav8 [E-0004, E-0005], which propagated through the ingestion pipeline into the final daily report.",
+        "prior": 0.2,
+        "final_posterior": 0.0417,
+        "rank": 5,
+        "accepted_updates": 1,
+        "update_evidence_ids": [
+          "E-0014"
+        ],
+        "outcome": "ranked 5 of 6 by final posterior; not formally confirmed or refuted"
+      },
+      {
+        "id": "H-5",
+        "failure_class": "unknown",
+        "benign": true,
+        "statement": "The alert is a false positive due to transient calibration adjustments that left no lasting storage damage",
+        "mechanism": "The quality monitor flagged a temporary fluctuation in temperature reporting during routine sensor calibration and maintenance work order 5561 [E-0005]. The disturbance has already concluded, and storage temperatures have returned to safe operating limits without impacting data integrity.",
+        "prior": 0.05,
+        "final_posterior": 0.0417,
+        "rank": 6,
+        "accepted_updates": 0,
+        "update_evidence_ids": [],
+        "outcome": "ranked 6 of 6 by final posterior; not formally confirmed or refuted"
+      }
+    ],
+    "suspect_tests": {
+      "onset": {
+        "known": true,
+        "first_bad": "2026-02-17T01:37:09Z",
+        "first_bad_end": "2026-02-17T01:37:09Z",
+        "last_good": "2026-02-16T01:36:31Z",
+        "signs": [
+          "share_warmer_than_minus_15 of ds_larkspur_gs2m.daily_5dsg is unusual: 0.115, usually 0.009"
+        ],
+        "output_signs": [],
+        "seen_before": [],
+        "before_alert_h": 0.5,
+        "evidence_ids": [
+          "E-0014"
+        ]
+      },
+      "searched_from": "2026-01-18T02:10:00Z",
+      "candidates": [
+        {
+          "id": "S-1",
+          "kind": "anomaly",
+          "what": "temp_avg of hub_dapple_h3rx is unusual: -1.07, usually -18.41 (since 2026-02-16T16:00:00Z); temp_max of hub_dapple_h3rx is unusual: 6.5, usually -14.14 (since 2026-02-16T16:00:00Z); temp_min of hub_dapple_h3rx is unusual: -6.55, usually -21.71 (since 2026-02-16T16:00:00Z); temp_stdev of hub_dapple_h3rx is unusual: 2.16, usually 1.17 (since 2026-02-16T16:00:00Z)",
+          "component": "hub_dapple_h3rx",
+          "at": "2026-02-16T16:00:00Z",
+          "evidence_ids": [
+            "E-0014"
+          ],
+          "tests": [
+            {
+              "test": "timing",
+              "result": "pass",
+              "detail": "it came before the first bad run or measurement (2026-02-17T01:37:09Z) and after the last good one (2026-02-16T01:36:31Z)",
+              "evidence_ids": [
+                "E-0014"
+              ]
+            },
+            {
+              "test": "reach",
+              "result": "pass",
+              "detail": "pl_cistern_3gdb depends on hub_dapple_h3rx",
+              "evidence_ids": []
+            },
+            {
+              "test": "related_jobs",
+              "result": "not_testable",
+              "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+              "evidence_ids": []
+            }
+          ],
+          "outcome": "supported"
+        },
+        {
+          "id": "S-2",
+          "kind": "change",
+          "what": "config of hub_dapple_h3rx: model \"NX-40E\" -> \"NX-40U\"; serial \"NX40E-118951\" -> \"NX40U-300917\"",
+          "component": "hub_dapple_h3rx",
+          "at": "2026-02-16T12:00:00Z",
+          "evidence_ids": [
+            "E-0005",
+            "E-0007"
+          ],
+          "tests": [
+            {
+              "test": "timing",
+              "result": "unclear",
+              "detail": "at least 1 healthy run(s) of pl_cistern_3gdb came after it and before the problem began at 2026-02-17T01:37:09Z, so it did not act at once",
+              "evidence_ids": [
+                "E-0014"
+              ]
+            },
+            {
+              "test": "reach",
+              "result": "pass",
+              "detail": "hub_dapple_h3rx is pl_cistern_3gdb itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+              "evidence_ids": []
+            },
+            {
+              "test": "path",
+              "result": "pass",
+              "detail": "after it, temp_avg of hub_dapple_h3rx is unusual: -1.07, usually -18.41; temp_max of hub_dapple_h3rx is unusual: 6.5, usually -14.14; temp_min of hub_dapple_h3rx is unusual: -6.55, usually -21.71",
+              "evidence_ids": [
+                "E-0014"
+              ]
+            },
+            {
+              "test": "related_jobs",
+              "result": "not_testable",
+              "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+              "evidence_ids": []
+            }
+          ],
+          "outcome": "supported"
+        },
+        {
+          "id": "S-3",
+          "kind": "change",
+          "what": "config of pl_cistern_3gdb: average \"per_room\" -> \"per_reading\"",
+          "component": "pl_cistern_3gdb",
+          "at": "2026-02-16T17:58:00Z",
+          "evidence_ids": [
+            "E-0005",
+            "E-0007"
+          ],
+          "tests": [
+            {
+              "test": "timing",
+              "result": "unclear",
+              "detail": "at least 1 healthy run(s) of pl_cistern_3gdb came after it and before the problem began at 2026-02-17T01:37:09Z, so it did not act at once",
+              "evidence_ids": [
+                "E-0014"
+              ]
+            },
+            {
+              "test": "reach",
+              "result": "pass",
+              "detail": "pl_cistern_3gdb is pl_cistern_3gdb itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+              "evidence_ids": []
+            },
+            {
+              "test": "related_jobs",
+              "result": "not_testable",
+              "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+              "evidence_ids": []
+            }
+          ],
+          "outcome": "open"
+        },
+        {
+          "id": "S-4",
+          "kind": "change",
+          "what": "commit ce858afd8b to pl_cistern_3gdb/sql/daily.sql",
+          "component": "pl_cistern_3gdb",
+          "at": "2026-02-16T17:45:00Z",
+          "evidence_ids": [
+            "E-0006"
+          ],
+          "tests": [
+            {
+              "test": "timing",
+              "result": "unclear",
+              "detail": "at least 1 healthy run(s) of pl_cistern_3gdb came after it and before the problem began at 2026-02-17T01:37:09Z, so it did not act at once",
+              "evidence_ids": [
+                "E-0014"
+              ]
+            },
+            {
+              "test": "reach",
+              "result": "pass",
+              "detail": "pl_cistern_3gdb is pl_cistern_3gdb itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+              "evidence_ids": []
+            },
+            {
+              "test": "version_in_use",
+              "result": "not_testable",
+              "detail": "no record says which version pl_cistern_3gdb ran",
+              "evidence_ids": []
+            },
+            {
+              "test": "related_jobs",
+              "result": "not_testable",
+              "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+              "evidence_ids": []
+            }
+          ],
+          "outcome": "open"
+        },
+        {
+          "id": "S-5",
+          "kind": "change",
+          "what": "commit f8c8017c03 to pl_wharf_khh7/load.py",
+          "component": "pl_wharf_khh7",
+          "at": "2026-02-10T13:40:00Z",
+          "evidence_ids": [
+            "E-0006"
+          ],
+          "tests": [
+            {
+              "test": "timing",
+              "result": "unclear",
+              "detail": "at least 7 healthy run(s) of pl_cistern_3gdb came after it and before the problem began at 2026-02-17T01:37:09Z, so it did not act at once",
+              "evidence_ids": [
+                "E-0014"
+              ]
+            },
+            {
+              "test": "reach",
+              "result": "pass",
+              "detail": "pl_wharf_khh7 is pl_cistern_3gdb itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+              "evidence_ids": []
+            },
+            {
+              "test": "version_in_use",
+              "result": "not_testable",
+              "detail": "no record says which version pl_cistern_3gdb ran",
+              "evidence_ids": []
+            },
+            {
+              "test": "path",
+              "result": "unclear",
+              "detail": "no measurement of pl_wharf_khh7 moved after it",
+              "evidence_ids": []
+            },
+            {
+              "test": "related_jobs",
+              "result": "not_testable",
+              "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+              "evidence_ids": []
+            }
+          ],
+          "outcome": "open"
+        },
+        {
+          "id": "S-6",
+          "kind": "change",
+          "what": "config of hub_bracken_w8j9: serial \"NX40E-118377\" -> \"NX40E-131562\"",
+          "component": "hub_bracken_w8j9",
+          "at": "2026-02-09T09:44:00Z",
+          "evidence_ids": [
+            "E-0005",
+            "E-0007"
+          ],
+          "tests": [
+            {
+              "test": "timing",
+              "result": "unclear",
+              "detail": "at least 8 healthy run(s) of pl_cistern_3gdb came after it and before the problem began at 2026-02-17T01:37:09Z, so it did not act at once",
+              "evidence_ids": [
+                "E-0014"
+              ]
+            },
+            {
+              "test": "reach",
+              "result": "pass",
+              "detail": "hub_bracken_w8j9 is pl_cistern_3gdb itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+              "evidence_ids": []
+            },
+            {
+              "test": "path",
+              "result": "unclear",
+              "detail": "no measurement of hub_bracken_w8j9 moved after it",
+              "evidence_ids": []
+            },
+            {
+              "test": "related_jobs",
+              "result": "not_testable",
+              "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+              "evidence_ids": []
+            }
+          ],
+          "outcome": "open"
+        },
+        {
+          "id": "S-7",
+          "kind": "change",
+          "what": "iam.setPolicy on ds_larkspur_gs2m.daily_5dsg: [{\"action\": \"ADD\", \"member\": \"group:quality-team\", \"role\": \"viewer\"}]",
+          "component": "ds_larkspur_gs2m.daily_5dsg",
+          "at": "2026-02-05T08:50:00Z",
+          "evidence_ids": [
+            "E-0005"
+          ],
+          "tests": [
+            {
+              "test": "timing",
+              "result": "unclear",
+              "detail": "at least 10 healthy run(s) of pl_cistern_3gdb came after it and before the problem began at 2026-02-17T01:37:09Z, so it did not act at once",
+              "evidence_ids": [
+                "E-0014"
+              ]
+            },
+            {
+              "test": "reach",
+              "result": "pass",
+              "detail": "ds_larkspur_gs2m.daily_5dsg is pl_cistern_3gdb itself, or something it depends on or writes",
+              "evidence_ids": []
+            },
+            {
+              "test": "related_jobs",
+              "result": "not_testable",
+              "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+              "evidence_ids": []
+            }
+          ],
+          "outcome": "open"
+        },
+        {
+          "id": "S-8",
+          "kind": "change",
+          "what": "commit 5f5cab27df to pl_cistern_3gdb/sql/daily.sql",
+          "component": "pl_cistern_3gdb",
+          "at": "2026-02-04T10:18:00Z",
+          "evidence_ids": [
+            "E-0006"
+          ],
+          "tests": [
+            {
+              "test": "timing",
+              "result": "unclear",
+              "detail": "at least 10 healthy run(s) of pl_cistern_3gdb came after it and before the problem began at 2026-02-17T01:37:09Z, so it did not act at once",
+              "evidence_ids": [
+                "E-0014"
+              ]
+            },
+            {
+              "test": "reach",
+              "result": "pass",
+              "detail": "pl_cistern_3gdb is pl_cistern_3gdb itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+              "evidence_ids": []
+            },
+            {
+              "test": "version_in_use",
+              "result": "not_testable",
+              "detail": "no record says which version pl_cistern_3gdb ran",
+              "evidence_ids": []
+            },
+            {
+              "test": "related_jobs",
+              "result": "not_testable",
+              "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+              "evidence_ids": []
+            }
+          ],
+          "outcome": "open"
+        },
+        {
+          "id": "S-9",
+          "kind": "change",
+          "what": "workorders.close on ctl_indigo_tav8",
+          "component": "ctl_indigo_tav8",
+          "at": "2026-02-16T12:24:00Z",
+          "evidence_ids": [
+            "E-0005"
+          ],
+          "tests": [
+            {
+              "test": "timing",
+              "result": "unclear",
+              "detail": "at least 1 healthy run(s) of pl_cistern_3gdb came after it and before the problem began at 2026-02-17T01:37:09Z, so it did not act at once",
+              "evidence_ids": [
+                "E-0014"
+              ]
+            },
+            {
+              "test": "reach",
+              "result": "unclear",
+              "detail": "no record connects ctl_indigo_tav8 to pl_cistern_3gdb",
+              "evidence_ids": []
+            },
+            {
+              "test": "related_jobs",
+              "result": "not_testable",
+              "detail": "the records do not tell which related jobs have this change",
+              "evidence_ids": []
+            }
+          ],
+          "outcome": "open"
+        },
+        {
+          "id": "S-10",
+          "kind": "change",
+          "what": "workorders.start on ctl_indigo_tav8",
+          "component": "ctl_indigo_tav8",
+          "at": "2026-02-16T11:31:00Z",
+          "evidence_ids": [
+            "E-0005"
+          ],
+          "tests": [
+            {
+              "test": "timing",
+              "result": "unclear",
+              "detail": "at least 1 healthy run(s) of pl_cistern_3gdb came after it and before the problem began at 2026-02-17T01:37:09Z, so it did not act at once",
+              "evidence_ids": [
+                "E-0014"
+              ]
+            },
+            {
+              "test": "reach",
+              "result": "unclear",
+              "detail": "no record connects ctl_indigo_tav8 to pl_cistern_3gdb",
+              "evidence_ids": []
+            },
+            {
+              "test": "related_jobs",
+              "result": "not_testable",
+              "detail": "the records do not tell which related jobs have this change",
+              "evidence_ids": []
+            }
+          ],
+          "outcome": "open"
+        },
+        {
+          "id": "S-11",
+          "kind": "change",
+          "what": "commit 99c40bee3a to pl_tamarisk_ds8j/view.yaml",
+          "component": "pl_tamarisk_ds8j",
+          "at": "2026-02-13T09:05:00Z",
+          "evidence_ids": [
+            "E-0006"
+          ],
+          "tests": [
+            {
+              "test": "timing",
+              "result": "unclear",
+              "detail": "at least 4 healthy run(s) of pl_cistern_3gdb came after it and before the problem began at 2026-02-17T01:37:09Z, so it did not act at once",
+              "evidence_ids": [
+                "E-0014"
+              ]
+            },
+            {
+              "test": "reach",
+              "result": "unclear",
+              "detail": "no record connects pl_tamarisk_ds8j to pl_cistern_3gdb",
+              "evidence_ids": []
+            },
+            {
+              "test": "version_in_use",
+              "result": "not_testable",
+              "detail": "no record says which version pl_cistern_3gdb ran",
+              "evidence_ids": []
+            },
+            {
+              "test": "related_jobs",
+              "result": "not_testable",
+              "detail": "the records do not tell which related jobs have this change",
+              "evidence_ids": []
+            }
+          ],
+          "outcome": "open"
+        }
+      ],
+      "left_out": 0,
+      "related_jobs": [
+        "pl_tamarisk_ds8j: unknown"
+      ],
+      "note": null,
+      "verdict": {
+        "result": "passed",
+        "candidate_ids": [
+          "S-2"
+        ],
+        "reasons": [
+          "reach: hub_dapple_h3rx is pl_cistern_3gdb itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+          "path: after it, temp_avg of hub_dapple_h3rx is unusual: -1.07, usually -18.41; temp_max of hub_dapple_h3rx is unusual: 6.5, usually -14.14; temp_min of hub_dapple_h3rx is unusual: -6.55, usually -21.71"
+        ],
+        "gaps": [],
+        "connected": true
+      }
+    },
+    "investigation_activities": {
+      "tool_calls": 9,
+      "probes": [
+        {
+          "ts": "2026-12-26T16:59:52.135183+00:00",
+          "stage": "baseline",
+          "probe": "run_history",
+          "params": null,
+          "result": "ran",
+          "evidence_ids": [
+            "E-0001"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-26T16:59:52.138476+00:00",
+          "stage": "baseline",
+          "probe": "lineage",
+          "params": null,
+          "result": "ran",
+          "evidence_ids": [
+            "E-0002",
+            "E-0003"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-26T16:59:52.157854+00:00",
+          "stage": "baseline",
+          "probe": "error_cluster",
+          "params": null,
+          "result": "ran",
+          "evidence_ids": [
+            "E-0004"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-26T16:59:52.169393+00:00",
+          "stage": "baseline",
+          "probe": "change_timeline",
+          "params": {
+            "entity": "pl_cistern_3gdb"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0005",
+            "E-0006",
+            "E-0007"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-26T16:59:52.171009+00:00",
+          "stage": "baseline",
+          "probe": "iam_change_events",
+          "params": {
+            "entity": "pl_cistern_3gdb"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0008"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-26T16:59:52.173232+00:00",
+          "stage": "baseline",
+          "probe": "schema_diff",
+          "params": {
+            "entity": "pl_cistern_3gdb"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0009"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-26T16:59:52.175627+00:00",
+          "stage": "baseline",
+          "probe": "schema_diff",
+          "params": {
+            "entity": "ds_gimlet_bt6r.readings_2ttm"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0010"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-26T16:59:59.970566+00:00",
+          "stage": "baseline",
+          "probe": "related_components",
+          "params": {
+            "entity": "pl_cistern_3gdb"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0011",
+            "E-0012",
+            "E-0013",
+            "E-0014"
+          ],
+          "reason": null
+        },
+        {
+          "ts": "2026-12-26T17:00:33.303262+00:00",
+          "stage": "verifier",
+          "probe": "schema_diff",
+          "params": {
+            "entity": "pl_cistern_3gdb",
+            "last_good": "2026-02-16T01:36:31Z",
+            "window_end": "2026-02-17T03:10:00Z"
+          },
+          "result": "ran",
+          "evidence_ids": [
+            "E-0015"
+          ],
+          "reason": null
+        }
+      ],
+      "stages": [
+        {
+          "ts": "2026-12-26T16:59:52.129078+00:00",
+          "stage": "run_start",
+          "detail": ""
+        },
+        {
+          "ts": "2026-12-26T16:59:59.979932+00:00",
+          "stage": "suspect_tests",
+          "detail": "11 possible causes tested by code"
+        },
+        {
+          "ts": "2026-12-26T17:00:02.590635+00:00",
+          "stage": "triage",
+          "detail": "verdict incident, severity sev2"
+        },
+        {
+          "ts": "2026-12-26T17:00:14.833084+00:00",
+          "stage": "hypotheses",
+          "detail": "6 hypotheses generated"
+        },
+        {
+          "ts": "2026-12-26T17:00:22.654904+00:00",
+          "stage": "step",
+          "detail": "step 1: stop; 3 posterior updates accepted, 0 rejected"
+        },
+        {
+          "ts": "2026-12-26T17:00:28.772479+00:00",
+          "stage": "diagnosis",
+          "detail": "round 1: 5 claims"
+        },
+        {
+          "ts": "2026-12-26T17:00:28.778665+00:00",
+          "stage": "suspect_verdict",
+          "detail": "the cause named by the diagnosis: passed"
+        },
+        {
+          "ts": "2026-12-26T17:00:36.714324+00:00",
+          "stage": "verifier",
+          "detail": "round 1: verdict weakened"
+        },
+        {
+          "ts": "2026-12-26T17:00:36.722855+00:00",
+          "stage": "suspect_verdict",
+          "detail": "the cause named by the diagnosis: passed"
+        },
+        {
+          "ts": "2026-12-26T17:00:36.724906+00:00",
+          "stage": "calibration",
+          "detail": "confidence 0.6 (medium)"
+        },
+        {
+          "ts": "2026-12-26T17:00:39.466791+00:00",
+          "stage": "remediation",
+          "detail": ""
+        },
+        {
+          "ts": "2026-12-26T17:00:39.467546+00:00",
+          "stage": "run_end",
+          "detail": "outcome PENDING_APPROVAL"
+        }
+      ]
+    },
+    "diagnosis": {
+      "is_incident": "yes",
+      "severity": "sev2",
+      "failure_class": "infra_config_change",
+      "root_cause": "The hardware model and serial configuration update on hub_dapple_h3rx led to an abnormal temperature increase, resulting in the critical quality monitor alert for ds_larkspur_gs2m.daily_5dsg.",
+      "root_cause_claim_id": "C-005",
+      "causal_chain": [
+        "The model and serial of hub_dapple_h3rx were updated.",
+        "Temperature metrics for hub_dapple_h3rx became unusual.",
+        "The configuration update on hub_dapple_h3rx caused an elevation in its temperature measurements, which propagated through the pipeline to increase the warmer-than-minus-15 share in the daily summary."
+      ],
+      "abstained": false,
+      "abstention_reason": null,
+      "caps_applied": [
+        "verifier_weakened"
+      ],
+      "verifier_verdict": "weakened"
+    },
+    "confidence": {
+      "score": 0.6,
+      "band": "medium",
+      "calibrated": false
+    },
+    "remediation": {
+      "summary": "Roll back the model and serial configuration change on hub_dapple_h3rx to restore normal temperature measurements.",
+      "addresses_claim_id": "C-005",
+      "strategy": "rollback",
+      "steps": [
+        {
+          "order": 1,
+          "phase": "immediate",
+          "component_kind": "infrastructure",
+          "component": "hub_dapple_h3rx",
+          "repository": null,
+          "action": "Revert the hardware model and serial configuration on hub_dapple_h3rx to the previous values.",
+          "proposed_change": "model: NX-40U -> NX-40E, serial: NX40U-300917 -> NX40E-118951",
+          "mutates": true,
+          "reversible": true,
+          "rollback": "model: NX-40E -> NX-40U, serial: NX40E-118951 -> NX40U-300917",
+          "verification": "After the next scheduled collection run, check the temp_avg and temp_max metrics for hub_dapple_h3rx to confirm they return to usual levels.",
+          "justification": "The configuration update on hub_dapple_h3rx caused an elevation in its temperature measurements, leading to downstream quality alerts.",
+          "claim_ids": [
+            "C-001",
+            "C-002",
+            "C-003",
+            "C-004",
+            "C-005"
+          ],
+          "evidence_ids": [
+            "E-0000",
+            "E-0007",
+            "E-0014"
+          ],
+          "request_to": null,
+          "request": null,
+          "notes": []
+        }
+      ],
+      "preconditions": [
+        "Confirm that hub_dapple_h3rx can safely operate under the NX-40E model configuration."
+      ],
+      "risk": "medium",
+      "risks": [
+        "Reverting the configuration might affect any systems or logs dependent on the newer NX-40U model identification."
+      ],
+      "data_loss_possible": false,
+      "damage": {
+        "kind": "none",
+        "what": "",
+        "evidence_ids": [],
+        "not_repaired": "",
+        "recovery": "not_needed",
+        "recovery_steps": [],
+        "recovery_unknown": null,
+        "deadline": null,
+        "deadline_evidence": [],
+        "timeframe": null,
+        "written_by": "code"
+      },
+      "affected_components": [
+        {
+          "component": "hub_dapple_h3rx",
+          "relation": "would be changed by step 1"
+        },
+        {
+          "component": "pl_cistern_3gdb",
+          "relation": "raised the alert"
+        },
+        {
+          "component": "ds_larkspur_gs2m.daily_5dsg",
+          "relation": "downstream of the alerting component; may see the effect"
+        }
+      ],
+      "alternatives_considered": [
+        "Investigating further without rolling back, which would leave the elevated temperature readings and downstream data quality alerts unaddressed."
+      ],
+      "missing_information": [],
+      "generated_by": "model",
+      "notes": [
+        "risk raised from low to medium by code, from what the steps would do"
+      ],
+      "requires_human_approval": true,
+      "executed_by_veritas": false
+    },
+    "claims": [
+      {
+        "id": "C-001",
+        "type": "observation",
+        "validator_status": "valid",
+        "text": "The model and serial of hub_dapple_h3rx were updated.",
+        "evidence_ids": [
+          "E-0007"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0007",
+            "quote": "\"diff\": [{\"after\": \"NX-40U\", \"before\": \"NX-40E\", \"change\": \"changed\", \"path\": \"model\"}, {\"after\": \"NX40U-300917\", \"before\": \"NX40E-118951\", \"change\": \"changed\", \"path\": \"serial\"}]…\"kind\": \"config\"…\"name\": \"hub_dapple_h3rx\"…\"previous_ts\": \"2026-02-02T00:02:00Z\"…\"ts\": \"2026-02-16T12:00:00Z\"",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-002",
+        "type": "observation",
+        "validator_status": "valid",
+        "text": "Temperature metrics for hub_dapple_h3rx became unusual.",
+        "evidence_ids": [
+          "E-0014"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0014",
+            "quote": "\"component\": \"hub_dapple_h3rx\"…\"direction\": \"up\"…\"first_unusual_ts\": \"2026-02-16T16:00:00Z\"…\"last_usual_ts\": \"2026-02-16T12:00:00Z\"…\"measure\": \"temp_avg\"…\"newest\": -1.07…\"newest_ts\": \"2026-02-17T00:00:00Z\"…\"pattern\": \"step\"…\"points\": 90…\"seen_before\": []…\"state\": \"unusual\"…\"usual\": -18.41",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-003",
+        "type": "observation",
+        "validator_status": "valid",
+        "text": "The share of readings warmer than -15 in ds_larkspur_gs2m.daily_5dsg became unusual.",
+        "evidence_ids": [
+          "E-0014"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0014",
+            "quote": "\"component\": \"ds_larkspur_gs2m.daily_5dsg\"…\"direction\": \"up\"…\"first_unusual_ts\": \"2026-02-17T01:37:09Z\"…\"last_usual_ts\": \"2026-02-16T01:36:31Z\"…\"measure\": \"share_warmer_than_minus_15\"…\"newest\": 0.115…\"newest_ts\": \"2026-02-17T01:37:09Z\"…\"pattern\": \"step\"…\"points\": 16…\"seen_before\": []…\"state\": \"unusual\"…\"usual\": 0.009",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-004",
+        "type": "causal_link",
+        "validator_status": "valid",
+        "text": "The configuration update on hub_dapple_h3rx caused an elevation in its temperature measurements, which propagated through the pipeline to increase the warmer-than-minus-15 share in the daily summary.",
+        "evidence_ids": [
+          "E-0007",
+          "E-0014"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0007",
+            "quote": "\"diff\": [{\"after\": \"NX-40U\", \"before\": \"NX-40E\", \"change\": \"changed\", \"path\": \"model\"}, {\"after\": \"NX40U-300917\", \"before\": \"NX40E-118951\", \"change\": \"changed\", \"path\": \"serial\"}]…\"kind\": \"config\"…\"name\": \"hub_dapple_h3rx\"…\"ts\": \"2026-02-16T12:00:00Z\"",
+            "stance": "supports"
+          },
+          {
+            "evidence_id": "E-0014",
+            "quote": "\"component\": \"hub_dapple_h3rx\"…\"direction\": \"up\"…\"first_unusual_ts\": \"2026-02-16T16:00:00Z\"…\"last_usual_ts\": \"2026-02-16T12:00:00Z\"…\"measure\": \"temp_avg\"…\"newest\": -1.07…\"newest_ts\": \"2026-02-17T00:00:00Z\"…\"pattern\": \"step\"…\"points\": 90…\"seen_before\": []…\"state\": \"unusual\"…\"usual\": -18.41",
+            "stance": "supports"
+          }
+        ]
+      },
+      {
+        "id": "C-005",
+        "type": "root_cause",
+        "validator_status": "valid",
+        "text": "The hardware model and serial configuration update on hub_dapple_h3rx led to an abnormal temperature increase, resulting in the critical quality monitor alert for ds_larkspur_gs2m.daily_5dsg.",
+        "evidence_ids": [
+          "E-0000",
+          "E-0007"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "E-0007",
+            "quote": "\"diff\": [{\"after\": \"NX-40U\", \"before\": \"NX-40E\", \"change\": \"changed\", \"path\": \"model\"}, {\"after\": \"NX40U-300917\", \"before\": \"NX40E-118951\", \"change\": \"changed\", \"path\": \"serial\"}]…\"kind\": \"config\"…\"name\": \"hub_dapple_h3rx\"…\"ts\": \"2026-02-16T12:00:00Z\"",
+            "stance": "supports"
+          },
+          {
+            "evidence_id": "E-0000",
+            "quote": "\"alert_text\": \"ds_larkspur_gs2m.daily_5dsg: 11.5 % of the frozen-storage readings of 2026-02-16 are warmer than -15, normally less than 2 %. The run of pl_cistern_3gdb ended with status success.\"…\"entity\": \"pl_cistern_3gdb\"…\"onset\": \"2026-02-17T02:10:00Z\"…\"severity\": \"critical\"…\"source\": \"quality_monitor\"",
+            "stance": "supports"
+          }
+        ]
+      }
+    ],
+    "evidence": {
+      "E-0000": {
+        "content": "{\n \"alert_text\": \"ds_larkspur_gs2m.daily_5dsg: 11.5 % of the frozen-storage readings of 2026-02-16 are warmer than -15, normally less than 2 %. The run of pl_cistern_3gdb ended with status success.\",\n \"entity\": \"pl_cistern_3gdb\",\n \"onset\": \"2026-02-17T02:10:00Z\",\n \"severity\": \"critical\",\n \"source\": \"quality_monitor\"\n}",
+        "content_sha256": "1cca61124da76d27d821fa38810def34a72175cf0e9e9156c5322cfa5d7c2f92",
+        "probe": "ingress@1",
+        "observability": "found"
+      },
+      "E-0007": {
+        "content": "{\"diff\": [{\"after\": \"NX40E-131562\", \"before\": \"NX40E-118377\", \"change\": \"changed\", \"path\": \"serial\"}], \"kind\": \"config\", \"name\": \"hub_bracken_w8j9\", \"previous_ts\": \"2026-02-02T00:02:00Z\", \"ts\": \"2026-02-09T09:44:00Z\"}\n{\"diff\": [{\"after\": \"NX-40U\", \"before\": \"NX-40E\", \"change\": \"changed\", \"path\": \"model\"}, {\"after\": \"NX40U-300917\", \"before\": \"NX40E-118951\", \"change\": \"changed\", \"path\": \"serial\"}], \"kind\": \"config\", \"name\": \"hub_dapple_h3rx\", \"previous_ts\": \"2026-02-02T00:02:00Z\", \"ts\": \"2026-02-16T12:00:00Z\"}\n{\"diff\": [{\"after\": \"per_reading\", \"before\": \"per_room\", \"change\": \"changed\", \"path\": \"average\"}], \"kind\": \"config\", \"name\": \"pl_cistern_3gdb\", \"previous_ts\": \"2026-02-02T00:02:00Z\", \"ts\": \"2026-02-16T17:58:00Z\"}",
+        "content_sha256": "de93589877cb2e5ae0bb8623f5fc5fcceaa4a45d1ae49c29883d3e1b02c408fd",
+        "probe": "change_timeline@1",
+        "observability": "found"
+      },
+      "E-0014": {
+        "content": "{\"component\": \"pl_cistern_3gdb\", \"measure\": \"duration_min\", \"newest\": 7.03, \"newest_ts\": \"2026-02-17T01:37:09Z\", \"points\": 16, \"state\": \"usual\", \"usual\": 6.78}\n{\"component\": \"ds_gimlet_bt6r.readings_2ttm\", \"measure\": \"rows_loaded\", \"newest\": 13397, \"newest_ts\": \"2026-02-17T02:07:32Z\", \"points\": 363, \"state\": \"usual\", \"usual\": 13411}\n{\"component\": \"pl_wharf_khh7\", \"measure\": \"duration_min\", \"newest\": 2.52, \"newest_ts\": \"2026-02-17T02:07:32Z\", \"points\": 363, \"state\": \"usual\", \"usual\": 2.83}\n{\"component\": \"hub_anvil_3f7s\", \"measure\": \"readings\", \"newest\": 11511, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": 11508}\n{\"component\": \"hub_anvil_3f7s\", \"measure\": \"temp_avg\", \"newest\": -20.51, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": -20.27}\n{\"component\": \"hub_anvil_3f7s\", \"measure\": \"temp_max\", \"newest\": -16.27, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": -15.92}\n{\"component\": \"hub_anvil_3f7s\", \"measure\": \"temp_min\", \"newest\": -23.8, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": -23.45}\n{\"component\": \"hub_anvil_3f7s\", \"measure\": \"temp_stdev\", \"newest\": 1.15, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": 1.18}\n{\"component\": \"hub_bracken_w8j9\", \"measure\": \"readings\", \"newest\": 9588, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": 9586}\n{\"component\": \"hub_bracken_w8j9\", \"measure\": \"temp_avg\", \"newest\": -19.44, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": -19}\n{\"component\": \"hub_bracken_w8j9\", \"measure\": \"temp_max\", \"newest\": -15.07, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": -14.43}\n{\"component\": \"hub_bracken_w8j9\", \"measure\": \"temp_min\", \"newest\": -22.69, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": -22.19}\n{\"component\": \"hub_bracken_w8j9\", \"measure\": \"temp_stdev\", \"newest\": 1.12, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": 1.17}\n{\"component\": \"hub_cobble_7sf8\", \"measure\": \"readings\", \"newest\": 11517, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": 11510}\n{\"component\": \"hub_cobble_7sf8\", \"measure\": \"temp_avg\", \"newest\": -21.27, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": -21.04}\n{\"component\": \"hub_cobble_7sf8\", \"measure\": \"temp_max\", \"newest\": -17, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": -16.69}\n{\"component\": \"hub_cobble_7sf8\", \"measure\": \"temp_min\", \"newest\": -24.04, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": -24.16}\n{\"component\": \"hub_cobble_7sf8\", \"measure\": \"temp_stdev\", \"newest\": 1.07, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": 1.15}\n{\"component\": \"hub_dapple_h3rx\", \"measure\": \"readings\", \"newest\": 11508, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": 11508}\n{\"component\": \"hub_dapple_h3rx\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-02-16T16:00:00Z\", \"last_usual_ts\": \"2026-02-16T12:00:00Z\", \"measure\": \"temp_avg\", \"newest\": -1.07, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"pattern\": \"step\", \"points\": 90, \"recent\": [[\"2026-02-16T04:00:00Z\", -18.31], [\"2026-02-16T08:00:00Z\", -18.72], [\"2026-02-16T12:00:00Z\", -18.28], [\"2026-02-16T16:00:00Z\", -0.42], [\"2026-02-16T20:00:00Z\", -1.4], [\"2026-02-17T00:00:00Z\", -1.07]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": -18.41}\n{\"component\": \"hub_dapple_h3rx\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-02-16T16:00:00Z\", \"last_usual_ts\": \"2026-02-16T12:00:00Z\", \"measure\": \"temp_max\", \"newest\": 6.5, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"pattern\": \"step\", \"points\": 90, \"recent\": [[\"2026-02-16T04:00:00Z\", -13.85], [\"2026-02-16T08:00:00Z\", -13.68], [\"2026-02-16T12:00:00Z\", -14.32], [\"2026-02-16T16:00:00Z\", 6.85], [\"2026-02-16T20:00:00Z\", 7.47], [\"2026-02-17T00:00:00Z\", 6.5]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": -14.14}\n{\"component\": \"hub_dapple_h3rx\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-02-16T16:00:00Z\", \"last_usual_ts\": \"2026-02-16T12:00:00Z\", \"measure\": \"temp_min\", \"newest\": -6.55, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"pattern\": \"step\", \"points\": 90, \"recent\": [[\"2026-02-16T04:00:00Z\", -21.83], [\"2026-02-16T08:00:00Z\", -22.38], [\"2026-02-16T12:00:00Z\", -21.06], [\"2026-02-16T16:00:00Z\", -5.96], [\"2026-02-16T20:00:00Z\", -7.34], [\"2026-02-17T00:00:00Z\", -6.55]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": -21.71}\n{\"component\": \"hub_dapple_h3rx\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-02-16T16:00:00Z\", \"last_usual_ts\": \"2026-02-16T12:00:00Z\", \"measure\": \"temp_stdev\", \"newest\": 2.16, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"pattern\": \"step\", \"points\": 90, \"recent\": [[\"2026-02-16T04:00:00Z\", 1.24], [\"2026-02-16T08:00:00Z\", 1.26], [\"2026-02-16T12:00:00Z\", 1.06], [\"2026-02-16T16:00:00Z\", 2.07], [\"2026-02-16T20:00:00Z\", 2.33], [\"2026-02-17T00:00:00Z\", 2.16]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 1.17}\n{\"component\": \"hub_ember_j4j8\", \"measure\": \"readings\", \"newest\": 9586, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": 9591}\n{\"component\": \"hub_ember_j4j8\", \"measure\": \"temp_avg\", \"newest\": -19.87, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": -19.91}\n{\"component\": \"hub_ember_j4j8\", \"measure\": \"temp_max\", \"newest\": -16.1, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": -15.52}\n{\"component\": \"hub_ember_j4j8\", \"measure\": \"temp_min\", \"newest\": -22.78, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": -23.18}\n{\"component\": \"hub_ember_j4j8\", \"measure\": \"temp_stdev\", \"newest\": 1.1, \"newest_ts\": \"2026-02-17T00:00:00Z\", \"points\": 90, \"state\": \"usual\", \"usual\": 1.17}\n{\"component\": \"ds_larkspur_gs2m.daily_5dsg\", \"measure\": \"rows_loaded\", \"newest\": 224, \"newest_ts\": \"2026-02-17T01:37:09Z\", \"points\": 16, \"state\": \"usual\", \"usual\": 224}\n{\"component\": \"ds_larkspur_gs2m.daily_5dsg\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-02-17T01:37:09Z\", \"last_usual_ts\": \"2026-02-16T01:36:31Z\", \"measure\": \"share_warmer_than_minus_15\", \"newest\": 0.115, \"newest_ts\": \"2026-02-17T01:37:09Z\", \"pattern\": \"step\", \"points\": 16, \"recent\": [[\"2026-02-12T01:37:34Z\", 0.01], [\"2026-02-13T01:37:10Z\", 0.009], [\"2026-02-14T01:36:50Z\", 0.009], [\"2026-02-15T01:37:31Z\", 0.009], [\"2026-02-16T01:36:31Z\", 0.009], [\"2026-02-17T01:37:09Z\", 0.115]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 0.009}\n{\"component\": \"pl_tamarisk_ds8j\", \"measure\": \"duration_min\", \"newest\": 1.22, \"newest_ts\": \"2026-02-17T01:16:14Z\", \"points\": 362, \"state\": \"usual\", \"usual\": 1.35}\n{\"component\": \"pl_tamarisk_ds8j\", \"direction\": \"missing\", \"first_unusual_ts\": \"2026-02-17T02:16:14Z\", \"last_usual_ts\": \"2026-02-17T01:16:14Z\", \"measure\": \"next_duration_min\", \"newest\": null, \"newest_ts\": \"2026-02-17T03:10:00Z\", \"pattern\": \"step\", \"points\": 362, \"seen_before\": [], \"state\": \"unusual\"}\n{\"component\": \"ds_pewter_cj22.rooms_nj5d\", \"measure\": \"rows_loaded\", \"newest\": 224, \"newest_ts\": \"2026-02-17T01:16:14Z\", \"points\": 362, \"state\": \"usual\", \"usual\": 224}\n{\"component\": \"ds_pewter_cj22.rooms_nj5d\", \"direction\": \"missing\", \"first_unusual_ts\": \"2026-02-17T02:16:14Z\", \"last_usual_ts\": \"2026-02-17T01:16:14Z\", \"measure\": \"next_rows_loaded\", \"newest\": null, \"newest_ts\": \"2026-02-17T03:10:00Z\", \"pattern\": \"step\", \"points\": 362, \"seen_before\": [], \"state\": \"unusual\"}",
+        "content_sha256": "6d54e3c9a6ca606c3bc639393243058e03b228a2dd9bd0b20475a4a49167f963",
+        "probe": "related_components@1",
+        "observability": "found"
+      }
+    },
+    "evidence_text_not_recorded": [],
+    "missing_evidence": [
+      "Comparison of pipeline output using pre-change vs post-change SQL logic on the same raw data.",
+      "evidence that confirms or rules out this alternative: Upstream data quality degradation in raw readings from hub storage units",
+      "Review of downstream dashboard/alerting expectations vs new pipeline output schema."
+    ],
+    "injection_flags_seen": [],
+    "content_sha256": "c2c9f1e17a34a6e4b24736646b60c151f2aedbd61f0fb9401104a3bf0de8bedb"
+  }
+}

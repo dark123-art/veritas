@@ -1,0 +1,769 @@
+{
+  "package_version": 5,
+  "investigation_id": "inc_salzan765k",
+  "run_id": "inc_salzan765k-20261226T171217805Z-610540",
+  "agent_version": "cfb0703c5fdc358a",
+  "revision": 1,
+  "previous_investigation": null,
+  "entity": "pl_milro_8a4p",
+  "status": "PENDING_APPROVAL",
+  "status_label": "pending approval",
+  "notices": [
+    "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+    "A human decides. A decision is recorded separately and never changes this file."
+  ],
+  "incident_summary": "Alert on pl_milro_8a4p (source: pipeline_failure, onset: 2026-03-19T06:40:00Z). Triage verdict: incident; severity: sev2. Asserted root cause: Upstream pipeline pl_salkorlur_s9dv exceeded its time limit and failed to publish partition 2026-03-19, which caused downstream pipeline pl_milro_8a4p to fail due to missing input Confidence 0.60 (medium), not calibrated.",
+  "context_source": "recorded during the run",
+  "initial_signal": {
+    "alert_text": "pl_milro_8a4p failed: ds_torumbfen_j4pb.torgravan_3dyb has no new data",
+    "entity": "pl_milro_8a4p",
+    "onset": "2026-03-19T06:40:00Z",
+    "severity": "HIGH",
+    "source": "pipeline_failure"
+  },
+  "affected_components": {
+    "alerting_entity": "pl_milro_8a4p",
+    "upstream": {
+      "observability": "found",
+      "evidence_id": "E-0002",
+      "components": [
+        {
+          "entity": "ds_torumbfen_j4pb.exvan_bjyk",
+          "depth": 1,
+          "via": "pl_milro_8a4p",
+          "kind": "reads"
+        },
+        {
+          "entity": "pl_salkorlur_s9dv",
+          "depth": 2,
+          "via": "ds_torumbfen_j4pb.exvan_bjyk",
+          "kind": "writes"
+        }
+      ]
+    },
+    "downstream": {
+      "observability": "found",
+      "evidence_id": "E-0003",
+      "components": [
+        {
+          "entity": "ds_torumbfen_j4pb.torgravan_3dyb",
+          "depth": 1,
+          "via": "pl_milro_8a4p",
+          "kind": "writes"
+        },
+        {
+          "entity": "dash_gradredre_ytcb",
+          "depth": 2,
+          "via": "ds_torumbfen_j4pb.torgravan_3dyb",
+          "kind": "feeds"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "scope": "all evidence collected by the run",
+    "omitted": 0,
+    "events": [
+      {
+        "ts": "2026-03-10T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 40290274, \"duration_s\": 628, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 343499, \"run_id\": \"r009\", \"start_ts\": \"2026-03-10T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-11T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 40290274, \"duration_s\": 591, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 340189, \"run_id\": \"r008\", \"start_ts\": \"2026-03-11T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-12T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 40290274, \"duration_s\": 596, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 342414, \"run_id\": \"r007\", \"start_ts\": \"2026-03-12T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-13T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 40290274, \"duration_s\": 608, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 342294, \"run_id\": \"r006\", \"start_ts\": \"2026-03-13T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-14T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 40290274, \"duration_s\": 599, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 343776, \"run_id\": \"r005\", \"start_ts\": \"2026-03-14T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-15T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 40290274, \"duration_s\": 580, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 341484, \"run_id\": \"r004\", \"start_ts\": \"2026-03-15T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-16T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 40290274, \"duration_s\": 604, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 343035, \"run_id\": \"r003\", \"start_ts\": \"2026-03-16T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-17T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 40290274, \"duration_s\": 622, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 340841, \"run_id\": \"r002\", \"start_ts\": \"2026-03-17T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-18T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 40290274, \"duration_s\": 609, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 338844, \"run_id\": \"r001\", \"start_ts\": \"2026-03-18T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-18T10:40:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_b2cdcd»\", \"resource\": \"ds_torumbfen_j4pb.scratch\", \"ts\": \"2026-03-18T10:40:00Z\"}"
+      },
+      {
+        "ts": "2026-03-18T10:40:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Dev «EMAIL_b2cdcd»\", \"files\": [{\"path\": \"requirements-dev.txt\", \"status\": \"modified\"}], \"message\": \"Bump linter version\", \"sha\": \"2dbb700c186a\", \"ts\": \"2026-03-18T10:40:00Z\"}"
+      },
+      {
+        "ts": "2026-03-18T21:40:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"google.iam.admin.v1.CreateServiceAccount\", \"principal\": \"user:platform-bot\", \"resource\": \"projects/p-765k\", \"ts\": \"2026-03-18T21:40:00Z\"}"
+      },
+      {
+        "ts": "2026-03-19T05:10:00Z",
+        "evidence_id": "E-0004",
+        "record": "{\"baseline_count\": 0, \"count\": 1, \"example\": \"step publish exceeded its time limit of 1800 s, run aborted; partition 2026-03-19 was not published\", \"first_seen\": \"2026-03-19T05:10:00Z\", \"last_seen\": \"…"
+      },
+      {
+        "ts": "2026-03-19T06:28:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 0, \"duration_s\": 300, \"error\": \"input missing\", \"pipeline\": \"pl_milro_8a4p\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-03-19T06:28:00Z\", \"status\": \"FAILED\"}"
+      },
+      {
+        "ts": "2026-03-19T06:29:00Z",
+        "evidence_id": "E-0004",
+        "record": "{\"baseline_count\": 0, \"count\": 4, \"example\": \"partition 2026-03-19 of ds_torumbfen_j4pb.exvan_bjyk not found, nothing to load (check 1)\", \"first_seen\": \"2026-03-19T06:29:00Z\", \"last_seen\": \"2026-03-19…"
+      },
+      {
+        "ts": "2026-03-19T06:40:00Z",
+        "evidence_id": "E-0000",
+        "record": "alert onset"
+      }
+    ]
+  },
+  "hypotheses_evaluated": [
+    {
+      "id": "H-1",
+      "failure_class": "pipeline",
+      "benign": false,
+      "statement": "Upstream pipeline pl_salkorlur_s9dv failed due to a timeout, causing partition 2026-03-19 of ds_torumbfen_j4pb.exvan_bjyk to be missing, which in turn caused downstream pipeline pl_milro_8a4p to fail.",
+      "mechanism": "Upstream pipeline pl_salkorlur_s9dv exceeded its 1800-second execution time limit and aborted without publishing partition 2026-03-19. As a result, downstream pipeline pl_milro_8a4p encountered a missing input partition error and failed.",
+      "prior": 0.7,
+      "final_posterior": 0.9,
+      "rank": 1,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0004"
+      ],
+      "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-5",
+      "failure_class": "unknown",
+      "benign": true,
+      "statement": "The pipeline failure alert is a temporary monitoring artifact or false positive caused by a delayed partition publication that subsequently succeeded and self-recovered.",
+      "mechanism": "The monitoring signal incorrectly captured a temporary race condition during partition publication, but the job and downstream dashboards are operating normally upon inspection.",
+      "prior": 0.1,
+      "final_posterior": 0.05,
+      "rank": 2,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0011"
+      ],
+      "outcome": "ranked 2 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-2",
+      "failure_class": "auth_permissions_connectivity",
+      "benign": false,
+      "statement": "A newly created service account or IAM change on projects/p-765k revoked necessary permissions for pipeline pl_milro_8a4p to read from upstream storage or tables.",
+      "mechanism": "An IAM service account creation event occurred shortly before the failure, which might have inadvertently altered access control lists or IAM policy bindings, blocking read access to ds_torumbfen_j4pb.exvan_bjyk and leading to job failure.",
+      "prior": 0.1,
+      "final_posterior": 0.02,
+      "rank": 3,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0008"
+      ],
+      "outcome": "ranked 3 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-4",
+      "failure_class": "unknown",
+      "benign": false,
+      "statement": "Pipeline pl_milro_8a4p failed due to an undetermined or unclassified transient internal platform fault.",
+      "mechanism": "An unknown transient failure mode in the execution environment or orchestrator caused the job run to terminate prematurely without matching known pipeline timeout or schema signatures.",
+      "prior": 0.05,
+      "final_posterior": 0.02,
+      "rank": 4,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0004"
+      ],
+      "outcome": "ranked 4 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-3",
+      "failure_class": "schema_contract",
+      "benign": false,
+      "statement": "An upstream schema change or contract break in ds_torumbfen_j4pb.exvan_bjyk caused the ingestion step in pl_milro_8a4p to fail validation and abort.",
+      "mechanism": "A change to the upstream table schema altered expected columns or data types, causing the data loader step to fail to recognize partition structures and throw an input missing or validation error.",
+      "prior": 0.05,
+      "final_posterior": 0.01,
+      "rank": 5,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0004"
+      ],
+      "outcome": "ranked 5 of 5 by final posterior; not formally confirmed or refuted"
+    }
+  ],
+  "suspect_tests": {
+    "onset": {
+      "known": true,
+      "first_bad": "2026-03-19T06:28:00Z",
+      "first_bad_end": "2026-03-19T06:33:00Z",
+      "last_good": "2026-03-18T05:40:00Z",
+      "signs": [
+        "pl_milro_8a4p ended with FAILED"
+      ],
+      "output_signs": [],
+      "seen_before": [],
+      "before_alert_h": 0.2,
+      "evidence_ids": [
+        "E-0011"
+      ]
+    },
+    "searched_from": "2026-02-17T06:40:00Z",
+    "candidates": [
+      {
+        "id": "S-1",
+        "kind": "anomaly",
+        "what": "pl_salkorlur_s9dv ended with FAILED (since 2026-03-19T04:40:00Z); bytes of pl_salkorlur_s9dv is unusual: 0, usually 40290274 (since 2026-03-19T04:40:00Z); duration_s of pl_salkorlur_s9dv is unusual: 1800, usually 730 (since 2026-03-19T04:40:00Z); rows of pl_salkorlur_s9dv is unusual: 0, usually 342552 (since 2026-03-19T04:40:00Z)",
+        "component": "pl_salkorlur_s9dv",
+        "at": "2026-03-19T04:40:00Z",
+        "evidence_ids": [
+          "E-0011"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-03-19T06:28:00Z) and after the last good one (2026-03-18T05:40:00Z)",
+            "evidence_ids": [
+              "E-0011"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_milro_8a4p depends on pl_salkorlur_s9dv",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "supported"
+      },
+      {
+        "id": "S-2",
+        "kind": "change",
+        "what": "google.iam.admin.v1.CreateServiceAccount on p-765k",
+        "component": "p-765k",
+        "at": "2026-03-18T21:40:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-03-19T06:28:00Z) and after the last good one (2026-03-18T05:40:00Z)",
+            "evidence_ids": [
+              "E-0011"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects p-765k to pl_milro_8a4p",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-3",
+        "kind": "change",
+        "what": "jobservice.insert on ds_torumbfen_j4pb.scratch",
+        "component": "ds_torumbfen_j4pb.scratch",
+        "at": "2026-03-18T10:40:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-03-19T06:28:00Z) and after the last good one (2026-03-18T05:40:00Z)",
+            "evidence_ids": [
+              "E-0011"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects ds_torumbfen_j4pb.scratch to pl_milro_8a4p",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-4",
+        "kind": "change",
+        "what": "commit 2dbb700c186a to requirements-dev.txt",
+        "component": "requirements-dev.txt",
+        "at": "2026-03-18T10:40:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-03-19T06:28:00Z) and after the last good one (2026-03-18T05:40:00Z)",
+            "evidence_ids": [
+              "E-0011"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record shows that pl_milro_8a4p uses these files",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "not_testable",
+            "detail": "no record says which version pl_milro_8a4p ran",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      }
+    ],
+    "left_out": 0,
+    "related_jobs": [],
+    "note": null,
+    "verdict": {
+      "result": "passed",
+      "candidate_ids": [
+        "S-1"
+      ],
+      "reasons": [
+        "timing: it came before the first bad run or measurement (2026-03-19T06:28:00Z) and after the last good one (2026-03-18T05:40:00Z)",
+        "reach: pl_milro_8a4p depends on pl_salkorlur_s9dv"
+      ],
+      "gaps": [],
+      "connected": false
+    }
+  },
+  "investigation_activities": {
+    "tool_calls": 6,
+    "probes": [
+      {
+        "ts": "2026-12-26T17:12:17.836427+00:00",
+        "stage": "baseline",
+        "probe": "run_history",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:12:17.845984+00:00",
+        "stage": "baseline",
+        "probe": "lineage",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0002",
+          "E-0003"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:12:17.855764+00:00",
+        "stage": "baseline",
+        "probe": "error_cluster",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:12:17.885174+00:00",
+        "stage": "baseline",
+        "probe": "change_timeline",
+        "params": {
+          "entity": "pl_milro_8a4p"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0005",
+          "E-0006",
+          "E-0007"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:12:17.886852+00:00",
+        "stage": "baseline",
+        "probe": "iam_change_events",
+        "params": {
+          "entity": "pl_milro_8a4p"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0008"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:12:17.916240+00:00",
+        "stage": "baseline",
+        "probe": "related_components",
+        "params": {
+          "entity": "pl_milro_8a4p"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0009",
+          "E-0010",
+          "E-0011",
+          "E-0012"
+        ],
+        "reason": null
+      }
+    ],
+    "stages": [
+      {
+        "ts": "2026-12-26T17:12:17.826392+00:00",
+        "stage": "run_start",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-26T17:12:17.920161+00:00",
+        "stage": "suspect_tests",
+        "detail": "4 possible causes tested by code"
+      },
+      {
+        "ts": "2026-12-26T17:12:23.882019+00:00",
+        "stage": "triage",
+        "detail": "verdict incident, severity sev2"
+      },
+      {
+        "ts": "2026-12-26T17:12:33.706791+00:00",
+        "stage": "hypotheses",
+        "detail": "5 hypotheses generated"
+      },
+      {
+        "ts": "2026-12-26T17:12:35.872815+00:00",
+        "stage": "step",
+        "detail": "step 1: stop; 5 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-26T17:12:38.251356+00:00",
+        "stage": "diagnosis",
+        "detail": "round 1: 4 claims"
+      },
+      {
+        "ts": "2026-12-26T17:12:38.254492+00:00",
+        "stage": "suspect_verdict",
+        "detail": "the cause named by the diagnosis: passed"
+      },
+      {
+        "ts": "2026-12-26T17:12:40.948472+00:00",
+        "stage": "verifier",
+        "detail": "round 1: verdict upheld"
+      },
+      {
+        "ts": "2026-12-26T17:12:40.951804+00:00",
+        "stage": "suspect_verdict",
+        "detail": "the cause named by the diagnosis: passed"
+      },
+      {
+        "ts": "2026-12-26T17:12:40.953166+00:00",
+        "stage": "calibration",
+        "detail": "confidence 0.6 (medium)"
+      },
+      {
+        "ts": "2026-12-26T17:12:56.953772+00:00",
+        "stage": "remediation",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-26T17:12:56.955031+00:00",
+        "stage": "run_end",
+        "detail": "outcome PENDING_APPROVAL"
+      }
+    ]
+  },
+  "diagnosis": {
+    "is_incident": "yes",
+    "severity": "sev2",
+    "failure_class": "pipeline",
+    "root_cause": "Upstream pipeline pl_salkorlur_s9dv exceeded its time limit and failed to publish partition 2026-03-19, which caused downstream pipeline pl_milro_8a4p to fail due to missing input",
+    "root_cause_claim_id": "C-004",
+    "causal_chain": [
+      "Upstream pipeline pl_salkorlur_s9dv exceeded its time limit and aborted without publishing partition 2026-03-19",
+      "Pipeline pl_milro_8a4p failed with input missing because partition 2026-03-19 of ds_torumbfen_j4pb.exvan_bjyk was not found",
+      "Upstream pipeline pl_salkorlur_s9dv exceeding its time limit prevented partition 2026-03-19 from being published, causing downstream pipeline pl_milro_8a4p to fail due to missing input"
+    ],
+    "abstained": false,
+    "abstention_reason": null,
+    "caps_applied": [
+      "change_not_linked_to_failure"
+    ],
+    "verifier_verdict": "upheld"
+  },
+  "confidence": {
+    "score": 0.6,
+    "band": "medium",
+    "calibrated": false
+  },
+  "remediation": {
+    "summary": "Pipeline pl_salkorlur_s9dv exceeded its time limit and failed to publish partition 2026-03-19, causing downstream pipeline pl_milro_8a4p to fail due to missing input.",
+    "addresses_claim_id": "C-004",
+    "strategy": "mitigate",
+    "steps": [
+      {
+        "order": 1,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pl_salkorlur_s9dv",
+        "repository": null,
+        "action": "Review the configuration and timeout limit for pipeline pl_salkorlur_s9dv to prevent future timeouts during publication.",
+        "proposed_change": "No change: check timeout configuration for pl_salkorlur_s9dv",
+        "mutates": false,
+        "reversible": true,
+        "rollback": null,
+        "verification": "Check that the timeout limit setting reads correctly as intended",
+        "justification": "Upstream pipeline pl_salkorlur_s9dv exceeded its time limit and failed to publish partition 2026-03-19",
+        "claim_ids": [
+          "C-001",
+          "C-004"
+        ],
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      },
+      {
+        "order": 2,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pl_salkorlur_s9dv",
+        "repository": null,
+        "action": "Increase the time limit for the publish step in pipeline pl_salkorlur_s9dv to allow partition 2026-03-19 to be published",
+        "proposed_change": "a person must choose the value",
+        "mutates": true,
+        "reversible": true,
+        "rollback": "step publish time limit: a person must choose the value -> 1800 s",
+        "verification": "After the next scheduled run, confirm that pipeline pl_salkorlur_s9dv succeeds and partition 2026-03-19 is published",
+        "justification": "Upstream pipeline pl_salkorlur_s9dv exceeded its time limit of 1800 s and failed to publish partition 2026-03-19, causing downstream failure",
+        "claim_ids": [
+          "C-001",
+          "C-003",
+          "C-004"
+        ],
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      }
+    ],
+    "preconditions": [
+      "Confirm that upstream pipeline pl_salkorlur_s9dv has successfully published partition 2026-03-19 before triggering downstream runs"
+    ],
+    "risk": "medium",
+    "risks": [
+      "Manual rerun without upstream completion will fail again with missing input"
+    ],
+    "data_loss_possible": false,
+    "damage": {
+      "kind": "none",
+      "what": "",
+      "evidence_ids": [],
+      "not_repaired": "",
+      "recovery": "not_needed",
+      "recovery_steps": [],
+      "recovery_unknown": null,
+      "deadline": null,
+      "deadline_evidence": [],
+      "timeframe": null,
+      "written_by": "code"
+    },
+    "affected_components": [
+      {
+        "component": "pl_salkorlur_s9dv",
+        "relation": "would be changed by step 2"
+      },
+      {
+        "component": "pl_milro_8a4p",
+        "relation": "raised the alert"
+      },
+      {
+        "component": "ds_torumbfen_j4pb.torgravan_3dyb",
+        "relation": "downstream of the alerting component; may see the effect"
+      },
+      {
+        "component": "dash_gradredre_ytcb",
+        "relation": "downstream of the alerting component; may see the effect"
+      }
+    ],
+    "alternatives_considered": [
+      "Waiting for automatic retry if configured in the scheduler"
+    ],
+    "missing_information": [],
+    "generated_by": "model",
+    "notes": [
+      "risk raised from low to medium by code, from what the steps would do"
+    ],
+    "requires_human_approval": true,
+    "executed_by_veritas": false
+  },
+  "claims": [
+    {
+      "id": "C-001",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Upstream pipeline pl_salkorlur_s9dv exceeded its time limit and aborted without publishing partition 2026-03-19",
+      "evidence_ids": [
+        "E-0004"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0004",
+          "quote": "\"example\": \"step publish exceeded its time limit of 1800 s, run aborted; partition 2026-03-19 was not published\"…\"first_seen\": \"2026-03-19T05:10:00Z\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-002",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Pipeline pl_milro_8a4p failed with input missing because partition 2026-03-19 of ds_torumbfen_j4pb.exvan_bjyk was not found",
+      "evidence_ids": [
+        "E-0001",
+        "E-0004"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0001",
+          "quote": "\"error\": \"input missing\"…\"pipeline\": \"pl_milro_8a4p\"…\"start_ts\": \"2026-03-19T06:28:00Z\"…\"status\": \"FAILED\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0004",
+          "quote": "\"example\": \"partition 2026-03-19 of ds_torumbfen_j4pb.exvan_bjyk not found, nothing to load (check 1)\"…\"first_seen\": \"2026-03-19T06:29:00Z\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-003",
+      "type": "causal_link",
+      "validator_status": "valid",
+      "text": "Upstream pipeline pl_salkorlur_s9dv exceeding its time limit prevented partition 2026-03-19 from being published, causing downstream pipeline pl_milro_8a4p to fail due to missing input",
+      "evidence_ids": [
+        "E-0004"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0004",
+          "quote": "\"example\": \"step publish exceeded its time limit of 1800 s, run aborted; partition 2026-03-19 was not published\"…\"first_seen\": \"2026-03-19T05:10:00Z\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0004",
+          "quote": "\"example\": \"partition 2026-03-19 of ds_torumbfen_j4pb.exvan_bjyk not found, nothing to load (check 1)\"…\"first_seen\": \"2026-03-19T06:29:00Z\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-004",
+      "type": "root_cause",
+      "validator_status": "valid",
+      "text": "Upstream pipeline pl_salkorlur_s9dv exceeded its time limit and failed to publish partition 2026-03-19, which caused downstream pipeline pl_milro_8a4p to fail due to missing input",
+      "evidence_ids": [
+        "E-0004"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0004",
+          "quote": "\"example\": \"step publish exceeded its time limit of 1800 s, run aborted; partition 2026-03-19 was not published\"…\"first_seen\": \"2026-03-19T05:10:00Z\"",
+          "stance": "supports"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "E-0001": {
+      "content": "{\"bytes\": 40290274, \"duration_s\": 628, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 343499, \"run_id\": \"r009\", \"start_ts\": \"2026-03-10T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 40290274, \"duration_s\": 591, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 340189, \"run_id\": \"r008\", \"start_ts\": \"2026-03-11T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 40290274, \"duration_s\": 596, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 342414, \"run_id\": \"r007\", \"start_ts\": \"2026-03-12T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 40290274, \"duration_s\": 608, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 342294, \"run_id\": \"r006\", \"start_ts\": \"2026-03-13T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 40290274, \"duration_s\": 599, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 343776, \"run_id\": \"r005\", \"start_ts\": \"2026-03-14T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 40290274, \"duration_s\": 580, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 341484, \"run_id\": \"r004\", \"start_ts\": \"2026-03-15T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 40290274, \"duration_s\": 604, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 343035, \"run_id\": \"r003\", \"start_ts\": \"2026-03-16T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 40290274, \"duration_s\": 622, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 340841, \"run_id\": \"r002\", \"start_ts\": \"2026-03-17T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 40290274, \"duration_s\": 609, \"pipeline\": \"pl_milro_8a4p\", \"rows\": 338844, \"run_id\": \"r001\", \"start_ts\": \"2026-03-18T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 0, \"duration_s\": 300, \"error\": \"input missing\", \"pipeline\": \"pl_milro_8a4p\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-03-19T06:28:00Z\", \"status\": \"FAILED\"}\nsummary: {\"failed\": 1, \"first_failed_start_ts\": \"2026-03-19T06:28:00Z\", \"last_success_start_ts\": \"2026-03-18T05:40:00Z\", \"median_duration_s\": 601.5, \"runs\": 10}",
+      "content_sha256": "61a5b651e755f37a8f650b2dc890181de11829868e5897d74ef12e3432413a4e",
+      "probe": "run_history@1",
+      "observability": "found"
+    },
+    "E-0004": {
+      "content": "log clusters 2026-03-18T06:40:00Z..2026-03-19T07:40:00Z severity>=WARNING\n{\"baseline_count\": 0, \"count\": 4, \"example\": \"partition 2026-03-19 of ds_torumbfen_j4pb.exvan_bjyk not found, nothing to load (check 1)\", \"first_seen\": \"2026-03-19T06:29:00Z\", \"last_seen\": \"2026-03-19T06:32:00Z\", \"new_vs_baseline\": true, \"resources\": [\"pl_milro_8a4p\"], \"severity\": \"ERROR\", \"template\": \"partition <N>-<N>-<N> of ds_torumbfen_j4pb.exvan_bjyk not found, nothing to load (check <N>)\"}\n{\"baseline_count\": 0, \"count\": 1, \"example\": \"step publish exceeded its time limit of 1800 s, run aborted; partition 2026-03-19 was not published\", \"first_seen\": \"2026-03-19T05:10:00Z\", \"last_seen\": \"2026-03-19T05:10:00Z\", \"new_vs_baseline\": true, \"resources\": [\"pl_salkorlur_s9dv\"], \"severity\": \"ERROR\", \"template\": \"step publish exceeded its time limit of <N> s, run aborted; partition <N>-<N>-<N> was not published\"}",
+      "content_sha256": "a7ceaa10c4ac27e6ea5051b1cac560a0eef896f6849e2da363caacc4a3d1c30c",
+      "probe": "error_cluster@2",
+      "observability": "found"
+    }
+  },
+  "evidence_text_not_recorded": [],
+  "missing_evidence": [
+    "The link is unproven: it could not be shown that pl_salkorlur_s9dv affected pl_milro_8a4p. No cited record connects them; look for a log entry or run of pl_milro_8a4p that names what changed"
+  ],
+  "injection_flags_seen": [],
+  "content_sha256": "68dd00613ce2ce31e8280a3e27bd51160cc94744d78962945e8e632b02e537f6"
+}

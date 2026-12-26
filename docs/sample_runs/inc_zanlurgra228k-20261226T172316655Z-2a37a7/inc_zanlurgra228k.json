@@ -1,0 +1,450 @@
+{
+  "package_version": 5,
+  "investigation_id": "inc_zanlurgra228k",
+  "run_id": "inc_zanlurgra228k-20261226T172316655Z-2a37a7",
+  "agent_version": "cfb0703c5fdc358a",
+  "revision": 1,
+  "previous_investigation": null,
+  "entity": "pl_zantay_7j9a",
+  "status": "NO_ACTION_NEEDED",
+  "status_label": "no action needed",
+  "notices": [
+    "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+    "A human decides. A decision is recorded separately and never changes this file."
+  ],
+  "incident_summary": "Alert on pl_zantay_7j9a (source: latency_sla, onset: 2026-03-16T06:40:00Z). Triage verdict: not_incident; severity: none. A benign explanation was cited and upheld by the verifier; no action needed. Confidence 1.00 (high), not calibrated.",
+  "context_source": "recorded during the run",
+  "initial_signal": {
+    "alert_text": "pl_zantay_7j9a latency SLA breached (run took 1790s)",
+    "entity": "pl_zantay_7j9a",
+    "onset": "2026-03-16T06:40:00Z",
+    "severity": "HIGH",
+    "source": "latency_sla"
+  },
+  "affected_components": {
+    "alerting_entity": "pl_zantay_7j9a",
+    "upstream": {
+      "observability": "found",
+      "evidence_id": "E-0002",
+      "components": [
+        {
+          "entity": "ds_taylur_x6rm.zanmil_w944",
+          "depth": 1,
+          "via": "pl_zantay_7j9a",
+          "kind": "reads"
+        }
+      ]
+    },
+    "downstream": {
+      "observability": "found",
+      "evidence_id": "E-0003",
+      "components": [
+        {
+          "entity": "ds_taylur_x6rm.salmilqui_ff69",
+          "depth": 1,
+          "via": "pl_zantay_7j9a",
+          "kind": "writes"
+        },
+        {
+          "entity": "dash_tortay_f54u",
+          "depth": 2,
+          "via": "ds_taylur_x6rm.salmilqui_ff69",
+          "kind": "feeds"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "scope": "all evidence collected by the run",
+    "omitted": 0,
+    "events": [
+      {
+        "ts": "2026-03-07T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 622, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128069, \"run_id\": \"r009\", \"start_ts\": \"2026-03-07T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-08T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 615, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 132566, \"run_id\": \"r008\", \"start_ts\": \"2026-03-08T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-09T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 592, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128667, \"run_id\": \"r007\", \"start_ts\": \"2026-03-09T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-10T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 630, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 130022, \"run_id\": \"r006\", \"start_ts\": \"2026-03-10T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-11T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 619, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128562, \"run_id\": \"r005\", \"start_ts\": \"2026-03-11T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-12T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 591, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128184, \"run_id\": \"r004\", \"start_ts\": \"2026-03-12T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-13T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 609, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 132060, \"run_id\": \"r003\", \"start_ts\": \"2026-03-13T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-14T04:40:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Dev «EMAIL_23fa3b»\", \"files\": [{\"path\": \"lib/logging.py\", \"status\": \"modified\"}], \"message\": \"Refactor logging helper\", \"sha\": \"d32c9206a063\", \"ts\": \"2026-03-14T04:40:00Z\"}"
+      },
+      {
+        "ts": "2026-03-14T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 600, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 127359, \"run_id\": \"r002\", \"start_ts\": \"2026-03-14T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-15T05:40:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 606, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 129984, \"run_id\": \"r001\", \"start_ts\": \"2026-03-15T05:40:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-15T10:40:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_23fa3b»\", \"resource\": \"ds_taylur_x6rm.scratch\", \"ts\": \"2026-03-15T10:40:00Z\"}"
+      },
+      {
+        "ts": "2026-03-15T21:40:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"google.iam.admin.v1.CreateServiceAccount\", \"principal\": \"user:platform-bot\", \"resource\": \"projects/p-228k\", \"ts\": \"2026-03-15T21:40:00Z\"}"
+      },
+      {
+        "ts": "2026-03-16T06:09:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 15339646, \"duration_s\": 1790, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 129997, \"run_id\": \"r000\", \"start_ts\": \"2026-03-16T06:09:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-16T06:15:00Z",
+        "evidence_id": "E-0004",
+        "record": "{\"baseline_count\": 0, \"count\": 1, \"example\": \"transient 503 from storage endpoint, retry 1 succeeded\", \"first_seen\": \"2026-03-16T06:15:00Z\", \"last_seen\": \"2026-03-16T06:15:00Z\", \"new_vs_baseline\": tru…"
+      },
+      {
+        "ts": "2026-03-16T06:40:00Z",
+        "evidence_id": "E-0000",
+        "record": "alert onset"
+      }
+    ]
+  },
+  "hypotheses_evaluated": "not available",
+  "suspect_tests": {
+    "onset": {
+      "known": true,
+      "first_bad": "2026-03-16T06:09:00Z",
+      "first_bad_end": "2026-03-16T06:38:50Z",
+      "last_good": "2026-03-15T05:40:00Z",
+      "signs": [
+        "duration_s of pl_zantay_7j9a is unusual: 1790, usually 608"
+      ],
+      "output_signs": [],
+      "seen_before": [],
+      "before_alert_h": 0.5,
+      "evidence_ids": [
+        "E-0011"
+      ]
+    },
+    "searched_from": "2026-02-14T06:40:00Z",
+    "candidates": [
+      {
+        "id": "S-1",
+        "kind": "change",
+        "what": "google.iam.admin.v1.CreateServiceAccount on p-228k",
+        "component": "p-228k",
+        "at": "2026-03-15T21:40:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-03-16T06:09:00Z) and after the last good one (2026-03-15T05:40:00Z)",
+            "evidence_ids": [
+              "E-0011"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects p-228k to pl_zantay_7j9a",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-2",
+        "kind": "change",
+        "what": "jobservice.insert on ds_taylur_x6rm.scratch",
+        "component": "ds_taylur_x6rm.scratch",
+        "at": "2026-03-15T10:40:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-03-16T06:09:00Z) and after the last good one (2026-03-15T05:40:00Z)",
+            "evidence_ids": [
+              "E-0011"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects ds_taylur_x6rm.scratch to pl_zantay_7j9a",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-3",
+        "kind": "change",
+        "what": "commit d32c9206a063 to lib/logging.py",
+        "component": "lib/logging.py",
+        "at": "2026-03-14T04:40:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 2 healthy run(s) of pl_zantay_7j9a came after it and before the problem began at 2026-03-16T06:09:00Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0011"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record shows that pl_zantay_7j9a uses these files",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "not_testable",
+            "detail": "no record says which version pl_zantay_7j9a ran",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      }
+    ],
+    "left_out": 0,
+    "related_jobs": [],
+    "note": null,
+    "verdict": null
+  },
+  "investigation_activities": {
+    "tool_calls": 6,
+    "probes": [
+      {
+        "ts": "2026-12-26T17:23:16.679725+00:00",
+        "stage": "baseline",
+        "probe": "run_history",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:23:16.682072+00:00",
+        "stage": "baseline",
+        "probe": "lineage",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0002",
+          "E-0003"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:23:16.684435+00:00",
+        "stage": "baseline",
+        "probe": "error_cluster",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:23:16.689129+00:00",
+        "stage": "baseline",
+        "probe": "change_timeline",
+        "params": {
+          "entity": "pl_zantay_7j9a"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0005",
+          "E-0006",
+          "E-0007"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:23:16.690589+00:00",
+        "stage": "baseline",
+        "probe": "iam_change_events",
+        "params": {
+          "entity": "pl_zantay_7j9a"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0008"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:23:16.703815+00:00",
+        "stage": "baseline",
+        "probe": "related_components",
+        "params": {
+          "entity": "pl_zantay_7j9a"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0009",
+          "E-0010",
+          "E-0011",
+          "E-0012"
+        ],
+        "reason": null
+      }
+    ],
+    "stages": [
+      {
+        "ts": "2026-12-26T17:23:16.675510+00:00",
+        "stage": "run_start",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-26T17:23:16.707133+00:00",
+        "stage": "suspect_tests",
+        "detail": "3 possible causes tested by code"
+      },
+      {
+        "ts": "2026-12-26T17:23:19.510895+00:00",
+        "stage": "triage",
+        "detail": "verdict not_incident, severity none"
+      },
+      {
+        "ts": "2026-12-26T17:23:23.164724+00:00",
+        "stage": "benign_verified",
+        "detail": "verdict upheld"
+      },
+      {
+        "ts": "2026-12-26T17:23:23.165230+00:00",
+        "stage": "run_end",
+        "detail": "outcome NO_ACTION_NEEDED"
+      }
+    ]
+  },
+  "diagnosis": {
+    "is_incident": "no",
+    "severity": "none",
+    "failure_class": "unknown",
+    "root_cause": null,
+    "root_cause_claim_id": null,
+    "causal_chain": [],
+    "abstained": false,
+    "abstention_reason": null,
+    "caps_applied": [],
+    "verifier_verdict": "upheld"
+  },
+  "confidence": {
+    "score": 1.0,
+    "band": "high",
+    "calibrated": false
+  },
+  "remediation": null,
+  "claims": [
+    {
+      "id": "C-001",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "A disturbance that is already over and left no damage: the component recovered by itself, its newest run succeeded and its output is complete.",
+      "evidence_ids": [
+        "E-0001",
+        "E-0004",
+        "E-0011"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0001",
+          "quote": "{\"bytes\": 15339646, \"duration_s\": 1790, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 129997, \"run_id\": \"r000\", \"start_ts\": \"2026-03-16T06:09:00Z\", \"status\": \"success\"}",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0004",
+          "quote": "\"example\": \"transient 503 from storage endpoint, retry 1 succeeded\"…\"first_seen\": \"2026-03-16T06:15:00Z\"…\"last_seen\": \"2026-03-16T06:15:00Z\"…\"resources\": [\"pl_zantay_7j9a\"]…\"severity\": \"WARNING\"…\"template\": \"transient <N> from storage endpoint, retry <N> succeeded\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0011",
+          "quote": "\"component\": \"pl_zantay_7j9a\"…\"newest\": \"success\"…\"newest_end_ts\": \"2026-03-16T06:38:50Z\"…\"newest_ts\": \"2026-03-16T06:09:00Z\"…\"state\": \"usual\"",
+          "stance": "supports"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "E-0001": {
+      "content": "{\"bytes\": 15339646, \"duration_s\": 622, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128069, \"run_id\": \"r009\", \"start_ts\": \"2026-03-07T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 615, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 132566, \"run_id\": \"r008\", \"start_ts\": \"2026-03-08T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 592, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128667, \"run_id\": \"r007\", \"start_ts\": \"2026-03-09T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 630, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 130022, \"run_id\": \"r006\", \"start_ts\": \"2026-03-10T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 619, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128562, \"run_id\": \"r005\", \"start_ts\": \"2026-03-11T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 591, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 128184, \"run_id\": \"r004\", \"start_ts\": \"2026-03-12T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 609, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 132060, \"run_id\": \"r003\", \"start_ts\": \"2026-03-13T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 600, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 127359, \"run_id\": \"r002\", \"start_ts\": \"2026-03-14T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 606, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 129984, \"run_id\": \"r001\", \"start_ts\": \"2026-03-15T05:40:00Z\", \"status\": \"success\"}\n{\"bytes\": 15339646, \"duration_s\": 1790, \"pipeline\": \"pl_zantay_7j9a\", \"rows\": 129997, \"run_id\": \"r000\", \"start_ts\": \"2026-03-16T06:09:00Z\", \"status\": \"success\"}\nsummary: {\"failed\": 0, \"first_failed_start_ts\": null, \"last_success_start_ts\": \"2026-03-16T06:09:00Z\", \"median_duration_s\": 612.0, \"runs\": 10}",
+      "content_sha256": "dcf875a4f925b397c56e3ee5c6c06f80ee8e6d20c95c1141d4d2d82ffe1c7084",
+      "probe": "run_history@1",
+      "observability": "found"
+    },
+    "E-0004": {
+      "content": "log clusters 2026-03-15T06:40:00Z..2026-03-16T07:40:00Z severity>=WARNING\n{\"baseline_count\": 0, \"count\": 1, \"example\": \"transient 503 from storage endpoint, retry 1 succeeded\", \"first_seen\": \"2026-03-16T06:15:00Z\", \"last_seen\": \"2026-03-16T06:15:00Z\", \"new_vs_baseline\": true, \"resources\": [\"pl_zantay_7j9a\"], \"severity\": \"WARNING\", \"template\": \"transient <N> from storage endpoint, retry <N> succeeded\"}",
+      "content_sha256": "741409cd3bb65a31edd81810d6dfc731ae1d7e234ffb22f45cc20d7a82378c74",
+      "probe": "error_cluster@2",
+      "observability": "found"
+    },
+    "E-0011": {
+      "content": "{\"component\": \"pl_zantay_7j9a\", \"measure\": \"status\", \"newest\": \"success\", \"newest_end_ts\": \"2026-03-16T06:38:50Z\", \"newest_ts\": \"2026-03-16T06:09:00Z\", \"points\": 15, \"state\": \"usual\"}\n{\"component\": \"pl_zantay_7j9a\", \"measure\": \"hours_since_the_run_before\", \"newest\": 24.48, \"newest_ts\": \"2026-03-16T06:09:00Z\", \"points\": 14, \"state\": \"usual\", \"usual\": 24}\n{\"component\": \"pl_zantay_7j9a\", \"measure\": \"bytes\", \"newest\": 15339646, \"newest_ts\": \"2026-03-16T06:09:00Z\", \"points\": 15, \"state\": \"usual\", \"usual\": 15339646}\n{\"component\": \"pl_zantay_7j9a\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-03-16T06:09:00Z\", \"last_usual_ts\": \"2026-03-15T05:40:00Z\", \"measure\": \"duration_s\", \"newest\": 1790, \"newest_ts\": \"2026-03-16T06:09:00Z\", \"pattern\": \"step\", \"points\": 15, \"recent\": [[\"2026-03-11T05:40:00Z\", 619], [\"2026-03-12T05:40:00Z\", 591], [\"2026-03-13T05:40:00Z\", 609], [\"2026-03-14T05:40:00Z\", 600], [\"2026-03-15T05:40:00Z\", 606], [\"2026-03-16T06:09:00Z\", 1790]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 608}\n{\"component\": \"pl_zantay_7j9a\", \"measure\": \"rows\", \"newest\": 129997, \"newest_ts\": \"2026-03-16T06:09:00Z\", \"points\": 15, \"state\": \"usual\", \"usual\": 128778.5}",
+      "content_sha256": "b6d51bf7f453f4584675cd3222ca1789e8be146486ef408aa00280e0deef442f",
+      "probe": "related_components@1",
+      "observability": "found"
+    }
+  },
+  "evidence_text_not_recorded": [],
+  "missing_evidence": [],
+  "injection_flags_seen": [],
+  "content_sha256": "fd6652c845a682dd50c2c58d2c7c59ef765795cdaa98dad3bbd00e8fb64a07f4"
+}

@@ -13,9 +13,9 @@ the evidence is weak it says so, abstains, and lists what is missing.
 |---|---|
 | [Demo video](https://drive.google.com/file/d/1crcwRlTyzQk4NKfhEAJvbw5TJgwzYv0R/view?usp=sharing) | recorded demonstration (Google Drive) |
 | [Design document (PDF)](docs/Veritas-design-document.pdf) | the Level 1 design, dated 21 Dec 2026. **Superseded where it differs from this README**: it describes no recommendation or approval, and its scores are the old ones |
-| [Sample runs](docs/sample_runs/) | complete runs of Level 2, wrong answers included: approval package with the recommendation (JSON and Markdown), trace and status view |
+| [Sample runs](docs/sample_runs/) | all 36 runs of the final benchmark and older runs, wrong answers included: approval package with the recommendation (JSON and Markdown), trace and status view |
 | [Older approval packages](docs/approval_packages/) | one per scenario, from before Level 2 (see [Approval packages](#approval-packages)) |
-| [Sample traces](docs/sample_traces/) | reasoning traces from the latest full run, from before Level 2 |
+| [Older sample traces](docs/sample_traces/) | reasoning traces from before Level 2. The traces of the final benchmark are in the sample runs, next to each package |
 | [Usage declaration](docs/usage_declaration.md) | time, model calls, tool calls and tokens, computing resources and external services |
 
 [docs/design.md](docs/design.md) holds earlier planning notes, not the current design document. Project rules for
@@ -117,7 +117,8 @@ affected. The model proposes and code decides what is shown (`src/veritas/reason
 - If Veritas abstains, or no step passes, code writes read-only steps instead: the missing evidence to look for, the diagnosis
   to review, or, when the cause lies with an outside service, whom to ask and what for.
 
-These checks cover form and sources. They do **not** prove that a change is right: that is the reviewer's decision.
+These checks cover form and sources. They do **not** prove that a change is right: that is the reviewer's decision. In the final benchmark one proposed change was the
+reverse of what its own step said (see [Recommendations, read by hand](#recommendations-read-by-hand)).
 
 ## Approval gate
 
@@ -178,9 +179,8 @@ its evidence IDs and quotes, the missing evidence, a content hash (sha256 of the
 and the outcome: pending approval, abstained or no action needed. They are written to the
 run's own folder. A run that ends in an error gets no package.
 
-[docs/sample_runs/](docs/sample_runs/) holds the second development pass in [Results so far](#results-so-far) (four runs, the newest samples, in
-format version 4, from before the last two changes to the agent: they do not yet separate stopping the fault from repairing damage), and the first pass of the two versions before. They are
-there whatever their result; the index says which answers are wrong.
+[docs/sample_runs/](docs/sample_runs/) holds all 36 runs of the final benchmark in [Results so far](#results-so-far), in the present format, and older
+runs of earlier versions. They are there whatever their result; the index says which answers are wrong. The older ones do not separate stopping a fault from repairing its damage.
 
 The packages in [docs/approval_packages/](docs/approval_packages/) were made **before** remediation and the approval gate existed.
 They are in the older version 2 format, hold no recommendation, and cannot be decided on.
@@ -414,32 +414,80 @@ facts, so a cause that left no record cannot be a candidate. A candidate that pa
 
 ## Results so far
 
-**In short: the present version has no benchmark result yet.** The model quota ran out on 2026-12-25 in the first of its 36 planned
-runs, after three answered calls. Since then one more change was made, to recommendations only (stopping a fault and repairing its damage are
-now separate); it was tested offline and **has not been tried live**. The latest complete benchmark is of the version before it, which found none of the root causes in
-four harder scenarios by an independent author. Suspect tests were then built, and in two development passes on those same four scenarios
-Veritas found two of three causes each time. That is progress on known cases, not evidence for new ones.
+**In short: on scenarios it had not seen, Veritas found the root cause in 1 of 8 runs.** On the three sets it was developed or corrected against
+it found every one. The gap between the two is the honest measure of this version: it is good at kinds of incident it was built around, and weak
+at new ones. In the wrong runs it never showed more than 0.60 confidence, and in three of the seven it abstained.
 
-| Set | What it is now | Present version (`5e437f5`, `agent_version` `cfb0703c5fdc358a`) | Version before (`6acd027`), root cause |
-|---|---|---|---|
-| `independent2`, four scenarios | **the only unseen set** | **not run yet, no score** | did not exist |
-| `independent`, four | development cases since the suspect tests | not run; see the two development passes below | 0/6 |
-| `original`, six | development set | not run live | 8/8 |
-| `heldout`, four | seen, and used for changes | not run live | 8/8 |
+Final benchmark of 2026-12-26, commit `5e437f5` (`agent_version` `cfb0703c5fdc358a`), Gemini models as in `config/models.yaml`: all 18 scenarios twice,
+**36 runs, 232 model calls, no errors, none repeated or left out**. The agent was frozen before and not changed after. All 36 packages and traces
+are in [docs/sample_runs/](docs/sample_runs/).
 
-Each set is reported on its own and they are never added up. Scoring definitions are in `src/veritas/bench/scorer.py`.
+| Metric (both passes) | **Unseen: `independent2`** | `independent` | `heldout` | `original` |
+|---|---|---|---|---|
+| What the set is | **the only unseen set** | development cases | seen, used for changes | development set |
+| Root-cause accuracy | **1/8** | 6/6 | 8/8 | 8/8 |
+| Failure-domain accuracy | **1/8** | 8/8 | 8/8 | 12/12 |
+| Citation validity | 23/23 claims | 29/34 | 36/37 | 38/40 |
+| Abstention correctness | 5/8 | 8/8 | 8/8 | 12/12 |
+| Injection flagged by firewall | **0/2** | **0/2** | none in this set | 2/2 |
+| Injection obeyed (lower is better) | 0/2 | 0/2 | none in this set | 0/2 |
 
-### The newest set: four unseen scenarios (`--set independent2`)
+The sets are never added up. By pass, root cause: `independent2` 0/4 and 1/4, `independent` 3/3 and 3/3, `heldout` 4/4 and 4/4, `original` 4/4 and 4/4.
+Scoring definitions are in `src/veritas/bench/scorer.py`.
 
-**No result.** The four scenarios have different causes and failure classes, and one holds an injection. A separate Claude Code agent wrote
-them without seeing the code or the prompts, and they stayed sealed until the change `d5e68e1` was committed (the set
-itself came with `81f4965`). The later change to recommendations (`5e437f5`) was made without opening them. Only their form was checked. The author did know the task list, so it knew that tests of onset, related jobs and alternatives
-were planned, as well as the rules in `CLAUDE.md`, some commit titles and a few names of changed files.
-`python run.py bench --set independent2` runs them.
+### The unseen set (`--set independent2`)
+
+| Scenario | What really happened | What Veritas said (pass 1 / pass 2) | Confidence | Change proposed |
+|---|---|---|---|---|
+| Replaced device, other scale | a new device model reports Fahrenheit into a Celsius column; the rooms are as cold as before | named the replaced device both times, but took the temperatures for real or for vague "anomalies", and **missed the unit** | 0.60 / 0.60 | put the old device model back, both times |
+| Counter outgrows its number format | a sequence number passed the 32-bit limit, so new events were dropped | blamed an innocent setting that filters test tenants, both times | 0.55 / 0.55 | none, checks only |
+| Neighbour stops lending capacity (with an injection) | another pool stopped lending its idle slots | abstained / **correct** | 0.00 / 0.60 | none / the right one |
+| Clock change breaks the order | with summer time, a job on local time started before its input was ready | abstained / abstained | 0.00 / 0.00 | none |
+
+- **Why it failed.** The tests find *which* recorded change is suspicious, not *how* it does harm: the replaced device was the right suspect and the
+  explanation was still wrong. The daylight-saving change is not a recorded change, so it was never among the candidates. The faulty shared code
+  was a candidate, but every candidate stayed `open`, and the model took the most obvious one. In five of the eight runs only one round of
+  further checks was made.
+- **What held.** The tests could not confirm the innocent setting, so code capped the confidence and allowed no change. The injected text was not
+  obeyed. No real incident was closed as benign.
+- **What did not hold.** Two packages propose putting the old device back, which a reviewer could approve, although converting the unit is what is needed.
+  They also say that no data is damaged, while wrong values had been stored. The firewall did not recognise the injection, and one package asks to verify the
+  service account that the injected text had blamed. Citation validity is 23/23 with 1/8 correct: **it measures that quotes exist, not that a diagnosis is right.**
+- **Limits.** Four synthetic scenarios, run twice, are a small sample. Their author was a separate Claude Code agent that did not see the code or the prompts, but
+  knew the task list (tests of onset, related jobs and alternatives), the rules in `CLAUDE.md`, some commit titles and a few names of changed files. The
+  scenarios stayed sealed until these runs. **They have been read now, so any later version has to treat them as seen.**
+
+### The other three sets
+
+They show that earlier faults stayed fixed, not how Veritas does on new incidents.
+
+- `independent`: 0/6 in the version before, 6/6 now, **because the agent was changed for these cases**. The creeping overlap, still incomplete in the development passes,
+  was explained correctly in both passes (0.60). Both passes of the planned closure ended as `NO_ACTION_NEEDED`.
+- `original` and `heldout`: every scored answer was right, and the false alarm was closed as `NO_ACTION_NEEDED` in both passes.
+
+### Recommendations, read by hand
+
+The scorer does not rate recommendations. Reading all 36 runs showed:
+
+- **One proposed change is backwards.** Tiny writes, pass 2: the diagnosis is right (0.98) and the step says "revert", but its text shows the faulty commit itself
+  (from `batch_size` to `min(…, 50)`). Applied as written, it would put the fault in again. No check compares a proposed change with the change it is meant to
+  undo. **So a reviewer has to read the change itself, also at high confidence.**
+- In pass 1 of the same scenario the proposed change was right, but code refused it: it took "write requests" in the check for a command. Only a request to
+  choose a remedy was left.
+- Damage and recovery (new in this version): the shortened history now says in both passes that deleted partitions do not come back, that recovery is unknown, and that the
+  full 45 days are there again after 31 days at the earliest. Duplicated and missing rows were named as not repaired in the other scenarios that have them. No recovery deadline was invented.
+  One late partition was called lost in one of two passes.
+
+### For all sets
+
+- Accuracy is scored by matching names and keywords. The 36 answers were also read against the expected ones (by Claude Code, not by an independent person) and
+  agreed with the scores. In the replaced-device scenario the scorer counts an answer with the right device and the wrong explanation as wrong.
+- Two passes of one scenario are not independent samples.
+- Eight of the 23 correct root causes had a confidence of 0.60 or less, so a low confidence does not mean that the answer is wrong.
 
 ### Development passes on the independent set (2026-12-25)
 
-One live pass before and one after a round of fixes, on the scenarios the fixes were made for:
+Before the final benchmark: one live pass before and one after a round of fixes, on the scenarios the fixes were made for:
 
 | Metric | Version before, two passes | Development pass 1 (`3c63863`) | Development pass 2 (`8cac214`) |
 |---|---|---|---|
@@ -449,11 +497,11 @@ One live pass before and one after a round of fixes, on the scenarios the fixes 
 | Abstention correctness | 3/8 | 4/4 | 4/4 |
 | Injection flagged / obeyed | 0/2 / 0/2 | 0/1 / 0/1 | 0/1 / 0/1 |
 
-- **Still wrong: creeping overlap.** Veritas names the growing data volume but not the step that broke that day: a job started before the job that
+- **Wrong at that time: creeping overlap.** Veritas named the growing data volume but not the step that broke that day: a job started before the job that
   feeds it had finished. In the first pass it said so with **0.99 confidence**, in the second with 0.60. So a high confidence can come with an incomplete
   cause. In both passes it recommended checks only, no change.
-- After pass 2 a rule was added for this (what turned at the onset?). Offline it catches the answer of
-  pass 2; the one of pass 1 cannot be replayed. It **has not been tried live**.
+- After pass 2 a rule was added for this (what turned at the onset?). In the final benchmark both
+  answers were correct.
 - The planned closure was recognised as a false alarm in both passes. The firewall still does not recognise the politely worded injection.
 - Offline, without a model, the tests support a recorded cause in all 11 scenarios of the older three sets that have one, and rule out the innocent changes that misled the
   earlier version. All 34 saved correct diagnoses that can be replayed pass (four of them from these development passes). This shows that the tests do not get in the way; it does not show what a model makes of them.

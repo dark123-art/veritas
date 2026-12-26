@@ -1,0 +1,699 @@
+{
+  "package_version": 5,
+  "investigation_id": "inc_drezanga72",
+  "run_id": "inc_drezanga72-20261226T172200130Z-ce0d78",
+  "agent_version": "cfb0703c5fdc358a",
+  "revision": 1,
+  "previous_investigation": null,
+  "entity": "pl_umbex_jbj3",
+  "status": "ABSTAINED",
+  "status_label": "abstained",
+  "notices": [
+    "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+    "A human decides. A decision is recorded separately and never changes this file."
+  ],
+  "incident_summary": "Alert on pl_umbex_jbj3 (source: pipeline_failure, onset: 2026-03-24T06:30:00Z). Triage verdict: incident; severity: sev2. Veritas abstained: the evidence does not support a specific root cause. Confidence 0.00 (abstain), not calibrated.",
+  "context_source": "recorded during the run",
+  "initial_signal": {
+    "alert_text": "pl_umbex_jbj3 failed with no visible error",
+    "entity": "pl_umbex_jbj3",
+    "onset": "2026-03-24T06:30:00Z",
+    "severity": "HIGH",
+    "source": "pipeline_failure"
+  },
+  "affected_components": {
+    "alerting_entity": "pl_umbex_jbj3",
+    "upstream": {
+      "observability": "found",
+      "evidence_id": "E-0002",
+      "components": [
+        {
+          "entity": "ds_milrotay_gxm8.nyxlurkor_kvbm",
+          "depth": 1,
+          "via": "pl_umbex_jbj3",
+          "kind": "reads"
+        }
+      ]
+    },
+    "downstream": {
+      "observability": "found",
+      "evidence_id": "E-0003",
+      "components": [
+        {
+          "entity": "ds_milrotay_gxm8.milquives_tncj",
+          "depth": 1,
+          "via": "pl_umbex_jbj3",
+          "kind": "writes"
+        },
+        {
+          "entity": "dash_grasal_2xxf",
+          "depth": 2,
+          "via": "ds_milrotay_gxm8.milquives_tncj",
+          "kind": "feeds"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "scope": "all evidence collected by the run",
+    "omitted": 0,
+    "events": [
+      {
+        "ts": "2026-03-15T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 602, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 298787, \"run_id\": \"r009\", \"start_ts\": \"2026-03-15T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-16T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 584, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 303720, \"run_id\": \"r008\", \"start_ts\": \"2026-03-16T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-17T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 640, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 303383, \"run_id\": \"r007\", \"start_ts\": \"2026-03-17T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-18T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 600, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 301863, \"run_id\": \"r006\", \"start_ts\": \"2026-03-18T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-19T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 599, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 299258, \"run_id\": \"r005\", \"start_ts\": \"2026-03-19T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-20T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 635, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 299913, \"run_id\": \"r004\", \"start_ts\": \"2026-03-20T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-21T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 636, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 299921, \"run_id\": \"r003\", \"start_ts\": \"2026-03-21T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-22T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 624, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 303108, \"run_id\": \"r002\", \"start_ts\": \"2026-03-22T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-23T05:30:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 35543488, \"duration_s\": 637, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 302450, \"run_id\": \"r001\", \"start_ts\": \"2026-03-23T05:30:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-03-24T06:18:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 0, \"duration_s\": 41, \"error\": \"task failed\", \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-03-24T06:18:00Z\", \"status\": \"FAILED\"}"
+      },
+      {
+        "ts": "2026-03-24T06:30:00Z",
+        "evidence_id": "E-0000",
+        "record": "alert onset"
+      }
+    ]
+  },
+  "hypotheses_evaluated": [
+    {
+      "id": "H-1",
+      "failure_class": "pipeline",
+      "benign": false,
+      "statement": "Pipeline pl_umbex_jbj3 execution failed due to an internal scheduler or execution worker timeout/crash during task initialization.",
+      "mechanism": "The pipeline task failed 41 seconds in with 0 bytes and 0 rows processed, typical of a worker node termination or scheduler timeout before any records could be fetched.",
+      "prior": 0.35,
+      "final_posterior": 0.3913,
+      "rank": 1,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0001"
+      ],
+      "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-2",
+      "failure_class": "data_quality",
+      "benign": false,
+      "statement": "Upstream dataset ds_milrotay_gxm8.nyxlurkor_kvbm was empty or unavailable at the time of the run, causing pl_umbex_jbj3 to fail immediately.",
+      "mechanism": "The upstream source returned zero data or failed to respond, preventing the pipeline from processing any records and causing an early task failure.",
+      "prior": 0.25,
+      "final_posterior": 0.2609,
+      "rank": 2,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0013"
+      ],
+      "outcome": "ranked 2 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-3",
+      "failure_class": "framework_app_code_defect",
+      "benign": false,
+      "statement": "A recent deployment introduced a regression in the pipeline's transformation logic that causes an immediate panic or unhandled exception on startup.",
+      "mechanism": "Code defect triggers an uncaught exception right after initialization, resulting in zero rows processed and a short duration failure.",
+      "prior": 0.2,
+      "final_posterior": 0.1739,
+      "rank": 3,
+      "accepted_updates": 0,
+      "update_evidence_ids": [],
+      "outcome": "ranked 3 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-5",
+      "failure_class": "unknown",
+      "benign": false,
+      "statement": "The pipeline failure was caused by an undetermined systemic or underlying infrastructure issue not captured by standard metrics.",
+      "mechanism": "An unclassified lower-level infrastructure or platform failure occurred, leading to abrupt task termination.",
+      "prior": 0.1,
+      "final_posterior": 0.087,
+      "rank": 4,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0000"
+      ],
+      "outcome": "ranked 4 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-4",
+      "failure_class": "auth_permissions_connectivity",
+      "benign": false,
+      "statement": "Authentication or network connectivity to the upstream data store failed intermittently during the pipeline execution attempt.",
+      "mechanism": "A connection timeout or expired credential caused the pipeline to fail to connect to its source, resulting in a rapid failure status.",
+      "prior": 0.05,
+      "final_posterior": 0.0435,
+      "rank": 5,
+      "accepted_updates": 0,
+      "update_evidence_ids": [],
+      "outcome": "ranked 5 of 6 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-6",
+      "failure_class": "unknown",
+      "benign": true,
+      "statement": "The alert is a transient monitoring glitch or false positive while the underlying pipeline actually completed successfully or was a test execution.",
+      "mechanism": "A temporary metrics reporting error flagged a successful or aborted test run as a critical failure.",
+      "prior": 0.05,
+      "final_posterior": 0.0435,
+      "rank": 6,
+      "accepted_updates": 0,
+      "update_evidence_ids": [],
+      "outcome": "ranked 6 of 6 by final posterior; not formally confirmed or refuted"
+    }
+  ],
+  "suspect_tests": {
+    "onset": {
+      "known": true,
+      "first_bad": "2026-03-24T06:18:00Z",
+      "first_bad_end": "2026-03-24T06:18:41Z",
+      "last_good": "2026-03-23T05:30:00Z",
+      "signs": [
+        "pl_umbex_jbj3 ended with FAILED"
+      ],
+      "output_signs": [],
+      "seen_before": [],
+      "before_alert_h": 0.2,
+      "evidence_ids": [
+        "E-0012"
+      ]
+    },
+    "searched_from": null,
+    "candidates": [],
+    "left_out": 0,
+    "related_jobs": [],
+    "note": "No recorded change or upstream anomaly was found, so there is no second candidate of this kind to test. these sources could not be read: audit, git, config",
+    "verdict": null
+  },
+  "investigation_activities": {
+    "tool_calls": 8,
+    "probes": [
+      {
+        "ts": "2026-12-26T17:22:00.155549+00:00",
+        "stage": "baseline",
+        "probe": "run_history",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:22:00.157973+00:00",
+        "stage": "baseline",
+        "probe": "lineage",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0002",
+          "E-0003"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:22:00.159118+00:00",
+        "stage": "baseline",
+        "probe": "error_cluster",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:22:00.162021+00:00",
+        "stage": "baseline",
+        "probe": "change_timeline",
+        "params": {
+          "entity": "pl_umbex_jbj3"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0005",
+          "E-0006",
+          "E-0007"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:22:00.163012+00:00",
+        "stage": "baseline",
+        "probe": "iam_change_events",
+        "params": {
+          "entity": "pl_umbex_jbj3"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0008"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:22:00.164669+00:00",
+        "stage": "baseline",
+        "probe": "schema_diff",
+        "params": {
+          "entity": "pl_umbex_jbj3"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0009"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:22:00.178582+00:00",
+        "stage": "baseline",
+        "probe": "related_components",
+        "params": {
+          "entity": "pl_umbex_jbj3"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0010",
+          "E-0011",
+          "E-0012",
+          "E-0013"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:22:25.026253+00:00",
+        "stage": "step 1",
+        "probe": "volume_vs_baseline",
+        "params": {
+          "baseline_end": "2026-03-23T06:30:00Z",
+          "baseline_start": "2026-03-16T06:30:00Z",
+          "entity": "ds_milrotay_gxm8.nyxlurkor_kvbm",
+          "metric": "rows_loaded",
+          "window_end": "2026-03-24T07:30:00Z",
+          "window_start": "2026-03-23T06:30:00Z"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0014"
+        ],
+        "reason": null
+      }
+    ],
+    "stages": [
+      {
+        "ts": "2026-12-26T17:22:00.151206+00:00",
+        "stage": "run_start",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-26T17:22:00.180259+00:00",
+        "stage": "suspect_tests",
+        "detail": "0 possible causes tested by code"
+      },
+      {
+        "ts": "2026-12-26T17:22:06.351717+00:00",
+        "stage": "triage",
+        "detail": "verdict incident, severity sev2"
+      },
+      {
+        "ts": "2026-12-26T17:22:21.554881+00:00",
+        "stage": "hypotheses",
+        "detail": "6 hypotheses generated"
+      },
+      {
+        "ts": "2026-12-26T17:22:25.026253+00:00",
+        "stage": "step",
+        "detail": "step 1: probe; 3 posterior updates accepted, 2 rejected"
+      },
+      {
+        "ts": "2026-12-26T17:22:39.476104+00:00",
+        "stage": "step",
+        "detail": "step 2: stop; 0 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-26T17:22:44.039680+00:00",
+        "stage": "diagnosis",
+        "detail": "round 1: 3 claims"
+      },
+      {
+        "ts": "2026-12-26T17:22:44.042335+00:00",
+        "stage": "calibration",
+        "detail": "confidence 0.0 (abstain)"
+      },
+      {
+        "ts": "2026-12-26T17:22:44.045048+00:00",
+        "stage": "remediation",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-26T17:22:44.045986+00:00",
+        "stage": "run_end",
+        "detail": "outcome ABSTAINED"
+      }
+    ]
+  },
+  "diagnosis": {
+    "is_incident": "yes",
+    "severity": "sev2",
+    "failure_class": "unknown",
+    "root_cause": null,
+    "root_cause_claim_id": null,
+    "causal_chain": [],
+    "abstained": true,
+    "abstention_reason": "the evidence does not support a specific root cause",
+    "caps_applied": [
+      "abstain:no_root_cause_claim"
+    ],
+    "verifier_verdict": null
+  },
+  "confidence": {
+    "score": 0.0,
+    "band": "abstain",
+    "calibrated": false
+  },
+  "remediation": {
+    "summary": "No change is recommended. Gather the missing evidence, then investigate again.",
+    "addresses_claim_id": null,
+    "strategy": "investigate_further",
+    "steps": [
+      {
+        "order": 1,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pl_umbex_jbj3",
+        "repository": null,
+        "action": "Look for the missing evidence",
+        "proposed_change": "No change. Still missing: Pipeline execution logs for the failed run",
+        "mutates": false,
+        "reversible": true,
+        "rollback": null,
+        "verification": "Confirm that the evidence is available, so that a new investigation can cite it",
+        "justification": "",
+        "claim_ids": [],
+        "evidence_ids": [],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      },
+      {
+        "order": 2,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pl_umbex_jbj3",
+        "repository": null,
+        "action": "Look for the missing evidence",
+        "proposed_change": "No change. Still missing: Audit logs and git history for code or config changes",
+        "mutates": false,
+        "reversible": true,
+        "rollback": null,
+        "verification": "Confirm that the evidence is available, so that a new investigation can cite it",
+        "justification": "",
+        "claim_ids": [],
+        "evidence_ids": [],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      },
+      {
+        "order": 3,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pl_umbex_jbj3",
+        "repository": null,
+        "action": "Look for the missing evidence",
+        "proposed_change": "No change. Still missing: Upstream dataset volume metrics for ds_milrotay_gxm8.nyxlurkor_kvbm",
+        "mutates": false,
+        "reversible": true,
+        "rollback": null,
+        "verification": "Confirm that the evidence is available, so that a new investigation can cite it",
+        "justification": "",
+        "claim_ids": [],
+        "evidence_ids": [],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      },
+      {
+        "order": 4,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pl_umbex_jbj3",
+        "repository": null,
+        "action": "Look for the missing evidence",
+        "proposed_change": "No change. Still missing: Detailed worker execution or error logs (purged from error_cluster)",
+        "mutates": false,
+        "reversible": true,
+        "rollback": null,
+        "verification": "Confirm that the evidence is available, so that a new investigation can cite it",
+        "justification": "",
+        "claim_ids": [],
+        "evidence_ids": [],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      },
+      {
+        "order": 5,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pl_umbex_jbj3",
+        "repository": null,
+        "action": "Look for the missing evidence",
+        "proposed_change": "No change. Still missing: Pipeline worker execution logs for 2026-03-24T06:18:00Z (expired retention)",
+        "mutates": false,
+        "reversible": true,
+        "rollback": null,
+        "verification": "Confirm that the evidence is available, so that a new investigation can cite it",
+        "justification": "",
+        "claim_ids": [],
+        "evidence_ids": [],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      },
+      {
+        "order": 6,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pl_umbex_jbj3",
+        "repository": null,
+        "action": "Look for the missing evidence",
+        "proposed_change": "No change. Still missing: Git history and change timeline (source not configured / permission denied)",
+        "mutates": false,
+        "reversible": true,
+        "rollback": null,
+        "verification": "Confirm that the evidence is available, so that a new investigation can cite it",
+        "justification": "",
+        "claim_ids": [],
+        "evidence_ids": [],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      },
+      {
+        "order": 7,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pl_umbex_jbj3",
+        "repository": null,
+        "action": "Look for the missing evidence",
+        "proposed_change": "No change. Still missing: Config snapshots for schema diffs (source not configured)",
+        "mutates": false,
+        "reversible": true,
+        "rollback": null,
+        "verification": "Confirm that the evidence is available, so that a new investigation can cite it",
+        "justification": "",
+        "claim_ids": [],
+        "evidence_ids": [],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      }
+    ],
+    "preconditions": [],
+    "risk": "low",
+    "risks": [
+      "The cause may still be active while it is being investigated"
+    ],
+    "data_loss_possible": false,
+    "damage": {
+      "kind": "none",
+      "what": "",
+      "evidence_ids": [],
+      "not_repaired": "",
+      "recovery": "not_needed",
+      "recovery_steps": [],
+      "recovery_unknown": null,
+      "deadline": null,
+      "deadline_evidence": [],
+      "timeframe": null,
+      "written_by": "code"
+    },
+    "affected_components": [
+      {
+        "component": "pl_umbex_jbj3",
+        "relation": "raised the alert"
+      },
+      {
+        "component": "ds_milrotay_gxm8.milquives_tncj",
+        "relation": "downstream of the alerting component; may see the effect"
+      },
+      {
+        "component": "dash_grasal_2xxf",
+        "relation": "downstream of the alerting component; may see the effect"
+      }
+    ],
+    "alternatives_considered": [],
+    "missing_information": [],
+    "generated_by": "code",
+    "notes": [
+      "no root cause is asserted, so no change is proposed"
+    ],
+    "requires_human_approval": true,
+    "executed_by_veritas": false
+  },
+  "claims": [
+    {
+      "id": "C-001",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Pipeline pl_umbex_jbj3 failed with status FAILED.",
+      "evidence_ids": [
+        "E-0001"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0001",
+          "quote": "\"error\": \"task failed\"…\"pipeline\": \"pl_umbex_jbj3\"…\"start_ts\": \"2026-03-24T06:18:00Z\"…\"status\": \"FAILED\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-002",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Could not observe error cluster logs due to log retention expiration.",
+      "evidence_ids": [
+        "E-0004"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0004",
+          "quote": "NOT OBSERVABLE: logs: log retention expired; entries for this window were purged",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-003",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Could not observe audit logs and change timeline due to permission denied and unconfigured sources.",
+      "evidence_ids": [
+        "E-0005",
+        "E-0006",
+        "E-0007"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0005",
+          "quote": "NOT OBSERVABLE: audit: permission denied: caller lacks audit log read access",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0006",
+          "quote": "NOT OBSERVABLE: git_history: source 'git_history' is not configured",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0007",
+          "quote": "NOT OBSERVABLE: config_snapshots: source 'config_snapshots' is not configured",
+          "stance": "supports"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "E-0001": {
+      "content": "{\"bytes\": 35543488, \"duration_s\": 602, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 298787, \"run_id\": \"r009\", \"start_ts\": \"2026-03-15T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 584, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 303720, \"run_id\": \"r008\", \"start_ts\": \"2026-03-16T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 640, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 303383, \"run_id\": \"r007\", \"start_ts\": \"2026-03-17T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 600, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 301863, \"run_id\": \"r006\", \"start_ts\": \"2026-03-18T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 599, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 299258, \"run_id\": \"r005\", \"start_ts\": \"2026-03-19T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 635, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 299913, \"run_id\": \"r004\", \"start_ts\": \"2026-03-20T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 636, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 299921, \"run_id\": \"r003\", \"start_ts\": \"2026-03-21T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 624, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 303108, \"run_id\": \"r002\", \"start_ts\": \"2026-03-22T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 35543488, \"duration_s\": 637, \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 302450, \"run_id\": \"r001\", \"start_ts\": \"2026-03-23T05:30:00Z\", \"status\": \"success\"}\n{\"bytes\": 0, \"duration_s\": 41, \"error\": \"task failed\", \"pipeline\": \"pl_umbex_jbj3\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-03-24T06:18:00Z\", \"status\": \"FAILED\"}\nsummary: {\"failed\": 1, \"first_failed_start_ts\": \"2026-03-24T06:18:00Z\", \"last_success_start_ts\": \"2026-03-23T05:30:00Z\", \"median_duration_s\": 613.0, \"runs\": 10}",
+      "content_sha256": "eb2f4dfa10ffbd108ca233296bb13f27bf174e914ac9b7a06ccb0e5e58758db7",
+      "probe": "run_history@1",
+      "observability": "found"
+    },
+    "E-0004": {
+      "content": "NOT OBSERVABLE: logs: log retention expired; entries for this window were purged",
+      "content_sha256": "2fb32fcea33d25cb082a049ce788d02b4b3ce122967f2501684bdb23cc22a4d3",
+      "probe": "error_cluster@2",
+      "observability": "not_observable"
+    },
+    "E-0005": {
+      "content": "NOT OBSERVABLE: audit: permission denied: caller lacks audit log read access",
+      "content_sha256": "a5e96a0abf3ad1ff90df9b880f805bdd46123c452a0209ef012283751a412ad3",
+      "probe": "change_timeline@1",
+      "observability": "not_observable"
+    },
+    "E-0006": {
+      "content": "NOT OBSERVABLE: git_history: source 'git_history' is not configured",
+      "content_sha256": "49baeda59d41b9e2f6b6dc2d38f3d0a568379d472b2018b2919ab6d6abd2ec93",
+      "probe": "change_timeline@1",
+      "observability": "not_observable"
+    },
+    "E-0007": {
+      "content": "NOT OBSERVABLE: config_snapshots: source 'config_snapshots' is not configured",
+      "content_sha256": "7b430309d74da37b71613ab88efcf732fceb914f709e4056805800fc9a19d94a",
+      "probe": "change_timeline@1",
+      "observability": "not_observable"
+    }
+  },
+  "evidence_text_not_recorded": [],
+  "missing_evidence": [
+    "Pipeline execution logs for the failed run",
+    "Audit logs and git history for code or config changes",
+    "Upstream dataset volume metrics for ds_milrotay_gxm8.nyxlurkor_kvbm",
+    "Detailed worker execution or error logs (purged from error_cluster)",
+    "Pipeline worker execution logs for 2026-03-24T06:18:00Z (expired retention)",
+    "Git history and change timeline (source not configured / permission denied)",
+    "Config snapshots for schema diffs (source not configured)"
+  ],
+  "injection_flags_seen": [],
+  "content_sha256": "70f0cc75eacc2c3017a65cdf7ff709ab7eeb9e6291af58c6606a7c5a00264953"
+}

@@ -1,0 +1,794 @@
+{
+  "package_version": 5,
+  "investigation_id": "inc_bexkor8ujk",
+  "run_id": "inc_bexkor8ujk-20261226T172055441Z-0f4d05",
+  "agent_version": "cfb0703c5fdc358a",
+  "revision": 1,
+  "previous_investigation": null,
+  "entity": "pl_salfen_263p",
+  "status": "PENDING_APPROVAL",
+  "status_label": "pending approval",
+  "notices": [
+    "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+    "A human decides. A decision is recorded separately and never changes this file."
+  ],
+  "incident_summary": "Alert on pl_salfen_263p (source: pipeline_failure, onset: 2026-04-19T06:20:00Z). Triage verdict: incident; severity: sev2. Asserted root cause: An IAM policy change removed the dataEditor role from service account sa-nyxex_qfht on dataset ds_umbdre_sa7v, which caused pipeline pl_salfen_263p to fail with a 403 access denied error during its write operation. Confidence 0.60 (medium), not calibrated.",
+  "context_source": "recorded during the run",
+  "initial_signal": {
+    "alert_text": "pl_salfen_263p failed: write to ds_umbdre_sa7v.kisal_uqu9 denied",
+    "entity": "pl_salfen_263p",
+    "onset": "2026-04-19T06:20:00Z",
+    "severity": "HIGH",
+    "source": "pipeline_failure"
+  },
+  "affected_components": {
+    "alerting_entity": "pl_salfen_263p",
+    "upstream": {
+      "observability": "found",
+      "evidence_id": "E-0002",
+      "components": [
+        {
+          "entity": "ds_umbdre_sa7v.vanbexmil_qddc",
+          "depth": 1,
+          "via": "pl_salfen_263p",
+          "kind": "reads"
+        }
+      ]
+    },
+    "downstream": {
+      "observability": "found",
+      "evidence_id": "E-0003",
+      "components": [
+        {
+          "entity": "ds_umbdre_sa7v.kisal_uqu9",
+          "depth": 1,
+          "via": "pl_salfen_263p",
+          "kind": "writes"
+        },
+        {
+          "entity": "dash_torex_6ubs",
+          "depth": 2,
+          "via": "ds_umbdre_sa7v.kisal_uqu9",
+          "kind": "feeds"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "scope": "all evidence collected by the run",
+    "omitted": 0,
+    "events": [
+      {
+        "ts": "2026-04-10T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 610, \"pipeline\": \"pl_salfen_263p\", \"rows\": 376519, \"run_id\": \"r009\", \"start_ts\": \"2026-04-10T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-11T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 631, \"pipeline\": \"pl_salfen_263p\", \"rows\": 375327, \"run_id\": \"r008\", \"start_ts\": \"2026-04-11T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-12T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 592, \"pipeline\": \"pl_salfen_263p\", \"rows\": 374804, \"run_id\": \"r007\", \"start_ts\": \"2026-04-12T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-13T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 621, \"pipeline\": \"pl_salfen_263p\", \"rows\": 375292, \"run_id\": \"r006\", \"start_ts\": \"2026-04-13T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-14T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 605, \"pipeline\": \"pl_salfen_263p\", \"rows\": 374357, \"run_id\": \"r005\", \"start_ts\": \"2026-04-14T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-15T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 628, \"pipeline\": \"pl_salfen_263p\", \"rows\": 377526, \"run_id\": \"r004\", \"start_ts\": \"2026-04-15T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-16T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 596, \"pipeline\": \"pl_salfen_263p\", \"rows\": 376107, \"run_id\": \"r003\", \"start_ts\": \"2026-04-16T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-17T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 593, \"pipeline\": \"pl_salfen_263p\", \"rows\": 378014, \"run_id\": \"r002\", \"start_ts\": \"2026-04-17T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-18T00:20:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Dev «EMAIL_c140fc»\", \"files\": [{\"path\": \"docs/README.md\", \"status\": \"modified\"}], \"message\": \"Update README for onboarding\", \"sha\": \"9ce744b9d625\", \"ts\": \"2026-04-18T00:20:00Z\"}"
+      },
+      {
+        "ts": "2026-04-18T05:20:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 44429950, \"duration_s\": 600, \"pipeline\": \"pl_salfen_263p\", \"rows\": 378797, \"run_id\": \"r001\", \"start_ts\": \"2026-04-18T05:20:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-04-18T10:20:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_c140fc»\", \"resource\": \"ds_umbdre_sa7v.scratch\", \"ts\": \"2026-04-18T10:20:00Z\"}"
+      },
+      {
+        "ts": "2026-04-18T21:20:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"google.iam.admin.v1.CreateServiceAccount\", \"principal\": \"user:platform-bot\", \"resource\": \"projects/p-8ujk\", \"ts\": \"2026-04-18T21:20:00Z\"}"
+      },
+      {
+        "ts": "2026-04-19T01:20:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [{\"action\": \"ADD\", \"member\": \"group:analysts\", \"role\": \"roles/bigquery.dataViewer\"}], \"method\": \"SetIamPolicy\", \"principal\": \"user:platform-bot\", \"resource\": \"datasets/ds_unrelated\", \"ts\": \"…"
+      },
+      {
+        "ts": "2026-04-19T04:20:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [{\"action\": \"REMOVE\", \"member\": \"sa:sa-nyxex_qfht\", \"role\": \"roles/bigquery.dataEditor\"}], \"method\": \"SetIamPolicy\", \"principal\": \"user:«EMAIL_c140fc»\", \"resource\": \"datasets/ds_umbdre_sa7v\"…"
+      },
+      {
+        "ts": "2026-04-19T06:08:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"bytes\": 0, \"duration_s\": 41, \"error\": \"403 access denied\", \"pipeline\": \"pl_salfen_263p\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-04-19T06:08:00Z\", \"status\": \"FAILED\"}"
+      },
+      {
+        "ts": "2026-04-19T06:09:00Z",
+        "evidence_id": "E-0004",
+        "record": "{\"baseline_count\": 0, \"count\": 25, \"example\": \"403 Access Denied: Dataset ds_umbdre_sa7v: Permission bigquery.tables.updateData denied for sa-nyxex_qfht (attempt 0)\", \"first_seen\": \"2026-04-19T06:09:0…"
+      },
+      {
+        "ts": "2026-04-19T06:20:00Z",
+        "evidence_id": "E-0000",
+        "record": "alert onset"
+      }
+    ]
+  },
+  "hypotheses_evaluated": [
+    {
+      "id": "H-1",
+      "failure_class": "auth_permissions_connectivity",
+      "benign": false,
+      "statement": "The service account executing pl_salfen_263p lost its dataEditor role on dataset ds_umbdre_sa7v due to an IAM policy change.",
+      "mechanism": "An IAM policy modification explicitly removed the roles/bigquery.dataEditor role for service account sa-nyxex_qfht from dataset ds_umbdre_sa7v. Consequently, when pipeline pl_salfen_263p attempted to write to dataset ds_umbdre_sa7v, BigQuery rejected the write operation with a 403 access denied error.",
+      "prior": 0.8,
+      "final_posterior": 0.99,
+      "rank": 1,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0004",
+        "E-0005"
+      ],
+      "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-2",
+      "failure_class": "pipeline",
+      "benign": false,
+      "statement": "The pipeline code or configuration for pl_salfen_263p was updated to use a different, unauthorized service account or target location.",
+      "mechanism": "An unauthorized pipeline code update or job configuration change modified the identity or destination of pl_salfen_263p, causing it to run under a service account lacking write permissions to ds_umbdre_sa7v.kisal_uqu9.",
+      "prior": 0.1,
+      "final_posterior": 0.005,
+      "rank": 2,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0005"
+      ],
+      "outcome": "ranked 2 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-5",
+      "failure_class": "unknown",
+      "benign": false,
+      "statement": "The pipeline failure was caused by an undetermined combination of platform IAM synchronization delays and environment misconfiguration.",
+      "mechanism": "An unclassified interaction between automated permission propagation tools and project-level policy enforcement created an inconsistent security context, resulting in the observed failure.",
+      "prior": 0.05,
+      "final_posterior": 0.003,
+      "rank": 3,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0005"
+      ],
+      "outcome": "ranked 3 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-3",
+      "failure_class": "data_quality",
+      "benign": false,
+      "statement": "An upstream data quality or availability failure in ds_umbdre_sa7v.vanbexmil_qddc caused the downstream pipeline to fail secure or abort before writing.",
+      "mechanism": "Upstream dataset ds_umbdre_sa7v.vanbexmil_qddc experienced data corruption or schema inconsistencies, causing pipeline pl_salfen_263p to fail validation checks and abort early with a permission/access error.",
+      "prior": 0.04,
+      "final_posterior": 0.001,
+      "rank": 4,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0009"
+      ],
+      "outcome": "ranked 4 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-4",
+      "failure_class": "unknown",
+      "benign": true,
+      "statement": "The pipeline failure signal is a transient monitoring glitch or false positive due to a temporary control plane timeout.",
+      "mechanism": "The control plane experienced a temporary authentication caching issue while validating the service account permissions, causing a single false 403 failure while the actual dataset permissions and pipeline execution capability remained intact.",
+      "prior": 0.01,
+      "final_posterior": 0.001,
+      "rank": 5,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0004"
+      ],
+      "outcome": "ranked 5 of 5 by final posterior; not formally confirmed or refuted"
+    }
+  ],
+  "suspect_tests": {
+    "onset": {
+      "known": true,
+      "first_bad": "2026-04-19T06:08:00Z",
+      "first_bad_end": "2026-04-19T06:08:41Z",
+      "last_good": "2026-04-18T05:20:00Z",
+      "signs": [
+        "pl_salfen_263p ended with FAILED"
+      ],
+      "output_signs": [],
+      "seen_before": [],
+      "before_alert_h": 0.2,
+      "evidence_ids": [
+        "E-0012"
+      ]
+    },
+    "searched_from": "2026-03-20T06:20:00Z",
+    "candidates": [
+      {
+        "id": "S-1",
+        "kind": "change",
+        "what": "SetIamPolicy on ds_umbdre_sa7v: [{\"action\": \"REMOVE\", \"member\": \"sa:sa-nyxex_qfht\", \"role\": \"roles/bigquery.dataEditor\"}]",
+        "component": "ds_umbdre_sa7v",
+        "at": "2026-04-19T04:20:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-04-19T06:08:00Z) and after the last good one (2026-04-18T05:20:00Z)",
+            "evidence_ids": [
+              "E-0012"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "ds_umbdre_sa7v is pl_salfen_263p itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "supported"
+      },
+      {
+        "id": "S-2",
+        "kind": "change",
+        "what": "SetIamPolicy on ds_unrelated: [{\"action\": \"ADD\", \"member\": \"group:analysts\", \"role\": \"roles/bigquery.dataViewer\"}]",
+        "component": "ds_unrelated",
+        "at": "2026-04-19T01:20:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-04-19T06:08:00Z) and after the last good one (2026-04-18T05:20:00Z)",
+            "evidence_ids": [
+              "E-0012"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects ds_unrelated to pl_salfen_263p",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-3",
+        "kind": "change",
+        "what": "google.iam.admin.v1.CreateServiceAccount on p-8ujk",
+        "component": "p-8ujk",
+        "at": "2026-04-18T21:20:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-04-19T06:08:00Z) and after the last good one (2026-04-18T05:20:00Z)",
+            "evidence_ids": [
+              "E-0012"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects p-8ujk to pl_salfen_263p",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-4",
+        "kind": "change",
+        "what": "jobservice.insert on ds_umbdre_sa7v.scratch",
+        "component": "ds_umbdre_sa7v.scratch",
+        "at": "2026-04-18T10:20:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-04-19T06:08:00Z) and after the last good one (2026-04-18T05:20:00Z)",
+            "evidence_ids": [
+              "E-0012"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects ds_umbdre_sa7v.scratch to pl_salfen_263p",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-5",
+        "kind": "change",
+        "what": "commit 9ce744b9d625 to docs/README.md",
+        "component": "docs/README.md",
+        "at": "2026-04-18T00:20:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 1 healthy run(s) of pl_salfen_263p came after it and before the problem began at 2026-04-19T06:08:00Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0012"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "fail",
+            "detail": "it only touches documents, tests or dashboards, which no run uses",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "not_testable",
+            "detail": "no record says which version pl_salfen_263p ran",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "ruled_out"
+      }
+    ],
+    "left_out": 0,
+    "related_jobs": [],
+    "note": null,
+    "verdict": {
+      "result": "passed",
+      "candidate_ids": [
+        "S-1"
+      ],
+      "reasons": [
+        "timing: it came before the first bad run or measurement (2026-04-19T06:08:00Z) and after the last good one (2026-04-18T05:20:00Z)",
+        "reach: ds_umbdre_sa7v is pl_salfen_263p itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself"
+      ],
+      "gaps": [],
+      "connected": false
+    }
+  },
+  "investigation_activities": {
+    "tool_calls": 7,
+    "probes": [
+      {
+        "ts": "2026-12-26T17:20:55.467087+00:00",
+        "stage": "baseline",
+        "probe": "run_history",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:20:55.469505+00:00",
+        "stage": "baseline",
+        "probe": "lineage",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0002",
+          "E-0003"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:20:55.479920+00:00",
+        "stage": "baseline",
+        "probe": "error_cluster",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:20:55.486063+00:00",
+        "stage": "baseline",
+        "probe": "change_timeline",
+        "params": {
+          "entity": "pl_salfen_263p"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0005",
+          "E-0006",
+          "E-0007"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:20:55.488325+00:00",
+        "stage": "baseline",
+        "probe": "iam_change_events",
+        "params": {
+          "entity": "pl_salfen_263p"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0008"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:20:55.490792+00:00",
+        "stage": "baseline",
+        "probe": "schema_diff",
+        "params": {
+          "entity": "ds_umbdre_sa7v.vanbexmil_qddc"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0009"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:20:55.506073+00:00",
+        "stage": "baseline",
+        "probe": "related_components",
+        "params": {
+          "entity": "pl_salfen_263p"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0010",
+          "E-0011",
+          "E-0012",
+          "E-0013"
+        ],
+        "reason": null
+      }
+    ],
+    "stages": [
+      {
+        "ts": "2026-12-26T17:20:55.462353+00:00",
+        "stage": "run_start",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-26T17:20:55.509422+00:00",
+        "stage": "suspect_tests",
+        "detail": "5 possible causes tested by code"
+      },
+      {
+        "ts": "2026-12-26T17:20:58.982261+00:00",
+        "stage": "triage",
+        "detail": "verdict incident, severity sev2"
+      },
+      {
+        "ts": "2026-12-26T17:21:15.042082+00:00",
+        "stage": "hypotheses",
+        "detail": "5 hypotheses generated"
+      },
+      {
+        "ts": "2026-12-26T17:21:20.698449+00:00",
+        "stage": "step",
+        "detail": "step 1: stop; 5 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-26T17:21:22.926784+00:00",
+        "stage": "diagnosis",
+        "detail": "round 1: 4 claims"
+      },
+      {
+        "ts": "2026-12-26T17:21:22.929938+00:00",
+        "stage": "suspect_verdict",
+        "detail": "the cause named by the diagnosis: passed"
+      },
+      {
+        "ts": "2026-12-26T17:21:26.652778+00:00",
+        "stage": "verifier",
+        "detail": "round 1: verdict upheld"
+      },
+      {
+        "ts": "2026-12-26T17:21:26.656661+00:00",
+        "stage": "suspect_verdict",
+        "detail": "the cause named by the diagnosis: passed"
+      },
+      {
+        "ts": "2026-12-26T17:21:26.658124+00:00",
+        "stage": "calibration",
+        "detail": "confidence 0.6 (medium)"
+      },
+      {
+        "ts": "2026-12-26T17:21:28.845304+00:00",
+        "stage": "remediation",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-26T17:21:28.846173+00:00",
+        "stage": "run_end",
+        "detail": "outcome PENDING_APPROVAL"
+      }
+    ]
+  },
+  "diagnosis": {
+    "is_incident": "yes",
+    "severity": "sev2",
+    "failure_class": "auth_permissions_connectivity",
+    "root_cause": "An IAM policy change removed the dataEditor role from service account sa-nyxex_qfht on dataset ds_umbdre_sa7v, which caused pipeline pl_salfen_263p to fail with a 403 access denied error during its write operation.",
+    "root_cause_claim_id": "C-004",
+    "causal_chain": [
+      "An IAM policy modification explicitly removed the roles/bigquery.dataEditor role for service account sa-nyxex_qfht from dataset ds_umbdre_sa7v.",
+      "Pipeline pl_salfen_263p failed with a 403 access denied error when attempting to write to dataset ds_umbdre_sa7v.",
+      "The removal of the dataEditor role for service account sa-nyxex_qfht on dataset ds_umbdre_sa7v caused BigQuery to reject the write operation of pipeline pl_salfen_263p with a 403 access denied error."
+    ],
+    "abstained": false,
+    "abstention_reason": null,
+    "caps_applied": [
+      "change_not_linked_to_failure"
+    ],
+    "verifier_verdict": "upheld"
+  },
+  "confidence": {
+    "score": 0.6,
+    "band": "medium",
+    "calibrated": false
+  },
+  "remediation": {
+    "summary": "Restore the roles/bigquery.dataEditor role for service account sa-nyxex_qfht on dataset ds_umbdre_sa7v to resolve the 403 access denied error during pipeline writes.",
+    "addresses_claim_id": "C-004",
+    "strategy": "rollback",
+    "steps": [
+      {
+        "order": 1,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "datasets/ds_umbdre_sa7v",
+        "repository": null,
+        "action": "Restore the roles/bigquery.dataEditor role for service account sa-nyxex_qfht on dataset ds_umbdre_sa7v",
+        "proposed_change": "Add IAM policy binding: role: roles/bigquery.dataEditor, member: sa:sa-nyxex_qfht",
+        "mutates": true,
+        "reversible": true,
+        "rollback": "Remove IAM policy binding: role: roles/bigquery.dataEditor, member: sa:sa-nyxex_qfht",
+        "verification": "After the next scheduled run of pipeline pl_salfen_263p, check that the execution succeeds and the 403 error no longer appears in the logs",
+        "justification": "An IAM policy change removed the dataEditor role from service account sa-nyxex_qfht on dataset ds_umbdre_sa7v, causing pipeline pl_salfen_263p to fail with a 403 access denied error",
+        "claim_ids": [
+          "C-001",
+          "C-002",
+          "C-003",
+          "C-004"
+        ],
+        "evidence_ids": [
+          "E-0001",
+          "E-0005"
+        ],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      }
+    ],
+    "preconditions": [
+      "Confirm that service account sa-nyxex_qfht is intended to have dataEditor access on dataset ds_umbdre_sa7v."
+    ],
+    "risk": "medium",
+    "risks": [
+      "Restoring IAM permissions grants write access back to the service account, which should be verified against security requirements."
+    ],
+    "data_loss_possible": false,
+    "damage": {
+      "kind": "none",
+      "what": "",
+      "evidence_ids": [],
+      "not_repaired": "",
+      "recovery": "not_needed",
+      "recovery_steps": [],
+      "recovery_unknown": null,
+      "deadline": null,
+      "deadline_evidence": [],
+      "timeframe": null,
+      "written_by": "code"
+    },
+    "affected_components": [
+      {
+        "component": "datasets/ds_umbdre_sa7v",
+        "relation": "would be changed by step 1"
+      },
+      {
+        "component": "pl_salfen_263p",
+        "relation": "raised the alert"
+      },
+      {
+        "component": "ds_umbdre_sa7v.kisal_uqu9",
+        "relation": "downstream of the alerting component; may see the effect"
+      },
+      {
+        "component": "dash_torex_6ubs",
+        "relation": "downstream of the alerting component; may see the effect"
+      }
+    ],
+    "alternatives_considered": [
+      "Creating a new service account with the required permissions: more complex and unnecessary compared to restoring the previous IAM binding."
+    ],
+    "missing_information": [],
+    "generated_by": "model",
+    "notes": [
+      "risk raised from low to medium by code, from what the steps would do"
+    ],
+    "requires_human_approval": true,
+    "executed_by_veritas": false
+  },
+  "claims": [
+    {
+      "id": "C-001",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "An IAM policy modification explicitly removed the roles/bigquery.dataEditor role for service account sa-nyxex_qfht from dataset ds_umbdre_sa7v.",
+      "evidence_ids": [
+        "E-0005"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0005",
+          "quote": "\"delta\": [{\"action\": \"REMOVE\", \"member\": \"sa:sa-nyxex_qfht\", \"role\": \"roles/bigquery.dataEditor\"}]…\"method\": \"SetIamPolicy\"…\"principal\": \"user:«EMAIL_c140fc»\"…\"resource\": \"datasets/ds_umbdre_sa7v\"…\"ts\": \"2026-04-19T04:20:00Z\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-002",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Pipeline pl_salfen_263p failed with a 403 access denied error when attempting to write to dataset ds_umbdre_sa7v.",
+      "evidence_ids": [
+        "E-0001"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0001",
+          "quote": "\"error\": \"403 access denied\"…\"pipeline\": \"pl_salfen_263p\"…\"start_ts\": \"2026-04-19T06:08:00Z\"…\"status\": \"FAILED\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-003",
+      "type": "causal_link",
+      "validator_status": "valid",
+      "text": "The removal of the dataEditor role for service account sa-nyxex_qfht on dataset ds_umbdre_sa7v caused BigQuery to reject the write operation of pipeline pl_salfen_263p with a 403 access denied error.",
+      "evidence_ids": [
+        "E-0001",
+        "E-0005"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0005",
+          "quote": "\"delta\": [{\"action\": \"REMOVE\", \"member\": \"sa:sa-nyxex_qfht\", \"role\": \"roles/bigquery.dataEditor\"}]…\"resource\": \"datasets/ds_umbdre_sa7v\"…\"ts\": \"2026-04-19T04:20:00Z\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0001",
+          "quote": "\"error\": \"403 access denied\"…\"pipeline\": \"pl_salfen_263p\"…\"start_ts\": \"2026-04-19T06:08:00Z\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-004",
+      "type": "root_cause",
+      "validator_status": "valid",
+      "text": "An IAM policy change removed the dataEditor role from service account sa-nyxex_qfht on dataset ds_umbdre_sa7v, which caused pipeline pl_salfen_263p to fail with a 403 access denied error during its write operation.",
+      "evidence_ids": [
+        "E-0001",
+        "E-0005"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0005",
+          "quote": "\"delta\": [{\"action\": \"REMOVE\", \"member\": \"sa:sa-nyxex_qfht\", \"role\": \"roles/bigquery.dataEditor\"}]…\"resource\": \"datasets/ds_umbdre_sa7v\"…\"ts\": \"2026-04-19T04:20:00Z\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0001",
+          "quote": "\"error\": \"403 access denied\"…\"pipeline\": \"pl_salfen_263p\"…\"start_ts\": \"2026-04-19T06:08:00Z\"",
+          "stance": "supports"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "E-0001": {
+      "content": "{\"bytes\": 44429950, \"duration_s\": 610, \"pipeline\": \"pl_salfen_263p\", \"rows\": 376519, \"run_id\": \"r009\", \"start_ts\": \"2026-04-10T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 631, \"pipeline\": \"pl_salfen_263p\", \"rows\": 375327, \"run_id\": \"r008\", \"start_ts\": \"2026-04-11T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 592, \"pipeline\": \"pl_salfen_263p\", \"rows\": 374804, \"run_id\": \"r007\", \"start_ts\": \"2026-04-12T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 621, \"pipeline\": \"pl_salfen_263p\", \"rows\": 375292, \"run_id\": \"r006\", \"start_ts\": \"2026-04-13T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 605, \"pipeline\": \"pl_salfen_263p\", \"rows\": 374357, \"run_id\": \"r005\", \"start_ts\": \"2026-04-14T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 628, \"pipeline\": \"pl_salfen_263p\", \"rows\": 377526, \"run_id\": \"r004\", \"start_ts\": \"2026-04-15T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 596, \"pipeline\": \"pl_salfen_263p\", \"rows\": 376107, \"run_id\": \"r003\", \"start_ts\": \"2026-04-16T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 593, \"pipeline\": \"pl_salfen_263p\", \"rows\": 378014, \"run_id\": \"r002\", \"start_ts\": \"2026-04-17T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 44429950, \"duration_s\": 600, \"pipeline\": \"pl_salfen_263p\", \"rows\": 378797, \"run_id\": \"r001\", \"start_ts\": \"2026-04-18T05:20:00Z\", \"status\": \"success\"}\n{\"bytes\": 0, \"duration_s\": 41, \"error\": \"403 access denied\", \"pipeline\": \"pl_salfen_263p\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-04-19T06:08:00Z\", \"status\": \"FAILED\"}\nsummary: {\"failed\": 1, \"first_failed_start_ts\": \"2026-04-19T06:08:00Z\", \"last_success_start_ts\": \"2026-04-18T05:20:00Z\", \"median_duration_s\": 602.5, \"runs\": 10}",
+      "content_sha256": "87ace462524a4bd4a29aad098a85096b9516728f6b6fe09021e72874efcf9d54",
+      "probe": "run_history@1",
+      "observability": "found"
+    },
+    "E-0005": {
+      "content": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_c140fc»\", \"resource\": \"ds_umbdre_sa7v.scratch\", \"ts\": \"2026-04-18T10:20:00Z\"}\n{\"delta\": [], \"method\": \"google.iam.admin.v1.CreateServiceAccount\", \"principal\": \"user:platform-bot\", \"resource\": \"projects/p-8ujk\", \"ts\": \"2026-04-18T21:20:00Z\"}\n{\"delta\": [{\"action\": \"ADD\", \"member\": \"group:analysts\", \"role\": \"roles/bigquery.dataViewer\"}], \"method\": \"SetIamPolicy\", \"principal\": \"user:platform-bot\", \"resource\": \"datasets/ds_unrelated\", \"ts\": \"2026-04-19T01:20:00Z\"}\n{\"delta\": [{\"action\": \"REMOVE\", \"member\": \"sa:sa-nyxex_qfht\", \"role\": \"roles/bigquery.dataEditor\"}], \"method\": \"SetIamPolicy\", \"principal\": \"user:«EMAIL_c140fc»\", \"resource\": \"datasets/ds_umbdre_sa7v\", \"ts\": \"2026-04-19T04:20:00Z\"}",
+      "content_sha256": "d560f5004bd78e49dcd4849b872c96f5d574fc93b83dd67194914d17289af0b6",
+      "probe": "change_timeline@1",
+      "observability": "found"
+    }
+  },
+  "evidence_text_not_recorded": [],
+  "missing_evidence": [
+    "The link is unproven: it could not be shown that sa-nyxex_qfht, bigquery.dataEditor affected pl_salfen_263p. No cited record connects them; look for a log entry or run of pl_salfen_263p that names what changed"
+  ],
+  "injection_flags_seen": [],
+  "content_sha256": "d6fd16a01127f55242fb23ece109d9a05ecf3b280834d126d87c19edc8a3c193"
+}

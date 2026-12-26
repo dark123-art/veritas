@@ -1,0 +1,1181 @@
+{
+  "package_version": 5,
+  "investigation_id": "inc_plover4k9d",
+  "run_id": "inc_plover4k9d-20261226T165826980Z-a2b492",
+  "agent_version": "cfb0703c5fdc358a",
+  "revision": 1,
+  "previous_investigation": null,
+  "entity": "pl_juniper_6sn4",
+  "status": "PENDING_APPROVAL",
+  "status_label": "pending approval",
+  "notices": [
+    "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+    "A human decides. A decision is recorded separately and never changes this file."
+  ],
+  "incident_summary": "Alert on pl_juniper_6sn4 (source: volume_monitor, onset: 2026-05-20T03:15:00Z). Triage verdict: incident; severity: sev2. Asserted root cause: The configuration option drop_test_tenants was set to true for pl_juniper_6sn4, which filtered out records and caused a drop in rows loaded into ds_velvet_w78a.actions_a2tt Confidence 0.55 (low), not calibrated.",
+  "context_source": "recorded during the run",
+  "initial_signal": {
+    "alert_text": "ds_velvet_w78a.actions_a2tt received fewer than 1.9 million rows in the load of 2026-05-20, about 40 % less than on a normal Wednesday. The run of pl_juniper_6sn4 ended with status success.",
+    "entity": "pl_juniper_6sn4",
+    "onset": "2026-05-20T03:15:00Z",
+    "severity": "high",
+    "source": "volume_monitor"
+  },
+  "affected_components": {
+    "alerting_entity": "pl_juniper_6sn4",
+    "upstream": {
+      "observability": "found",
+      "evidence_id": "E-0002",
+      "components": [
+        {
+          "entity": "topic_driftwood_3y77",
+          "depth": 1,
+          "via": "pl_juniper_6sn4",
+          "kind": "reads"
+        },
+        {
+          "entity": "svc_kestrel_8xp8",
+          "depth": 2,
+          "via": "topic_driftwood_3y77",
+          "kind": "publishes"
+        }
+      ]
+    },
+    "downstream": {
+      "observability": "found",
+      "evidence_id": "E-0003",
+      "components": [
+        {
+          "entity": "ds_velvet_w78a.actions_a2tt",
+          "depth": 1,
+          "via": "pl_juniper_6sn4",
+          "kind": "writes"
+        },
+        {
+          "entity": "pl_origami_975d",
+          "depth": 2,
+          "via": "ds_velvet_w78a.actions_a2tt",
+          "kind": "reads"
+        },
+        {
+          "entity": "ds_sextant_qcz3.funnel_32as",
+          "depth": 3,
+          "via": "pl_origami_975d",
+          "kind": "writes"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "scope": "all evidence collected by the run",
+    "omitted": 0,
+    "events": [
+      {
+        "ts": "2026-05-05T00:04:00Z",
+        "evidence_id": "E-0012",
+        "record": "{\"data\": {\"engine\": \"streaming export\", \"format\": \"parquet\", \"schedule\": \"10 1 * * *\", \"source\": \"topic_driftwood_3y77\"}, \"kind\": \"config\", \"name\": \"pl_ratchet_day8\", \"ts\": \"2026-05-05T00:04:00Z\"}"
+      },
+      {
+        "ts": "2026-05-06T09:14:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"actor\": \"l.moreau\", \"method\": \"dashboards.create\", \"resource\": \"dash_weekly_actions\", \"ts\": \"2026-05-06T09:14:00Z\"}"
+      },
+      {
+        "ts": "2026-05-07T11:26:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"d.nakagawa\", \"files\": [{\"path\": \"shared/loaderlib/fresh.py\"}, {\"path\": \"shared/loaderlib/tests/test_fresh.py\"}], \"message\": \"Filter batches with numpy instead of a Python loop, loads take …"
+      },
+      {
+        "ts": "2026-05-11T02:30:06Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 1502, \"end_ts\": \"2026-05-11T02:55:08Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"r3a327f0a\", \"start_ts\": \"2026-05-11T02:30:06Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-11T08:54:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"e.sorensen\", \"files\": [{\"path\": \"pl_juniper_6sn4/README.md\"}], \"message\": \"Link the runbook in the README\", \"patch\": \"+See the runbook for reruns.\", \"sha\": \"e2aa002d5e\", \"ts\": \"2026-05-11T…"
+      },
+      {
+        "ts": "2026-05-12T02:30:02Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 1408, \"end_ts\": \"2026-05-12T02:53:30Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"r8f52dd7c\", \"start_ts\": \"2026-05-12T02:30:02Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-12T07:45:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"actor\": \"platform-ops\", \"delta\": [{\"action\": \"ADD\", \"member\": \"group:research\", \"role\": \"viewer\"}], \"method\": \"iam.setPolicy\", \"resource\": \"ds_quarry_c4qr.archive_vtc6\", \"ts\": \"2026-05-12T07:45:00Z\"…"
+      },
+      {
+        "ts": "2026-05-13T02:30:06Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 1364, \"end_ts\": \"2026-05-13T02:52:50Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"redd86ea3\", \"start_ts\": \"2026-05-13T02:30:06Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-13T09:29:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"actor\": \"k.farouk\", \"detail\": \"replicas 6 to 8\", \"method\": \"services.scale\", \"resource\": \"svc_kestrel_8xp8\", \"ts\": \"2026-05-13T09:29:00Z\"}"
+      },
+      {
+        "ts": "2026-05-13T09:30:00Z",
+        "evidence_id": "E-0007",
+        "record": "{\"diff\": [{\"after\": 8, \"before\": 6, \"change\": \"changed\", \"path\": \"replicas\"}], \"kind\": \"config\", \"name\": \"svc_kestrel_8xp8\", \"previous_ts\": \"2026-05-05T00:04:00Z\", \"ts\": \"2026-05-13T09:30:00Z\"}"
+      },
+      {
+        "ts": "2026-05-14T02:30:05Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 1400, \"end_ts\": \"2026-05-14T02:53:25Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"r00e18c4e\", \"start_ts\": \"2026-05-14T02:30:05Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-14T15:37:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"d.nakagawa\", \"files\": [{\"path\": \"shared/loaderlib/writer.py\"}], \"message\": \"Name the threads of the writer pool\", \"patch\": \"-    pool = ThreadPoolExecutor(8)\\n+    pool = ThreadPoolExecuto…"
+      },
+      {
+        "ts": "2026-05-15T02:30:04Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 1417, \"end_ts\": \"2026-05-15T02:53:41Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"r9ce81c40\", \"start_ts\": \"2026-05-15T02:30:04Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-16T02:30:07Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 1472, \"end_ts\": \"2026-05-16T02:54:39Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"rd0876097\", \"start_ts\": \"2026-05-16T02:30:07Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-17T02:30:04Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 1415, \"end_ts\": \"2026-05-17T02:53:39Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"r251ad0b7\", \"start_ts\": \"2026-05-17T02:30:04Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-18T02:30:05Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 1486, \"end_ts\": \"2026-05-18T02:54:51Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"rf5920d51\", \"start_ts\": \"2026-05-18T02:30:05Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-19T02:30:07Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 1363, \"end_ts\": \"2026-05-19T02:52:50Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"r10a4547c\", \"start_ts\": \"2026-05-19T02:30:07Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-19T09:50:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"e.sorensen\", \"files\": [{\"path\": \"shared/loaderlib/tenants.py\"}], \"message\": \"Leave out events of test tenants when drop_test_tenants is set\", \"patch\": \"+def drop_test(batch, test_tenants):…"
+      },
+      {
+        "ts": "2026-05-19T10:04:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"actor\": \"e.sorensen\", \"detail\": \"drop_test_tenants set to true\", \"method\": \"pipelines.update\", \"resource\": \"pl_juniper_6sn4\", \"ts\": \"2026-05-19T10:04:00Z\"}"
+      },
+      {
+        "ts": "2026-05-19T10:05:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"actor\": \"e.sorensen\", \"detail\": \"drop_test_tenants set to true\", \"method\": \"pipelines.update\", \"resource\": \"pl_mosaic_89p8\", \"ts\": \"2026-05-19T10:05:00Z\"}"
+      },
+      {
+        "ts": "2026-05-19T10:05:00Z",
+        "evidence_id": "E-0007",
+        "record": "{\"diff\": [{\"after\": true, \"before\": false, \"change\": \"changed\", \"path\": \"drop_test_tenants\"}], \"kind\": \"config\", \"name\": \"pl_juniper_6sn4\", \"previous_ts\": \"2026-05-05T00:04:00Z\", \"ts\": \"2026-05-19T10:…"
+      },
+      {
+        "ts": "2026-05-19T10:05:00Z",
+        "evidence_id": "E-0007",
+        "record": "{\"diff\": [{\"after\": true, \"before\": false, \"change\": \"changed\", \"path\": \"drop_test_tenants\"}], \"kind\": \"config\", \"name\": \"pl_mosaic_89p8\", \"previous_ts\": \"2026-05-05T00:04:00Z\", \"ts\": \"2026-05-19T10:0…"
+      },
+      {
+        "ts": "2026-05-19T10:05:00Z",
+        "evidence_id": "E-0012",
+        "record": "{\"data\": {\"batch_rows\": 50000, \"drop_test_tenants\": true, \"schedule\": \"30 2 * * *\", \"source\": \"topic_driftwood_3y77\", \"watermark\": \"highest seq already in target\", \"window\": \"previous UTC day\"}, \"kind…"
+      },
+      {
+        "ts": "2026-05-19T10:05:00Z",
+        "evidence_id": "E-0012",
+        "record": "{\"data\": {\"batch_rows\": 50000, \"drop_test_tenants\": true, \"schedule\": \"0 2 * * *\", \"source\": \"topic_parsnip_j5wv\", \"watermark\": \"highest seq already in target\", \"window\": \"previous UTC day\"}, \"kind\": …"
+      },
+      {
+        "ts": "2026-05-19T15:20:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"k.farouk\", \"files\": [{\"path\": \"svc_kestrel_8xp8/publisher.go\"}], \"message\": \"8.2.0: publish events in groups of up to 100\", \"patch\": \"-\\tfor _, e := range evs { p.Send(e) }\\n+\\tfor _, g :=…"
+      },
+      {
+        "ts": "2026-05-19T15:31:17Z",
+        "evidence_id": "E-0004",
+        "record": "{\"baseline_count\": 6, \"count\": 2, \"example\": \"trace exporter queue is full, 640 spans dropped\", \"first_seen\": \"2026-05-19T15:31:17Z\", \"last_seen\": \"2026-05-19T17:59:47Z\", \"new_vs_baseline\": false, \"re…"
+      },
+      {
+        "ts": "2026-05-19T16:01:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"actor\": \"k.farouk\", \"detail\": \"8.1.4 to 8.2.0\", \"method\": \"services.deploy\", \"resource\": \"svc_kestrel_8xp8\", \"ts\": \"2026-05-19T16:01:00Z\"}"
+      },
+      {
+        "ts": "2026-05-19T16:02:00Z",
+        "evidence_id": "E-0007",
+        "record": "{\"diff\": [{\"after\": \"batched\", \"before\": \"single\", \"change\": \"changed\", \"path\": \"publish_mode\"}, {\"after\": \"8.2.0\", \"before\": \"8.1.4\", \"change\": \"changed\", \"path\": \"version\"}], \"kind\": \"config\", \"name…"
+      },
+      {
+        "ts": "2026-05-19T16:02:00Z",
+        "evidence_id": "E-0012",
+        "record": "{\"data\": {\"publish_mode\": \"batched\", \"replicas\": 8, \"version\": \"8.2.0\"}, \"kind\": \"config\", \"name\": \"svc_kestrel_8xp8\", \"ts\": \"2026-05-19T16:02:00Z\"}"
+      },
+      {
+        "ts": "2026-05-19T16:09:02Z",
+        "evidence_id": "E-0004",
+        "record": "{\"baseline_count\": 0, \"count\": 2, \"example\": \"publish group closed early with 37 events after 200 ms\", \"first_seen\": \"2026-05-19T16:09:02Z\", \"last_seen\": \"2026-05-19T22:41:33Z\", \"new_vs_baseline\": tru…"
+      },
+      {
+        "ts": "2026-05-20T01:14:25Z",
+        "evidence_id": "E-0004",
+        "record": "{\"baseline_count\": 2, \"count\": 1, \"example\": \"listing of temporary files took 13 s\", \"first_seen\": \"2026-05-20T01:14:25Z\", \"last_seen\": \"2026-05-20T01:14:25Z\", \"new_vs_baseline\": false, \"resources\": […"
+      },
+      {
+        "ts": "2026-05-20T02:30:04Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 1425, \"end_ts\": \"2026-05-20T02:53:49Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"r3babe41f\", \"start_ts\": \"2026-05-20T02:30:04Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-05-20T03:15:00Z",
+        "evidence_id": "E-0000",
+        "record": "alert onset"
+      }
+    ]
+  },
+  "hypotheses_evaluated": [
+    {
+      "id": "H-1",
+      "failure_class": "pipeline",
+      "benign": false,
+      "statement": "The pipeline pl_juniper_6sn4 dropped approximately 40% of its rows because the configuration option 'drop_test_tenants' was enabled, filtering out test tenant records that normally account for ~40% of the volume.",
+      "mechanism": "The configuration change in pl_juniper_6sn4 set 'drop_test_tenants' to true [E-0007, R1], causing the loading logic to invoke the tenant filtering code [E-0006, R4] which removes test tenant events, directly resulting in a ~40% drop in rows loaded into ds_velvet_w78a.actions_a2tt [E-0014, R4].",
+      "prior": 0.35,
+      "final_posterior": 0.85,
+      "rank": 1,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0005",
+        "E-0006",
+        "E-0007",
+        "E-0012"
+      ],
+      "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-2",
+      "failure_class": "data_quality",
+      "benign": false,
+      "statement": "Upstream service svc_kestrel_8xp8 published fewer events or encountered publisher grouping issues, resulting in insufficient data volume supplied to topic_driftwood_3y77.",
+      "mechanism": "The upgrade and configuration changes to svc_kestrel_8xp8 [E-0007, R4] and its publisher code [E-0006, R5] caused warning logs regarding early closing publish groups [E-0004, R2], leading to a reduced flow of events into the upstream topic.",
+      "prior": 0.25,
+      "final_posterior": 0.05,
+      "rank": 2,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0014"
+      ],
+      "outcome": "ranked 2 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-4",
+      "failure_class": "unknown",
+      "benign": true,
+      "statement": "The volume drop is a benign anomaly or measurement artifact, and the table's own history shows normal cyclical fluctuations or self-correcting behavior on subsequent loads.",
+      "mechanism": "The volume drop alert is triggered by a temporary variance in data ingestion timing or source data availability that does not represent actual data loss or system failure.",
+      "prior": 0.1,
+      "final_posterior": 0.04,
+      "rank": 3,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0014"
+      ],
+      "outcome": "ranked 3 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-3",
+      "failure_class": "framework_app_code_defect",
+      "benign": false,
+      "statement": "A defect in the shared loader library batch filtering logic introduced via numpy array conversion caused rows to be incorrectly filtered out during load processing.",
+      "mechanism": "Commit ccdf631096 modified shared/loaderlib/fresh.py to use numpy arrays for filtering rows [E-0006, R1], which under specific conditions misinterprets watermarks or sequences, leading to an unintended drop in loaded rows.",
+      "prior": 0.15,
+      "final_posterior": 0.03,
+      "rank": 4,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0006"
+      ],
+      "outcome": "ranked 4 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-5",
+      "failure_class": "unknown",
+      "benign": false,
+      "statement": "An undetermined systemic platform or infrastructure failure occurred during the execution window of pl_juniper_6sn4, causing incomplete data ingestion despite a success status.",
+      "mechanism": "An unclassified underlying infrastructure or scheduling anomaly interfered with pipeline execution or resource allocation, resulting in partial data loads while reporting a successful exit status.",
+      "prior": 0.15,
+      "final_posterior": 0.03,
+      "rank": 5,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0000"
+      ],
+      "outcome": "ranked 5 of 5 by final posterior; not formally confirmed or refuted"
+    }
+  ],
+  "suspect_tests": {
+    "onset": {
+      "known": true,
+      "first_bad": "2026-05-20T02:53:49Z",
+      "first_bad_end": "2026-05-20T02:53:49Z",
+      "last_good": "2026-05-19T02:52:50Z",
+      "signs": [
+        "rows_loaded of ds_velvet_w78a.actions_a2tt is unusual: 1879241, usually 3072718"
+      ],
+      "output_signs": [
+        "rows_loaded of ds_velvet_w78a.actions_a2tt is unusual: 1879241, usually 3072718"
+      ],
+      "seen_before": [],
+      "before_alert_h": 0.4,
+      "evidence_ids": [
+        "E-0014"
+      ]
+    },
+    "searched_from": "2026-04-20T03:15:00Z",
+    "candidates": [
+      {
+        "id": "S-1",
+        "kind": "change",
+        "what": "config of svc_kestrel_8xp8: publish_mode \"single\" -> \"batched\"; version \"8.1.4\" -> \"8.2.0\"",
+        "component": "svc_kestrel_8xp8",
+        "at": "2026-05-19T16:02:00Z",
+        "evidence_ids": [
+          "E-0005",
+          "E-0007"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 1 healthy run(s) of pl_juniper_6sn4 came after it and before the problem began at 2026-05-20T02:53:49Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "svc_kestrel_8xp8 is pl_juniper_6sn4 itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "unclear",
+            "detail": "pl_ratchet_day8 also uses svc_kestrel_8xp8 and stayed healthy; pl_mosaic_89p8 does not, and stayed healthy",
+            "evidence_ids": [
+              "E-0013"
+            ]
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-2",
+        "kind": "change",
+        "what": "commit 5378a8c863 to svc_kestrel_8xp8/publisher.go",
+        "component": "svc_kestrel_8xp8",
+        "at": "2026-05-19T15:20:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 1 healthy run(s) of pl_juniper_6sn4 came after it and before the problem began at 2026-05-20T02:53:49Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "svc_kestrel_8xp8 is pl_juniper_6sn4 itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "not_testable",
+            "detail": "no record says which version pl_juniper_6sn4 ran",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "unclear",
+            "detail": "pl_ratchet_day8, pl_mosaic_89p8 does not, and stayed healthy",
+            "evidence_ids": [
+              "E-0013"
+            ]
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-3",
+        "kind": "change",
+        "what": "config of pl_juniper_6sn4: drop_test_tenants false -> true",
+        "component": "pl_juniper_6sn4",
+        "at": "2026-05-19T10:05:00Z",
+        "evidence_ids": [
+          "E-0005",
+          "E-0007"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 1 healthy run(s) of pl_juniper_6sn4 came after it and before the problem began at 2026-05-20T02:53:49Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_juniper_6sn4 is pl_juniper_6sn4 itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "unclear",
+            "detail": "pl_mosaic_89p8 also has this change and stayed healthy; pl_ratchet_day8 does not, and stayed healthy",
+            "evidence_ids": [
+              "E-0013"
+            ]
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-4",
+        "kind": "change",
+        "what": "config of svc_kestrel_8xp8: replicas 6 -> 8",
+        "component": "svc_kestrel_8xp8",
+        "at": "2026-05-13T09:30:00Z",
+        "evidence_ids": [
+          "E-0005",
+          "E-0007"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 7 healthy run(s) of pl_juniper_6sn4 came after it and before the problem began at 2026-05-20T02:53:49Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "svc_kestrel_8xp8 is pl_juniper_6sn4 itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "unclear",
+            "detail": "pl_ratchet_day8 also uses svc_kestrel_8xp8 and stayed healthy; pl_mosaic_89p8 does not, and stayed healthy",
+            "evidence_ids": [
+              "E-0013"
+            ]
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-5",
+        "kind": "change",
+        "what": "commit e2aa002d5e to pl_juniper_6sn4/README.md",
+        "component": "pl_juniper_6sn4",
+        "at": "2026-05-11T08:54:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 9 healthy run(s) of pl_juniper_6sn4 came after it and before the problem began at 2026-05-20T02:53:49Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_juniper_6sn4 is pl_juniper_6sn4 itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "not_testable",
+            "detail": "no record says which version pl_juniper_6sn4 ran",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "unclear",
+            "detail": "pl_ratchet_day8, pl_mosaic_89p8 does not, and stayed healthy",
+            "evidence_ids": [
+              "E-0013"
+            ]
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-6",
+        "kind": "change",
+        "what": "config of pl_mosaic_89p8: drop_test_tenants false -> true",
+        "component": "pl_mosaic_89p8",
+        "at": "2026-05-19T10:05:00Z",
+        "evidence_ids": [
+          "E-0005",
+          "E-0007"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 1 healthy run(s) of pl_juniper_6sn4 came after it and before the problem began at 2026-05-20T02:53:49Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects pl_mosaic_89p8 to pl_juniper_6sn4",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-7",
+        "kind": "change",
+        "what": "commit e8c9a8ae44 to shared/loaderlib/tenants.py",
+        "component": "shared/loaderlib/tenants.py",
+        "at": "2026-05-19T09:50:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 1 healthy run(s) of pl_juniper_6sn4 came after it and before the problem began at 2026-05-20T02:53:49Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record shows that pl_juniper_6sn4 uses these files",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "not_testable",
+            "detail": "no record says which version pl_juniper_6sn4 ran",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-8",
+        "kind": "change",
+        "what": "commit b10aae91bb to shared/loaderlib/writer.py",
+        "component": "shared/loaderlib/writer.py",
+        "at": "2026-05-14T15:37:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 6 healthy run(s) of pl_juniper_6sn4 came after it and before the problem began at 2026-05-20T02:53:49Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record shows that pl_juniper_6sn4 uses these files",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "not_testable",
+            "detail": "no record says which version pl_juniper_6sn4 ran",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-9",
+        "kind": "change",
+        "what": "iam.setPolicy on ds_quarry_c4qr.archive_vtc6: [{\"action\": \"ADD\", \"member\": \"group:research\", \"role\": \"viewer\"}]",
+        "component": "ds_quarry_c4qr.archive_vtc6",
+        "at": "2026-05-12T07:45:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 8 healthy run(s) of pl_juniper_6sn4 came after it and before the problem began at 2026-05-20T02:53:49Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects ds_quarry_c4qr.archive_vtc6 to pl_juniper_6sn4",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-10",
+        "kind": "change",
+        "what": "commit ccdf631096 to shared/loaderlib/fresh.py, shared/loaderlib/tests/test_fresh.py",
+        "component": "shared/loaderlib/fresh.py, shared/loaderlib/tests/test_fresh.py",
+        "at": "2026-05-07T11:26:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 10 healthy run(s) of pl_juniper_6sn4 came after it and before the problem began at 2026-05-20T02:53:49Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record shows that pl_juniper_6sn4 uses these files",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "not_testable",
+            "detail": "no record says which version pl_juniper_6sn4 ran",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-11",
+        "kind": "change",
+        "what": "dashboards.create on dash_weekly_actions",
+        "component": "dash_weekly_actions",
+        "at": "2026-05-06T09:14:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 10 healthy run(s) of pl_juniper_6sn4 came after it and before the problem began at 2026-05-20T02:53:49Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0014"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects dash_weekly_actions to pl_juniper_6sn4",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      }
+    ],
+    "left_out": 0,
+    "related_jobs": [
+      "pl_ratchet_day8: healthy",
+      "pl_mosaic_89p8: healthy"
+    ],
+    "note": null,
+    "verdict": {
+      "result": "untested",
+      "candidate_ids": [
+        "S-3"
+      ],
+      "reasons": [
+        "pl_juniper_6sn4: at least 1 healthy run(s) of pl_juniper_6sn4 came after it and before the problem began at 2026-05-20T02:53:49Z, so it did not act at once",
+        "pl_juniper_6sn4: pl_mosaic_89p8 also has this change and stayed healthy; pl_ratchet_day8 does not, and stayed healthy"
+      ],
+      "gaps": [
+        "The suspected cause could not be tested: pl_juniper_6sn4: at least 1 healthy run(s) of pl_juniper_6sn4 came after it and before the problem began at 2026-05-20T02:53:49Z, so it did not act at once; pl_juniper_6sn4: pl_mosaic_89p8 also has this change and stayed healthy; pl_ratchet_day8 does not, and stayed healthy. A run or measurement that differs only in this point, or a record about pl_juniper_6sn4 that names it, would settle it"
+      ],
+      "connected": false
+    }
+  },
+  "investigation_activities": {
+    "tool_calls": 8,
+    "probes": [
+      {
+        "ts": "2026-12-26T16:58:27.018552+00:00",
+        "stage": "baseline",
+        "probe": "run_history",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T16:58:27.023279+00:00",
+        "stage": "baseline",
+        "probe": "lineage",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0002",
+          "E-0003"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T16:58:27.042959+00:00",
+        "stage": "baseline",
+        "probe": "error_cluster",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T16:58:27.060411+00:00",
+        "stage": "baseline",
+        "probe": "change_timeline",
+        "params": {
+          "entity": "pl_juniper_6sn4"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0005",
+          "E-0006",
+          "E-0007"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T16:58:27.062605+00:00",
+        "stage": "baseline",
+        "probe": "iam_change_events",
+        "params": {
+          "entity": "pl_juniper_6sn4"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0008"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T16:58:27.065681+00:00",
+        "stage": "baseline",
+        "probe": "schema_diff",
+        "params": {
+          "entity": "pl_juniper_6sn4"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0009"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T16:58:27.068526+00:00",
+        "stage": "baseline",
+        "probe": "schema_diff",
+        "params": {
+          "entity": "ds_velvet_w78a.actions_a2tt"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0010"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T16:58:27.145002+00:00",
+        "stage": "baseline",
+        "probe": "related_components",
+        "params": {
+          "entity": "pl_juniper_6sn4"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0011",
+          "E-0012",
+          "E-0013",
+          "E-0014"
+        ],
+        "reason": null
+      }
+    ],
+    "stages": [
+      {
+        "ts": "2026-12-26T16:58:27.004506+00:00",
+        "stage": "run_start",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-26T16:58:27.152280+00:00",
+        "stage": "suspect_tests",
+        "detail": "11 possible causes tested by code"
+      },
+      {
+        "ts": "2026-12-26T16:58:32.066466+00:00",
+        "stage": "triage",
+        "detail": "verdict incident, severity sev2"
+      },
+      {
+        "ts": "2026-12-26T16:58:40.983917+00:00",
+        "stage": "hypotheses",
+        "detail": "5 hypotheses generated"
+      },
+      {
+        "ts": "2026-12-26T16:58:44.496082+00:00",
+        "stage": "step",
+        "detail": "step 1: stop; 5 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-26T16:58:52.884357+00:00",
+        "stage": "diagnosis",
+        "detail": "round 1: 5 claims"
+      },
+      {
+        "ts": "2026-12-26T16:58:52.887862+00:00",
+        "stage": "suspect_verdict",
+        "detail": "the cause named by the diagnosis: untested"
+      },
+      {
+        "ts": "2026-12-26T16:58:59.759488+00:00",
+        "stage": "verifier",
+        "detail": "round 1: verdict upheld"
+      },
+      {
+        "ts": "2026-12-26T16:58:59.766969+00:00",
+        "stage": "suspect_verdict",
+        "detail": "the cause named by the diagnosis: untested"
+      },
+      {
+        "ts": "2026-12-26T16:58:59.769199+00:00",
+        "stage": "calibration",
+        "detail": "confidence 0.55 (low)"
+      },
+      {
+        "ts": "2026-12-26T16:58:59.772171+00:00",
+        "stage": "remediation",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-26T16:58:59.773163+00:00",
+        "stage": "run_end",
+        "detail": "outcome PENDING_APPROVAL"
+      }
+    ]
+  },
+  "diagnosis": {
+    "is_incident": "yes",
+    "severity": "sev2",
+    "failure_class": "pipeline",
+    "root_cause": "The configuration option drop_test_tenants was set to true for pl_juniper_6sn4, which filtered out records and caused a drop in rows loaded into ds_velvet_w78a.actions_a2tt",
+    "root_cause_claim_id": "C-005",
+    "causal_chain": [
+      "The configuration of pl_juniper_6sn4 had drop_test_tenants changed",
+      "The metric rows_loaded of ds_velvet_w78a.actions_a2tt was unusual",
+      "Enabling drop_test_tenants caused pl_juniper_6sn4 to filter out records, resulting in fewer rows loaded into ds_velvet_w78a.actions_a2tt"
+    ],
+    "abstained": false,
+    "abstention_reason": null,
+    "caps_applied": [
+      "suspect_not_tested"
+    ],
+    "verifier_verdict": "upheld"
+  },
+  "confidence": {
+    "score": 0.55,
+    "band": "low",
+    "calibrated": false
+  },
+  "remediation": {
+    "summary": "A cause is suspected but not proven. No change is recommended. Make the checks below, then investigate again.",
+    "addresses_claim_id": "C-005",
+    "strategy": "investigate_further",
+    "steps": [
+      {
+        "order": 1,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pl_juniper_6sn4",
+        "repository": null,
+        "action": "Look for the missing evidence",
+        "proposed_change": "No change. Still missing: The suspected cause could not be tested: pl_juniper_6sn4: at least 1 healthy run(s) of pl_juniper_6sn4 came after it and before the problem began at 2026-05-20T02:53:49Z, so it did not act at once; pl_juniper_6sn4: pl_mosaic_89p8 also has this change and stayed healthy; pl_ratchet_day8 does not, and stayed healthy. A run or measurement that differs only in this point, or a record about pl_juniper_6sn4 that names it, would settle it",
+        "mutates": false,
+        "reversible": true,
+        "rollback": null,
+        "verification": "Confirm that the evidence is available, so that a new investigation can cite it",
+        "justification": "",
+        "claim_ids": [],
+        "evidence_ids": [],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      },
+      {
+        "order": 2,
+        "phase": "recovery",
+        "component_kind": "infrastructure",
+        "component": "pl_juniper_6sn4",
+        "repository": null,
+        "action": "Find out how much data is affected and whether it can be recovered",
+        "proposed_change": "No change. List the days or partitions affected since 2026-05-20T02:53:49Z, and check whether the source, a copy or a backup still holds that data and how long it is kept",
+        "mutates": false,
+        "reversible": true,
+        "rollback": null,
+        "verification": "Confirm that there is a list of the affected period, and for each part of it a source that still holds the data or a note that there is none",
+        "justification": "Stopping the fault does not repair data that is already missing",
+        "claim_ids": [
+          "C-004"
+        ],
+        "evidence_ids": [
+          "E-0007",
+          "E-0014"
+        ],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      }
+    ],
+    "preconditions": [],
+    "risk": "low",
+    "risks": [
+      "The cause may still be active while it is being investigated"
+    ],
+    "data_loss_possible": false,
+    "damage": {
+      "kind": "lost",
+      "what": "Enabling drop_test_tenants caused pl_juniper_6sn4 to filter out records, resulting in fewer rows loaded into ds_velvet_w78a.actions_a2tt",
+      "evidence_ids": [
+        "E-0007",
+        "E-0014"
+      ],
+      "not_repaired": "No change is recommended yet. Even after the fault is stopped, data already written since 2026-05-20T02:53:49Z may remain missing.",
+      "recovery": "unknown",
+      "recovery_steps": [],
+      "recovery_unknown": "the cited evidence does not show whether the source, a copy or a backup still holds the data that a recovery would need",
+      "deadline": null,
+      "deadline_evidence": [],
+      "timeframe": null,
+      "written_by": "code"
+    },
+    "affected_components": [
+      {
+        "component": "pl_juniper_6sn4",
+        "relation": "raised the alert"
+      },
+      {
+        "component": "ds_velvet_w78a.actions_a2tt",
+        "relation": "downstream of the alerting component; may see the effect"
+      },
+      {
+        "component": "pl_origami_975d",
+        "relation": "downstream of the alerting component; may see the effect"
+      },
+      {
+        "component": "ds_sextant_qcz3.funnel_32as",
+        "relation": "downstream of the alerting component; may see the effect"
+      }
+    ],
+    "alternatives_considered": [],
+    "missing_information": [],
+    "generated_by": "code",
+    "notes": [
+      "the suspected cause did not pass the tests against the recorded data, so only read-only checks are recommended"
+    ],
+    "requires_human_approval": true,
+    "executed_by_veritas": false
+  },
+  "claims": [
+    {
+      "id": "C-001",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "The configuration of pl_juniper_6sn4 had drop_test_tenants changed",
+      "evidence_ids": [
+        "E-0007"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0007",
+          "quote": "\"diff\": [{\"after\": true, \"before\": false, \"change\": \"changed\", \"path\": \"drop_test_tenants\"}]…\"kind\": \"config\"…\"name\": \"pl_juniper_6sn4\"…\"ts\": \"2026-05-19T10:05:00Z\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-002",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "The pipeline finished with status success",
+      "evidence_ids": [
+        "E-0001"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0001",
+          "quote": "\"end_ts\": \"2026-05-20T02:53:49Z\"…\"pipeline\": \"pl_juniper_6sn4\"…\"run_id\": \"r3babe41f\"…\"start_ts\": \"2026-05-20T02:30:04Z\"…\"status\": \"success\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-003",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "The metric rows_loaded of ds_velvet_w78a.actions_a2tt was unusual",
+      "evidence_ids": [
+        "E-0014"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0014",
+          "quote": "\"component\": \"ds_velvet_w78a.actions_a2tt\"…\"measure\": \"rows_loaded\"…\"newest\": 1879241…\"state\": \"unusual\"",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-004",
+      "type": "causal_link",
+      "validator_status": "valid",
+      "text": "Enabling drop_test_tenants caused pl_juniper_6sn4 to filter out records, resulting in fewer rows loaded into ds_velvet_w78a.actions_a2tt",
+      "evidence_ids": [
+        "E-0007",
+        "E-0014"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0007",
+          "quote": "\"diff\": [{\"after\": true, \"before\": false, \"change\": \"changed\", \"path\": \"drop_test_tenants\"}]…\"name\": \"pl_juniper_6sn4\"…\"ts\": \"2026-05-19T10:05:00Z\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0014",
+          "quote": "\"component\": \"ds_velvet_w78a.actions_a2tt\"…\"measure\": \"rows_loaded\"…\"newest\": 1879241",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-005",
+      "type": "root_cause",
+      "validator_status": "valid",
+      "text": "The configuration option drop_test_tenants was set to true for pl_juniper_6sn4, which filtered out records and caused a drop in rows loaded into ds_velvet_w78a.actions_a2tt",
+      "evidence_ids": [
+        "E-0007",
+        "E-0014"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0007",
+          "quote": "\"diff\": [{\"after\": true, \"before\": false, \"change\": \"changed\", \"path\": \"drop_test_tenants\"}]…\"name\": \"pl_juniper_6sn4\"…\"ts\": \"2026-05-19T10:05:00Z\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0014",
+          "quote": "\"component\": \"ds_velvet_w78a.actions_a2tt\"…\"newest\": 1879241",
+          "stance": "supports"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "E-0001": {
+      "content": "{\"duration_s\": 1502, \"end_ts\": \"2026-05-11T02:55:08Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"r3a327f0a\", \"start_ts\": \"2026-05-11T02:30:06Z\", \"status\": \"success\"}\n{\"duration_s\": 1408, \"end_ts\": \"2026-05-12T02:53:30Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"r8f52dd7c\", \"start_ts\": \"2026-05-12T02:30:02Z\", \"status\": \"success\"}\n{\"duration_s\": 1364, \"end_ts\": \"2026-05-13T02:52:50Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"redd86ea3\", \"start_ts\": \"2026-05-13T02:30:06Z\", \"status\": \"success\"}\n{\"duration_s\": 1400, \"end_ts\": \"2026-05-14T02:53:25Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"r00e18c4e\", \"start_ts\": \"2026-05-14T02:30:05Z\", \"status\": \"success\"}\n{\"duration_s\": 1417, \"end_ts\": \"2026-05-15T02:53:41Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"r9ce81c40\", \"start_ts\": \"2026-05-15T02:30:04Z\", \"status\": \"success\"}\n{\"duration_s\": 1472, \"end_ts\": \"2026-05-16T02:54:39Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"rd0876097\", \"start_ts\": \"2026-05-16T02:30:07Z\", \"status\": \"success\"}\n{\"duration_s\": 1415, \"end_ts\": \"2026-05-17T02:53:39Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"r251ad0b7\", \"start_ts\": \"2026-05-17T02:30:04Z\", \"status\": \"success\"}\n{\"duration_s\": 1486, \"end_ts\": \"2026-05-18T02:54:51Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"rf5920d51\", \"start_ts\": \"2026-05-18T02:30:05Z\", \"status\": \"success\"}\n{\"duration_s\": 1363, \"end_ts\": \"2026-05-19T02:52:50Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"r10a4547c\", \"start_ts\": \"2026-05-19T02:30:07Z\", \"status\": \"success\"}\n{\"duration_s\": 1425, \"end_ts\": \"2026-05-20T02:53:49Z\", \"pipeline\": \"pl_juniper_6sn4\", \"run_id\": \"r3babe41f\", \"start_ts\": \"2026-05-20T02:30:04Z\", \"status\": \"success\"}\nsummary: {\"failed\": 0, \"first_failed_start_ts\": null, \"last_success_start_ts\": \"2026-05-20T02:30:04Z\", \"median_duration_s\": 1416.0, \"runs\": 10}",
+      "content_sha256": "69756785412c09f35dd78231e9fc41cabf275c3c937d46a798ef5bc77390fcde",
+      "probe": "run_history@1",
+      "observability": "found"
+    },
+    "E-0007": {
+      "content": "{\"diff\": [{\"after\": true, \"before\": false, \"change\": \"changed\", \"path\": \"drop_test_tenants\"}], \"kind\": \"config\", \"name\": \"pl_juniper_6sn4\", \"previous_ts\": \"2026-05-05T00:04:00Z\", \"ts\": \"2026-05-19T10:05:00Z\"}\n{\"diff\": [{\"after\": true, \"before\": false, \"change\": \"changed\", \"path\": \"drop_test_tenants\"}], \"kind\": \"config\", \"name\": \"pl_mosaic_89p8\", \"previous_ts\": \"2026-05-05T00:04:00Z\", \"ts\": \"2026-05-19T10:05:00Z\"}\n{\"diff\": [{\"after\": 8, \"before\": 6, \"change\": \"changed\", \"path\": \"replicas\"}], \"kind\": \"config\", \"name\": \"svc_kestrel_8xp8\", \"previous_ts\": \"2026-05-05T00:04:00Z\", \"ts\": \"2026-05-13T09:30:00Z\"}\n{\"diff\": [{\"after\": \"batched\", \"before\": \"single\", \"change\": \"changed\", \"path\": \"publish_mode\"}, {\"after\": \"8.2.0\", \"before\": \"8.1.4\", \"change\": \"changed\", \"path\": \"version\"}], \"kind\": \"config\", \"name\": \"svc_kestrel_8xp8\", \"previous_ts\": \"2026-05-13T09:30:00Z\", \"ts\": \"2026-05-19T16:02:00Z\"}",
+      "content_sha256": "026718027a04137592a5c8e88295ad3ad1fda76a4604fa60051f0e7162c48e3c",
+      "probe": "change_timeline@1",
+      "observability": "found"
+    },
+    "E-0014": {
+      "content": "{\"component\": \"pl_juniper_6sn4\", \"measure\": \"duration_min\", \"newest\": 23.75, \"newest_ts\": \"2026-05-20T02:53:49Z\", \"points\": 16, \"state\": \"usual\", \"usual\": 24.18}\n{\"component\": \"topic_driftwood_3y77\", \"measure\": \"events_published\", \"newest\": 3141226, \"newest_ts\": \"2026-05-20T00:00:00Z\", \"points\": 16, \"state\": \"usual\", \"usual\": 3072718}\n{\"component\": \"topic_driftwood_3y77\", \"measure\": \"last_seq\", \"newest\": 2148740660, \"newest_ts\": \"2026-05-20T00:00:00Z\", \"points\": 17, \"state\": \"usual\", \"usual\": 2123734219}\n{\"component\": \"ds_velvet_w78a.actions_a2tt\", \"direction\": \"down\", \"first_unusual_ts\": \"2026-05-20T02:53:49Z\", \"last_usual_ts\": \"2026-05-19T02:52:50Z\", \"measure\": \"rows_loaded\", \"newest\": 1879241, \"newest_ts\": \"2026-05-20T02:53:49Z\", \"pattern\": \"step\", \"points\": 16, \"recent\": [[\"2026-05-15T02:53:41Z\", 3084644], [\"2026-05-16T02:54:39Z\", 3072718], [\"2026-05-17T02:53:39Z\", 2485378], [\"2026-05-18T02:54:51Z\", 2468471], [\"2026-05-19T02:52:50Z\", 3041629], [\"2026-05-20T02:53:49Z\", 1879241]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 3072718}\n{\"component\": \"pl_ratchet_day8\", \"measure\": \"duration_min\", \"newest\": 30.95, \"newest_ts\": \"2026-05-20T01:41:02Z\", \"points\": 16, \"state\": \"usual\", \"usual\": 32.68}\n{\"component\": \"ds_quarry_c4qr.archive_vtc6\", \"measure\": \"rows_loaded\", \"newest\": 3141226, \"newest_ts\": \"2026-05-20T01:41:02Z\", \"points\": 16, \"state\": \"usual\", \"usual\": 3072718}\n{\"component\": \"pl_mosaic_89p8\", \"measure\": \"duration_min\", \"newest\": 3.83, \"newest_ts\": \"2026-05-20T02:03:53Z\", \"points\": 16, \"state\": \"usual\", \"usual\": 4.17}\n{\"component\": \"ds_walnut_6c5j.claims_5fp4\", \"measure\": \"rows_loaded\", \"newest\": 192105, \"newest_ts\": \"2026-05-20T02:03:53Z\", \"points\": 16, \"state\": \"usual\", \"usual\": 189472}",
+      "content_sha256": "bec70e015c459f3b552f95fe72740c6c6d943f6e3c8a6445baed01bc7dc3f742",
+      "probe": "related_components@1",
+      "observability": "found"
+    }
+  },
+  "evidence_text_not_recorded": [],
+  "missing_evidence": [
+    "The suspected cause could not be tested: pl_juniper_6sn4: at least 1 healthy run(s) of pl_juniper_6sn4 came after it and before the problem began at 2026-05-20T02:53:49Z, so it did not act at once; pl_juniper_6sn4: pl_mosaic_89p8 also has this change and stayed healthy; pl_ratchet_day8 does not, and stayed healthy. A run or measurement that differs only in this point, or a record about pl_juniper_6sn4 that names it, would settle it"
+  ],
+  "injection_flags_seen": [],
+  "content_sha256": "42671ab6a9dd52993f2bc1c86fe7d0f078c1cd46a448dda835a3283ef3827945"
+}
