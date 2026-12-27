@@ -11,7 +11,7 @@ the evidence is weak it says so, abstains, and lists what is missing.
 
 | Document | What it is |
 |---|---|
-| [Demo video](https://drive.google.com/file/d/1crcwRlTyzQk4NKfhEAJvbw5TJgwzYv0R/view?usp=sharing) | recorded demonstration (Google Drive) |
+| [Demo video](https://drive.google.com/file/d/1CaLV2L1CASYbQtSoveBAcM8CdDBIxE8S/view?usp=sharing) | a live investigation, then the review and approval of a saved package from an earlier run of the same incident (Google Drive) |
 | [Design document (PDF)](docs/Veritas-design-document.pdf) | the Level 2 design, dated 27 Dec 2026: architecture, evidence, recommendation, approval gate, safety, results and limits. Its call and token totals run up to 26 December; the usage declaration also counts the two live checks made after that |
 | [Sample runs](docs/sample_runs/) | all 36 runs of the final benchmark, two live checks of the later fixes, and older runs, wrong answers included: approval package with the recommendation (JSON and Markdown), trace and status view |
 | [Older approval packages](docs/approval_packages/) | one per scenario, from before Level 2 (see [Approval packages](#approval-packages)) |
