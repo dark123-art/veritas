@@ -1,6 +1,6 @@
 # Sample runs
 
-Complete runs of Level 2, chosen by a fixed rule and not by their result: a whole pass over a set. Each folder holds the
+Complete runs of Level 2, chosen by a fixed rule and not by their result: a whole pass over a set, or both runs of the live check. Each folder holds the
 approval package (JSON and Markdown), the trace, and the status view. What the results mean is in the [README](../../README.md#results-so-far).
 
 ## Final benchmark (commit `5e437f5`, 2026-12-26)
@@ -48,6 +48,15 @@ All 36 runs: every scenario twice, none left out. **Only `independent2` had neve
 
 On the computer that made them, these packages are in the register, so those that recommend a change can be approved there, the wrong ones included. Read the
 change before you decide. In a fresh clone none can be approved.
+
+## Live check of the later fixes (commit `1e50ed2`, 2026-12-27)
+
+Two runs, to see whether the fixes made after the benchmark work live. **Not a benchmark and not a new score:** both scenarios are known. Neither was repeated.
+
+| Scenario | Run | Outcome | Confidence | Matches the expected answer |
+|---|---|---|---|---|
+| shortened history | [inc_hobnelt4vq-20261227T080536481Z-48c3c4](inc_hobnelt4vq-20261227T080536481Z-48c3c4/inc_hobnelt4vq.md) | pending approval | 0.99 | yes |
+| tiny writes | [inc_yarbolm5gz-20261227T080609063Z-9abfd4](inc_yarbolm5gz-20261227T080609063Z-9abfd4/inc_yarbolm5gz.md) | pending approval | 0.95 | yes; the model first wrote the change backwards, code refused it, and the corrected change is proposed |
 
 ## Development pass (commit `8cac214`)
 

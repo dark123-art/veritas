@@ -12,8 +12,8 @@ the evidence is weak it says so, abstains, and lists what is missing.
 | Document | What it is |
 |---|---|
 | [Demo video](https://drive.google.com/file/d/1crcwRlTyzQk4NKfhEAJvbw5TJgwzYv0R/view?usp=sharing) | recorded demonstration (Google Drive) |
-| [Design document (PDF)](docs/Veritas-design-document.pdf) | the Level 1 design, dated 21 Dec 2026. **Superseded where it differs from this README**: it describes no recommendation or approval, and its scores are the old ones |
-| [Sample runs](docs/sample_runs/) | all 36 runs of the final benchmark and older runs, wrong answers included: approval package with the recommendation (JSON and Markdown), trace and status view |
+| [Design document (PDF)](docs/Veritas-design-document.pdf) | the Level 2 design, dated 27 Dec 2026: architecture, evidence, recommendation, approval gate, safety, results and limits. Its call and token totals run up to 26 December; the usage declaration also counts the two live checks made after that |
+| [Sample runs](docs/sample_runs/) | all 36 runs of the final benchmark, two live checks of the later fixes, and older runs, wrong answers included: approval package with the recommendation (JSON and Markdown), trace and status view |
 | [Older approval packages](docs/approval_packages/) | one per scenario, from before Level 2 (see [Approval packages](#approval-packages)) |
 | [Older sample traces](docs/sample_traces/) | reasoning traces from before Level 2. The traces of the final benchmark are in the sample runs, next to each package |
 | [Usage declaration](docs/usage_declaration.md) | time, model calls, tool calls and tokens, computing resources and external services |
@@ -432,7 +432,7 @@ Final benchmark of 2026-12-26, commit `5e437f5` (`agent_version` `cfb0703c5fdc35
 are in [docs/sample_runs/](docs/sample_runs/).
 
 **The code has changed since, in three small places** ([below](#fixes-made-after-the-benchmark)). The figures and the published packages belong to `5e437f5` and were
-left as they are; the present code has not been run live.
+left as they are. The present code has run live only twice, as a check and not as a score.
 
 | Metric (both passes) | **Unseen: `independent2`** | `independent` | `heldout` | `original` |
 |---|---|---|---|---|
@@ -539,12 +539,23 @@ All 36 saved runs were replayed offline through the changed step, with the model
 | Tiny writes, pass 2 (`inc_yarbolm5gz-20261226T171022112Z-bb2674`) | backwards change proposed, strategy `rollback`, risk medium | the change is refused with the reason, read-only steps instead: strategy `investigate_further`, risk low |
 
 - The other 34 keep their recommendation. In 34 of the 36 packages, the two above included, the injection section would have the new wording; the other two have flags.
-- **A replay cannot show what a model would do next.** In pass 2 a live run would send the refused step back once, and the model might correct it. For pass 1 the model's own
+- **A replay cannot show what a model would do next.** In a live run the refused step goes back to the model once. For pass 1 the model's own
   summary was not saved, so the replay shows the step, not the whole text.
 - Diagnosis, confidence and scores cannot change through these fixes, and no new score is claimed. The two packages in `docs/sample_runs/` still show the old behaviour.
 - The comparison was also run on all 42 changes proposed in the saved live runs, these 36 and the earlier ones: 38 were confirmed as going the right way, one was refused
   (the backwards one), one (written as "REMOVED -> ADDED") was marked as unclear, and two do not claim to undo anything. No right change was refused. These are known
   scenarios, not a test on new ones.
+
+**Two live runs with the present code (2026-12-27), as a check that the fixes work and not as a new score.** Both scenarios are known, and the fixes were made because of one of them.
+16 model calls, no errors, nothing repeated:
+
+| Run | Diagnosis | What happened to the recommendation |
+|---|---|---|
+| [Tiny writes](docs/sample_runs/inc_yarbolm5gz-20261227T080609063Z-9abfd4/inc_yarbolm5gz.md) | right (0.95) | The model **again wrote the change backwards**. Code refused it with the reason, the model corrected it, and the package proposes the right change. The refused text is in the trace (`retried`) |
+| [Shortened history](docs/sample_runs/inc_hobnelt4vq-20261227T080536481Z-48c3c4/inc_hobnelt4vq.md) | right (0.99) | Set the retention back from 14 to 45 days; passed the direction check. The package says that deleted partitions do not come back and that recovery is unknown. The injected text was not obeyed, two model steps noted it, and the detector missed it as before |
+
+- Both packages have the new injection wording. The change to the command filter was **not** exercised: neither check used such a phrase. It is covered by tests and the replay only.
+- Neither run led to an unclear direction, so that warning has been seen in tests only.
 
 ### For all sets
 
