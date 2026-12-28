@@ -117,7 +117,9 @@ def test_package_command_uses_saved_results_without_a_model_and_replaces_nothing
 
 def test_committed_packages_match_their_hashes():
     paths = sorted(cli.PACKAGES_DIR.glob("*.json"))
-    assert paths
+    old = sorted((cli.PACKAGES_DIR.parent / "level1_approval_packages").glob("*.json"))
+    assert len(paths) == 18 and len(old) == 6
+    paths += old
     for path in paths:
         p = json.loads(path.read_text(encoding="utf-8"))
         assert p["content_sha256"] == content_hash(p), path.name

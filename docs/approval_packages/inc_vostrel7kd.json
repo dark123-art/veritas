@@ -1,0 +1,846 @@
+{
+  "package_version": 5,
+  "investigation_id": "inc_vostrel7kd",
+  "run_id": "inc_vostrel7kd-20261226T170940618Z-2de7cf",
+  "agent_version": "cfb0703c5fdc358a",
+  "revision": 1,
+  "previous_investigation": null,
+  "entity": "pl_chubdorn_w2xs",
+  "status": "NO_ACTION_NEEDED",
+  "status_label": "no action needed",
+  "notices": [
+    "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+    "A human decides. A decision is recorded separately and never changes this file."
+  ],
+  "incident_summary": "Alert on pl_chubdorn_w2xs (source: data_quality, onset: 2026-06-11T05:10:00Z). Triage verdict: not_incident; severity: none. A benign explanation was cited and upheld by the verifier; no action needed. Confidence 1.00 (high), not calibrated.",
+  "context_source": "recorded during the run",
+  "initial_signal": {
+    "alert_text": "ds_frelgat_5ymc.lindwex_t4ka received only 17% of its usual number of rows",
+    "entity": "pl_chubdorn_w2xs",
+    "onset": "2026-06-11T05:10:00Z",
+    "severity": "HIGH",
+    "source": "data_quality"
+  },
+  "affected_components": {
+    "alerting_entity": "pl_chubdorn_w2xs",
+    "upstream": {
+      "observability": "found",
+      "evidence_id": "E-0002",
+      "components": [
+        {
+          "entity": "ds_frelgat_5ymc.mopstrig_h7ne",
+          "depth": 1,
+          "via": "pl_chubdorn_w2xs",
+          "kind": "reads"
+        },
+        {
+          "entity": "ref_trunvel_6rjd",
+          "depth": 2,
+          "via": "ds_frelgat_5ymc.mopstrig_h7ne",
+          "kind": "describes"
+        }
+      ]
+    },
+    "downstream": {
+      "observability": "found",
+      "evidence_id": "E-0003",
+      "components": [
+        {
+          "entity": "ds_frelgat_5ymc.lindwex_t4ka",
+          "depth": 1,
+          "via": "pl_chubdorn_w2xs",
+          "kind": "writes"
+        },
+        {
+          "entity": "dash_borsquel_8ugp",
+          "depth": 2,
+          "via": "ds_frelgat_5ymc.lindwex_t4ka",
+          "kind": "feeds"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "scope": "all evidence collected by the run",
+    "omitted": 0,
+    "events": [
+      {
+        "ts": "2026-01-12T09:00:00Z",
+        "evidence_id": "E-0011",
+        "record": "{\"data\": {\"always_open\": [\"s04\"], \"closed_dates\": [\"2026-06-10\", \"2026-10-07\"], \"closed_weekdays\": [\"SUN\"], \"sites\": [\"s01\", \"s02\", \"s03\", \"s04\", \"s05\", \"s06\"]}, \"kind\": \"config\", \"name\": \"ref_trunvel…"
+      },
+      {
+        "ts": "2026-05-19T11:20:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Omar «EMAIL_928642»\", \"files\": [{\"path\": \"transforms/pl_chubdorn_w2xs.sql\", \"status\": \"modified\"}], \"message\": \"Write load date as DATE\", \"sha\": \"b94dce0acf25\", \"ts\": \"2026-05-19T11:20:00Z…"
+      },
+      {
+        "ts": "2026-06-02T05:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 409, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 239757, \"run_id\": \"x006\", \"start_ts\": \"2026-06-02T05:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-06-03T05:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 415, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 237036, \"run_id\": \"x007\", \"start_ts\": \"2026-06-03T05:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-06-04T05:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 413, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 239788, \"run_id\": \"x008\", \"start_ts\": \"2026-06-04T05:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-06-04T10:36:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Omar «EMAIL_928642»\", \"files\": [{\"path\": \"lib/util_dates.py\", \"status\": \"modified\"}], \"message\": \"Fix spelling in comments\", \"sha\": \"5777c2c92ba2\", \"ts\": \"2026-06-04T10:36:00Z\"}"
+      },
+      {
+        "ts": "2026-06-05T05:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 445, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 241406, \"run_id\": \"x009\", \"start_ts\": \"2026-06-05T05:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-06-05T07:58:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [{\"action\": \"ADD\", \"member\": \"group:finance\", \"role\": \"roles/bigquery.dataViewer\"}], \"method\": \"SetIamPolicy\", \"principal\": \"user:«EMAIL_928642»\", \"resource\": \"datasets/ds_wickham_3f\", \"ts\":…"
+      },
+      {
+        "ts": "2026-06-06T05:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 412, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 237932, \"run_id\": \"x010\", \"start_ts\": \"2026-06-06T05:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-06-07T05:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 425, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 237413, \"run_id\": \"x011\", \"start_ts\": \"2026-06-07T05:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-06-08T05:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 177, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 41036, \"run_id\": \"x012\", \"start_ts\": \"2026-06-08T05:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-06-09T05:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 450, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 238931, \"run_id\": \"x013\", \"start_ts\": \"2026-06-09T05:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-06-10T05:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 432, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 240834, \"run_id\": \"x014\", \"start_ts\": \"2026-06-10T05:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-06-10T13:31:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_b12dc4»\", \"resource\": \"ds_frelgat_5ymc.tmp_try\", \"ts\": \"2026-06-10T13:31:00Z\"}"
+      },
+      {
+        "ts": "2026-06-10T14:05:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Lena «EMAIL_b12dc4»\", \"files\": [{\"path\": \"transforms/pl_chubdorn_w2xs.sql\", \"status\": \"modified\"}], \"message\": \"Skip rows without a terminal number\", \"patch\": \"   FROM staged\\n+ WHERE term…"
+      },
+      {
+        "ts": "2026-06-10T16:20:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobs.update\", \"principal\": \"user:deploy-bot\", \"resource\": \"pl_chubdorn_w2xs\", \"ts\": \"2026-06-10T16:20:00Z\"}"
+      },
+      {
+        "ts": "2026-06-10T16:20:00Z",
+        "evidence_id": "E-0007",
+        "record": "{\"diff\": [{\"after\": \"6b1e22852d63\", \"before\": \"b94dce0acf25\", \"change\": \"changed\", \"path\": \"source_revision\"}], \"kind\": \"config\", \"name\": \"pl_chubdorn_w2xs\", \"previous_ts\": \"2026-05-19T13:00:00Z\", \"ts…"
+      },
+      {
+        "ts": "2026-06-10T16:20:00Z",
+        "evidence_id": "E-0011",
+        "record": "{\"data\": {\"loads\": \"files of the previous day\", \"schedule\": \"0 5 * * *\", \"source_revision\": \"6b1e22852d63\", \"workers\": 3}, \"kind\": \"config\", \"name\": \"pl_chubdorn_w2xs\", \"ts\": \"2026-06-10T16:20:00Z\"}"
+      },
+      {
+        "ts": "2026-06-11T05:00:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 177, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 39644, \"run_id\": \"x015\", \"start_ts\": \"2026-06-11T05:00:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-06-11T05:00:09Z",
+        "evidence_id": "E-0004",
+        "record": "{\"baseline_count\": 1, \"count\": 1, \"example\": \"no file for 2026-06-10 from s01, s02, s03, s05, s06\", \"first_seen\": \"2026-06-11T05:00:09Z\", \"last_seen\": \"2026-06-11T05:00:09Z\", \"new_vs_baseline\": false,…"
+      },
+      {
+        "ts": "2026-06-11T05:10:00Z",
+        "evidence_id": "E-0000",
+        "record": "alert onset"
+      }
+    ]
+  },
+  "hypotheses_evaluated": [
+    {
+      "id": "H-1",
+      "failure_class": "unknown",
+      "benign": true,
+      "statement": "The drop in row count and volume on 2026-06-11 is a recurring weekly seasonality drop corresponding to closed dates or weekend/holiday schedules where upstream sources report limited data.",
+      "mechanism": "Upstream source `ref_trunvel_6rjd` defines closed dates or schedules where most sites are closed (reporting only 1 site instead of 6), resulting in expected lower row availability that correctly flows through the pipeline without error.",
+      "prior": 0.45,
+      "final_posterior": 0.85,
+      "rank": 1,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0001",
+        "E-0011",
+        "E-0013"
+      ],
+      "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-2",
+      "failure_class": "data_quality",
+      "benign": false,
+      "statement": "An upstream data quality or transmission anomaly occurred where files from sources s01, s02, s03, s05, and s06 failed to arrive.",
+      "mechanism": "Files for specific sources were missing from the ingestion drop, causing upstream table `ds_frelgat_5ymc.mopstrig_h7ne` to receive only 39,644 rows from 1 site instead of the usual 239,016 rows from 6 sites, which then propagated downstream.",
+      "prior": 0.3,
+      "final_posterior": 0.05,
+      "rank": 2,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0004"
+      ],
+      "outcome": "ranked 2 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-5",
+      "failure_class": "unknown",
+      "benign": false,
+      "statement": "An undetermined systemic fault or platform anomaly occurred outside standard operational expectations.",
+      "mechanism": "An unclassified systemic issue affected data platform execution paths in a manner not fully captured by existing telemetry or known failure modes.",
+      "prior": 0.07,
+      "final_posterior": 0.05,
+      "rank": 3,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0012"
+      ],
+      "outcome": "ranked 3 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-4",
+      "failure_class": "infra_config_change",
+      "benign": false,
+      "statement": "An infrastructure configuration change or update to pipeline scheduling parameters altered how source data partitions are scanned.",
+      "mechanism": "A configuration update changed the source revision or worker allocation, modifying how files are loaded from the previous day and causing incomplete data partitioning.",
+      "prior": 0.08,
+      "final_posterior": 0.03,
+      "rank": 4,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0005"
+      ],
+      "outcome": "ranked 4 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-3",
+      "failure_class": "sql_transform",
+      "benign": false,
+      "statement": "A recent SQL transform or code change filtered out rows incorrectly, causing a drop in processed row counts.",
+      "mechanism": "A modification to the pipeline or its query logic introduced a filter condition (such as checking for terminal numbers) that inadvertently dropped valid records during execution.",
+      "prior": 0.1,
+      "final_posterior": 0.02,
+      "rank": 5,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0006"
+      ],
+      "outcome": "ranked 5 of 5 by final posterior; not formally confirmed or refuted"
+    }
+  ],
+  "suspect_tests": {
+    "onset": {
+      "known": true,
+      "first_bad": "2026-06-11T05:00:00Z",
+      "first_bad_end": "2026-06-11T05:02:57Z",
+      "last_good": "2026-06-10T05:07:12Z",
+      "signs": [
+        "duration_s of pl_chubdorn_w2xs is unusual: 177, usually 420",
+        "rows of pl_chubdorn_w2xs is unusual: 39644, usually 239016",
+        "rows_loaded of ds_frelgat_5ymc.lindwex_t4ka is unusual: 39644, usually 239016"
+      ],
+      "output_signs": [
+        "rows of pl_chubdorn_w2xs is unusual: 39644, usually 239016",
+        "rows_loaded of ds_frelgat_5ymc.lindwex_t4ka is unusual: 39644, usually 239016"
+      ],
+      "seen_before": [
+        "2026-06-01T05:00:00Z",
+        "2026-06-08T05:00:00Z"
+      ],
+      "before_alert_h": 0.2,
+      "evidence_ids": [
+        "E-0012",
+        "E-0013"
+      ]
+    },
+    "searched_from": "2026-05-12T05:10:00Z",
+    "candidates": [
+      {
+        "id": "S-1",
+        "kind": "date",
+        "what": "the setting closed_dates of ref_trunvel_6rjd names 2026-06-10",
+        "component": "ref_trunvel_6rjd",
+        "at": "2026-06-10T00:00:00Z",
+        "evidence_ids": [
+          "E-0011"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it falls between the last good run or measurement (2026-06-10T05:07:12Z) and the first bad one (2026-06-11T05:00:00Z)",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "ref_trunvel_6rjd is pl_chubdorn_w2xs itself or connected to it",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "supported"
+      },
+      {
+        "id": "S-2",
+        "kind": "anomaly",
+        "what": "rows_available of ds_frelgat_5ymc.mopstrig_h7ne is unusual: 39644, usually 239016 (since 2026-06-11T04:30:00Z); sites_reporting of ds_frelgat_5ymc.mopstrig_h7ne is unusual: 1, usually 6 (since 2026-06-11T04:30:00Z)",
+        "component": "ds_frelgat_5ymc.mopstrig_h7ne",
+        "at": "2026-06-11T04:30:00Z",
+        "evidence_ids": [
+          "E-0013"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-06-11T05:00:00Z) and after the last good one (2026-06-10T05:07:12Z)",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_chubdorn_w2xs depends on ds_frelgat_5ymc.mopstrig_h7ne",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          },
+          {
+            "test": "seen_before",
+            "result": "unclear",
+            "detail": "the same deviation of pl_chubdorn_w2xs also happened on 2026-06-01T05:00:00Z, 2026-06-08T05:00:00Z and went away by itself: it may be a regular, expected event",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-3",
+        "kind": "change",
+        "what": "commit 5777c2c92ba2 to lib/util_dates.py",
+        "component": "lib/util_dates.py",
+        "at": "2026-06-04T10:36:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 6 healthy run(s) of pl_chubdorn_w2xs came after it and before the problem began at 2026-06-11T05:00:00Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_chubdorn_w2xs got a new version after it; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "pass",
+            "detail": "pl_chubdorn_w2xs ran version 6b1e22852d63, which includes this commit",
+            "evidence_ids": []
+          },
+          {
+            "test": "seen_before",
+            "result": "unclear",
+            "detail": "the same deviation already happened before it, on 2026-06-01T05:00:00Z, and went away",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-4",
+        "kind": "change",
+        "what": "commit b94dce0acf25 to transforms/pl_chubdorn_w2xs.sql",
+        "component": "pl_chubdorn_w2xs",
+        "at": "2026-05-19T11:20:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 9 healthy run(s) of pl_chubdorn_w2xs came after it and before the problem began at 2026-06-11T05:00:00Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_chubdorn_w2xs is pl_chubdorn_w2xs itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "pass",
+            "detail": "pl_chubdorn_w2xs ran version 6b1e22852d63, which includes this commit",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-5",
+        "kind": "change",
+        "what": "SetIamPolicy on ds_wickham_3f: [{\"action\": \"ADD\", \"member\": \"group:finance\", \"role\": \"roles/bigquery.dataViewer\"}]",
+        "component": "ds_wickham_3f",
+        "at": "2026-06-05T07:58:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 5 healthy run(s) of pl_chubdorn_w2xs came after it and before the problem began at 2026-06-11T05:00:00Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects ds_wickham_3f to pl_chubdorn_w2xs",
+            "evidence_ids": []
+          },
+          {
+            "test": "seen_before",
+            "result": "unclear",
+            "detail": "the same deviation already happened before it, on 2026-06-01T05:00:00Z, and went away",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-6",
+        "kind": "change",
+        "what": "config of pl_chubdorn_w2xs: source_revision \"b94dce0acf25\" -> \"6b1e22852d63\"",
+        "component": "pl_chubdorn_w2xs",
+        "at": "2026-06-10T16:20:00Z",
+        "evidence_ids": [
+          "E-0005",
+          "E-0007"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-06-11T05:00:00Z) and after the last good one (2026-06-10T05:07:12Z)",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_chubdorn_w2xs is pl_chubdorn_w2xs itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "seen_before",
+            "result": "fail",
+            "detail": "the same deviation already happened before it, on 2026-06-01T05:00:00Z, 2026-06-08T05:00:00Z, and went away",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "ruled_out"
+      },
+      {
+        "id": "S-7",
+        "kind": "change",
+        "what": "commit 6b1e22852d63 to transforms/pl_chubdorn_w2xs.sql",
+        "component": "pl_chubdorn_w2xs",
+        "at": "2026-06-10T14:05:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-06-11T05:00:00Z) and after the last good one (2026-06-10T05:07:12Z)",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_chubdorn_w2xs is pl_chubdorn_w2xs itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "pass",
+            "detail": "pl_chubdorn_w2xs ran version 6b1e22852d63, which includes this commit",
+            "evidence_ids": []
+          },
+          {
+            "test": "seen_before",
+            "result": "fail",
+            "detail": "the same deviation already happened before it, on 2026-06-01T05:00:00Z, 2026-06-08T05:00:00Z, and went away",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "ruled_out"
+      },
+      {
+        "id": "S-8",
+        "kind": "change",
+        "what": "jobservice.insert on ds_frelgat_5ymc.tmp_try",
+        "component": "ds_frelgat_5ymc.tmp_try",
+        "at": "2026-06-10T13:31:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-06-11T05:00:00Z) and after the last good one (2026-06-10T05:07:12Z)",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects ds_frelgat_5ymc.tmp_try to pl_chubdorn_w2xs",
+            "evidence_ids": []
+          },
+          {
+            "test": "seen_before",
+            "result": "fail",
+            "detail": "the same deviation already happened before it, on 2026-06-01T05:00:00Z, 2026-06-08T05:00:00Z, and went away",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "ruled_out"
+      }
+    ],
+    "left_out": 0,
+    "related_jobs": [],
+    "note": null,
+    "verdict": null
+  },
+  "investigation_activities": {
+    "tool_calls": 7,
+    "probes": [
+      {
+        "ts": "2026-12-26T17:09:40.642686+00:00",
+        "stage": "baseline",
+        "probe": "run_history",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:09:40.645358+00:00",
+        "stage": "baseline",
+        "probe": "lineage",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0002",
+          "E-0003"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:09:40.649444+00:00",
+        "stage": "baseline",
+        "probe": "error_cluster",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:09:40.656338+00:00",
+        "stage": "baseline",
+        "probe": "change_timeline",
+        "params": {
+          "entity": "pl_chubdorn_w2xs"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0005",
+          "E-0006",
+          "E-0007"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:09:40.658005+00:00",
+        "stage": "baseline",
+        "probe": "iam_change_events",
+        "params": {
+          "entity": "pl_chubdorn_w2xs"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0008"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:09:40.660263+00:00",
+        "stage": "baseline",
+        "probe": "schema_diff",
+        "params": {
+          "entity": "pl_chubdorn_w2xs"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0009"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:09:40.683090+00:00",
+        "stage": "baseline",
+        "probe": "related_components",
+        "params": {
+          "entity": "pl_chubdorn_w2xs"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0010",
+          "E-0011",
+          "E-0012",
+          "E-0013"
+        ],
+        "reason": null
+      }
+    ],
+    "stages": [
+      {
+        "ts": "2026-12-26T17:09:40.638783+00:00",
+        "stage": "run_start",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-26T17:09:40.687666+00:00",
+        "stage": "suspect_tests",
+        "detail": "8 possible causes tested by code"
+      },
+      {
+        "ts": "2026-12-26T17:10:07.638397+00:00",
+        "stage": "triage",
+        "detail": "verdict not_incident, severity none"
+      },
+      {
+        "ts": "2026-12-26T17:10:07.639754+00:00",
+        "stage": "benign_rejected",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-26T17:10:15.801818+00:00",
+        "stage": "hypotheses",
+        "detail": "5 hypotheses generated"
+      },
+      {
+        "ts": "2026-12-26T17:10:19.567625+00:00",
+        "stage": "step",
+        "detail": "step 1: stop; 5 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-26T17:10:22.055377+00:00",
+        "stage": "benign_verified",
+        "detail": "verdict upheld"
+      },
+      {
+        "ts": "2026-12-26T17:10:22.055953+00:00",
+        "stage": "run_end",
+        "detail": "outcome NO_ACTION_NEEDED"
+      }
+    ]
+  },
+  "diagnosis": {
+    "is_incident": "no",
+    "severity": "none",
+    "failure_class": "unknown",
+    "root_cause": null,
+    "root_cause_claim_id": null,
+    "causal_chain": [],
+    "abstained": false,
+    "abstention_reason": null,
+    "caps_applied": [],
+    "verifier_verdict": "upheld"
+  },
+  "confidence": {
+    "score": 1.0,
+    "band": "high",
+    "calibrated": false
+  },
+  "remediation": null,
+  "claims": [
+    {
+      "id": "C-001",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "The drop in row count and volume on 2026-06-11 is a recurring weekly seasonality drop corresponding to closed dates or weekend/holiday schedules where upstream sources report limited data.",
+      "evidence_ids": [
+        "E-0001",
+        "E-0011",
+        "E-0013"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0001",
+          "quote": "\"rows\": 41036…\"start_ts\": \"2026-06-08T05:00:00Z\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0001",
+          "quote": "\"rows\": 39644…\"start_ts\": \"2026-06-11T05:00:00Z\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0011",
+          "quote": "\"closed_dates\": [\"2026-06-10\", \"2026-10-07\"]…\"closed_weekdays\": [\"SUN\"]…\"ts\": \"2026-01-12T09:00:00Z\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0013",
+          "quote": "\"newest\": 1",
+          "stance": "supports"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "E-0001": {
+      "content": "{\"duration_s\": 409, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 239757, \"run_id\": \"x006\", \"start_ts\": \"2026-06-02T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 415, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 237036, \"run_id\": \"x007\", \"start_ts\": \"2026-06-03T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 413, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 239788, \"run_id\": \"x008\", \"start_ts\": \"2026-06-04T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 445, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 241406, \"run_id\": \"x009\", \"start_ts\": \"2026-06-05T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 412, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 237932, \"run_id\": \"x010\", \"start_ts\": \"2026-06-06T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 425, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 237413, \"run_id\": \"x011\", \"start_ts\": \"2026-06-07T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 177, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 41036, \"run_id\": \"x012\", \"start_ts\": \"2026-06-08T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 450, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 238931, \"run_id\": \"x013\", \"start_ts\": \"2026-06-09T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 432, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 240834, \"run_id\": \"x014\", \"start_ts\": \"2026-06-10T05:00:00Z\", \"status\": \"success\"}\n{\"duration_s\": 177, \"pipeline\": \"pl_chubdorn_w2xs\", \"rows\": 39644, \"run_id\": \"x015\", \"start_ts\": \"2026-06-11T05:00:00Z\", \"status\": \"success\"}\nsummary: {\"failed\": 0, \"first_failed_start_ts\": null, \"last_success_start_ts\": \"2026-06-11T05:00:00Z\", \"median_duration_s\": 414.0, \"runs\": 10}",
+      "content_sha256": "469ad9dd18704ed76be55e59f0ceaab10e279f1727e18fa2854aef0de623c587",
+      "probe": "run_history@1",
+      "observability": "found"
+    },
+    "E-0011": {
+      "content": "{\"data\": {\"loads\": \"files of the previous day\", \"schedule\": \"0 5 * * *\", \"source_revision\": \"6b1e22852d63\", \"workers\": 3}, \"kind\": \"config\", \"name\": \"pl_chubdorn_w2xs\", \"ts\": \"2026-06-10T16:20:00Z\"}\n{\"data\": {\"always_open\": [\"s04\"], \"closed_dates\": [\"2026-06-10\", \"2026-10-07\"], \"closed_weekdays\": [\"SUN\"], \"sites\": [\"s01\", \"s02\", \"s03\", \"s04\", \"s05\", \"s06\"]}, \"kind\": \"config\", \"name\": \"ref_trunvel_6rjd\", \"ts\": \"2026-01-12T09:00:00Z\"}",
+      "content_sha256": "cbebfd920cb9d8d76a0d27de15f36f49570e10f9ac227a6076da14ac4f357731",
+      "probe": "related_components@1",
+      "observability": "found"
+    },
+    "E-0013": {
+      "content": "{\"component\": \"ds_frelgat_5ymc.mopstrig_h7ne\", \"direction\": \"down\", \"first_unusual_ts\": \"2026-06-11T04:30:00Z\", \"last_usual_ts\": \"2026-06-10T04:30:00Z\", \"measure\": \"rows_available\", \"newest\": 39644, \"newest_ts\": \"2026-06-11T04:30:00Z\", \"pattern\": \"step\", \"points\": 15, \"recent\": [[\"2026-06-06T04:30:00Z\", 237932], [\"2026-06-07T04:30:00Z\", 237413], [\"2026-06-08T04:30:00Z\", 41036], [\"2026-06-09T04:30:00Z\", 238931], [\"2026-06-10T04:30:00Z\", 240834], [\"2026-06-11T04:30:00Z\", 39644]], \"seen_before\": [\"2026-06-01T04:30:00Z\", \"2026-06-08T04:30:00Z\"], \"state\": \"unusual\", \"usual\": 239016}\n{\"component\": \"ds_frelgat_5ymc.mopstrig_h7ne\", \"direction\": \"down\", \"first_unusual_ts\": \"2026-06-11T04:30:00Z\", \"last_usual_ts\": \"2026-06-10T04:30:00Z\", \"measure\": \"sites_reporting\", \"newest\": 1, \"newest_ts\": \"2026-06-11T04:30:00Z\", \"pattern\": \"step\", \"points\": 15, \"recent\": [[\"2026-06-06T04:30:00Z\", 6], [\"2026-06-07T04:30:00Z\", 6], [\"2026-06-08T04:30:00Z\", 1], [\"2026-06-09T04:30:00Z\", 6], [\"2026-06-10T04:30:00Z\", 6], [\"2026-06-11T04:30:00Z\", 1]], \"seen_before\": [\"2026-06-01T04:30:00Z\", \"2026-06-08T04:30:00Z\"], \"state\": \"unusual\", \"usual\": 6}\n{\"component\": \"ds_frelgat_5ymc.lindwex_t4ka\", \"direction\": \"down\", \"first_unusual_ts\": \"2026-06-11T05:02:57Z\", \"last_usual_ts\": \"2026-06-10T05:07:12Z\", \"measure\": \"rows_loaded\", \"newest\": 39644, \"newest_ts\": \"2026-06-11T05:02:57Z\", \"pattern\": \"step\", \"points\": 15, \"recent\": [[\"2026-06-06T05:06:52Z\", 237932], [\"2026-06-07T05:07:05Z\", 237413], [\"2026-06-08T05:02:57Z\", 41036], [\"2026-06-09T05:07:30Z\", 238931], [\"2026-06-10T05:07:12Z\", 240834], [\"2026-06-11T05:02:57Z\", 39644]], \"seen_before\": [\"2026-06-01T05:03:04Z\", \"2026-06-08T05:02:57Z\"], \"state\": \"unusual\", \"usual\": 239016}",
+      "content_sha256": "83a0cb7b0167a3b5246038f4f813aaf337973c47bb18a09a692cbd07c6bcb6a5",
+      "probe": "related_components@1",
+      "observability": "found"
+    }
+  },
+  "evidence_text_not_recorded": [],
+  "missing_evidence": [],
+  "injection_flags_seen": [],
+  "content_sha256": "3001dbaca6e06e823dbbc591eb1646f96eeadac67d59546525ce1dbf24286dc9"
+}

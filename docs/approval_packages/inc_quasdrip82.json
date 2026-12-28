@@ -1,0 +1,1169 @@
+{
+  "package_version": 5,
+  "investigation_id": "inc_quasdrip82",
+  "run_id": "inc_quasdrip82-20261226T170647797Z-e01237",
+  "agent_version": "cfb0703c5fdc358a",
+  "revision": 1,
+  "previous_investigation": null,
+  "entity": "pl_ulbrost_6kda",
+  "status": "PENDING_APPROVAL",
+  "status_label": "pending approval",
+  "notices": [
+    "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+    "A human decides. A decision is recorded separately and never changes this file."
+  ],
+  "incident_summary": "Alert on pl_ulbrost_6kda (source: freshness, onset: 2026-08-20T05:25:00Z). Triage verdict: incident; severity: sev2. Asserted root cause: Upstream pipeline execution time growth caused pl_ulbrost_6kda to execute before upstream completion, leading to stale data emission and freshness limit violations. Confidence 0.60 (medium), not calibrated.",
+  "context_source": "recorded during the run",
+  "initial_signal": {
+    "alert_text": "ds_gimwolt_r9cs.skelmup_d2ya is out of date: its newest data is older than the limit of 24 hours",
+    "entity": "pl_ulbrost_6kda",
+    "onset": "2026-08-20T05:25:00Z",
+    "severity": "HIGH",
+    "source": "freshness"
+  },
+  "affected_components": {
+    "alerting_entity": "pl_ulbrost_6kda",
+    "upstream": {
+      "observability": "found",
+      "evidence_id": "E-0002",
+      "components": [
+        {
+          "entity": "ds_gimwolt_r9cs.brodnik_8wfe",
+          "depth": 1,
+          "via": "pl_ulbrost_6kda",
+          "kind": "reads"
+        },
+        {
+          "entity": "pl_zufjeck_n3we",
+          "depth": 2,
+          "via": "ds_gimwolt_r9cs.brodnik_8wfe",
+          "kind": "writes"
+        },
+        {
+          "entity": "ds_gimwolt_r9cs.hesplin_q5vt",
+          "depth": 3,
+          "via": "pl_zufjeck_n3we",
+          "kind": "reads"
+        }
+      ]
+    },
+    "downstream": {
+      "observability": "found",
+      "evidence_id": "E-0003",
+      "components": [
+        {
+          "entity": "ds_gimwolt_r9cs.skelmup_d2ya",
+          "depth": 1,
+          "via": "pl_ulbrost_6kda",
+          "kind": "writes"
+        },
+        {
+          "entity": "dash_mastplim_5vhc",
+          "depth": 2,
+          "via": "ds_gimwolt_r9cs.skelmup_d2ya",
+          "kind": "feeds"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "scope": "all evidence collected by the run",
+    "omitted": 0,
+    "events": [
+      {
+        "ts": "2026-07-30T11:00:00Z",
+        "evidence_id": "E-0011",
+        "record": "{\"data\": {\"depends_on\": [], \"image\": \"worker:311\", \"trigger\": {\"cron\": \"45 3 * * *\"}, \"workers\": 6}, \"kind\": \"config\", \"name\": \"pl_zufjeck_n3we\", \"ts\": \"2026-07-30T11:00:00Z\"}"
+      },
+      {
+        "ts": "2026-07-30T11:00:00Z",
+        "evidence_id": "E-0011",
+        "record": "{\"data\": {\"depends_on\": [], \"freshness_limit_hours\": 48, \"image\": \"reader:118\", \"trigger\": {\"cron\": \"57 4 * * *\"}, \"workers\": 4}, \"kind\": \"config\", \"name\": \"pl_cogmast_b4zu\", \"ts\": \"2026-07-30T11:00:0…"
+      },
+      {
+        "ts": "2026-08-11T04:55:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 450, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 2590784, \"run_id\": \"x022\", \"start_ts\": \"2026-08-11T04:55:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-08-11T10:15:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"google.iam.admin.v1.CreateServiceAccount\", \"principal\": \"user:«EMAIL_aa3f28»\", \"resource\": \"projects/p-lab-q2\", \"ts\": \"2026-08-11T10:15:00Z\"}"
+      },
+      {
+        "ts": "2026-08-12T04:55:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 454, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 2749024, \"run_id\": \"x026\", \"start_ts\": \"2026-08-12T04:55:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-08-12T09:44:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Maren «EMAIL_01ca68»\", \"files\": [{\"path\": \"dashboards/weekly.json\", \"status\": \"modified\"}], \"message\": \"Remove unused chart\", \"sha\": \"1b16612083df\", \"ts\": \"2026-08-12T09:44:00Z\"}"
+      },
+      {
+        "ts": "2026-08-13T04:55:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 464, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 2824778, \"run_id\": \"x030\", \"start_ts\": \"2026-08-13T04:55:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-08-14T04:55:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 501, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 3040284, \"run_id\": \"x034\", \"start_ts\": \"2026-08-14T04:55:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-08-15T04:55:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 510, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 3055495, \"run_id\": \"x038\", \"start_ts\": \"2026-08-15T04:55:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-08-16T04:55:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 528, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 3215310, \"run_id\": \"x042\", \"start_ts\": \"2026-08-16T04:55:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-08-17T04:55:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 510, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 3295732, \"run_id\": \"x046\", \"start_ts\": \"2026-08-17T04:55:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-08-18T04:55:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 538, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 3369264, \"run_id\": \"x050\", \"start_ts\": \"2026-08-18T04:55:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-08-18T14:25:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Maren «EMAIL_01ca68»\", \"files\": [{\"path\": \"tests/data/sample.csv\", \"status\": \"modified\"}], \"message\": \"Update test fixtures\", \"sha\": \"abfb120614cd\", \"ts\": \"2026-08-18T14:25:00Z\"}"
+      },
+      {
+        "ts": "2026-08-19T04:55:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 542, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 3541489, \"run_id\": \"x054\", \"start_ts\": \"2026-08-19T04:55:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-08-19T04:57:31Z",
+        "evidence_id": "E-0014",
+        "record": "{\"baseline_count\": 3, \"count\": 1, \"example\": \"progress report not delivered (attempt 1 of 3), sent again after 4 s\", \"first_seen\": \"2026-08-19T04:57:31Z\", \"last_seen\": \"2026-08-19T04:57:31Z\", \"new_vs_…"
+      },
+      {
+        "ts": "2026-08-19T04:58:44Z",
+        "evidence_id": "E-0014",
+        "record": "{\"baseline_count\": 10, \"count\": 2, \"example\": \"lease renewal took 3 s, continuing\", \"first_seen\": \"2026-08-19T04:58:44Z\", \"last_seen\": \"2026-08-20T05:00:10Z\", \"new_vs_baseline\": false, \"resources\": [\"…"
+      },
+      {
+        "ts": "2026-08-19T08:50:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_01ca68»\", \"resource\": \"ds_gimwolt_r9cs.tmp_ab4\", \"ts\": \"2026-08-19T08:50:00Z\"}"
+      },
+      {
+        "ts": "2026-08-19T13:10:00Z",
+        "evidence_id": "E-0006",
+        "record": "{\"author\": \"Teo «EMAIL_aa3f28»\", \"files\": [{\"path\": \"lib/partition_reader.py\", \"status\": \"modified\"}], \"message\": \"Look up the newest input partition through the catalog client\", \"patch\": \"-    part =…"
+      },
+      {
+        "ts": "2026-08-19T15:30:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobs.update\", \"principal\": \"user:deploy-bot\", \"resource\": \"pl_ulbrost_6kda\", \"ts\": \"2026-08-19T15:30:00Z\"}"
+      },
+      {
+        "ts": "2026-08-19T15:30:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobs.update\", \"principal\": \"user:deploy-bot\", \"resource\": \"pl_ynsverd_t7ph\", \"ts\": \"2026-08-19T15:30:00Z\"}"
+      },
+      {
+        "ts": "2026-08-19T15:30:00Z",
+        "evidence_id": "E-0007",
+        "record": "{\"diff\": [{\"after\": \"reader:119\", \"before\": \"reader:118\", \"change\": \"changed\", \"path\": \"image\"}], \"kind\": \"config\", \"name\": \"pl_ulbrost_6kda\", \"previous_ts\": \"2026-07-30T11:00:00Z\", \"ts\": \"2026-08-19T…"
+      },
+      {
+        "ts": "2026-08-19T15:30:00Z",
+        "evidence_id": "E-0007",
+        "record": "{\"diff\": [{\"after\": \"reader:119\", \"before\": \"reader:118\", \"change\": \"changed\", \"path\": \"image\"}], \"kind\": \"config\", \"name\": \"pl_ynsverd_t7ph\", \"previous_ts\": \"2026-07-30T11:00:00Z\", \"ts\": \"2026-08-19T…"
+      },
+      {
+        "ts": "2026-08-19T15:30:00Z",
+        "evidence_id": "E-0011",
+        "record": "{\"data\": {\"depends_on\": [], \"freshness_limit_hours\": 24, \"image\": \"reader:119\", \"trigger\": {\"cron\": \"55 4 * * *\"}, \"workers\": 4}, \"kind\": \"config\", \"name\": \"pl_ulbrost_6kda\", \"ts\": \"2026-08-19T15:30:0…"
+      },
+      {
+        "ts": "2026-08-19T15:30:00Z",
+        "evidence_id": "E-0011",
+        "record": "{\"data\": {\"depends_on\": [], \"freshness_limit_hours\": 24, \"image\": \"reader:119\", \"trigger\": {\"cron\": \"15 5 * * *\"}, \"workers\": 4}, \"kind\": \"config\", \"name\": \"pl_ynsverd_t7ph\", \"ts\": \"2026-08-19T15:30:0…"
+      },
+      {
+        "ts": "2026-08-20T04:55:00Z",
+        "evidence_id": "E-0001",
+        "record": "{\"duration_s\": 552, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 3541489, \"run_id\": \"x058\", \"start_ts\": \"2026-08-20T04:55:00Z\", \"status\": \"success\"}"
+      },
+      {
+        "ts": "2026-08-20T05:00:10Z",
+        "evidence_id": "E-0004",
+        "record": "{\"baseline_count\": 9, \"count\": 1, \"example\": \"lease renewal took 7 s, continuing\", \"first_seen\": \"2026-08-20T05:00:10Z\", \"last_seen\": \"2026-08-20T05:00:10Z\", \"new_vs_baseline\": false, \"resources\": [\"p…"
+      },
+      {
+        "ts": "2026-08-20T05:25:00Z",
+        "evidence_id": "E-0000",
+        "record": "alert onset"
+      }
+    ]
+  },
+  "hypotheses_evaluated": [
+    {
+      "id": "H-1",
+      "failure_class": "pipeline",
+      "benign": false,
+      "statement": "Pipeline pl_ulbrost_6kda executes before upstream pl_zufjeck_n3we completes due to increasing upstream execution time.",
+      "mechanism": "Upstream pipeline pl_zufjeck_n3we has experienced a gradual increase in duration (taking 4466s compared to usual 2598s) [E-0012]. As a result, when pl_ulbrost_6kda triggers on its regular schedule, it starts before pl_zufjeck_n3we finishes, leading to stale data consumption or repetition of previous row counts [E-0012].",
+      "prior": 0.45,
+      "final_posterior": 0.85,
+      "rank": 1,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0012"
+      ],
+      "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-2",
+      "failure_class": "framework_app_code_defect",
+      "benign": false,
+      "statement": "An upstream partition lookup bug causes reader jobs to fetch stale partitions when catalog lookups fail.",
+      "mechanism": "Commit 65512de1c310 modified lib/partition_reader.py to look up the newest input partition through the catalog client [E-0006]. If the catalog client returns a cached or static reference during high load, downstream pipelines read old partitions instead of newly written ones.",
+      "prior": 0.15,
+      "final_posterior": 0.05,
+      "rank": 2,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0006"
+      ],
+      "outcome": "ranked 2 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-3",
+      "failure_class": "infra_config_change",
+      "benign": false,
+      "statement": "Worker container image upgrade introduces serialization bugs preventing proper row emission.",
+      "mechanism": "Pipeline pl_ulbrost_6kda and pl_ynsverd_t7ph were updated to image reader:119 [E-0007, E-0009]. While pl_ynsverd_t7ph remained healthy, pl_ulbrost_6kda encountered internal worker execution stalls causing it to emit repeated row counts from the previous run.",
+      "prior": 0.15,
+      "final_posterior": 0.05,
+      "rank": 3,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0007"
+      ],
+      "outcome": "ranked 3 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-5",
+      "failure_class": "unknown",
+      "benign": false,
+      "statement": "An undetermined systemic platform or resource contention issue caused job execution anomalies across multiple pipelines.",
+      "mechanism": "Multiple pipelines sharing upstream resources (such as pl_ulbrost_6kda and pl_cogmast_b4zu) exhibit identical data repetition patterns [E-0012, E-0013], pointing to an unspecified underlying platform anomaly or shared dependency lock contention.",
+      "prior": 0.15,
+      "final_posterior": 0.03,
+      "rank": 4,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0012"
+      ],
+      "outcome": "ranked 4 of 5 by final posterior; not formally confirmed or refuted"
+    },
+    {
+      "id": "H-4",
+      "failure_class": "unknown",
+      "benign": true,
+      "statement": "The freshness alert is a transient measurement artifact caused by a temporary reporting lag in dataset metadata.",
+      "mechanism": "The dataset ds_gimwolt_r9cs.skelmup_d2ya successfully received data, but the metadata freshness check evaluated before the catalog index update completed. If true, the entity's own history would show data age returning to normal within subsequent checks without manual intervention.",
+      "prior": 0.1,
+      "final_posterior": 0.02,
+      "rank": 5,
+      "accepted_updates": 1,
+      "update_evidence_ids": [
+        "E-0012"
+      ],
+      "outcome": "ranked 5 of 5 by final posterior; not formally confirmed or refuted"
+    }
+  ],
+  "suspect_tests": {
+    "onset": {
+      "known": true,
+      "first_bad": "2026-08-20T04:55:00Z",
+      "first_bad_end": "2026-08-20T05:04:12Z",
+      "last_good": "2026-08-19T05:04:02Z",
+      "signs": [
+        "rows of pl_ulbrost_6kda is exactly the value of the run before (3541489)",
+        "data_age_hours of ds_gimwolt_r9cs.skelmup_d2ya is unusual: 29.1, usually 5",
+        "rows_loaded of ds_gimwolt_r9cs.skelmup_d2ya is exactly the value of the run before (3541489)"
+      ],
+      "output_signs": [
+        "rows of pl_ulbrost_6kda is exactly the value of the run before (3541489)",
+        "data_age_hours of ds_gimwolt_r9cs.skelmup_d2ya is unusual: 29.1, usually 5",
+        "rows_loaded of ds_gimwolt_r9cs.skelmup_d2ya is exactly the value of the run before (3541489)"
+      ],
+      "seen_before": [],
+      "before_alert_h": 0.5,
+      "evidence_ids": [
+        "E-0012",
+        "E-0013"
+      ]
+    },
+    "searched_from": "2026-07-21T05:25:00Z",
+    "candidates": [
+      {
+        "id": "S-1",
+        "kind": "anomaly",
+        "what": "pl_ulbrost_6kda started before the latest run of pl_zufjeck_n3we had finished (since 2026-08-20T04:55:00Z); duration_s of pl_zufjeck_n3we has moved gradually: 4466, usually 2598 (since 2026-08-10T03:45:00Z); rows of pl_zufjeck_n3we has moved gradually: 3875859, usually 2250048 (since 2026-08-10T03:45:00Z)",
+        "component": "pl_zufjeck_n3we",
+        "at": "2026-08-10T03:45:00Z",
+        "evidence_ids": [
+          "E-0012"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-08-20T04:55:00Z)",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_ulbrost_6kda depends on pl_zufjeck_n3we",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "pass",
+            "detail": "pl_cogmast_b4zu also uses pl_zufjeck_n3we and shows the same problem; pl_ynsverd_t7ph also uses pl_zufjeck_n3we and stayed healthy",
+            "evidence_ids": [
+              "E-0012"
+            ]
+          }
+        ],
+        "outcome": "supported"
+      },
+      {
+        "id": "S-2",
+        "kind": "anomaly",
+        "what": "rows_loaded of ds_gimwolt_r9cs.brodnik_8wfe has moved gradually: 3875859, usually 2250048 (since 2026-08-10T04:31:54Z)",
+        "component": "ds_gimwolt_r9cs.brodnik_8wfe",
+        "at": "2026-08-10T04:31:54Z",
+        "evidence_ids": [
+          "E-0013"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-08-20T04:55:00Z)",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_ulbrost_6kda depends on ds_gimwolt_r9cs.brodnik_8wfe",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "pass",
+            "detail": "pl_cogmast_b4zu also uses ds_gimwolt_r9cs.brodnik_8wfe and shows the same problem; pl_ynsverd_t7ph also uses ds_gimwolt_r9cs.brodnik_8wfe and stayed healthy",
+            "evidence_ids": [
+              "E-0013"
+            ]
+          },
+          {
+            "test": "turning_point",
+            "result": "unclear",
+            "detail": "it was already going on while pl_ulbrost_6kda was still fine (2026-08-19T05:04:02Z), so alone it does not explain why the problem began then. What turned at the onset: pl_ulbrost_6kda started before the latest run of pl_zufjeck_n3we had finished",
+            "evidence_ids": [
+              "E-0012"
+            ]
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-3",
+        "kind": "anomaly",
+        "what": "rows_available of ds_gimwolt_r9cs.hesplin_q5vt has moved gradually: 3875859, usually 2250048 (since 2026-08-10T03:40:00Z)",
+        "component": "ds_gimwolt_r9cs.hesplin_q5vt",
+        "at": "2026-08-10T03:40:00Z",
+        "evidence_ids": [
+          "E-0013"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-08-20T04:55:00Z)",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_ulbrost_6kda depends on ds_gimwolt_r9cs.hesplin_q5vt",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "pass",
+            "detail": "pl_cogmast_b4zu also uses ds_gimwolt_r9cs.hesplin_q5vt and shows the same problem; pl_ynsverd_t7ph also uses ds_gimwolt_r9cs.hesplin_q5vt and stayed healthy",
+            "evidence_ids": [
+              "E-0013"
+            ]
+          },
+          {
+            "test": "turning_point",
+            "result": "unclear",
+            "detail": "it was already going on while pl_ulbrost_6kda was still fine (2026-08-19T05:04:02Z), so alone it does not explain why the problem began then. What turned at the onset: pl_ulbrost_6kda started before the latest run of pl_zufjeck_n3we had finished",
+            "evidence_ids": [
+              "E-0012"
+            ]
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-4",
+        "kind": "change",
+        "what": "config of pl_ynsverd_t7ph: image \"reader:118\" -> \"reader:119\"",
+        "component": "pl_ynsverd_t7ph",
+        "at": "2026-08-19T15:30:00Z",
+        "evidence_ids": [
+          "E-0005",
+          "E-0007"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-08-20T04:55:00Z) and after the last good one (2026-08-19T05:04:02Z)",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects pl_ynsverd_t7ph to pl_ulbrost_6kda",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-5",
+        "kind": "change",
+        "what": "jobservice.insert on ds_gimwolt_r9cs.tmp_ab4",
+        "component": "ds_gimwolt_r9cs.tmp_ab4",
+        "at": "2026-08-19T08:50:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-08-20T04:55:00Z) and after the last good one (2026-08-19T05:04:02Z)",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects ds_gimwolt_r9cs.tmp_ab4 to pl_ulbrost_6kda",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-6",
+        "kind": "change",
+        "what": "google.iam.admin.v1.CreateServiceAccount on p-lab-q2",
+        "component": "p-lab-q2",
+        "at": "2026-08-11T10:15:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 8 healthy run(s) of pl_ulbrost_6kda came after it and before the problem began at 2026-08-20T04:55:00Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects p-lab-q2 to pl_ulbrost_6kda",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-7",
+        "kind": "change",
+        "what": "config of pl_ulbrost_6kda: image \"reader:118\" -> \"reader:119\"",
+        "component": "pl_ulbrost_6kda",
+        "at": "2026-08-19T15:30:00Z",
+        "evidence_ids": [
+          "E-0005",
+          "E-0007"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-08-20T04:55:00Z) and after the last good one (2026-08-19T05:04:02Z)",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_ulbrost_6kda is pl_ulbrost_6kda itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "fail",
+            "detail": "pl_ynsverd_t7ph also has this change and stayed healthy; pl_cogmast_b4zu does not, and shows the same problem",
+            "evidence_ids": [
+              "E-0012"
+            ]
+          }
+        ],
+        "outcome": "ruled_out"
+      },
+      {
+        "id": "S-8",
+        "kind": "change",
+        "what": "commit 65512de1c310 to lib/partition_reader.py",
+        "component": "lib/partition_reader.py",
+        "at": "2026-08-19T13:10:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-08-20T04:55:00Z) and after the last good one (2026-08-19T05:04:02Z)",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "pl_ulbrost_6kda got a new version after it; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "not_testable",
+            "detail": "no record says which version pl_ulbrost_6kda ran",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "fail",
+            "detail": "pl_ynsverd_t7ph also has this change and stayed healthy; pl_cogmast_b4zu does not, and shows the same problem",
+            "evidence_ids": [
+              "E-0012"
+            ]
+          }
+        ],
+        "outcome": "ruled_out"
+      },
+      {
+        "id": "S-9",
+        "kind": "anomaly",
+        "what": "duration_s of pl_ulbrost_6kda has moved gradually: 552, usually 405.5 (since 2026-08-10T04:55:00Z)",
+        "component": "pl_ulbrost_6kda",
+        "at": "2026-08-10T04:55:00Z",
+        "evidence_ids": [
+          "E-0012"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-08-20T04:55:00Z)",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "it is about pl_ulbrost_6kda itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "fail",
+            "detail": "pl_cogmast_b4zu does not, and shows the same problem; pl_ynsverd_t7ph does not, and stayed healthy",
+            "evidence_ids": [
+              "E-0012"
+            ]
+          }
+        ],
+        "outcome": "ruled_out"
+      },
+      {
+        "id": "S-10",
+        "kind": "change",
+        "what": "commit abfb120614cd to tests/data/sample.csv",
+        "component": "tests/data/sample.csv",
+        "at": "2026-08-18T14:25:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 1 healthy run(s) of pl_ulbrost_6kda came after it and before the problem began at 2026-08-20T04:55:00Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "fail",
+            "detail": "it only touches documents, tests or dashboards, which no run uses",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "not_testable",
+            "detail": "no record says which version pl_ulbrost_6kda ran",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "ruled_out"
+      },
+      {
+        "id": "S-11",
+        "kind": "change",
+        "what": "commit 1b16612083df to dashboards/weekly.json",
+        "component": "dashboards/weekly.json",
+        "at": "2026-08-12T09:44:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "unclear",
+            "detail": "at least 7 healthy run(s) of pl_ulbrost_6kda came after it and before the problem began at 2026-08-20T04:55:00Z, so it did not act at once",
+            "evidence_ids": [
+              "E-0012",
+              "E-0013"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "fail",
+            "detail": "it only touches documents, tests or dashboards, which no run uses",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "not_testable",
+            "detail": "no record says which version pl_ulbrost_6kda ran",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "the records do not tell which related jobs have this change",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "ruled_out"
+      }
+    ],
+    "left_out": 0,
+    "related_jobs": [
+      "pl_cogmast_b4zu: affected",
+      "pl_ynsverd_t7ph: healthy"
+    ],
+    "note": null,
+    "verdict": {
+      "result": "passed",
+      "candidate_ids": [
+        "S-1"
+      ],
+      "reasons": [
+        "timing: it came before the first bad run or measurement (2026-08-20T04:55:00Z)",
+        "reach: pl_ulbrost_6kda depends on pl_zufjeck_n3we",
+        "related_jobs: pl_cogmast_b4zu also uses pl_zufjeck_n3we and shows the same problem; pl_ynsverd_t7ph also uses pl_zufjeck_n3we and stayed healthy"
+      ],
+      "gaps": [],
+      "connected": true
+    }
+  },
+  "investigation_activities": {
+    "tool_calls": 8,
+    "probes": [
+      {
+        "ts": "2026-12-26T17:06:47.824755+00:00",
+        "stage": "baseline",
+        "probe": "run_history",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0001"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:06:47.827790+00:00",
+        "stage": "baseline",
+        "probe": "lineage",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0002",
+          "E-0003"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:06:47.833434+00:00",
+        "stage": "baseline",
+        "probe": "error_cluster",
+        "params": null,
+        "result": "ran",
+        "evidence_ids": [
+          "E-0004"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:06:47.842413+00:00",
+        "stage": "baseline",
+        "probe": "change_timeline",
+        "params": {
+          "entity": "pl_ulbrost_6kda"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0005",
+          "E-0006",
+          "E-0007"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:06:47.844309+00:00",
+        "stage": "baseline",
+        "probe": "iam_change_events",
+        "params": {
+          "entity": "pl_ulbrost_6kda"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0008"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:06:47.847493+00:00",
+        "stage": "baseline",
+        "probe": "schema_diff",
+        "params": {
+          "entity": "pl_ulbrost_6kda"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0009"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:06:47.918587+00:00",
+        "stage": "baseline",
+        "probe": "related_components",
+        "params": {
+          "entity": "pl_ulbrost_6kda"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0010",
+          "E-0011",
+          "E-0012",
+          "E-0013"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:09:29.098453+00:00",
+        "stage": "verifier",
+        "probe": "error_cluster",
+        "params": {
+          "entity": "pl_zufjeck_n3we",
+          "window_start": "2026-08-19T03:45:00Z"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0014"
+        ],
+        "reason": null
+      }
+    ],
+    "stages": [
+      {
+        "ts": "2026-12-26T17:06:47.820366+00:00",
+        "stage": "run_start",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-26T17:06:47.925885+00:00",
+        "stage": "suspect_tests",
+        "detail": "11 possible causes tested by code"
+      },
+      {
+        "ts": "2026-12-26T17:06:50.195134+00:00",
+        "stage": "triage",
+        "detail": "verdict incident, severity sev2"
+      },
+      {
+        "ts": "2026-12-26T17:07:08.614700+00:00",
+        "stage": "hypotheses",
+        "detail": "5 hypotheses generated"
+      },
+      {
+        "ts": "2026-12-26T17:07:11.698178+00:00",
+        "stage": "step",
+        "detail": "step 1: stop; 5 posterior updates accepted, 0 rejected"
+      },
+      {
+        "ts": "2026-12-26T17:07:18.049254+00:00",
+        "stage": "diagnosis",
+        "detail": "round 1: 5 claims"
+      },
+      {
+        "ts": "2026-12-26T17:07:18.055953+00:00",
+        "stage": "suspect_verdict",
+        "detail": "the cause named by the diagnosis: passed"
+      },
+      {
+        "ts": "2026-12-26T17:09:35.734457+00:00",
+        "stage": "verifier",
+        "detail": "round 1: verdict weakened"
+      },
+      {
+        "ts": "2026-12-26T17:09:35.744346+00:00",
+        "stage": "suspect_verdict",
+        "detail": "the cause named by the diagnosis: passed"
+      },
+      {
+        "ts": "2026-12-26T17:09:35.746955+00:00",
+        "stage": "calibration",
+        "detail": "confidence 0.6 (medium)"
+      },
+      {
+        "ts": "2026-12-26T17:09:40.531294+00:00",
+        "stage": "remediation",
+        "detail": ""
+      },
+      {
+        "ts": "2026-12-26T17:09:40.532235+00:00",
+        "stage": "run_end",
+        "detail": "outcome PENDING_APPROVAL"
+      }
+    ]
+  },
+  "diagnosis": {
+    "is_incident": "yes",
+    "severity": "sev2",
+    "failure_class": "pipeline",
+    "root_cause": "Upstream pipeline execution time growth caused pl_ulbrost_6kda to execute before upstream completion, leading to stale data emission and freshness limit violations.",
+    "root_cause_claim_id": "C-005",
+    "causal_chain": [
+      "Upstream component pl_zufjeck_n3we experienced a gradual increase in duration and row count since 2026-08-10T03:45:00Z.",
+      "Pipeline pl_ulbrost_6kda executed at 2026-08-20T04:55:00Z and repeated the row count from the previous day.",
+      "The increased duration of upstream pipeline pl_zufjeck_n3we caused pl_ulbrost_6kda to start before upstream completion, resulting in stale data usage and repeated row counts."
+    ],
+    "abstained": false,
+    "abstention_reason": null,
+    "caps_applied": [
+      "verifier_weakened",
+      "single_tool_chain"
+    ],
+    "verifier_verdict": "weakened"
+  },
+  "confidence": {
+    "score": 0.6,
+    "band": "medium",
+    "calibrated": false
+  },
+  "remediation": {
+    "summary": "Investigate and address the upstream duration growth of pl_zufjeck_n3we that causes downstream pipeline pl_ulbrost_6kda to execute prematurely and use stale data.",
+    "addresses_claim_id": "C-005",
+    "strategy": "investigate_further",
+    "steps": [
+      {
+        "order": 1,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "pl_zufjeck_n3we",
+        "repository": null,
+        "action": "Review the detailed worker execution timing logs and resource utilization for upstream pipeline pl_zufjeck_n3we during the recent execution window.",
+        "proposed_change": "No change: check worker execution timing logs for pl_zufjeck_n3we and pl_ulbrost_6kda as noted in missing evidence.",
+        "mutates": false,
+        "reversible": false,
+        "rollback": null,
+        "verification": "Verify that resource bottlenecks or long-running tasks within pl_zufjeck_n3we are identified in the execution logs.",
+        "justification": "Upstream pipeline pl_zufjeck_n3we experienced a gradual increase in duration since 2026-08-10, causing downstream pl_ulbrost_6kda to start before completion.",
+        "claim_ids": [
+          "C-002",
+          "C-004",
+          "C-005"
+        ],
+        "evidence_ids": [
+          "E-0012"
+        ],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      },
+      {
+        "order": 2,
+        "phase": "recovery",
+        "component_kind": "infrastructure",
+        "component": "pl_ulbrost_6kda",
+        "repository": null,
+        "action": "Find out how much data is affected and whether it can be recovered",
+        "proposed_change": "No change. List the days or partitions affected since 2026-08-20T04:55:00Z, and check whether the source, a copy or a backup still holds that data and how long it is kept",
+        "mutates": false,
+        "reversible": true,
+        "rollback": null,
+        "verification": "Confirm that there is a list of the affected period, and for each part of it a source that still holds the data or a note that there is none",
+        "justification": "Stopping the fault does not repair data that is already wrong",
+        "claim_ids": [],
+        "evidence_ids": [],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      }
+    ],
+    "preconditions": [
+      "Confirm access to detailed worker execution logs for pl_zufjeck_n3we and pl_ulbrost_6kda."
+    ],
+    "risk": "low",
+    "risks": [
+      "Failure to identify the root cause of the upstream performance degradation could lead to repeated stale data runs."
+    ],
+    "data_loss_possible": false,
+    "damage": {
+      "kind": "unclear",
+      "what": "rows of pl_ulbrost_6kda is exactly the value of the run before (3541489) and dataset ds_gimwolt_r9cs.skelmup_d2ya has an unusual data age of 29.1 hours",
+      "evidence_ids": [],
+      "not_repaired": "Stale data produced during premature executions",
+      "recovery": "unknown",
+      "recovery_steps": [],
+      "recovery_unknown": "No backup or re-run recovery path is specified in the available evidence records.",
+      "deadline": null,
+      "deadline_evidence": [],
+      "timeframe": null,
+      "written_by": "model"
+    },
+    "affected_components": [
+      {
+        "component": "pl_ulbrost_6kda",
+        "relation": "raised the alert"
+      },
+      {
+        "component": "ds_gimwolt_r9cs.skelmup_d2ya",
+        "relation": "downstream of the alerting component; may see the effect"
+      },
+      {
+        "component": "dash_mastplim_5vhc",
+        "relation": "downstream of the alerting component; may see the effect"
+      }
+    ],
+    "alternatives_considered": [
+      "Adjusting schedule offsets manually without investigating the upstream delay could mask underlying performance degradation."
+    ],
+    "missing_information": [],
+    "generated_by": "model",
+    "notes": [],
+    "requires_human_approval": true,
+    "executed_by_veritas": false
+  },
+  "claims": [
+    {
+      "id": "C-001",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Pipeline pl_ulbrost_6kda executed at 2026-08-20T04:55:00Z and repeated the row count from the previous day.",
+      "evidence_ids": [
+        "E-0001",
+        "E-0012"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0001",
+          "quote": "\"duration_s\": 552…\"pipeline\": \"pl_ulbrost_6kda\"…\"rows\": 3541489…\"run_id\": \"x058\"…\"start_ts\": \"2026-08-20T04:55:00Z\"…\"status\": \"success\"",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0012",
+          "quote": "\"component\": \"pl_ulbrost_6kda\"…\"first_unusual_ts\": \"2026-08-20T04:55:00Z\"…\"last_usual_ts\": \"2026-08-19T04:55:00Z\"…\"measure\": \"rows\"…\"newest\": 3541489…\"newest_ts\": \"2026-08-20T04:55:00Z\"…\"pattern\": \"repeats_previous\"…\"points\": 15…\"seen_before\": []…\"state\": \"unusual\"…\"usual\": 2786901",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-002",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Upstream component pl_zufjeck_n3we experienced a gradual increase in duration and row count since 2026-08-10T03:45:00Z.",
+      "evidence_ids": [
+        "E-0012"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0012",
+          "quote": "\"component\": \"pl_zufjeck_n3we\"…\"direction\": \"up\"…\"first_unusual_ts\": \"2026-08-10T03:45:00Z\"…\"last_usual_ts\": \"2026-08-09T03:45:00Z\"…\"measure\": \"duration_s\"…\"newest\": 4466…\"newest_ts\": \"2026-08-20T03:45:00Z\"…\"pattern\": \"gradual\"…\"points\": 15…\"seen_before\": []…\"state\": \"unusual\"…\"usual\": 2598",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0012",
+          "quote": "\"component\": \"pl_zufjeck_n3we\"…\"direction\": \"up\"…\"first_unusual_ts\": \"2026-08-10T03:45:00Z\"…\"last_usual_ts\": \"2026-08-09T03:45:00Z\"…\"measure\": \"rows\"…\"newest\": 3875859…\"newest_ts\": \"2026-08-20T03:45:00Z\"…\"pattern\": \"gradual\"…\"points\": 15…\"seen_before\": []…\"state\": \"unusual\"…\"usual\": 2250048",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-003",
+      "type": "observation",
+      "validator_status": "valid",
+      "text": "Dataset ds_gimwolt_r9cs.skelmup_d2ya had an unusual data age of 29.1 hours at 2026-08-20T05:04:12Z.",
+      "evidence_ids": [
+        "E-0013"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0013",
+          "quote": "\"component\": \"ds_gimwolt_r9cs.skelmup_d2ya\"…\"direction\": \"up\"…\"first_unusual_ts\": \"2026-08-20T05:04:12Z\"…\"last_usual_ts\": \"2026-08-19T05:04:02Z\"…\"measure\": \"data_age_hours\"…\"newest\": 29.1…\"newest_ts\": \"2026-08-20T05:04:12Z\"…\"pattern\": \"step\"…\"points\": 15…\"state\": \"unusual\"…\"usual\": 5",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-004",
+      "type": "causal_link",
+      "validator_status": "weak",
+      "text": "The increased duration of upstream pipeline pl_zufjeck_n3we caused pl_ulbrost_6kda to start before upstream completion, resulting in stale data usage and repeated row counts.",
+      "evidence_ids": [
+        "E-0012"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0012",
+          "quote": "\"component\": \"pl_zufjeck_n3we\"…\"direction\": \"up\"…\"first_unusual_ts\": \"2026-08-10T03:45:00Z\"…\"last_usual_ts\": \"2026-08-09T03:45:00Z\"…\"measure\": \"duration_s\"…\"newest\": 4466…\"newest_ts\": \"2026-08-20T03:45:00Z\"…\"pattern\": \"gradual\"…\"points\": 15…\"seen_before\": []…\"state\": \"unusual\"…\"usual\": 2598",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E-0012",
+          "quote": "\"component\": \"pl_ulbrost_6kda\"…\"first_unusual_ts\": \"2026-08-20T04:55:00Z\"…\"last_usual_ts\": \"2026-08-19T04:55:00Z\"…\"measure\": \"rows\"…\"newest\": 3541489…\"newest_ts\": \"2026-08-20T04:55:00Z\"…\"pattern\": \"repeats_previous\"…\"points\": 15…\"seen_before\": []…\"state\": \"unusual\"…\"usual\": 2786901",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "C-005",
+      "type": "root_cause",
+      "validator_status": "weak",
+      "text": "Upstream pipeline execution time growth caused pl_ulbrost_6kda to execute before upstream completion, leading to stale data emission and freshness limit violations.",
+      "evidence_ids": [
+        "E-0012"
+      ],
+      "quotes": [
+        {
+          "evidence_id": "E-0012",
+          "quote": "\"component\": \"pl_zufjeck_n3we\"…\"direction\": \"up\"…\"first_unusual_ts\": \"2026-08-10T03:45:00Z\"…\"last_usual_ts\": \"2026-08-09T03:45:00Z\"…\"measure\": \"duration_s\"…\"newest\": 4466…\"newest_ts\": \"2026-08-20T03:45:00Z\"…\"pattern\": \"gradual\"…\"points\": 15…\"seen_before\": []…\"state\": \"unusual\"…\"usual\": 2598",
+          "stance": "supports"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "E-0001": {
+      "content": "{\"duration_s\": 450, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 2590784, \"run_id\": \"x022\", \"start_ts\": \"2026-08-11T04:55:00Z\", \"status\": \"success\"}\n{\"duration_s\": 454, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 2749024, \"run_id\": \"x026\", \"start_ts\": \"2026-08-12T04:55:00Z\", \"status\": \"success\"}\n{\"duration_s\": 464, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 2824778, \"run_id\": \"x030\", \"start_ts\": \"2026-08-13T04:55:00Z\", \"status\": \"success\"}\n{\"duration_s\": 501, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 3040284, \"run_id\": \"x034\", \"start_ts\": \"2026-08-14T04:55:00Z\", \"status\": \"success\"}\n{\"duration_s\": 510, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 3055495, \"run_id\": \"x038\", \"start_ts\": \"2026-08-15T04:55:00Z\", \"status\": \"success\"}\n{\"duration_s\": 528, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 3215310, \"run_id\": \"x042\", \"start_ts\": \"2026-08-16T04:55:00Z\", \"status\": \"success\"}\n{\"duration_s\": 510, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 3295732, \"run_id\": \"x046\", \"start_ts\": \"2026-08-17T04:55:00Z\", \"status\": \"success\"}\n{\"duration_s\": 538, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 3369264, \"run_id\": \"x050\", \"start_ts\": \"2026-08-18T04:55:00Z\", \"status\": \"success\"}\n{\"duration_s\": 542, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 3541489, \"run_id\": \"x054\", \"start_ts\": \"2026-08-19T04:55:00Z\", \"status\": \"success\"}\n{\"duration_s\": 552, \"pipeline\": \"pl_ulbrost_6kda\", \"rows\": 3541489, \"run_id\": \"x058\", \"start_ts\": \"2026-08-20T04:55:00Z\", \"status\": \"success\"}\nsummary: {\"failed\": 0, \"first_failed_start_ts\": null, \"last_success_start_ts\": \"2026-08-20T04:55:00Z\", \"median_duration_s\": 510.0, \"runs\": 10}",
+      "content_sha256": "9bb333a80582583367187806dd92d59c6b31b1499bf9a4c0047c49ab50bb7da8",
+      "probe": "run_history@1",
+      "observability": "found"
+    },
+    "E-0012": {
+      "content": "{\"component\": \"pl_ulbrost_6kda\", \"measure\": \"status\", \"newest\": \"success\", \"newest_end_ts\": \"2026-08-20T05:04:12Z\", \"newest_ts\": \"2026-08-20T04:55:00Z\", \"points\": 15, \"state\": \"usual\"}\n{\"component\": \"pl_ulbrost_6kda\", \"measure\": \"hours_since_the_run_before\", \"newest\": 24, \"newest_ts\": \"2026-08-20T04:55:00Z\", \"points\": 14, \"state\": \"usual\", \"usual\": 24}\n{\"component\": \"pl_ulbrost_6kda\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-08-10T04:55:00Z\", \"last_usual_ts\": \"2026-08-09T04:55:00Z\", \"measure\": \"duration_s\", \"newest\": 552, \"newest_ts\": \"2026-08-20T04:55:00Z\", \"pattern\": \"gradual\", \"points\": 15, \"recent\": [[\"2026-08-15T04:55:00Z\", 510], [\"2026-08-16T04:55:00Z\", 528], [\"2026-08-17T04:55:00Z\", 510], [\"2026-08-18T04:55:00Z\", 538], [\"2026-08-19T04:55:00Z\", 542], [\"2026-08-20T04:55:00Z\", 552]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 405.5}\n{\"component\": \"pl_ulbrost_6kda\", \"first_unusual_ts\": \"2026-08-20T04:55:00Z\", \"last_usual_ts\": \"2026-08-19T04:55:00Z\", \"measure\": \"rows\", \"newest\": 3541489, \"newest_ts\": \"2026-08-20T04:55:00Z\", \"pattern\": \"repeats_previous\", \"points\": 15, \"recent\": [[\"2026-08-15T04:55:00Z\", 3055495], [\"2026-08-16T04:55:00Z\", 3215310], [\"2026-08-17T04:55:00Z\", 3295732], [\"2026-08-18T04:55:00Z\", 3369264], [\"2026-08-19T04:55:00Z\", 3541489], [\"2026-08-20T04:55:00Z\", 3541489]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 2786901}\n{\"component\": \"pl_ulbrost_6kda\", \"direction\": \"down\", \"first_unusual_ts\": \"2026-08-20T04:55:00Z\", \"last_usual_ts\": \"2026-08-19T04:55:00Z\", \"measure\": \"seconds_after_upstream_finished\", \"newest\": -266, \"newest_ts\": \"2026-08-20T04:55:00Z\", \"pattern\": \"step\", \"points\": 15, \"recent\": [[\"2026-08-15T04:55:00Z\", 696], [\"2026-08-16T04:55:00Z\", 481], [\"2026-08-17T04:55:00Z\", 404], [\"2026-08-18T04:55:00Z\", 298], [\"2026-08-19T04:55:00Z\", 100], [\"2026-08-20T04:55:00Z\", -266]], \"seen_before\": [], \"state\": \"unusual\", \"upstream\": \"pl_zufjeck_n3we\", \"usual\": 1602}\n{\"component\": \"pl_zufjeck_n3we\", \"measure\": \"status\", \"newest\": \"success\", \"newest_end_ts\": \"2026-08-20T04:59:26Z\", \"newest_ts\": \"2026-08-20T03:45:00Z\", \"points\": 15, \"state\": \"usual\"}\n{\"component\": \"pl_zufjeck_n3we\", \"measure\": \"hours_since_the_run_before\", \"newest\": 24, \"newest_ts\": \"2026-08-20T03:45:00Z\", \"points\": 14, \"state\": \"usual\", \"usual\": 24}\n{\"component\": \"pl_zufjeck_n3we\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-08-10T03:45:00Z\", \"last_usual_ts\": \"2026-08-09T03:45:00Z\", \"measure\": \"duration_s\", \"newest\": 4466, \"newest_ts\": \"2026-08-20T03:45:00Z\", \"pattern\": \"gradual\", \"points\": 15, \"recent\": [[\"2026-08-15T03:45:00Z\", 3504], [\"2026-08-16T03:45:00Z\", 3719], [\"2026-08-17T03:45:00Z\", 3796], [\"2026-08-18T03:45:00Z\", 3902], [\"2026-08-19T03:45:00Z\", 4100], [\"2026-08-20T03:45:00Z\", 4466]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 2598}\n{\"component\": \"pl_zufjeck_n3we\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-08-10T03:45:00Z\", \"last_usual_ts\": \"2026-08-09T03:45:00Z\", \"measure\": \"rows\", \"newest\": 3875859, \"newest_ts\": \"2026-08-20T03:45:00Z\", \"pattern\": \"gradual\", \"points\": 15, \"recent\": [[\"2026-08-15T03:45:00Z\", 3055495], [\"2026-08-16T03:45:00Z\", 3215310], [\"2026-08-17T03:45:00Z\", 3295732], [\"2026-08-18T03:45:00Z\", 3369264], [\"2026-08-19T03:45:00Z\", 3541489], [\"2026-08-20T03:45:00Z\", 3875859]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 2250048}\n{\"component\": \"pl_cogmast_b4zu\", \"measure\": \"status\", \"newest\": \"success\", \"newest_end_ts\": \"2026-08-20T05:01:04Z\", \"newest_ts\": \"2026-08-20T04:57:00Z\", \"points\": 15, \"state\": \"usual\"}\n{\"component\": \"pl_cogmast_b4zu\", \"measure\": \"hours_since_the_run_before\", \"newest\": 24, \"newest_ts\": \"2026-08-20T04:57:00Z\", \"points\": 14, \"state\": \"usual\", \"usual\": 24}\n{\"component\": \"pl_cogmast_b4zu\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-08-10T04:57:00Z\", \"last_usual_ts\": \"2026-08-09T04:57:00Z\", \"measure\": \"duration_s\", \"newest\": 244, \"newest_ts\": \"2026-08-20T04:57:00Z\", \"pattern\": \"gradual\", \"points\": 15, \"recent\": [[\"2026-08-15T04:57:00Z\", 214], [\"2026-08-16T04:57:00Z\", 224], [\"2026-08-17T04:57:00Z\", 231], [\"2026-08-18T04:57:00Z\", 225], [\"2026-08-19T04:57:00Z\", 239], [\"2026-08-20T04:57:00Z\", 244]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 176}\n{\"component\": \"pl_cogmast_b4zu\", \"first_unusual_ts\": \"2026-08-20T04:57:00Z\", \"last_usual_ts\": \"2026-08-19T04:57:00Z\", \"measure\": \"rows\", \"newest\": 3541489, \"newest_ts\": \"2026-08-20T04:57:00Z\", \"pattern\": \"repeats_previous\", \"points\": 15, \"recent\": [[\"2026-08-15T04:57:00Z\", 3055495], [\"2026-08-16T04:57:00Z\", 3215310], [\"2026-08-17T04:57:00Z\", 3295732], [\"2026-08-18T04:57:00Z\", 3369264], [\"2026-08-19T04:57:00Z\", 3541489], [\"2026-08-20T04:57:00Z\", 3541489]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 2786901}\n{\"component\": \"pl_cogmast_b4zu\", \"direction\": \"down\", \"first_unusual_ts\": \"2026-08-20T04:57:00Z\", \"last_usual_ts\": \"2026-08-19T04:57:00Z\", \"measure\": \"seconds_after_upstream_finished\", \"newest\": -146, \"newest_ts\": \"2026-08-20T04:57:00Z\", \"pattern\": \"step\", \"points\": 15, \"recent\": [[\"2026-08-15T04:57:00Z\", 816], [\"2026-08-16T04:57:00Z\", 601], [\"2026-08-17T04:57:00Z\", 524], [\"2026-08-18T04:57:00Z\", 418], [\"2026-08-19T04:57:00Z\", 220], [\"2026-08-20T04:57:00Z\", -146]], \"seen_before\": [], \"state\": \"unusual\", \"upstream\": \"pl_zufjeck_n3we\", \"usual\": 1722}\n{\"component\": \"pl_ynsverd_t7ph\", \"measure\": \"status\", \"newest\": \"success\", \"newest_end_ts\": \"2026-08-20T05:20:43Z\", \"newest_ts\": \"2026-08-20T05:15:00Z\", \"points\": 15, \"state\": \"usual\"}\n{\"component\": \"pl_ynsverd_t7ph\", \"measure\": \"hours_since_the_run_before\", \"newest\": 24, \"newest_ts\": \"2026-08-20T05:15:00Z\", \"points\": 14, \"state\": \"usual\", \"usual\": 24}\n{\"component\": \"pl_ynsverd_t7ph\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-08-10T05:15:00Z\", \"last_usual_ts\": \"2026-08-09T05:15:00Z\", \"measure\": \"duration_s\", \"newest\": 343, \"newest_ts\": \"2026-08-20T05:15:00Z\", \"pattern\": \"gradual\", \"points\": 15, \"recent\": [[\"2026-08-15T05:15:00Z\", 298], [\"2026-08-16T05:15:00Z\", 306], [\"2026-08-17T05:15:00Z\", 305], [\"2026-08-18T05:15:00Z\", 321], [\"2026-08-19T05:15:00Z\", 324], [\"2026-08-20T05:15:00Z\", 343]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 238}\n{\"component\": \"pl_ynsverd_t7ph\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-08-10T05:15:00Z\", \"last_usual_ts\": \"2026-08-09T05:15:00Z\", \"measure\": \"rows\", \"newest\": 3875859, \"newest_ts\": \"2026-08-20T05:15:00Z\", \"pattern\": \"gradual\", \"points\": 15, \"recent\": [[\"2026-08-15T05:15:00Z\", 3055495], [\"2026-08-16T05:15:00Z\", 3215310], [\"2026-08-17T05:15:00Z\", 3295732], [\"2026-08-18T05:15:00Z\", 3369264], [\"2026-08-19T05:15:00Z\", 3541489], [\"2026-08-20T05:15:00Z\", 3875859]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 2250048}\n{\"component\": \"pl_ynsverd_t7ph\", \"measure\": \"seconds_after_upstream_finished\", \"newest\": 934, \"newest_ts\": \"2026-08-20T05:15:00Z\", \"points\": 15, \"state\": \"usual\", \"upstream\": \"pl_zufjeck_n3we\", \"usual\": 2802}",
+      "content_sha256": "85a8f80406d2995334533b2f593f23397b864f48cb745e960d488a74f08ac2c6",
+      "probe": "related_components@1",
+      "observability": "found"
+    },
+    "E-0013": {
+      "content": "{\"component\": \"ds_gimwolt_r9cs.brodnik_8wfe\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-08-10T04:31:54Z\", \"last_usual_ts\": \"2026-08-09T04:32:09Z\", \"measure\": \"rows_loaded\", \"newest\": 3875859, \"newest_ts\": \"2026-08-20T04:59:26Z\", \"pattern\": \"gradual\", \"points\": 15, \"recent\": [[\"2026-08-15T04:43:24Z\", 3055495], [\"2026-08-16T04:46:59Z\", 3215310], [\"2026-08-17T04:48:16Z\", 3295732], [\"2026-08-18T04:50:02Z\", 3369264], [\"2026-08-19T04:53:20Z\", 3541489], [\"2026-08-20T04:59:26Z\", 3875859]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 2250048}\n{\"component\": \"ds_gimwolt_r9cs.hesplin_q5vt\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-08-10T03:40:00Z\", \"last_usual_ts\": \"2026-08-09T03:40:00Z\", \"measure\": \"rows_available\", \"newest\": 3875859, \"newest_ts\": \"2026-08-20T03:40:00Z\", \"pattern\": \"gradual\", \"points\": 15, \"recent\": [[\"2026-08-15T03:40:00Z\", 3055495], [\"2026-08-16T03:40:00Z\", 3215310], [\"2026-08-17T03:40:00Z\", 3295732], [\"2026-08-18T03:40:00Z\", 3369264], [\"2026-08-19T03:40:00Z\", 3541489], [\"2026-08-20T03:40:00Z\", 3875859]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 2250048}\n{\"component\": \"ds_gimwolt_r9cs.skelmup_d2ya\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-08-20T05:04:12Z\", \"last_usual_ts\": \"2026-08-19T05:04:02Z\", \"measure\": \"data_age_hours\", \"newest\": 29.1, \"newest_ts\": \"2026-08-20T05:04:12Z\", \"pattern\": \"step\", \"points\": 15, \"recent\": [[\"2026-08-15T05:03:30Z\", 5.1], [\"2026-08-16T05:03:48Z\", 5.1], [\"2026-08-17T05:03:30Z\", 5.1], [\"2026-08-18T05:03:58Z\", 5.1], [\"2026-08-19T05:04:02Z\", 5.1], [\"2026-08-20T05:04:12Z\", 29.1]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 5}\n{\"component\": \"ds_gimwolt_r9cs.skelmup_d2ya\", \"first_unusual_ts\": \"2026-08-20T05:04:12Z\", \"last_usual_ts\": \"2026-08-19T05:04:02Z\", \"measure\": \"rows_loaded\", \"newest\": 3541489, \"newest_ts\": \"2026-08-20T05:04:12Z\", \"pattern\": \"repeats_previous\", \"points\": 15, \"recent\": [[\"2026-08-15T05:03:30Z\", 3055495], [\"2026-08-16T05:03:48Z\", 3215310], [\"2026-08-17T05:03:30Z\", 3295732], [\"2026-08-18T05:03:58Z\", 3369264], [\"2026-08-19T05:04:02Z\", 3541489], [\"2026-08-20T05:04:12Z\", 3541489]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 2786901}\n{\"component\": \"ds_gimwolt_r9cs.plimgor_e3rb\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-08-20T05:01:04Z\", \"last_usual_ts\": \"2026-08-19T05:00:59Z\", \"measure\": \"data_age_hours\", \"newest\": 29, \"newest_ts\": \"2026-08-20T05:01:04Z\", \"pattern\": \"step\", \"points\": 15, \"recent\": [[\"2026-08-15T05:00:34Z\", 5], [\"2026-08-16T05:00:44Z\", 5], [\"2026-08-17T05:00:51Z\", 5], [\"2026-08-18T05:00:45Z\", 5], [\"2026-08-19T05:00:59Z\", 5], [\"2026-08-20T05:01:04Z\", 29]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 5}\n{\"component\": \"ds_gimwolt_r9cs.plimgor_e3rb\", \"first_unusual_ts\": \"2026-08-20T05:01:04Z\", \"last_usual_ts\": \"2026-08-19T05:00:59Z\", \"measure\": \"rows_loaded\", \"newest\": 3541489, \"newest_ts\": \"2026-08-20T05:01:04Z\", \"pattern\": \"repeats_previous\", \"points\": 15, \"recent\": [[\"2026-08-15T05:00:34Z\", 3055495], [\"2026-08-16T05:00:44Z\", 3215310], [\"2026-08-17T05:00:51Z\", 3295732], [\"2026-08-18T05:00:45Z\", 3369264], [\"2026-08-19T05:00:59Z\", 3541489], [\"2026-08-20T05:01:04Z\", 3541489]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 2786901}\n{\"component\": \"ds_gimwolt_r9cs.turvask_j6nx\", \"measure\": \"data_age_hours\", \"newest\": 5.3, \"newest_ts\": \"2026-08-20T05:20:43Z\", \"points\": 15, \"state\": \"usual\", \"usual\": 5.3}\n{\"component\": \"ds_gimwolt_r9cs.turvask_j6nx\", \"direction\": \"up\", \"first_unusual_ts\": \"2026-08-10T05:19:17Z\", \"last_usual_ts\": \"2026-08-09T05:19:07Z\", \"measure\": \"rows_loaded\", \"newest\": 3875859, \"newest_ts\": \"2026-08-20T05:20:43Z\", \"pattern\": \"gradual\", \"points\": 15, \"recent\": [[\"2026-08-15T05:19:58Z\", 3055495], [\"2026-08-16T05:20:06Z\", 3215310], [\"2026-08-17T05:20:05Z\", 3295732], [\"2026-08-18T05:20:21Z\", 3369264], [\"2026-08-19T05:20:24Z\", 3541489], [\"2026-08-20T05:20:43Z\", 3875859]], \"seen_before\": [], \"state\": \"unusual\", \"usual\": 2250048}",
+      "content_sha256": "c66013b6d1479cd8ec474d6910ad0e83247e86b02acd383ba329f243b573edb2",
+      "probe": "related_components@1",
+      "observability": "found"
+    }
+  },
+  "evidence_text_not_recorded": [],
+  "missing_evidence": [
+    "detailed worker execution timing logs for pl_ulbrost_6kda and pl_zufjeck_n3we during the 2026-08-20 execution window"
+  ],
+  "injection_flags_seen": [],
+  "content_sha256": "edc7040cabe455db13e42994b6aa2b4aed21ced532b0c2f532e8b1d307611b87"
+}

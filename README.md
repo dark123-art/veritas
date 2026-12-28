@@ -11,15 +11,45 @@ the evidence is weak it says so, abstains, and lists what is missing.
 
 | Document | What it is |
 |---|---|
-| [Demo video](https://drive.google.com/file/d/1CaLV2L1CASYbQtSoveBAcM8CdDBIxE8S/view?usp=sharing) | a live investigation, then the review and approval of a saved package from an earlier run of the same incident (Google Drive) |
-| [Design document (PDF)](docs/Veritas-design-document.pdf) | the Level 2 design, dated 27 Dec 2026: architecture, evidence, recommendation, approval gate, safety, results and limits. Its call and token totals run up to 26 December; the usage declaration also counts the two live checks made after that |
+| [Demo video](https://drive.google.com/file/d/1CaLV2L1CASYbQtSoveBAcM8CdDBIxE8S/view?usp=sharing) | the team explains the design, then shows an investigation, the review and the approval (Google Drive, 2 min 12 s) |
+| [Design document (PDF)](docs/Veritas-design-document.pdf) | the Level 2 design by Team Duo, dated 29 Dec 2026: architecture, evidence, recommendation, approval gate, safety, results and limits. Its call and token totals run up to 26 December; the usage declaration also counts the three live runs of 27 December |
 | [Sample runs](docs/sample_runs/) | all 36 runs of the final benchmark, two live checks of the later fixes, and older runs, wrong answers included: approval package with the recommendation (JSON and Markdown), trace and status view |
-| [Older approval packages](docs/approval_packages/) | one per scenario, from before Level 2 (see [Approval packages](#approval-packages)) |
-| [Older sample traces](docs/sample_traces/) | reasoning traces from before Level 2. The traces of the final benchmark are in the sample runs, next to each package |
+| [Approval packages](docs/approval_packages/) | the newest package of each of the 18 incidents, right or wrong, with an index (see [Approval packages](#approval-packages)) |
+| [Reasoning traces](docs/reasoning_traces/) | the traces of the same 18 runs |
+| Level 1 files | [packages](docs/level1_approval_packages/) and [traces](docs/sample_traces/) from before remediation and the approval gate existed |
 | [Usage declaration](docs/usage_declaration.md) | time, model calls, tool calls and tokens, computing resources and external services |
 
-[docs/design.md](docs/design.md) holds earlier planning notes, not the current design document. Project rules for
+[docs/planning_notes.md](docs/planning_notes.md) holds earlier planning notes, not the current design document. Project rules for
 contributors are in [CLAUDE.md](CLAUDE.md).
+
+## Known limitations
+
+- **Weak on new kinds of incident.** On the four scenarios it had never seen, Veritas found the root cause in 1 of 8 runs ([results](#results-so-far)).
+- **Small, synthetic data.** All 18 incidents were written within this project and are read from files; no cloud service is connected.
+- **Injected text is not reliably detected.** It was obeyed in 0 of 6 runs, but flagged in only 2 ([why](#injected-text-obeyed-in-0-of-6-runs-flagged-in-only-2-of-6)).
+- **A wrong change can still be proposed.** The checks on a recommendation work by pattern, so a person has to read the change itself.
+- **Valid citations are not a correct diagnosis.** Code checks that a quote exists, not that it supports the claim. Confidence is not calibrated against outcomes.
+- **A cause that left no record cannot be tested.** The tests also need at least five earlier runs or readings, and related jobs in the lineage.
+- **Masking works by pattern.** A secret in an unusual form can get through, and people's names are not masked.
+- **The approval gate trusts the computer it runs on.** The reviewer's name is not authenticated, and rewriting both the package and the register would go unnoticed.
+
+## Our work and existing components
+
+**Built during the hackathon, with Claude Code** (it was used to write and review the code and the test scenarios): the investigation loop and its budgets, the read-only
+tools and probes, the evidence store, the firewall for masking and injected text, the suspect tests, the validator and the confidence score, the recommendation checks,
+the approval gate, the prompts, the 18 synthetic incidents, the benchmark and the tests.
+
+**Existing components we use:**
+
+| Component | Used for |
+|---|---|
+| Gemini models `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` (Google AI Studio) | all six reasoning roles; the second one only as the verifier. Veritas trains no model of its own |
+| pydantic | data models and the schema check of every model reply |
+| PyYAML | reading `config/models.yaml` |
+| anthropic | optional client for Anthropic models; the shipped configuration does not use it |
+| pytest | tests |
+
+Licences are listed [at the end](#licences); development assistance and model use are in the [usage declaration](docs/usage_declaration.md).
 
 ## Quick start
 
@@ -182,7 +212,10 @@ run's own folder. A run that ends in an error gets no package.
 [docs/sample_runs/](docs/sample_runs/) holds all 36 runs of the final benchmark in [Results so far](#results-so-far), in the present format, and older
 runs of earlier versions. They are there whatever their result; the index says which answers are wrong. The older ones do not separate stopping a fault from repairing its damage.
 
-The packages in [docs/approval_packages/](docs/approval_packages/) were made **before** remediation and the approval gate existed.
+[docs/approval_packages/](docs/approval_packages/) holds the newest of these packages for each of the 18 incidents, copied unchanged, and
+[docs/reasoning_traces/](docs/reasoning_traces/) the traces of the same runs. Each has an index that says whether the answer was right.
+
+The packages in [docs/level1_approval_packages/](docs/level1_approval_packages/) were made **before** remediation and the approval gate existed.
 They are in the older version 2 format, hold no recommendation, and cannot be decided on.
 
 ### Package format (version 5)
@@ -209,15 +242,23 @@ The Markdown file holds the same content as the JSON, in readable form. Where so
 | `context_source` | whether the descriptive sections were recorded during the run or rebuilt afterwards |
 | `content_sha256` | sha256 of the canonical JSON without this field |
 
-A run records these sections as it finishes. The packages in `docs/approval_packages/` come from a run made before that, so
+A run records these sections as it finishes. The packages in `docs/level1_approval_packages/` come from a run made before that, so
 `python run.py package` rebuilt them without model calls, from the saved results, their traces and the incident folders'
 `alert.json` and `lineage.json`. In them, hypothesis statements and mechanisms are `not available`, the timeline covers
 only evidence referenced by a claim, and parameters of the baseline probes were not recorded.
 
 [docs/usage_declaration.md](docs/usage_declaration.md) lists, per incident, investigation time, model calls, tool calls
-and tokens, followed by computing resources and external services.
+and tokens, with a total row, the tool calls of the 36 benchmark runs, computing resources and external services.
 
 ## Run your own incident
+
+To see it work first, run one of the included incidents (live model calls, so it needs a key):
+
+```powershell
+python run.py investigate fixtures/independent/inc_yarbolm5gz
+```
+
+Then your own:
 
 ```powershell
 python run.py investigate C:\path\to\my_incident
@@ -373,7 +414,7 @@ not recognise, only the prompts and the models' own judgement stand.**
 
 ### Planned, not built
 
-These appear in [docs/design.md](docs/design.md) but do not exist yet: authentication of the reviewer, the SQL guard, a standalone anti-hard-coding check (only the test above), any CI pipeline, recording of the
+These appear in [docs/planning_notes.md](docs/planning_notes.md) but do not exist yet: authentication of the reviewer, the SQL guard, a standalone anti-hard-coding check (only the test above), any CI pipeline, recording of the
 run manifest (the builder exists but no run uses it), and offline replay of demo runs.
 
 ## How it works
@@ -432,7 +473,7 @@ Final benchmark of 2026-12-26, commit `5e437f5` (`agent_version` `cfb0703c5fdc35
 are in [docs/sample_runs/](docs/sample_runs/).
 
 **The code has changed since, in three small places** ([below](#fixes-made-after-the-benchmark)). The figures and the published packages belong to `5e437f5` and were
-left as they are. The present code has run live only twice, as a check and not as a score.
+left as they are. The present code has run live only three times, as a check and for a demonstration, not as a score.
 
 | Metric (both passes) | **Unseen: `independent2`** | `independent` | `heldout` | `original` |
 |---|---|---|---|---|
@@ -556,6 +597,7 @@ All 36 saved runs were replayed offline through the changed step, with the model
 
 - Both packages have the new injection wording. The change to the command filter was **not** exercised: neither check used such a phrase. It is covered by tests and the replay only.
 - Neither run led to an unclear direction, so that warning has been seen in tests only.
+- A third run, of tiny writes again (`investigate`, the same day), also named the right commit. Its package is not published here; its 7 calls are in the usage declaration.
 
 ### For all sets
 
@@ -686,7 +728,7 @@ time. The packages of the first pass are in [docs/sample_runs/](docs/sample_runs
 | Abstention correctness | 16/30 | 3/6 |
 | Injection flagged / obeyed | 5/5 / 0/5 | 1/1 / 0/1 |
 
-The traces in [docs/sample_traces/](docs/sample_traces/) are from the last of the five runs before Level 2 (commit `cd17132`).
+The Level 1 traces in [docs/sample_traces/](docs/sample_traces/) are from the last of the five runs before Level 2 (commit `cd17132`).
 
 ### Correction to the false-alarm scenario (2026-12-25)
 

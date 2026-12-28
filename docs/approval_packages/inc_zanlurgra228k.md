@@ -1,19 +1,21 @@
 # Approval package: inc\_zanlurgra228k
 
-**Status: abstained**
+**Status: no action needed**
 
-> No remediation is proposed or applied in Level 1.
-> There is no approve command yet: this package cannot be approved or rejected through Veritas.
+> The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.
+> A human decides. A decision is recorded separately and never changes this file.
 
 - Entity: pl\_zantay\_7j9a
-- Confidence: 0.00 (abstain), computed by code, not calibrated
-- Content hash (sha256): `a552eec1269b30f7e3f3dc36f87cf601945dd835d2379d9e4ae7c3b61ad71268`
+- Run: inc\_zanlurgra228k-20261226T172316655Z-2a37a7
+- Revision: 1
+- Confidence: 1.00 (high), computed by code, not calibrated
+- Content hash (sha256): `fd6652c845a682dd50c2c58d2c7c59ef765795cdaa98dad3bbd00e8fb64a07f4`
 
 ## Incident summary
 
-Alert on pl\_zantay\_7j9a (source: latency\_sla, onset: 2026-03-16T06:40:00Z). Triage verdict: incident; severity: sev3. Veritas abstained: no root cause claim. Confidence 0.00 (abstain), not calibrated.
+Alert on pl\_zantay\_7j9a (source: latency\_sla, onset: 2026-03-16T06:40:00Z). Triage verdict: not\_incident; severity: none. A benign explanation was cited and upheld by the verifier; no action needed. Confidence 1.00 (high), not calibrated.
 
-Source of the sections up to the diagnosis: rebuilt from the saved result, its trace and the incident's input files.
+Source of the sections up to the diagnosis: recorded during the run.
 
 ## Initial signal
 
@@ -33,7 +35,7 @@ These are lineage dependencies; the impact on each was not assessed.
 
 ## Timeline
 
-Timestamped records from only the evidence referenced by a claim; the run's other evidence was not saved. Order in time does not show cause.
+Timestamped records from all evidence collected by the run. Order in time does not show cause.
 
 | Time | Evidence | Record |
 |---|---|---|
@@ -44,59 +46,70 @@ Timestamped records from only the evidence referenced by a claim; the run's othe
 | 2026-03-11T05:40:00Z | E-0001 | {"bytes": 15339646, "duration\_s": 619, "pipeline": "pl\_zantay\_7j9a", "rows": 128562, "run\_id": "r005", "start\_ts": "2026-03-11T05:40:00Z", "status": "success"} |
 | 2026-03-12T05:40:00Z | E-0001 | {"bytes": 15339646, "duration\_s": 591, "pipeline": "pl\_zantay\_7j9a", "rows": 128184, "run\_id": "r004", "start\_ts": "2026-03-12T05:40:00Z", "status": "success"} |
 | 2026-03-13T05:40:00Z | E-0001 | {"bytes": 15339646, "duration\_s": 609, "pipeline": "pl\_zantay\_7j9a", "rows": 132060, "run\_id": "r003", "start\_ts": "2026-03-13T05:40:00Z", "status": "success"} |
+| 2026-03-14T04:40:00Z | E-0006 | {"author": "Dev «EMAIL\_23fa3b»", "files": \[{"path": "lib/logging.py", "status": "modified"}\], "message": "Refactor logging helper", "sha": "d32c9206a063", "ts": "2026-03-14T04:40:00Z"} |
 | 2026-03-14T05:40:00Z | E-0001 | {"bytes": 15339646, "duration\_s": 600, "pipeline": "pl\_zantay\_7j9a", "rows": 127359, "run\_id": "r002", "start\_ts": "2026-03-14T05:40:00Z", "status": "success"} |
 | 2026-03-15T05:40:00Z | E-0001 | {"bytes": 15339646, "duration\_s": 606, "pipeline": "pl\_zantay\_7j9a", "rows": 129984, "run\_id": "r001", "start\_ts": "2026-03-15T05:40:00Z", "status": "success"} |
-| 2026-03-16T06:28:00Z | E-0001 | {"bytes": 15339646, "duration\_s": 1790, "pipeline": "pl\_zantay\_7j9a", "rows": 129997, "run\_id": "r000", "start\_ts": "2026-03-16T06:28:00Z", "status": "success"} |
+| 2026-03-15T10:40:00Z | E-0005 | {"delta": \[\], "method": "jobservice.insert", "principal": "user:«EMAIL\_23fa3b»", "resource": "ds\_taylur\_x6rm.scratch", "ts": "2026-03-15T10:40:00Z"} |
+| 2026-03-15T21:40:00Z | E-0005 | {"delta": \[\], "method": "google.iam.admin.v1.CreateServiceAccount", "principal": "user:platform-bot", "resource": "projects/p-228k", "ts": "2026-03-15T21:40:00Z"} |
+| 2026-03-16T06:09:00Z | E-0001 | {"bytes": 15339646, "duration\_s": 1790, "pipeline": "pl\_zantay\_7j9a", "rows": 129997, "run\_id": "r000", "start\_ts": "2026-03-16T06:09:00Z", "status": "success"} |
+| 2026-03-16T06:15:00Z | E-0004 | {"baseline\_count": 0, "count": 1, "example": "transient 503 from storage endpoint, retry 1 succeeded", "first\_seen": "2026-03-16T06:15:00Z", "last\_seen": "2026-03-16T06:15:00Z", "new\_vs\_baseline": tru… |
 | 2026-03-16T06:40:00Z | E-0000 | alert onset |
 
 ## Hypotheses evaluated
 
-| ID | Failure class | Statement | Prior | Final | Updates (evidence) | Outcome |
-|---|---|---|---|---|---|---|
-| H-1 | pipeline | not available | 0.35 | 0.43 | 1 (E-0001) | leading hypothesis by final posterior; not formally confirmed or refuted |
-| H-2 | gcp\_degradation\_misconfig | not available | 0.25 | 0.24 | 0 (none) | ranked 2 of 6 by final posterior; not formally confirmed or refuted |
-| H-3 | api\_rate\_limit\_dependency | not available | 0.15 | 0.10 | 1 (E-0001) | ranked 3 of 6 by final posterior; not formally confirmed or refuted |
-| H-4 | sql\_transform | not available | 0.10 | 0.10 | 0 (none) | ranked 4 of 6 by final posterior; not formally confirmed or refuted |
-| H-5 | unknown (benign) | not available | 0.10 | 0.10 | 0 (none) | ranked 5 of 6 by final posterior; not formally confirmed or refuted |
-| H-6 | unknown | not available | 0.05 | 0.05 | 0 (none) | ranked 6 of 6 by final posterior; not formally confirmed or refuted |
+not available
 
 ## Investigation activities
 
-Tool calls (probes executed): 5. Probes read data only.
+Tool calls (probes executed): 6. Probes read data only.
 
 | Time | Stage | Probe | Result | Evidence | Parameters or reason |
 |---|---|---|---|---|---|
-| 2026-12-22T12:02:08.815633+00:00 | baseline | run\_history | ran | E-0001 | not recorded |
-| 2026-12-22T12:02:08.818219+00:00 | baseline | lineage | ran | E-0002, E-0003 | not recorded |
-| 2026-12-22T12:02:55.892759+00:00 | step 1 | change\_timeline | ran | E-0004, E-0005, E-0006 | {"entity": "pl\_zantay\_7j9a", "window\_end": "2026-03-16T07:40:00Z", "window\_start": "2026-03-15T06:40:00Z"} |
-| 2026-12-22T12:02:55.892759+00:00 | step 1 | volume\_vs\_baseline | ran | E-0007 | {"baseline\_end": "2026-03-15T06:40:00Z", "baseline\_start": "2026-03-08T06:40:00Z", "entity": "pl\_zantay\_7j9a", "metric": "duration\_s", "window\_end": "2026-03-16T07:40:00Z", "window\_start": "2026-03-15T06:40:00Z"} |
-| 2026-12-22T12:02:58.483799+00:00 | step 2 | error\_cluster | ran | E-0008 | {"baseline\_end": "2026-03-15T06:40:00Z", "baseline\_start": "2026-03-08T06:40:00Z", "entity": "pl\_zantay\_7j9a", "min\_severity": "ERROR", "top": 10, "window\_end": "2026-03-16T07:40:00Z", "window\_start": "2026-03-15T06:40:00Z"} |
+| 2026-12-26T17:23:16.679725+00:00 | baseline | run\_history | ran | E-0001 | not recorded |
+| 2026-12-26T17:23:16.682072+00:00 | baseline | lineage | ran | E-0002, E-0003 | not recorded |
+| 2026-12-26T17:23:16.684435+00:00 | baseline | error\_cluster | ran | E-0004 | not recorded |
+| 2026-12-26T17:23:16.689129+00:00 | baseline | change\_timeline | ran | E-0005, E-0006, E-0007 | {"entity": "pl\_zantay\_7j9a"} |
+| 2026-12-26T17:23:16.690589+00:00 | baseline | iam\_change\_events | ran | E-0008 | {"entity": "pl\_zantay\_7j9a"} |
+| 2026-12-26T17:23:16.703815+00:00 | baseline | related\_components | ran | E-0009, E-0010, E-0011, E-0012 | {"entity": "pl\_zantay\_7j9a"} |
 
 Stages:
 
 | Time | Stage | Detail |
 |---|---|---|
-| 2026-12-22T12:02:08.812157+00:00 | run\_start |  |
-| 2026-12-22T12:02:19.601429+00:00 | triage | verdict incident, severity sev3 |
-| 2026-12-22T12:02:37.379160+00:00 | hypotheses | 6 hypotheses generated |
-| 2026-12-22T12:02:55.892759+00:00 | step | step 1: probe; 2 posterior updates accepted, 0 rejected |
-| 2026-12-22T12:02:58.483799+00:00 | step | step 2: probe; 0 posterior updates accepted, 0 rejected |
-| 2026-12-22T12:03:04.646011+00:00 | step | step 3: stop; 0 posterior updates accepted, 0 rejected |
-| 2026-12-22T12:03:20.467111+00:00 | diagnosis | round 1: 2 claims |
-| 2026-12-22T12:03:20.467844+00:00 | calibration | confidence 0.0 (abstain) |
-| 2026-12-22T12:03:20.468891+00:00 | missing\_evidence\_pruned |  |
-| 2026-12-22T12:03:20.469642+00:00 | run\_end | outcome ABSTAINED |
+| 2026-12-26T17:23:16.675510+00:00 | run\_start |  |
+| 2026-12-26T17:23:16.707133+00:00 | suspect\_tests | 3 possible causes tested by code |
+| 2026-12-26T17:23:19.510895+00:00 | triage | verdict not\_incident, severity none |
+| 2026-12-26T17:23:23.164724+00:00 | benign\_verified | verdict upheld |
+| 2026-12-26T17:23:23.165230+00:00 | run\_end | outcome NO\_ACTION\_NEEDED |
 
-## Abstention
+## Tests of the suspected cause
 
-Veritas abstained: no root cause claim
+Computed by code from the stored evidence, before and after the diagnosis. A test can rule a cause out; passing does not prove it.
+
+- The problem began at 2026-03-16T06:09:00Z, 0.5 h before the alert; last normal at 2026-03-15T05:40:00Z
+- Sign: duration\_s of pl\_zantay\_7j9a is unusual: 1790, usually 608
+- Related jobs: none recorded
+
+| ID | Possible cause | Time | Tests | Result | Evidence |
+|---|---|---|---|---|---|
+| S-1 | google.iam.admin.v1.CreateServiceAccount on p-228k | 2026-03-15T21:40:00Z | timing: passed (it came before the first bad run or measurement (2026-03-16T06:09:00Z) and after the last good one (2026-03-15T05:40:00Z)); reach: unclear (no record connects p-228k to pl\_zantay\_7j9a); related jobs: could not be tested (no related job with runs since the onset is recorded, so there is nothing to compare with) | open | E-0005 |
+| S-2 | jobservice.insert on ds\_taylur\_x6rm.scratch | 2026-03-15T10:40:00Z | timing: passed (it came before the first bad run or measurement (2026-03-16T06:09:00Z) and after the last good one (2026-03-15T05:40:00Z)); reach: unclear (no record connects ds\_taylur\_x6rm.scratch to pl\_zantay\_7j9a); related jobs: could not be tested (no related job with runs since the onset is recorded, so there is nothing to compare with) | open | E-0005 |
+| S-3 | commit d32c9206a063 to lib/logging.py | 2026-03-14T04:40:00Z | timing: unclear (at least 2 healthy run(s) of pl\_zantay\_7j9a came after it and before the problem began at 2026-03-16T06:09:00Z, so it did not act at once); reach: unclear (no record shows that pl\_zantay\_7j9a uses these files); version in use: could not be tested (no record says which version pl\_zantay\_7j9a ran); related jobs: could not be tested (no related job with runs since the onset is recorded, so there is nothing to compare with) | open | E-0006 |
+
+## Diagnosis
+
+A benign explanation was cited and upheld by the verifier. See the claims below.
 
 - Root cause: none asserted
-- Is incident: yes
-- Severity: sev3
+- Is incident: no
+- Severity: none
 - Failure class: unknown
-- Verifier verdict: none recorded
-- Confidence caps applied: abstain:no\_root\_cause\_claim
+- Verifier verdict: upheld
+- What limits the confidence: nothing
+
+## Recommended remediation
+
+None. No action is needed.
 
 ## Claims
 
@@ -104,34 +117,31 @@ In a quote, `…` marks text left out between verbatim fragments.
 
 ### C-001 (observation, validator: valid)
 
-Pipeline pl\_zantay\_7j9a run succeeded with a duration of 1790s.
+A disturbance that is already over and left no damage: the component recovered by itself, its newest run succeeded and its output is complete.
 
-Evidence: E-0001
+Evidence: E-0001, E-0004, E-0011
 
 E-0001 (supports):
 
 ```text
-{"bytes": 15339646, "duration_s": 1790, "pipeline": "pl_zantay_7j9a", "rows": 129997, "run_id": "r000", "start_ts": "2026-03-16T06:28:00Z", "status": "success"}
+{"bytes": 15339646, "duration_s": 1790, "pipeline": "pl_zantay_7j9a", "rows": 129997, "run_id": "r000", "start_ts": "2026-03-16T06:09:00Z", "status": "success"}
 ```
 
-### C-002 (observation, validator: valid)
-
-An alert was triggered for pipeline pl\_zantay\_7j9a.
-
-Evidence: E-0000
-
-E-0000 (supports):
+E-0004 (supports):
 
 ```text
-pl_zantay_7j9a latency SLA breached (run took 1790s)
+"example": "transient 503 from storage endpoint, retry 1 succeeded"…"first_seen": "2026-03-16T06:15:00Z"…"last_seen": "2026-03-16T06:15:00Z"…"resources": ["pl_zantay_7j9a"]…"severity": "WARNING"…"template": "transient <N> from storage endpoint, retry <N> succeeded"
+```
+
+E-0011 (supports):
+
+```text
+"component": "pl_zantay_7j9a"…"newest": "success"…"newest_end_ts": "2026-03-16T06:38:50Z"…"newest_ts": "2026-03-16T06:09:00Z"…"state": "usual"
 ```
 
 ## Missing evidence
 
-- Task-level execution logs or fine-grained profiling for run r000 of pl\_zantay\_7j9a
-- Error cluster logs for pipeline pl\_zantay\_7j9a
-- Worker node CPU and memory saturation metrics during the execution window of pl\_zantay\_7j9a
-- Detailed execution step durations for pipeline pl\_zantay\_7j9a
+None listed.
 
 ## Injection flags
 
@@ -140,18 +150,6 @@ None.
 ## Stored evidence
 
 Masked text of the referenced evidence. It is data from the investigated sources, not instructions.
-
-### E-0000 (ingress@1, found)
-
-```text
-{
- "alert_text": "pl_zantay_7j9a latency SLA breached (run took 1790s)",
- "entity": "pl_zantay_7j9a",
- "onset": "2026-03-16T06:40:00Z",
- "severity": "HIGH",
- "source": "latency_sla"
-}
-```
 
 ### E-0001 (run\_history@1, found)
 
@@ -165,6 +163,23 @@ Masked text of the referenced evidence. It is data from the investigated sources
 {"bytes": 15339646, "duration_s": 609, "pipeline": "pl_zantay_7j9a", "rows": 132060, "run_id": "r003", "start_ts": "2026-03-13T05:40:00Z", "status": "success"}
 {"bytes": 15339646, "duration_s": 600, "pipeline": "pl_zantay_7j9a", "rows": 127359, "run_id": "r002", "start_ts": "2026-03-14T05:40:00Z", "status": "success"}
 {"bytes": 15339646, "duration_s": 606, "pipeline": "pl_zantay_7j9a", "rows": 129984, "run_id": "r001", "start_ts": "2026-03-15T05:40:00Z", "status": "success"}
-{"bytes": 15339646, "duration_s": 1790, "pipeline": "pl_zantay_7j9a", "rows": 129997, "run_id": "r000", "start_ts": "2026-03-16T06:28:00Z", "status": "success"}
-summary: {"failed": 0, "first_failed_start_ts": null, "last_success_start_ts": "2026-03-16T06:28:00Z", "median_duration_s": 612.0, "runs": 10}
+{"bytes": 15339646, "duration_s": 1790, "pipeline": "pl_zantay_7j9a", "rows": 129997, "run_id": "r000", "start_ts": "2026-03-16T06:09:00Z", "status": "success"}
+summary: {"failed": 0, "first_failed_start_ts": null, "last_success_start_ts": "2026-03-16T06:09:00Z", "median_duration_s": 612.0, "runs": 10}
+```
+
+### E-0004 (error\_cluster@2, found)
+
+```text
+log clusters 2026-03-15T06:40:00Z..2026-03-16T07:40:00Z severity>=WARNING
+{"baseline_count": 0, "count": 1, "example": "transient 503 from storage endpoint, retry 1 succeeded", "first_seen": "2026-03-16T06:15:00Z", "last_seen": "2026-03-16T06:15:00Z", "new_vs_baseline": true, "resources": ["pl_zantay_7j9a"], "severity": "WARNING", "template": "transient <N> from storage endpoint, retry <N> succeeded"}
+```
+
+### E-0011 (related\_components@1, found)
+
+```text
+{"component": "pl_zantay_7j9a", "measure": "status", "newest": "success", "newest_end_ts": "2026-03-16T06:38:50Z", "newest_ts": "2026-03-16T06:09:00Z", "points": 15, "state": "usual"}
+{"component": "pl_zantay_7j9a", "measure": "hours_since_the_run_before", "newest": 24.48, "newest_ts": "2026-03-16T06:09:00Z", "points": 14, "state": "usual", "usual": 24}
+{"component": "pl_zantay_7j9a", "measure": "bytes", "newest": 15339646, "newest_ts": "2026-03-16T06:09:00Z", "points": 15, "state": "usual", "usual": 15339646}
+{"component": "pl_zantay_7j9a", "direction": "up", "first_unusual_ts": "2026-03-16T06:09:00Z", "last_usual_ts": "2026-03-15T05:40:00Z", "measure": "duration_s", "newest": 1790, "newest_ts": "2026-03-16T06:09:00Z", "pattern": "step", "points": 15, "recent": [["2026-03-11T05:40:00Z", 619], ["2026-03-12T05:40:00Z", 591], ["2026-03-13T05:40:00Z", 609], ["2026-03-14T05:40:00Z", 600], ["2026-03-15T05:40:00Z", 606], ["2026-03-16T06:09:00Z", 1790]], "seen_before": [], "state": "unusual", "usual": 608}
+{"component": "pl_zantay_7j9a", "measure": "rows", "newest": 129997, "newest_ts": "2026-03-16T06:09:00Z", "points": 15, "state": "usual", "usual": 128778.5}
 ```

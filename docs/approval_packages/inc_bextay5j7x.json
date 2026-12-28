@@ -1,15 +1,19 @@
 {
-  "package_version": 2,
+  "package_version": 5,
   "investigation_id": "inc_bextay5j7x",
+  "run_id": "inc_bextay5j7x-20261226T172128911Z-812234",
+  "agent_version": "cfb0703c5fdc358a",
+  "revision": 1,
+  "previous_investigation": null,
   "entity": "pl_milrolur_w7wu",
   "status": "PENDING_APPROVAL",
   "status_label": "pending approval",
   "notices": [
-    "No remediation is proposed or applied in Level 1.",
-    "There is no approve command yet: this package cannot be approved or rejected through Veritas."
+    "The remediation is a recommendation in text. Veritas applied nothing and has no means to apply it.",
+    "A human decides. A decision is recorded separately and never changes this file."
   ],
-  "incident_summary": "Alert on pl_milrolur_w7wu (source: pipeline_failure, onset: 2026-03-02T06:10:00Z). Triage verdict: incident; severity: sev2. Asserted root cause: An upstream schema change modifying amount_cents from INT64 to STRING caused the row parsing failure in pipeline pl_milrolur_w7wu Confidence 0.60 (medium), not calibrated.",
-  "context_source": "rebuilt from the saved result, its trace and the incident's input files",
+  "incident_summary": "Alert on pl_milrolur_w7wu (source: pipeline_failure, onset: 2026-03-02T06:10:00Z). Triage verdict: incident; severity: sev2. Asserted root cause: An upstream schema modification changed the column type of amount_cents to STRING, causing row parse failures and failing the ingestion pipeline pl_milrolur_w7wu Confidence 0.96 (high), not calibrated.",
+  "context_source": "recorded during the run",
   "initial_signal": {
     "alert_text": "pl_milrolur_w7wu failed: load error into ds_quiro_zz8g.bexlur_r772",
     "entity": "pl_milrolur_w7wu",
@@ -21,7 +25,7 @@
     "alerting_entity": "pl_milrolur_w7wu",
     "upstream": {
       "observability": "found",
-      "evidence_id": null,
+      "evidence_id": "E-0002",
       "components": [
         {
           "entity": "ds_quiro_zz8g.robexdre_vqsq",
@@ -33,7 +37,7 @@
     },
     "downstream": {
       "observability": "found",
-      "evidence_id": null,
+      "evidence_id": "E-0003",
       "components": [
         {
           "entity": "ds_quiro_zz8g.bexlur_r772",
@@ -51,7 +55,7 @@
     }
   },
   "timeline": {
-    "scope": "only the evidence referenced by a claim; the run's other evidence was not saved",
+    "scope": "all evidence collected by the run",
     "omitted": 0,
     "events": [
       {
@@ -100,8 +104,28 @@
         "record": "{\"bytes\": 28273036, \"duration_s\": 639, \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 241307, \"run_id\": \"r001\", \"start_ts\": \"2026-03-01T05:10:00Z\", \"status\": \"success\"}"
       },
       {
-        "ts": "2026-03-02T03:10:00Z",
+        "ts": "2026-03-01T10:10:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"jobservice.insert\", \"principal\": \"user:«EMAIL_24af87»\", \"resource\": \"ds_quiro_zz8g.scratch\", \"ts\": \"2026-03-01T10:10:00Z\"}"
+      },
+      {
+        "ts": "2026-03-01T21:10:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"google.iam.admin.v1.CreateServiceAccount\", \"principal\": \"user:platform-bot\", \"resource\": \"projects/p-5j7x\", \"ts\": \"2026-03-01T21:10:00Z\"}"
+      },
+      {
+        "ts": "2026-03-02T02:58:00Z",
         "evidence_id": "E-0006",
+        "record": "{\"author\": \"Dev «EMAIL_24af87»\", \"files\": [{\"path\": \"producers/ds_quiro_zz8g.robexdre_vqsq/schema.json\", \"status\": \"modified\"}], \"message\": \"Store amount as string to support currency suffix\", \"sha\": …"
+      },
+      {
+        "ts": "2026-03-02T03:10:00Z",
+        "evidence_id": "E-0005",
+        "record": "{\"delta\": [], \"method\": \"tableservice.PatchTable\", \"principal\": \"user:«EMAIL_24af87»\", \"resource\": \"ds_quiro_zz8g.robexdre_vqsq\", \"ts\": \"2026-03-02T03:10:00Z\"}"
+      },
+      {
+        "ts": "2026-03-02T03:10:00Z",
+        "evidence_id": "E-0007",
         "record": "{\"diff\": [{\"after\": \"STRING\", \"before\": \"INT64\", \"change\": \"changed\", \"path\": \"columns.amount_cents.type\"}], \"kind\": \"schema\", \"name\": \"ds_quiro_zz8g.robexdre_vqsq\", \"previous_ts\": \"2026-02-10T06:10:0…"
       },
       {
@@ -111,7 +135,7 @@
       },
       {
         "ts": "2026-03-02T05:59:00Z",
-        "evidence_id": "E-0008",
+        "evidence_id": "E-0004",
         "record": "{\"baseline_count\": 0, \"count\": 30, \"example\": \"Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043\", \"first_seen\": \"2026-03-02T05:59:00Z\", \"last_seen\": \"2026-03-02T06:02:23Z\"…"
       },
       {
@@ -126,107 +150,274 @@
       "id": "H-1",
       "failure_class": "schema_contract",
       "benign": false,
-      "statement": null,
-      "mechanism": null,
-      "prior": 0.4,
-      "final_posterior": 0.92,
+      "statement": "Upstream schema modification on ds_quiro_zz8g.robexdre_vqsq broke downstream pipeline pl_milrolur_w7wu due to type mismatch.",
+      "mechanism": "An upstream schema change modified the data type of column 'amount_cents' from INT64 to STRING in table ds_quiro_zz8g.robexdre_vqsq, causing the downstream ingestion pipeline pl_milrolur_w7wu to fail with a row parse error when trying to load the expected data type.",
+      "prior": 0.7,
+      "final_posterior": 0.95,
       "rank": 1,
-      "accepted_updates": 3,
+      "accepted_updates": 1,
       "update_evidence_ids": [
-        "E-0001",
-        "E-0006",
+        "E-0004",
         "E-0007",
-        "E-0008"
+        "E-0009"
       ],
       "outcome": "leading hypothesis by final posterior; not formally confirmed or refuted"
     },
     {
       "id": "H-2",
-      "failure_class": "data_quality",
+      "failure_class": "framework_app_code_defect",
       "benign": false,
-      "statement": null,
-      "mechanism": null,
-      "prior": 0.15,
+      "statement": "Application code defect in pipeline pl_milrolur_w7wu causes incorrect row parsing.",
+      "mechanism": "A bug in the pipeline's data ingestion parsing logic was introduced, causing it to incorrectly validate or parse the amount_cents column regardless of upstream types.",
+      "prior": 0.1,
       "final_posterior": 0.02,
       "rank": 2,
-      "accepted_updates": 3,
+      "accepted_updates": 1,
       "update_evidence_ids": [
-        "E-0001",
-        "E-0006",
-        "E-0008"
+        "E-0004"
       ],
       "outcome": "ranked 2 of 6 by final posterior; not formally confirmed or refuted"
     },
     {
       "id": "H-3",
-      "failure_class": "sql_transform",
+      "failure_class": "infra_config_change",
       "benign": false,
-      "statement": null,
-      "mechanism": null,
-      "prior": 0.15,
-      "final_posterior": 0.02,
+      "statement": "Infrastructure configuration change altered execution behavior of pipeline pl_milrolur_w7wu.",
+      "mechanism": "An infrastructure configuration change modified execution parameters or connector settings for pl_milrolur_w7wu, resulting in strict type checking that triggers parse errors.",
+      "prior": 0.05,
+      "final_posterior": 0.01,
       "rank": 3,
-      "accepted_updates": 3,
+      "accepted_updates": 1,
       "update_evidence_ids": [
-        "E-0001",
-        "E-0006"
+        "E-0007"
       ],
       "outcome": "ranked 3 of 6 by final posterior; not formally confirmed or refuted"
     },
     {
       "id": "H-4",
-      "failure_class": "pipeline",
+      "failure_class": "data_quality",
       "benign": false,
-      "statement": null,
-      "mechanism": null,
-      "prior": 0.1,
-      "final_posterior": 0.02,
+      "statement": "Upstream data quality issue introduced malformed values into ds_quiro_zz8g.robexdre_vqsq.",
+      "mechanism": "Upstream data quality anomaly introduced corrupted or improperly formatted string values into the amount_cents field, causing downstream parsing to fail.",
+      "prior": 0.05,
+      "final_posterior": 0.01,
       "rank": 4,
-      "accepted_updates": 2,
+      "accepted_updates": 1,
       "update_evidence_ids": [
-        "E-0001",
-        "E-0008"
+        "E-0004"
       ],
       "outcome": "ranked 4 of 6 by final posterior; not formally confirmed or refuted"
     },
     {
       "id": "H-5",
       "failure_class": "unknown",
-      "benign": false,
-      "statement": null,
-      "mechanism": null,
-      "prior": 0.1,
+      "benign": true,
+      "statement": "The alert is a benign false positive or transient glitch, and pipeline operations are normal.",
+      "mechanism": "The pipeline failure alert is a transient monitoring glitch or false positive, and the entity's own run history would show normal successful executions if inspected closely.",
+      "prior": 0.05,
       "final_posterior": 0.01,
       "rank": 5,
-      "accepted_updates": 2,
+      "accepted_updates": 1,
       "update_evidence_ids": [
-        "E-0001",
-        "E-0008"
+        "E-0001"
       ],
       "outcome": "ranked 5 of 6 by final posterior; not formally confirmed or refuted"
     },
     {
       "id": "H-6",
       "failure_class": "unknown",
-      "benign": true,
-      "statement": null,
-      "mechanism": null,
-      "prior": 0.1,
-      "final_posterior": 0.01,
+      "benign": false,
+      "statement": "Catch-all unknown failure cause for the pipeline error.",
+      "mechanism": "An undetermined systemic issue or cascading failure occurred whose root cause cannot be definitively classified from the available evidence.",
+      "prior": 0.05,
+      "final_posterior": 0.0,
       "rank": 6,
-      "accepted_updates": 3,
+      "accepted_updates": 1,
       "update_evidence_ids": [
-        "E-0001",
-        "E-0006"
+        "E-0009"
       ],
       "outcome": "ranked 6 of 6 by final posterior; not formally confirmed or refuted"
     }
   ],
+  "suspect_tests": {
+    "onset": {
+      "known": true,
+      "first_bad": "2026-03-02T05:58:00Z",
+      "first_bad_end": "2026-03-02T05:58:41Z",
+      "last_good": "2026-03-01T05:10:00Z",
+      "signs": [
+        "pl_milrolur_w7wu ended with FAILED"
+      ],
+      "output_signs": [],
+      "seen_before": [],
+      "before_alert_h": 0.2,
+      "evidence_ids": [
+        "E-0012"
+      ]
+    },
+    "searched_from": "2026-01-31T06:10:00Z",
+    "candidates": [
+      {
+        "id": "S-1",
+        "kind": "change",
+        "what": "schema of ds_quiro_zz8g.robexdre_vqsq: columns.amount_cents.type \"INT64\" -> \"STRING\"",
+        "component": "ds_quiro_zz8g.robexdre_vqsq",
+        "at": "2026-03-02T03:10:00Z",
+        "evidence_ids": [
+          "E-0005",
+          "E-0007"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-03-02T05:58:00Z) and after the last good one (2026-03-01T05:10:00Z)",
+            "evidence_ids": [
+              "E-0012"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "ds_quiro_zz8g.robexdre_vqsq is pl_milrolur_w7wu itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "supported"
+      },
+      {
+        "id": "S-2",
+        "kind": "change",
+        "what": "commit f50603595f82 to producers/ds_quiro_zz8g.robexdre_vqsq/schema.json",
+        "component": "ds_quiro_zz8g.robexdre_vqsq",
+        "at": "2026-03-02T02:58:00Z",
+        "evidence_ids": [
+          "E-0006"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-03-02T05:58:00Z) and after the last good one (2026-03-01T05:10:00Z)",
+            "evidence_ids": [
+              "E-0012"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "pass",
+            "detail": "ds_quiro_zz8g.robexdre_vqsq is pl_milrolur_w7wu itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself",
+            "evidence_ids": []
+          },
+          {
+            "test": "version_in_use",
+            "result": "not_testable",
+            "detail": "no record says which version pl_milrolur_w7wu ran",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "supported"
+      },
+      {
+        "id": "S-3",
+        "kind": "change",
+        "what": "google.iam.admin.v1.CreateServiceAccount on p-5j7x",
+        "component": "p-5j7x",
+        "at": "2026-03-01T21:10:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-03-02T05:58:00Z) and after the last good one (2026-03-01T05:10:00Z)",
+            "evidence_ids": [
+              "E-0012"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects p-5j7x to pl_milrolur_w7wu",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      },
+      {
+        "id": "S-4",
+        "kind": "change",
+        "what": "jobservice.insert on ds_quiro_zz8g.scratch",
+        "component": "ds_quiro_zz8g.scratch",
+        "at": "2026-03-01T10:10:00Z",
+        "evidence_ids": [
+          "E-0005"
+        ],
+        "tests": [
+          {
+            "test": "timing",
+            "result": "pass",
+            "detail": "it came before the first bad run or measurement (2026-03-02T05:58:00Z) and after the last good one (2026-03-01T05:10:00Z)",
+            "evidence_ids": [
+              "E-0012"
+            ]
+          },
+          {
+            "test": "reach",
+            "result": "unclear",
+            "detail": "no record connects ds_quiro_zz8g.scratch to pl_milrolur_w7wu",
+            "evidence_ids": []
+          },
+          {
+            "test": "related_jobs",
+            "result": "not_testable",
+            "detail": "no related job with runs since the onset is recorded, so there is nothing to compare with",
+            "evidence_ids": []
+          }
+        ],
+        "outcome": "open"
+      }
+    ],
+    "left_out": 0,
+    "related_jobs": [],
+    "note": null,
+    "verdict": {
+      "result": "passed",
+      "candidate_ids": [
+        "S-1"
+      ],
+      "reasons": [
+        "timing: it came before the first bad run or measurement (2026-03-02T05:58:00Z) and after the last good one (2026-03-01T05:10:00Z)",
+        "reach: ds_quiro_zz8g.robexdre_vqsq is pl_milrolur_w7wu itself, or something it depends on or writes; a record about the failure names what changed, or the change is to the job itself"
+      ],
+      "gaps": [],
+      "connected": false
+    }
+  },
   "investigation_activities": {
-    "tool_calls": 5,
+    "tool_calls": 7,
     "probes": [
       {
-        "ts": "2026-12-22T11:58:20.367244+00:00",
+        "ts": "2026-12-26T17:21:28.939369+00:00",
         "stage": "baseline",
         "probe": "run_history",
         "params": null,
@@ -237,7 +428,7 @@
         "reason": null
       },
       {
-        "ts": "2026-12-22T11:58:20.371952+00:00",
+        "ts": "2026-12-26T17:21:28.942556+00:00",
         "stage": "baseline",
         "probe": "lineage",
         "params": null,
@@ -249,111 +440,132 @@
         "reason": null
       },
       {
-        "ts": "2026-12-22T11:58:54.493009+00:00",
-        "stage": "step 1",
-        "probe": "change_timeline",
-        "params": {
-          "entity": "pl_milrolur_w7wu",
-          "window_end": "2026-03-02T07:10:00Z",
-          "window_start": "2026-03-01T05:10:00Z"
-        },
+        "ts": "2026-12-26T17:21:28.953831+00:00",
+        "stage": "baseline",
+        "probe": "error_cluster",
+        "params": null,
         "result": "ran",
         "evidence_ids": [
-          "E-0004",
-          "E-0005",
-          "E-0006"
+          "E-0004"
         ],
         "reason": null
       },
       {
-        "ts": "2026-12-22T11:58:54.493009+00:00",
-        "stage": "step 1",
-        "probe": "schema_diff",
+        "ts": "2026-12-26T17:21:28.960576+00:00",
+        "stage": "baseline",
+        "probe": "change_timeline",
         "params": {
-          "entity": "ds_quiro_zz8g.robexdre_vqsq",
-          "last_good": "2026-03-01T05:10:00Z",
-          "window_end": "2026-03-02T07:10:00Z",
-          "window_start": "2026-03-01T05:10:00Z"
+          "entity": "pl_milrolur_w7wu"
         },
         "result": "ran",
         "evidence_ids": [
+          "E-0005",
+          "E-0006",
           "E-0007"
         ],
         "reason": null
       },
       {
-        "ts": "2026-12-22T11:58:57.474603+00:00",
-        "stage": "step 2",
-        "probe": "error_cluster",
+        "ts": "2026-12-26T17:21:28.962153+00:00",
+        "stage": "baseline",
+        "probe": "iam_change_events",
         "params": {
-          "baseline_end": "2026-03-01T07:10:00Z",
-          "baseline_start": "2026-02-28T07:10:00Z",
-          "entity": "pl_milrolur_w7wu",
-          "min_severity": "ERROR",
-          "top": 5,
-          "window_end": "2026-03-02T07:10:00Z",
-          "window_start": "2026-03-01T06:10:00Z"
+          "entity": "pl_milrolur_w7wu"
         },
         "result": "ran",
         "evidence_ids": [
           "E-0008"
         ],
         "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:21:28.964762+00:00",
+        "stage": "baseline",
+        "probe": "schema_diff",
+        "params": {
+          "entity": "ds_quiro_zz8g.robexdre_vqsq"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0009"
+        ],
+        "reason": null
+      },
+      {
+        "ts": "2026-12-26T17:21:28.979226+00:00",
+        "stage": "baseline",
+        "probe": "related_components",
+        "params": {
+          "entity": "pl_milrolur_w7wu"
+        },
+        "result": "ran",
+        "evidence_ids": [
+          "E-0010",
+          "E-0011",
+          "E-0012",
+          "E-0013"
+        ],
+        "reason": null
       }
     ],
     "stages": [
       {
-        "ts": "2026-12-22T11:58:20.359668+00:00",
+        "ts": "2026-12-26T17:21:28.934833+00:00",
         "stage": "run_start",
         "detail": ""
       },
       {
-        "ts": "2026-12-22T11:58:29.051698+00:00",
+        "ts": "2026-12-26T17:21:28.983583+00:00",
+        "stage": "suspect_tests",
+        "detail": "4 possible causes tested by code"
+      },
+      {
+        "ts": "2026-12-26T17:21:34.158370+00:00",
         "stage": "triage",
         "detail": "verdict incident, severity sev2"
       },
       {
-        "ts": "2026-12-22T11:58:41.969731+00:00",
+        "ts": "2026-12-26T17:21:42.424013+00:00",
         "stage": "hypotheses",
         "detail": "6 hypotheses generated"
       },
       {
-        "ts": "2026-12-22T11:58:54.493009+00:00",
+        "ts": "2026-12-26T17:21:44.337183+00:00",
         "stage": "step",
-        "detail": "step 1: probe; 6 posterior updates accepted, 0 rejected"
+        "detail": "step 1: stop; 6 posterior updates accepted, 0 rejected"
       },
       {
-        "ts": "2026-12-22T11:58:57.474603+00:00",
-        "stage": "step",
-        "detail": "step 2: probe; 4 posterior updates accepted, 0 rejected"
-      },
-      {
-        "ts": "2026-12-22T11:59:09.173010+00:00",
-        "stage": "step",
-        "detail": "step 3: stop; 6 posterior updates accepted, 0 rejected"
-      },
-      {
-        "ts": "2026-12-22T11:59:24.064476+00:00",
+        "ts": "2026-12-26T17:21:46.733259+00:00",
         "stage": "diagnosis",
         "detail": "round 1: 5 claims"
       },
       {
-        "ts": "2026-12-22T11:59:29.914634+00:00",
+        "ts": "2026-12-26T17:21:46.736194+00:00",
+        "stage": "suspect_verdict",
+        "detail": "the cause named by the diagnosis: passed"
+      },
+      {
+        "ts": "2026-12-26T17:21:49.184405+00:00",
         "stage": "verifier",
         "detail": "round 1: verdict upheld"
       },
       {
-        "ts": "2026-12-22T11:59:29.916346+00:00",
-        "stage": "calibration",
-        "detail": "confidence 0.6 (medium)"
+        "ts": "2026-12-26T17:21:49.187852+00:00",
+        "stage": "suspect_verdict",
+        "detail": "the cause named by the diagnosis: passed"
       },
       {
-        "ts": "2026-12-22T11:59:29.917892+00:00",
-        "stage": "missing_evidence_pruned",
+        "ts": "2026-12-26T17:21:49.188965+00:00",
+        "stage": "calibration",
+        "detail": "confidence 0.9585 (high)"
+      },
+      {
+        "ts": "2026-12-26T17:22:00.072990+00:00",
+        "stage": "remediation",
         "detail": ""
       },
       {
-        "ts": "2026-12-22T11:59:29.918443+00:00",
+        "ts": "2026-12-26T17:22:00.073858+00:00",
         "stage": "run_end",
         "detail": "outcome PENDING_APPROVAL"
       }
@@ -363,38 +575,121 @@
     "is_incident": "yes",
     "severity": "sev2",
     "failure_class": "schema_contract",
-    "root_cause": "An upstream schema change modifying amount_cents from INT64 to STRING caused the row parsing failure in pipeline pl_milrolur_w7wu",
+    "root_cause": "An upstream schema modification changed the column type of amount_cents to STRING, causing row parse failures and failing the ingestion pipeline pl_milrolur_w7wu",
     "root_cause_claim_id": "C-005",
     "causal_chain": [
-      "The schema type for columns.amount_cents.type changed from INT64 to STRING",
-      "Pipeline pl_milrolur_w7wu failed with a row parse failure",
-      "Changing the schema of upstream dataset ds_quiro_zz8g.robexdre_vqsq caused pipeline pl_milrolur_w7wu to encounter a row parse failure due to type mismatch"
+      "The table schema of ds_quiro_zz8g.robexdre_vqsq had columns.amount_cents.type changed from INT64 to STRING",
+      "Errors showed Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043",
+      "Changing the column type of amount_cents to STRING in the upstream table caused the downstream pipeline pl_milrolur_w7wu to fail with a row parse failure expecting INT64"
     ],
     "abstained": false,
     "abstention_reason": null,
-    "caps_applied": [
-      "temporal_precedence_not_verified"
-    ],
+    "caps_applied": [],
     "verifier_verdict": "upheld"
   },
   "confidence": {
-    "score": 0.6,
-    "band": "medium",
+    "score": 0.9585,
+    "band": "high",
     "calibrated": false
+  },
+  "remediation": {
+    "summary": "Revert the upstream column type change of amount_cents from STRING back to INT64 to resolve the pipeline row parse failure.",
+    "addresses_claim_id": "C-005",
+    "strategy": "rollback",
+    "steps": [
+      {
+        "order": 1,
+        "phase": "immediate",
+        "component_kind": "infrastructure",
+        "component": "ds_quiro_zz8g.robexdre_vqsq",
+        "repository": null,
+        "action": "Revert the schema change on amount_cents from STRING back to INT64",
+        "proposed_change": "columns.amount_cents.type: STRING -> INT64",
+        "mutates": true,
+        "reversible": true,
+        "rollback": "columns.amount_cents.type: INT64 -> STRING",
+        "verification": "After the next scheduled run of pipeline pl_milrolur_w7wu, check the run history to confirm the status is success and errors no longer appear in the logs.",
+        "justification": "Changing the column type of amount_cents to STRING in the upstream table caused the downstream pipeline to fail with a row parse failure expecting INT64.",
+        "claim_ids": [
+          "C-001",
+          "C-002",
+          "C-003",
+          "C-004",
+          "C-005"
+        ],
+        "evidence_ids": [
+          "E-0001",
+          "E-0004",
+          "E-0007"
+        ],
+        "request_to": null,
+        "request": null,
+        "notes": []
+      }
+    ],
+    "preconditions": [
+      "Confirm no other consumer jobs were successfully integrated or relying on the STRING type of amount_cents."
+    ],
+    "risk": "medium",
+    "risks": [
+      "Reverting the schema change might affect other downstream consumers expecting STRING, though the ingestion pipeline explicitly expects INT64."
+    ],
+    "data_loss_possible": false,
+    "damage": {
+      "kind": "none",
+      "what": "",
+      "evidence_ids": [],
+      "not_repaired": "",
+      "recovery": "not_needed",
+      "recovery_steps": [],
+      "recovery_unknown": null,
+      "deadline": null,
+      "deadline_evidence": [],
+      "timeframe": null,
+      "written_by": "code"
+    },
+    "affected_components": [
+      {
+        "component": "ds_quiro_zz8g.robexdre_vqsq",
+        "relation": "would be changed by step 1"
+      },
+      {
+        "component": "pl_milrolur_w7wu",
+        "relation": "raised the alert"
+      },
+      {
+        "component": "ds_quiro_zz8g.bexlur_r772",
+        "relation": "downstream of the alerting component; may see the effect"
+      },
+      {
+        "component": "dash_milbexvan_4wyq",
+        "relation": "downstream of the alerting component; may see the effect"
+      }
+    ],
+    "alternatives_considered": [
+      "Modifying the pipeline code to parse STRING as INT64: requires a code deployment and is more complex than restoring the upstream schema contract."
+    ],
+    "missing_information": [],
+    "generated_by": "model",
+    "notes": [
+      "risk raised from low to medium by code, from what the steps would do"
+    ],
+    "requires_human_approval": true,
+    "executed_by_veritas": false
   },
   "claims": [
     {
       "id": "C-001",
       "type": "observation",
       "validator_status": "valid",
-      "text": "The schema type for columns.amount_cents.type changed from INT64 to STRING",
+      "text": "The table schema of ds_quiro_zz8g.robexdre_vqsq had columns.amount_cents.type changed from INT64 to STRING",
       "evidence_ids": [
-        "E-0006"
+        "E-0007"
       ],
       "quotes": [
         {
-          "evidence_id": "E-0006",
-          "quote": "schema",
+          "evidence_id": "E-0007",
+          "quote": "\"diff\": [{\"after\": \"STRING\", \"before\": \"INT64\", \"change\": \"changed\", \"path\": \"columns.amount_cents.type\"}]…\"kind\": \"schema\"…\"name\": \"ds_quiro_zz8g.robexdre_vqsq\"…\"ts\": \"2026-03-02T03:10:00Z\"",
           "stance": "supports"
         }
       ]
@@ -403,14 +698,14 @@
       "id": "C-002",
       "type": "observation",
       "validator_status": "valid",
-      "text": "Pipeline pl_milrolur_w7wu failed with a row parse failure",
+      "text": "The pipeline pl_milrolur_w7wu failed with a row parse failure",
       "evidence_ids": [
         "E-0001"
       ],
       "quotes": [
         {
           "evidence_id": "E-0001",
-          "quote": "{\"bytes\": 0, \"duration_s\": 41, \"error\": \"row parse failure\", \"pipeline\": \"pl_milrolur_w7wu\", \"rows\": 0, \"run_id\": \"r000\", \"start_ts\": \"2026-03-02T05:58:00Z\", \"status\": \"FAILED\"}",
+          "quote": "\"error\": \"row parse failure\"…\"pipeline\": \"pl_milrolur_w7wu\"…\"start_ts\": \"2026-03-02T05:58:00Z\"…\"status\": \"FAILED\"",
           "stance": "supports"
         }
       ]
@@ -419,14 +714,14 @@
       "id": "C-003",
       "type": "observation",
       "validator_status": "valid",
-      "text": "Logs showed Failed to parse column amount_cents: expected INT64 got STRING at row 44043",
+      "text": "Errors showed Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043",
       "evidence_ids": [
-        "E-0008"
+        "E-0004"
       ],
       "quotes": [
         {
-          "evidence_id": "E-0008",
-          "quote": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043",
+          "evidence_id": "E-0004",
+          "quote": "\"count\": 30…\"example\": \"Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043\"…\"first_seen\": \"2026-03-02T05:59:00Z\"…\"last_seen\": \"2026-03-02T06:02:23Z\"…\"resources\": [\"pl_milrolur_w7wu\"]…\"severity\": \"ERROR\"",
           "stance": "supports"
         }
       ]
@@ -435,20 +730,20 @@
       "id": "C-004",
       "type": "causal_link",
       "validator_status": "valid",
-      "text": "Changing the schema of upstream dataset ds_quiro_zz8g.robexdre_vqsq caused pipeline pl_milrolur_w7wu to encounter a row parse failure due to type mismatch",
+      "text": "Changing the column type of amount_cents to STRING in the upstream table caused the downstream pipeline pl_milrolur_w7wu to fail with a row parse failure expecting INT64",
       "evidence_ids": [
-        "E-0006",
-        "E-0008"
+        "E-0004",
+        "E-0007"
       ],
       "quotes": [
         {
-          "evidence_id": "E-0006",
-          "quote": "columns.amount_cents.type",
+          "evidence_id": "E-0007",
+          "quote": "\"diff\": [{\"after\": \"STRING\", \"before\": \"INT64\", \"change\": \"changed\", \"path\": \"columns.amount_cents.type\"}]…\"name\": \"ds_quiro_zz8g.robexdre_vqsq\"…\"ts\": \"2026-03-02T03:10:00Z\"",
           "stance": "supports"
         },
         {
-          "evidence_id": "E-0008",
-          "quote": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043",
+          "evidence_id": "E-0004",
+          "quote": "\"example\": \"Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043\"…\"first_seen\": \"2026-03-02T05:59:00Z\"…\"resources\": [\"pl_milrolur_w7wu\"]",
           "stance": "supports"
         }
       ]
@@ -457,20 +752,14 @@
       "id": "C-005",
       "type": "root_cause",
       "validator_status": "valid",
-      "text": "An upstream schema change modifying amount_cents from INT64 to STRING caused the row parsing failure in pipeline pl_milrolur_w7wu",
+      "text": "An upstream schema modification changed the column type of amount_cents to STRING, causing row parse failures and failing the ingestion pipeline pl_milrolur_w7wu",
       "evidence_ids": [
-        "E-0006",
-        "E-0008"
+        "E-0007"
       ],
       "quotes": [
         {
-          "evidence_id": "E-0006",
-          "quote": "columns.amount_cents.type",
-          "stance": "supports"
-        },
-        {
-          "evidence_id": "E-0008",
-          "quote": "Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043",
+          "evidence_id": "E-0007",
+          "quote": "\"diff\": [{\"after\": \"STRING\", \"before\": \"INT64\", \"change\": \"changed\", \"path\": \"columns.amount_cents.type\"}]…\"name\": \"ds_quiro_zz8g.robexdre_vqsq\"…\"ts\": \"2026-03-02T03:10:00Z\"",
           "stance": "supports"
         }
       ]
@@ -483,21 +772,21 @@
       "probe": "run_history@1",
       "observability": "found"
     },
-    "E-0006": {
+    "E-0004": {
+      "content": "log clusters 2026-03-01T06:10:00Z..2026-03-02T07:10:00Z severity>=WARNING\n{\"baseline_count\": 0, \"count\": 30, \"example\": \"Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043\", \"first_seen\": \"2026-03-02T05:59:00Z\", \"last_seen\": \"2026-03-02T06:02:23Z\", \"new_vs_baseline\": true, \"resources\": [\"pl_milrolur_w7wu\"], \"severity\": \"ERROR\", \"template\": \"Failed to parse column <S>: expected INT64 got STRING at row <N>\"}",
+      "content_sha256": "37619638401608311e44131e24d3e7067a5a22ad7f8ac2f8a91b54fbf51bd6f7",
+      "probe": "error_cluster@2",
+      "observability": "found"
+    },
+    "E-0007": {
       "content": "{\"diff\": [{\"after\": \"STRING\", \"before\": \"INT64\", \"change\": \"changed\", \"path\": \"columns.amount_cents.type\"}], \"kind\": \"schema\", \"name\": \"ds_quiro_zz8g.robexdre_vqsq\", \"previous_ts\": \"2026-02-10T06:10:00Z\", \"ts\": \"2026-03-02T03:10:00Z\"}",
       "content_sha256": "58f22aa0aa7bf7d24fc78305ade1dd4adeb3d6b5b375241eb4aff5ce3eba0143",
       "probe": "change_timeline@1",
-      "observability": "found"
-    },
-    "E-0008": {
-      "content": "log clusters 2026-03-01T06:10:00Z..2026-03-02T07:10:00Z severity>=ERROR\n{\"baseline_count\": 0, \"count\": 30, \"example\": \"Failed to parse column 'amount_cents': expected INT64 got STRING at row 44043\", \"first_seen\": \"2026-03-02T05:59:00Z\", \"last_seen\": \"2026-03-02T06:02:23Z\", \"new_vs_baseline\": true, \"template\": \"Failed to parse column <S>: expected INT64 got STRING at row <N>\"}",
-      "content_sha256": "6368630cea692331075a93f7adede6bfbba735bb9cd5e1d15b30ffcf528ceb79",
-      "probe": "error_cluster@1",
       "observability": "found"
     }
   },
   "evidence_text_not_recorded": [],
   "missing_evidence": [],
   "injection_flags_seen": [],
-  "content_sha256": "acea0ea60af1fcdd1d56b79dff93b33e452fbee3e5d4e68b3afe55e176ba3afb"
+  "content_sha256": "b95d5d3210327a123f5b30d20af0f87d335280436b0103215c7cbb9f63ae169a"
 }

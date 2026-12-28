@@ -42,7 +42,29 @@ def test_per_incident_figures_come_from_the_saved_result_and_its_trace(tmp_path)
     md = ud.build([row("triage", 1, 1)], CFG, incidents)
     assert "| a | 4.5 s | 3 | 1 | 1 | 1,200 | 30 | 1,230 |" in md
     assert "| b | 4.5 s | 3 | 1 | not available | 1,200 | 30 | 1,230 |" in md  # no trace: nothing is filled in
+    # a column with a missing value has no total
+    assert "| **Total (2 runs)** | **9.0 s** | **6** | **2** | **not available** | **2,400** | **60** | **2,460** |" in md
+    assert "| **Total (1 runs)** | **4.5 s** | **3** | **1** | **1** |" in ud.build([row("triage", 1, 1)], CFG, incidents[:1])
     assert "api.example.test" in md and "Hardware used for the logged runs (CPU, memory): not available" in md
+
+
+def test_benchmark_tool_calls_are_counted_from_the_packages_of_that_version_only(tmp_path):
+    def package(run, version, calls):
+        (tmp_path / run / "status").mkdir(parents=True)
+        text = json.dumps({"agent_version": version, "investigation_activities": {"tool_calls": calls}})
+        (tmp_path / run / "inc.json").write_text(text, encoding="utf-8")
+        (tmp_path / run / "status" / "inc.json").write_text(text, encoding="utf-8")  # the view repeats the package
+    package("r1", "v1", 7), package("r2", "v1", 5), package("r3", "v2", 100)
+    assert ud.benchmark_tool_calls(tmp_path, "v1") == (2, 12)
+    package("r4", "v1", None)
+    assert ud.benchmark_tool_calls(tmp_path, "v1") is None and ud.benchmark_tool_calls(tmp_path / "none", "v1") is None
+    assert "Tool calls of the final benchmark: not available." in ud.build([row("triage", 1, 1)], CFG)
+
+
+def test_the_published_benchmark_has_36_runs_and_275_tool_calls():
+    found = ud.benchmark_tool_calls(ud.ROOT / "docs" / "sample_runs")
+    assert found == (36, 275)
+    assert "Tool calls of the final benchmark: **275** in its 36 runs" in ud.build([row("triage", 1, 1)], CFG, [], found)
 
 
 def test_roles_that_never_ran_and_commands_without_a_model_are_declared():
