@@ -235,7 +235,7 @@ The Markdown file holds the same content as the JSON, in readable form. Where so
 | `hypotheses_evaluated` | per hypothesis: failure class, statement, mechanism, prior, final posterior, rank, accepted updates and their evidence IDs, outcome. Veritas does not formally confirm or refute a hypothesis |
 | `suspect_tests` | what code found out about each possible cause: `onset`, `related_jobs`, `candidates` with every test and its result, `verdict` on the cause that was named, and `note` if fewer than two candidates exist or a source could not be read |
 | `investigation_activities` | `probes` (time, stage, probe, parameters, result, evidence IDs), `stages` (the steps of the run) and `tool_calls` (probes executed) |
-| `diagnosis`, `confidence` | root cause or abstention, causal chain, caps, verifier verdict, score |
+| `diagnosis`, `confidence` | severity with `severity_reason` (the triage model's words; missing in packages from before 2026-12-29), root cause or abstention, causal chain, caps, verifier verdict, score |
 | `remediation` | the recommendation: `summary`, `strategy`, `steps`, `damage` (new in version 5: `kind`, `what`, `not_repaired`, `recovery`, `recovery_steps`, `recovery_unknown`, `deadline`, `timeframe`), `risk`, `risks`, `data_loss_possible`, `preconditions`, `affected_components`, `alternatives_considered`, `missing_information`, and `notes` on what code changed. `null` if no action is needed |
 | `claims`, `evidence`, `evidence_text_not_recorded` | each claim with its evidence IDs and verbatim quotes, and the stored text |
 | `missing_evidence`, `injection_flags_seen` | what was lacking, and what the firewall flagged. An empty list does **not** mean that the sources held no injected text: in the final benchmark it was empty in 4 of the 6 runs that had some |
@@ -472,8 +472,8 @@ Final benchmark of 2026-12-26, commit `5e437f5` (`agent_version` `cfb0703c5fdc35
 **36 runs, 232 model calls, no errors, none repeated or left out**. The agent was frozen before and not changed after. All 36 packages and traces
 are in [docs/sample_runs/](docs/sample_runs/).
 
-**The code has changed since, in three small places** ([below](#fixes-made-after-the-benchmark)). The figures and the published packages belong to `5e437f5` and were
-left as they are. The present code has run live only three times, as a check and for a demonstration, not as a score.
+**The code has changed since, in four small places** ([below](#fixes-made-after-the-benchmark)). The figures and the 36 benchmark packages belong to `5e437f5` and were
+left as they are. The first three changes have run live only three times, as a check and for a demonstration, not as a score; the fourth, which only adds a line to the package, has not run live.
 
 | Metric (both passes) | **Unseen: `independent2`** | `independent` | `heldout` | `original` |
 |---|---|---|---|---|
@@ -565,14 +565,17 @@ The scorer does not rate recommendations. Reading all 36 runs showed:
 
 ### Fixes made after the benchmark
 
-Made on 2026-12-27, after the runs above, because of what reading them showed. They touch only how a recommendation is checked and how a package is worded. Prompts,
-diagnosis, confidence, settings and the injection detector are the same as in `5e437f5`; the `agent_version` is now `5560d01623765425`.
+The first three were made on 2026-12-27, after the runs above, because of what reading them showed; the fourth on 2026-12-29. They touch only how a recommendation is checked and what a
+package shows. Prompts, diagnosis, confidence, settings and the injection detector are the same as in `5e437f5`. The `agent_version` was `5560d01623765425` after the third (commit `1e50ed2`) and is
+now `53d90dfb81535422`.
 
 1. **Backwards changes** are refused, and unclear ones are marked (see [Safety guarantees](#safety-guarantees)).
 2. **"Write requests" and similar names of measurements** no longer count as commands in a check. "Write requests to the table" as an instruction still does.
 3. **"Injection flags: None."** became "No known injection pattern matched. This does not prove the text is safe."
+4. **The severity has a reason.** Below it, a package now shows "Reason given at triage (written by a model)": the triage model's own words, masked and not checked by code. Older
+   packages did not keep it, so for them it is "not available". This is display only.
 
-All 36 saved runs were replayed offline through the changed step, with the model's saved text as its reply. **The outcome changes in two packages, both of the tiny writes scenario:**
+After the first three fixes, all 36 saved runs were replayed offline through the changed step, with the model's saved text as its reply. **The outcome changes in two packages, both of the tiny writes scenario:**
 
 | Run | Published package | With the fixes |
 |---|---|---|
@@ -587,7 +590,7 @@ All 36 saved runs were replayed offline through the changed step, with the model
   (the backwards one), one (written as "REMOVED -> ADDED") was marked as unclear, and two do not claim to undo anything. No right change was refused. These are known
   scenarios, not a test on new ones.
 
-**Two live runs with the present code (2026-12-27), as a check that the fixes work and not as a new score.** Both scenarios are known, and the fixes were made because of one of them.
+**Two live runs with the first three fixes (2026-12-27, commit `1e50ed2`), as a check that the fixes work and not as a new score.** Both scenarios are known, and the fixes were made because of one of them.
 16 model calls, no errors, nothing repeated:
 
 | Run | Diagnosis | What happened to the recommendation |

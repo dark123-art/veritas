@@ -98,7 +98,9 @@ def build_package(summary: dict, *, masker: Masker | None = None) -> dict:
         "suspect_tests": s.get("suspect_tests") or NA,  # what code tested about every possible cause
         "investigation_activities": ctx.get("activities") or NA,
         "diagnosis": {
-            "is_incident": s["is_incident"], "severity": s["severity"], "failure_class": s["failure_class"],
+            "is_incident": s["is_incident"], "severity": s["severity"],
+            "severity_reason": s.get("triage_rationale") or NA,  # the triage model's own words
+            "failure_class": s["failure_class"],
             "root_cause": s["root_cause"], "root_cause_claim_id": s["root_cause_claim_id"],
             "causal_chain": s.get("chain_texts", []), "abstained": s["abstained"],
             "abstention_reason": s["abstention_reason"], "caps_applied": s.get("caps_applied", []),
@@ -327,6 +329,7 @@ def render_markdown(p: dict) -> str:
     out += [f"- Root cause: {inline(d['root_cause']) if d['root_cause'] else 'none asserted'}"
             + (f" ({d['root_cause_claim_id']})" if d["root_cause_claim_id"] else ""),
             f"- Is incident: {d['is_incident']}", f"- Severity: {d['severity']}",
+            f"- Reason given at triage (written by a model): {inline(d.get('severity_reason') or NA)}",
             f"- Failure class: {inline(d['failure_class'])}",
             f"- Verifier verdict: {d['verifier_verdict'] or 'none recorded'}",
             f"- What limits the confidence: {inline('; '.join(map(plain_reason, d['caps_applied']))) if d['caps_applied'] else 'nothing'}"]

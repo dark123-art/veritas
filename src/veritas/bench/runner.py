@@ -92,6 +92,7 @@ def summarize(sc: Scenario, res, orch: Orchestrator, usage: dict, seconds: float
     return {
         "scenario_id": sc.id, "category": _category(sc), "entity": sc.entity, "error": None,
         "triage_verdict": res.triage.verdict if res.triage else None,
+        "triage_rationale": res.triage.rationale if res.triage else None,
         "is_incident": d.is_incident, "severity": d.severity, "failure_class": d.failure_class.value,
         "root_cause": root.text if root else None, "root_cause_claim_id": d.root_cause_claim_id,
         "chain_texts": [c.text for c in chain],

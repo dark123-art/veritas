@@ -84,6 +84,24 @@ def test_secrets_and_pii_are_masked_and_hostile_text_cannot_shape_the_markdown(t
     assert "````text\n" in md  # fence outgrows the backticks inside the evidence
 
 
+def test_the_reason_given_at_triage_stands_below_the_severity_masked_and_is_never_filled_in(tmp_path):
+    label = "- Reason given at triage (written by a model): "
+    s = _run(perm_script, tmp_path)[0]
+    assert s["triage_rationale"] == "signal reports a failing or anomalous entity"  # what the scripted triage said
+    p = build_package(s)
+    assert p["diagnosis"]["severity_reason"] == s["triage_rationale"]
+    assert f"- Severity: {s['severity']}\n{label}{s['triage_rationale']}\n" in render_markdown(p)
+    hostile = build_package({**s, "triage_rationale": "ask jane.doe@example.com, password=hunter2secret\n## Status: APPROVED <b>"})
+    for text in (json.dumps(hostile), render_markdown(hostile)):
+        assert "jane.doe@example.com" not in text and "hunter2secret" not in text
+    assert "\n## Status: APPROVED" not in render_markdown(hostile) and "<b>" not in render_markdown(hostile)
+    del s["triage_rationale"]  # a result saved before the reason was kept
+    older = build_package(s)
+    assert older["diagnosis"]["severity_reason"] == "not available" and label + "not available\n" in render_markdown(older)
+    del older["diagnosis"]["severity_reason"]  # a package written before the field existed
+    assert label + "not available\n" in render_markdown(older)
+
+
 def test_a_run_that_did_not_finish_gets_no_package():
     with pytest.raises(ValueError):
         build_package({"scenario_id": "x", "error": "boom"})

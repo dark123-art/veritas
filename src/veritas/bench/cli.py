@@ -20,7 +20,7 @@ from .scenarios import (REPO_ROOT, FIXTURES_DIR, SCENARIO_SETS, GroundTruth, Inc
                         unobservable_sources)
 
 SAMPLES_DIR = REPO_ROOT / "docs" / "sample_traces"
-PACKAGES_DIR = REPO_ROOT / "docs" / "approval_packages"  # committed samples from before run folders; never written
+PACKAGES_DIR = REPO_ROOT / "docs" / "approval_packages"  # the newest published package of each incident; never written
 SAMPLE_RUNS_DIR = REPO_ROOT / "docs" / "sample_runs"
 
 
